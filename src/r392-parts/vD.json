@@ -1,0 +1,7 @@
+[{"n":"buddha","go":[0,-66,0,0.1,4],"js":"console.log('warn STATS '+JSON.stringify(__pureLand.stats()))"},
+ {"n":"tree","go":[16,47,3.1416,0.18]},
+ {"n":"triad","go":[16,33,3.1416,0.0],"offOnly":true},
+ {"n":"music","go":[-6.2,33,0,-0.04],"offOnly":true},
+ {"n":"assembly","go":[69.1,33.2,-2.017,-0.02],"offOnly":true},
+ {"n":"row","go":[-50,34,1.5708,0.05],"offOnly":true},
+ {"n":"flowers","go":[0,-30,0,0.28],"offOnly":true,"js":"__pureLand.shower()","wait":6000}]

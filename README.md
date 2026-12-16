@@ -4,7 +4,7 @@
 
 ## 怎麼打開
 
-- 直接用瀏覽器開啟 `index.html`（單一檔案，約 1.8 MB）。
+- 直接用瀏覽器開啟 `index.html`（單一檔案，約 2.8 MB，目前為 r401）。
 - three.js 從 CDN 載入，第一次開啟需要連網。
 - 若瀏覽器限制本機檔案，可在此資料夾執行 `python3 -m http.server 8000`，再開 `http://localhost:8000/`。
 
@@ -19,11 +19,12 @@
 | 念佛 | 「念佛」按鈕或 N | 「念佛」按鈕 |
 | 普觀（十念後出現） | 「普觀」按鈕或 Enter | 「普觀」按鈕 |
 | 結束普觀 | 「出定」按鈕 | 「出定」按鈕 |
+| 光線追蹤開關 | L | （手機不支援） |
 
 ## 資料夾
 
 - `index.html`：目前最新版本的網頁。
-- `src/`：各輪的原始碼（`index.rNNN.html` 等）與修補腳本。
+- `src/`、`r399-parts/`～`r401-parts/`：各輪的原始碼（`index.rNNN.html` 等）與修補腳本。
 - `blender/`：Blender 建模、烘焙腳本與佛菩薩身形資料（`figs-orig/` 為高精度原始身形）。
 - `shots-rNN/`、`previews-r10/`、`preview-*.png`：各輪的電腦與手機截圖，用來檢查質感。
 - `ref-lotus/`：蓮花參考圖與筆記。
