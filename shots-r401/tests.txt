@@ -1,0 +1,9 @@
+Flicker test (camera moved +/-10 micrometres, time paused; pixels changed beyond the still-frame twinkle):
+pool-edge: +839 / -418 of 921600 (scattered single pixels, no patches)
+top-mid (roads and pools from above): +538 / -117
+pagoda: +103 / -45
+Phone-size page (390x844, LOW mode), triangles drawn per frame and draw calls:
+r400 start 11.21M / 369 calls, wide 11.27M / 415
+r401 start 11.12M / 365 calls, wide 11.18M / 411
+Heaviest: one instanced set of 47k small pieces (1.5M tris), five sets of 54-vertex instanced pieces (about 5.5M tris together), a 151k-vertex basic-material copy of the Buddha (0.6M).
+Real phone frame rate cannot be measured here (software GPU).
