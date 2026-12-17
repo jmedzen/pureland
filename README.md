@@ -26,7 +26,8 @@
 - `index.html`：目前最新版本的網頁。
 - `src/`、`r399-parts/`～`r401-parts/`：各輪的原始碼（`index.rNNN.html` 等）與修補腳本。
 - `blender/`：Blender 建模、烘焙腳本與佛菩薩身形資料（`figs-orig/` 為高精度原始身形）。
-- `shots-rNN/`、`previews-r10/`、`preview-*.png`：各輪的電腦與手機截圖，用來檢查質感。
+- `shots-rNN/`、`previews-r10/`、`preview-*.png`：舊版截圖可從 Git 提交 `e1a304b` 取回。
+- `shots-r401/`：保留第 401 輪截圖與測試紀錄。
 - `ref-lotus/`：蓮花參考圖與筆記。
 - `PLAN.md`：分階段計畫與美術原則。
 
