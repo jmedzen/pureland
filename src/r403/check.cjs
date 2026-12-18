@@ -17,31 +17,12 @@ for(const [a,b,hash] of [
     // The end-of-ritual hint now reflects the current bindings.
     block=block.replace("controls404.hint()+'　N 念佛　T 看經文'", "'WASD 行走，滑鼠轉頭；空白鍵跳躍，連按兩下或按 F 飛行；N 念佛；T 看此處經文'");
     const base=fs.readFileSync(at('../index.r401.html'),'utf8');
-    // Only the musicians' placement and the cleared walking lane changed.
-    block=block.replace('    if(!pl.x&&!pl.z)return classic404.procession(lane,s,out);\n','')
-      .replace('o.position.set(p.x, y+poolTower404.deck, p.z)','o.position.set(p.x, y, p.z)')
-      .replace('sp.position.set(p.x, 1.1+poolTower404.deck, p.z)','sp.position.set(p.x, 1.1, p.z)')
-      .replace('0.7+poolTower404.deck, p.z + fz','0.7, p.z + fz');
-    // The standing figures use the same two walker slots as before.
-    // Reverse only the slot filters, stride mapping, petal timing and halos
-    // when verifying the original bodies, ornaments and animation shaders.
-    if(block.includes("walkers[0].padma=")){
-      for(const [a,b] of [
-        ["  walkers[0].padma='blue';walkers[2].padma='red';\n  const meshes = {};\n  for (const kind of ['monk', 'bodhi', 'bodhi2'])", "  const meshes = {};\n  for (const kind of ['monk', 'bodhi', 'bodhi2'])"],
-        ["const list = walkers.filter(w => w.kind === kind && !w.padma);", "const list = walkers.filter(w => w.kind === kind);"],
-        ["      const baseTravel = (w.s0 * 4 * (2 * (w.pl.h + R0 - RC) + Math.PI / 2 * RC)) + t * SPD - w.lag;\n      const sNow=w.padma?padmaDistance404(w.lane,baseTravel):baseTravel;\n      if(w.padma){w.travel=sNow;padmaPoint404(w.lane,sNow,pt);}\n      else onPath(w.pl, w.lane, sNow, pt);", "      const sNow = (w.s0 * 4 * (2 * (w.pl.h + R0 - RC) + Math.PI / 2 * RC)) + t * SPD - w.lag;\n      onPath(w.pl, w.lane, sNow, pt);"],
-        ["const bi = BW.indexOf(w), contact=sNow+(w.padma?.5*w.stride:0), k0 = Math.floor(contact / w.stride);", "const bi = BW.indexOf(w), k0 = Math.floor(sNow / w.stride);"],
-        ["          if(w.padma)padmaPoint404(w.lane,sk,pf);else onPath(w.pl, w.lane, sk, pf);", "          onPath(w.pl, w.lane, sk, pf);"],
-        ["fdat[j * 2] = (contact - sk) / SPD;", "fdat[j * 2] = (sNow - sk) / SPD;"],
-        ["      if(w.mesh)w.mesh.setMatrixAt(w.mi, o.matrix);", "      w.mesh.setMatrixAt(w.mi, o.matrix);"],
-        ["const hd = geo[w.kind].userData.head; q.position.set(0, w.padma?1.467:hd.y + 0.03, w.padma?-.15:hd.z - 0.1);", "const hd = geo[w.kind].userData.head; q.position.set(0, hd.y + 0.03, hd.z - 0.1);"]
-      ]){
-        assert.equal(block.split(a).length,2,'Walker preamble changed');
-        block=block.replace(a,()=>b);
-      }
-    }
-    // Restore just the historic seating chart and two-line preamble.
     const historic=(a,b)=>base.slice(base.indexOf(a),base.indexOf(b,base.indexOf(a)));
+    // The walkers and seated musicians have their own mesh checks. Keep
+    // hashing all code around them, including the original music particles.
+    const walk='// BEGIN r405 walkers\n'+fs.readFileSync(at('../r405/walkers.js'),'utf8').trimEnd()+'\n// END r405 walkers';
+    assert.equal(block.split(walk).length,2);
+    block=block.replace(walk,()=>historic('/* ---------- 經行: 諸上善人','window.__WALK = WALK;')+'window.__WALK = WALK;');
     // The new survey changes the seating lists and their instance counts.
     // Restore only these preambles, not the original lotus or figure code.
     const seats=[
@@ -62,11 +43,11 @@ const V7 = (x, y, z) => new THREE.Vector3(x, y, z);
       assert.equal(block.split(now).length,2);
       block=block.replace(now,()=>former);
     }
-    const positions='  const players = poolTower404.players;\n';
-    assert.equal(block.split(positions).length,2);
-    block=block.replace(positions,()=>historic('  // where they sit: the six pavilions','  const ON = 0.12, S = 1.55;'));
-    block=block.replace('/* ---------- 天伎樂: 觀池寶樓的一層，兩列天人作伎樂。 ---------- */\n',
-      ()=>historic('/* ---------- 天伎樂: 其樓閣中有無量諸天','const MUSIC = (() => {'));
+    const music='/* ---------- 天伎樂: 觀池寶樓的一層，兩列天人作伎樂。 ---------- */\n'+
+      'const MUSIC = (() => {\n  const players = poolTower404.players;\n';
+    assert.equal(block.split(music).length,2);
+    block=block.replace(music,()=>historic('/* ---------- 天伎樂: 其樓閣中有無量諸天','  // notes of light rising from the instruments'))
+      .replace('0.7+poolTower404.deck, p.z + fz','0.7, p.z + fz');
     block=block.replace('lab.position.set(-12, 2.55, P + .92);','lab.position.set(-6.2, 2.55, P + 4.7);');
     // Route control points and animation now use the relocated altar.
     // Compare the exact, complete module with its source. Restore only it

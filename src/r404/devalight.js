@@ -30,7 +30,7 @@ function devaLight404(T,day,pilgrim=false){
         uniform vec4 uRegard404[3];
       #endif
       #ifdef PADMA404
-        uniform vec4 uFeet404[2],uGait404;
+        attribute vec4 footA405,footB405,gait405;
       #endif
       attribute float pendant404;
       varying float vPeal;
@@ -172,8 +172,8 @@ function devaLight404(T,day,pilgrim=false){
           bool foot=organ404==24.||organ404==25.;
           float right=organ404==24.?0.:1.;
           if(foot){
-            vec4 q=mix(uFeet404[0],uFeet404[1],right);
-            float angle=mix(uGait404.x,uGait404.y,right);
+            vec4 q=mix(footA405,footB405,right);
+            float angle=mix(gait405.x,gait405.y,right);
             float pivot=(2.*right-1.)*(68.5/1246.);
             mat2 heading=mat2(cos(angle),-sin(angle),sin(angle),cos(angle));
             mat2 roll=mat2(cos(q.w),sin(q.w),-sin(q.w),cos(q.w));
@@ -188,15 +188,15 @@ function devaLight404(T,day,pilgrim=false){
             float down=1.-smoothstep(.028,.489,at.y);
             float u=clamp(.5+at.x/.136,0.,1.);
             float blend=u*u*(3.-2.*u);
-            vec3 motion=mix(uFeet404[0].xyz,uFeet404[1].xyz,blend);
+            vec3 motion=mix(footA405.xyz,footB405.xyz,blend);
             float train=organ404==11.?.48:1.;
             float apron=(1.-smoothstep(.0,.093,abs(at.x)))*smoothstep(.0,.061,at.z);
-            motion.z+=.29*apron*abs(uFeet404[1].z-uFeet404[0].z);
+            motion.z+=.29*apron*abs(footB405.z-footA405.z);
             float w=down*train;
             at.z+=motion.z*w;
-            at.x+=motion.x*w+.91*uGait404.z*(1.-down);
-            at.y+=w*motion.y+uGait404.w*(1.-down);
-            float dx=6.*u*(1.-u)/.136*(uFeet404[1].z-uFeet404[0].z);
+            at.x+=motion.x*w+.91*gait405.z*(1.-down);
+            at.y+=w*motion.y+gait405.w*(1.-down);
+            float dx=6.*u*(1.-u)/.136*(footB405.z-footA405.z);
             float t=clamp((position.y-.028)/.461,0.,1.);
             float dy=-6.*t*(1.-t)/.461*motion.z;
             norm.xy-=norm.z*vec2(w*dx,train*dy);
@@ -223,9 +223,9 @@ function devaLight404(T,day,pilgrim=false){
             #elif defined(PADMA404)
               vTex=(position.xy*1246.-vec2(sign(position.x)*24.78,1418.-366.74))/vec2(6.52,6.59);
             #elif defined(GUANYIN404)
-              vTex=(position.xy*960.-vec2(sign(position.x)*33.6,1190.-479.02))/vec2(8.44,8.81);
+              vTex=(position.xy*960.-vec2(sign(position.x)*33.81,1190.-479.87))/vec2(8.27,8.69);
             #else
-              vTex=(position.xy*1020.-vec2(sign(position.x)*38.02,1246.-460.40))/vec2(9.41,9.87);
+              vTex=(position.xy*1020.-vec2(sign(position.x)*38.12,1246.-460.86))/vec2(9.03,9.55);
             #endif
             vPigment.xy=uv;
           }
@@ -598,6 +598,46 @@ function devaLight404(T,day,pilgrim=false){
         }
         #ifdef PILGRIM404
           if(kind(23.)>.5){
+            #if defined(MAITREYA404) && !defined(PADMA404)
+            // The seated figures look across the hall. Under a shared
+            // upper window the reflection slides on the cornea, while the
+            // iris, pupil and their gaze remain fixed inside each eye.
+            vec2 glance=vec2(dot(X,V),dot(normalize(cross(Z,X)),V));
+            vec2 d=vTex-vec2(.101,.062)*glance;
+            float r=length(d),a=atan(d.y,d.x+.00001);
+            float aa=clamp(.47*fwidth(r),.006,.36);
+            float u=vPigment.x,y=vPigment.y;
+            float edge=pow(abs(u*2.-1.),2.);
+            float corner=(1.-smoothstep(.015,.126,u))+.57*smoothstep(.86,1.,u);
+            float warp=a+.037*sin(9.*a+4.3*r)+.013*cos(17.*a-1.5*r);
+            float threads=(.41*sin(49.*warp-.89*r)+.31*sin(86.*a+.49*sin(16.*warp)+2.4*r)
+                          +.28*cos(153.*warp-6.*r))*exp(-24.*aa);
+            float crypt=.5+.5*cos(11.*a+2.6*sin(10.*r)+.37*sin(23.*a+7.*r));
+            float ring=exp(-132.*(r-.584)*(r-.584));
+            float warm=pos(.49-.58*d.y+.25*crypt+.34*threads+.17*ring);
+            vec3 iris=mix(vec3(.032,.012,.012),vec3(.19,.075,.024),warm);
+            iris=mix(vec3(.012,.006,.01),iris,1.-smoothstep(.742-aa,.982+aa,r));
+            iris=mix(vec3(.0043,.0026,.0057),iris,smoothstep(.454-aa,.522+aa,r));
+            float shade=1.-.48*smoothstep(.46,1.,y)-.085*pow(1.-y,4.);
+            vec3 white=mix(vec3(.756,.644,.557),vec3(.532,.254,.174),pos(.74*edge+.59*corner));
+            vec3 sclera=white*(1.-.29*edge-.16*exp(-8.*abs(r-1.)));
+            float border=smoothstep(.969-aa,1.038+aa,r);
+            c=mix(iris,sclera,border)*shade*(.691+.236*wrap+.14*open);
+            // Refraction, pale blue reflected opening and a much weaker
+            // amber bounce below the pupil. No added white arcs under it.
+            vec2 q=vTex-vec2(-.301,.143)-vec2(.47,.255)*glance;
+            q.y+=.117*q.x;
+            float pane=exp(-41.*q.x*q.x-114.*q.y*q.y);
+            float wet=exp(-194.*(y-.091)*(y-.091))*(1.-edge);
+            float high=1.-smoothstep(.061-aa*.25,.125+aa*.69,length(q*vec2(.868,1.13)));
+            float glint=1.-smoothstep(.018-aa*.07,.069+aa*.8,length(q-vec2(.206,-.047)));
+            float fill=exp(-39.*(d.x-.389)*(d.x-.389)-258.*(d.y+.188)*(d.y+.188));
+            float lightFall=smoothstep(.035,.23,y)*(1.-smoothstep(.797,.997,y))*(1.-smoothstep(.776,1.16,r));
+            float ribbon=exp(-38.*(d.y-.159)*(d.y-.159))*(1.-border);
+            c+=vec3(.765,.926,1.096)*(1.01*high+.27*glint+.13*pane)*lightFall
+              +vec3(.14,.076,.034)*fill*(1.-border)*shade+.044*wet*vec3(1.,.79,.64)
+              +vec3(.009,.014,.022)*ribbon+.012*env*(grazing+.362)*(1.-edge);
+            #else
             // The iris is recessed below the cornea. Keep the wet
             // surface reflection independent from the stromal fibres.
             vec2 incident=vec2(dot(X,V),dot(normalize(cross(vFacing,X)),V));
@@ -629,6 +669,7 @@ function devaLight404(T,day,pilgrim=false){
             c+=vec3(.949,1.01,1.08)*(1.116*light+.137*drop)*lightFall
               +vec3(.010,.011,.015)*arch*limbus+.041*wet*vec3(1.,.798,.617)
               +(.003+.016*grazing)*env*(.147+.647*arch);
+            #endif
           }
           if(vPart==15.){
             float vein=pow(.5+.5*cos(vTex.x*TAU*9.),7.)*exp(-27.*fwidth(vTex.x));

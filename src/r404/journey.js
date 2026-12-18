@@ -24,9 +24,18 @@ function journeyGuide404(panel){
   holdPreview404(panel,id('Peek'));
   const scroller=panel.querySelector('.stops404');
   const variants={台:'臺',華:'花',黄:'黃',宝:'寶',观:'觀',弥:'彌',萨:'薩',盖:'蓋',莲:'蓮',讲:'講',楞:'稜',棱:'稜',
-    国:'國',现:'現',树:'樹',变:'變',发:'發',经:'經',红:'紅',蓝:'藍'};
+    国:'國',现:'現',树:'樹',变:'變',发:'發',经:'經',红:'紅',蓝:'藍',双:'雙',两:'兩',并:'並'};
   const normalize=s=>s.toLowerCase().replace(/./gu,c=>variants[c]||c).replace(/\s+/g,'');
   const aliases={
+    lightRise:'琉璃地 寶光 光明臺 台 地光成臺 光化樓閣 變現 天上的樓閣 八種清風 幻化',
+    skyMusic:'天樂 箜篌 樂器 天上音樂 琵琶 鼓 笙 簫',
+    skyWell:'光明臺 光源 地涌寶光 琉璃地 金繩 八瓣 來源',
+    skyInner:'空中樓閣 寶樓 樓內 七層 宮殿 天上 光明台 樓心 珠燈',
+    galleryInlay:'觀池寶樓 中庭 琉璃地 伎樂 天人 聽樂 蓮紋',
+    lights:'空中宮殿 天上的樓閣 光明臺 虛空 空中樓閣 天樂 層樓',
+    shoreLamp:'欄楯 圍欄 路燈 路邊 寶珠燈 七寶燈 黃金燈 幢燈',
+    padmaPair:'雙尊經行 兩位行走菩薩 蓮池經行 兩位觀音 白衣與紅衣 雙人 並肩 同行 行走的菩薩',
+    treeMirror:'如明鏡 隨願應現 隨願映國 第四十願 他方國土 十方佛國土 樹中觀國 寶樹隨願 隨願應果',
     tenLands:'寶蓋 十方佛國土 映現十方佛國 蓋中佛土 蓋中十方 近觀 小花蓋 樹上花果',
     fruitLight:'寶果 發光 放光 花蓋 寶蓋 小花蓋 幻化 花果變化 寶果放光',
     shaftPanel:'黄金柱 黃金柱 地下金幢 七宝金床 寶石 侧面',

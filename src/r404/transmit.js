@@ -25,8 +25,9 @@ function installTransmission404(T,main){
     defines:{...daylight403.enamel.defines,RAIL404:1},
     vertexShader:atelierVertex404,fragmentShader:atelierFragment404});
   railing.defaultAttributeValues.pathLight=[0,0,0,-1];
+  const mounts=railLight405(T,daylight403.enamel);
   for(const {o} of gates404.batches){
-    o.layers.set(layer);o.material=railing;
+    o.layers.set(layer);o.material=o.userData.rail405?mounts:railing;
   }
   for(const o of [MIRROR.land,MIRROR.pond])o.cam.layers.enable(layer);
   const back=new T.WebGLRenderTarget(4,4,{type:colourType404,depthBuffer:false,

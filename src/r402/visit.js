@@ -43,7 +43,8 @@ const visits402=(()=>{
     {name:'七寶講堂',desc:'真珠交絡',x:hx-20,z:hz,yaw:-Math.PI/2,pitch:.512,sel:'netHall'},
     {name:'道場樹',desc:'寶網垂瓔',x:-69,y:20,z:sanctuarySite404.bodhiZ+15,yaw:-1.357,pitch:.178,sel:'bodhi'},
     {name:'重簷寶閣',desc:'外園寶林',x:tx,z:tz+17,yaw:0,pitch:.28,sel:'openHall'},
-    {name:'光明臺',desc:'懸空天樂',x:skyT.x,z:skyT.z+31,y:skyT.y-6,yaw:0,pitch:.26,sel:'terrace'}
+    {name:'光明臺',desc:'懸空天樂',x:skyT.x-26,z:skyT.z+9,y:skyT.y+5.2-EYE,
+      yaw:Math.atan2(-26,9),pitch:.065,sel:'terrace',skyCourt:0,skyAge:7.882}
   );
   // Stable direct links also work without a server.
   const landmarks=['sandalwood','avenue','lecture','bodhi','pagoda','lights'];
@@ -56,6 +57,7 @@ const visits402=(()=>{
     const d=typeof i==='object'?i:destinations[i];
     if(!d)return;
     if(panel.open)guide?.mark(d);
+    skyCourt405.reveal(d);
     reset();window.__pureLand?.roam?.reset(d);if(player.flying!==!!d.y)setFlying(!!d.y);
     Object.assign(player,{x:d.x,z:d.z,yaw:d.yaw,pitch:d.pitch,feet:d.y||d.floor||0,y:(d.y||d.floor||0)+EYE,onGround:!d.y,vy:0});
     RT.reset=true;S6.override=null;lens404.aim(d);

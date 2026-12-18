@@ -5,7 +5,7 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 page = root / 'index.html'
 source = page.read_text()
-blocks = re.compile(r'^// BEGIN (r40[234]) (\w+)\n.*?^// END \1 \2$', re.M | re.S)
+blocks = re.compile(r'^// BEGIN (r40[2345]) (\w+)\n.*?^// END \1 \2$', re.M | re.S)
 def module(m):
     rev, name = m.groups()
     body = (here.parent / rev / (name+'.js')).read_text().rstrip('\n')+'\n'
@@ -29,7 +29,7 @@ for field in ('votive','pilgrim','maitreya','guanyin','padma','padmablue'):
         raw=base64.b64encode((here/(field+'.bin')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
-for name,tag in [('triad','TRIAD PREVIEW 404'),('realms','LANDS 404')]:
+for name,tag in [('triad','TRIAD PREVIEW 404'),('../r405/jade','JADE PREVIEW 405'),('realms','LANDS 404')]:
     if '// '+tag in result:
         raw=base64.b64encode((here/(name+'.webp')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag

@@ -292,50 +292,6 @@ function overheadGallery404(T,day,low,plan){
   const petals=coffers.filter(([x,,z])=>!(Math.round((abs(x)+abs(z))/pitchBay)%2));
   emit('小藻井蓮蕊',petals,54,false,false);
 
-  // Very shallow metal and stone inlays. No extra collision plate. Leave
-  // the players' lotuses, the approach and both stair openings clear.
-  const inlay=(r,w,c,k=au)=>{
-    grid(seg(96,52),1,(u,t)=>[P(-tau*u,r+(t-.5)*w,.004),c,k],true);
-  };
-  for(const [r,w,c] of [[.164,.021,light],[.224,.012,gold],[.368,.041,light],[.436,.014,gold],
-    [1.873,.016,light],[1.916,.033,gold],[2.169,.012,light]])inlay(r,w,c);
-  inlay(.078,.145,honey,nacre);
-  inlay(.194,.034,teal,jade);
-  const n=12;
-  for(let i=0;i<n;i++){
-    const a=i*tau/n,colour=i%2?mix(ice,turq,.438):mix(pale,ice,.434);
-    const leaf=(v,t)=>{
-      const w=.003+sin(PI*t)**.715;
-      return P(a+.227*v*w+.046*sin(PI*t),.492+1.304*t,.004);
-    };
-    // Share the edge of each vein with the two inlaid halves. Overlaid
-    // coplanar lines would flicker when seen obliquely from the pool.
-    grid(1,seg(14,9),(u,t)=>[leaf(.027*(1-2*u),t),honey,au]);
-    for(const s of [-1,1]){
-      grid(seg(3,2),seg(14,9),(u,t)=>{
-        const v=s*(.027+.91*(s>0?1-u:u));
-        return [leaf(v,t),mix(ice,colour,.197+.75*t-.12*abs(v)),jade];
-      });
-      grid(1,seg(14,9),(u,t)=>{
-        const v=s*(.937+.063*(s>0?1-u:u));
-        return [leaf(v,t),light,au];
-      });
-    }
-    grid(2,6,(u,t)=>[P(a+(.003+.117*sin(PI*t))*(1-2*u),.244+.084*t,.004),i%2?light:turq,i%2?au:jade]);
-    // The cut in the border follows a leaf and tapers back to a point.
-    grid(2,seg(10,6),(u,t)=>{
-      const v=1-2*u,w=.003+sin(PI*t);
-      return [P(a+(t-.5)*.455,2.041+.038*v*w,.004),i%2?gold:mix(ice,teal,.63),i%2?au:jade];
-    });
-  }
-  for(const side of [-1,1])for(const dir of [-1,1]){
-    const x=side*3.086;
-    for(const u of [-1,1])box(V(x+u*.046,.002,dir*3.727),.018,.004,6.944,light,au);
-    const accent=(u,t)=>V(x+side*(1-2*u)*(.002+.074*sin(PI*t)),.004,dir*(7.156+.381*t));
-    grid(6,8,(u,t)=>[accent(side===dir?u:1-u,t),gold,au]);
-    grid(4,6,(u,t)=>[V(x+(.003+.093*sin(PI*t))*(1-2*u)*dir,.004,.192*t*dir),teal,jade]);
-  }
-  emit('聽樂中庭金鈿蓮紋',floors.map(y=>site(0,y,0)),53,false,false);
   // A run is split at the same posts in both the mesh and the walking
   // survey. Use one repeated openwork panel instead of a solid opaque wall.
   const fencePosts=[],leaves=[],endpoints=new Set();
@@ -475,8 +431,7 @@ function overheadGallery404(T,day,low,plan){
   // Three concentric ceiling roses of inlaid stone and gold hoops.
   // The upper lanterns are also sound sources in the actual game.
   const lights=floors.map(y=>site(0,y+4.19,0,1.025));
-  A.chandelier(turq);
-  emit('七寶懸燈',lights,138);
+  galleryLantern405(A,low,lights,emit);
   for(const [,y,,s] of lights)chimes.push([V(X,y-.715*s,Z),.664*s]);
   const roseSites=floors.map(y=>site(0,y+5.903,0));
   lathe(V(),[[.009,-.011],[1.826,-.018],[2.01,-.09],[2.677,-.079],[2.826,.034],[3.335,.043],[3.387,.117],[.01,.117]],jade,64,teal);
@@ -488,9 +443,10 @@ function overheadGallery404(T,day,low,plan){
       return [P(a,r,-.11-.264*s*(1-q*q)),mix(i%2?ice:shell,coral,t*t),nacre];
     });
     const a=tau*i/20;
-    ellipsoid(P(a,3.051,.014),.148,.105,i%2?amber:turq,lamp,seg(12,8),6);
+    ellipsoid(P(a,3.051,.014),.148,.105,i%2?honey:turq,crystal,seg(12,8),6);
   }
   emit('蓮華藻井',roseSites,104);
+  galleryCarving405(A,low,posts,roseSites,emit);
   // The top ceiling sits below the main roof so the rafters stay visible.
   panel(-11.62,11.62,-7.879,7.879,floors[2]+6.11,.168,teal,jade);
   emit('閣頂平棊');
@@ -508,10 +464,14 @@ function overheadGallery404(T,day,low,plan){
   }
   ellipsoid(V(0,.168,0),.14,.223,coral,crystal);
   emit('雲頭鏤金橫披',screens,92);
+  gallerySeat405(A,low,plan,emit);
+  const finishes=galleryFinish405(T,day,low,plan,batches);
+  const ensemble=galleryEnsemble405(T,day,low,plan,finishes);
   function update(eye){
+    ensemble.update(eye);
     const d2=(eye.x-X)**2+(eye.z-Z)**2+max(0,eye.y-25)**2;
     for(const {mesh,range} of batches)mesh.visible=d2<(range*(low&&range<200?.76:1))**2;
   }
-  return {batches,update,roofs};
+  return {batches,update,roofs,ensemble,...finishes};
 }
 const poolGallery404=overheadGallery404(THREE,daylight403,LOW,poolTower404);

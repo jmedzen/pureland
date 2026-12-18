@@ -144,7 +144,7 @@ function interactions404(T,ui){
       const [x,y,z]=anchor;
       treeHit.set(x,y,z);
       if(best<.3)hit.addScaledVector(d,.72);
-      return {type:id,hit,center:treeHit.clone(),scale};
+      return {type:id,hit,center:treeHit.clone(),scale,site:anchor};
     }
     return {type:id,hit,center:anchor?anchor.clone():hit.clone(),scale};
   }
@@ -165,6 +165,8 @@ function interactions404(T,ui){
   function perform(hit,previous=null){
     if(!ready()||!hit)return false;
     const {type,center,scale}=hit;
+    if(type==='tree'&&treeMirror405.viewing&&treeMirror405.matches(center.x,center.z))
+      return treeMirror405.advance();
     if(type==='bell'){
       const strike=TONGZI.bells.activation.value[hit.slot],p=TONGZI.halls[hit.hall].p;
       if(strike.x===p.x&&strike.y===p.y&&strike.z===p.z&&simT-strike.w<.116)return false;
@@ -331,7 +333,7 @@ function interactions404(T,ui){
     if(refresh>t)return;
     refresh=t+.093;
     aim.hidden=!locked();
-    target=query();
+    target=query();treeMirror405.offer(target);
     hovered=hovering&&t-previousPointer<3?query(point.x,point.y):null;
     canvas.style.cursor=hovered?'pointer':'';
     const next=target?.type==='realm'?target.land+' · '+labels.realm:target?labels[target.type]:'';
@@ -339,7 +341,7 @@ function interactions404(T,ui){
       prompt.textContent=next;lastPrompt=next;
     }
     actButton.hidden=!next;
-    action.hidden=!next&&!review.stop;
+    action.hidden=treeMirror405.viewing||(!next&&!review.stop);
   }
   return {perform,query,update,state,cancel};
 }

@@ -1,23 +1,33 @@
-# 極樂世界 · 寶樹光庭 r404
+# 極樂世界 · 寶樹光庭 r405
 
-[**進入極樂世界**](https://jmedzen.github.io/pureland/)　·　[蓋映十方](https://jmedzen.github.io/pureland/#view=tenLands)　·　[寶果化蓋](https://jmedzen.github.io/pureland/#view=fruitLight)　·　[白衣觀音](https://jmedzen.github.io/pureland/#view=padmaBlue)　·　[紅衣觀音](https://jmedzen.github.io/pureland/#view=padma)
+[**進入極樂世界**](https://jmedzen.github.io/pureland/)　·　[地湧寶光](https://jmedzen.github.io/pureland/#view=lightRise)　·　[光明臺樓心](https://jmedzen.github.io/pureland/#view=skyInner)　·　[寶樹映國](https://jmedzen.github.io/pureland/#view=treeMirror)　·　[雙尊經行](https://jmedzen.github.io/pureland/#view=padmaPair)　·　[選擇西方三聖](https://jmedzen.github.io/pureland/#view=statues)
 
 以淨土三經、世親《往生論》與曇鸞《往生論註》為依據的第一人稱漫遊。用支援 WebGL 2 的瀏覽器開啟 [index.html](index.html)。這一個檔案已包含 Three.js 0.170.0、模型、聲音程式及光照資料，可以離線使用。
 
 [七寶金幢](https://jmedzen.github.io/pureland/#view=goldShaft)　·　[八稜幢首](https://jmedzen.github.io/pureland/#view=shaftCrown)　·　[左講堂觀音](https://jmedzen.github.io/pureland/#view=songGuanyin)　·　[右講堂彌勒](https://jmedzen.github.io/pureland/#view=maitreya)　·　[五十六景影像錄](blender/r404/Pureland-r404.html)
 
-[![寶樹枝葉間，果光所化的花蓋中映出遠方佛土](shots-r404/tenLands.png)](https://jmedzen.github.io/pureland/#view=tenLands)
+[![地光聚成光明臺，花幢與樓閣次第顯現](shots-r405/lightRise.webp)](https://jmedzen.github.io/pureland/#view=lightRise)
+
+| 由琉璃地仰觀 | 昇入光明臺 |
+|---|---|
+| [![金繩邊的八瓣光紋](shots-r405/skyWell.webp)](https://jmedzen.github.io/pureland/#view=skyWell) | [![七重閣內的蓮燈](shots-r405/skyInner.webp)](https://jmedzen.github.io/pureland/#view=skyInner) |
+| [地光初起](https://jmedzen.github.io/pureland/#view=skyWell)。看金繩邊的光紋沿琉璃地散開。 | [光明臺樓心](https://jmedzen.github.io/pureland/#view=skyInner)。光從臺底升至蓮心，沿花瓣傳到藻井。 |
+| [![光中出風，懸空箜篌應聲](shots-r405/skyMusic.webp)](https://jmedzen.github.io/pureland/#view=skyMusic) | [![寶樹隨願映現他方國土](shots-r405/treeMirror.webp)](https://jmedzen.github.io/pureland/#view=treeMirror) |
+| [天樂箜篌](https://jmedzen.github.io/pureland/#view=skyMusic)。開啟聲音，聽清風拂過樂器。 | [寶樹映國](https://jmedzen.github.io/pureland/#view=treeMirror)。選擇方位，近看葉間的他方國土。 |
 
 ## 從哪裡開始
 
 初次載入會顯示進度。選「入庭漫遊」可從寶樹光庭出發，也可以從「蓮華化生」或「觀想進入」開始。指定景點的連結會直接入境並靜音，按右上「聲音」可開啟。
 
-按 **M** 或點「遊境」，可在 **119 個景點** 中搜尋。選完景點，選單會留在畫面旁供你繼續比較。點回場景即可開始漫遊。預設點一下鎖定滑鼠，移動滑鼠轉頭，按 **Esc** 顯示游標。偏好按住拖曳可到設定切換。右下小地圖標出寶池、主要道路、三聖方向和目前朝向。
+按 **M** 或點「遊境」，可在 **127 個景點** 中搜尋。選完景點，選單會留在畫面旁供你繼續比較。點回場景即可開始漫遊。預設點一下鎖定滑鼠，移動滑鼠轉頭，按 **Esc** 顯示游標。偏好按住拖曳可到設定切換。右下小地圖標出寶池、主要道路、三聖方向和目前朝向。
 
 | 想看什麼 | 到景點後試試 |
 |---|---|
-| [寶果化蓋](https://jmedzen.github.io/pureland/#view=fruitLight)與[蓋映十方](https://jmedzen.github.io/pureland/#view=tenLands) | 前者看瓶形寶果放光，後者自動拉近。展開後，每一蓋完整停留 18 秒。看向蓋中按 **E**，或輕觸佛土、點「轉觀十方」。不操作時依次換景。停在近觀點，收光後再開，延續上一輪的方位。 |
-| [白衣觀音](https://jmedzen.github.io/pureland/#view=padmaBlue)與[紅衣觀音](https://jmedzen.github.io/pureland/#view=padma) | 跟著兩位持蓮菩薩經行。各有全身、正面、斜側、側面與背面五個視角。試著從[白衣側面](https://jmedzen.github.io/pureland/#view=padmaBlueSide)或[紅衣斜側](https://jmedzen.github.io/pureland/#view=padmaQuarter)旋轉觀察。移動時退出隨行。 |
+| [地湧寶光](https://jmedzen.github.io/pureland/#view=lightRise)與[光明臺](https://jmedzen.github.io/pureland/#view=lights) | 在前一景留十秒左右，等地上寶光聚合、蓮臺成形，再看百寶樓閣和花幢。從遊境再選一次可重播。一般漫遊時每座光明臺各有節奏，近看時保留樓身。 |
+| [寶樹映國](https://jmedzen.github.io/pureland/#view=treeMirror) | 面向寶樹按 **B** 或點「樹中觀國」，選擇十方中的一方。可用 **[** 和 **]** 轉換，按 **Esc** 收起。 |
+| [寶果化蓋](https://jmedzen.github.io/pureland/#view=fruitLight)與[蓋映十方](https://jmedzen.github.io/pureland/#view=tenLands) | 有的果只現花蓋。對準花蓋或蓋中佛土可持續觀看，移開後重新計時 18 秒。按 **E**、輕觸佛土或點「轉觀十方」換景。 |
+| [天人奏樂](https://jmedzen.github.io/pureland/#view=ensemble)與[金鈿蓮紋](https://jmedzen.github.io/pureland/#view=galleryInlay) | 走到觀池寶樓一層，聽箜篌、琵琶與腰鼓。垂珠、樂者和藻井的影子隨視角移動。到[池岸珠燈](https://jmedzen.github.io/pureland/#view=shoreLamp)看七寶欄楯。 |
+| [白衣觀音](https://jmedzen.github.io/pureland/#view=padmaBlue)與[紅衣觀音](https://jmedzen.github.io/pureland/#view=padma) | 從[雙尊經行](https://jmedzen.github.io/pureland/#view=padmaPair)看兩尊持蓮菩薩並行。九池共用這兩款造像，沿內外兩道分成 40 對。各有全身、正面、斜側、側面與背面五個視角。試著從[白衣側面](https://jmedzen.github.io/pureland/#view=padmaBlueSide)或[紅衣斜側](https://jmedzen.github.io/pureland/#view=padmaQuarter)旋轉觀察。移動時退出隨行。 |
 | [菩薩聞法](https://jmedzen.github.io/pureland/#view=listen)與[講堂內殿](https://jmedzen.github.io/pureland/#view=sanctum) | 面向會眾稍歇或按 **E**，依次觀察集會、四方風動、五音和華雨。開啟「聲音」聽寶樹，按 **T** 讀相應經文。 |
 | [八稜幢首](https://jmedzen.github.io/pureland/#view=shaftCrown)、[七寶金幢](https://jmedzen.github.io/pureland/#view=goldShaft)與[幢身側面](https://jmedzen.github.io/pureland/#view=shaftPanel) | 在琉璃上看寶珠自行映光。點一顆珠或瞄準後按 **E** 可暫時加強它的映色。長按 **Q** 細看金縷與對側稜面，按 **T** 重讀第二觀。 |
 | [琉璃地](https://jmedzen.github.io/pureland/#view=beryl)與[七寶柔軟](https://jmedzen.github.io/pureland/#view=softness) | 離開幢首，輕觸空曠地面，再試行走和跳落。足下短暫下陷，折光回復。 |
@@ -26,6 +36,8 @@
 | [如意珠王](https://jmedzen.github.io/pureland/#view=spring)與[觀池寶樓](https://jmedzen.github.io/pureland/#view=gallery) | 從如意珠觀水脈，觸水看光走過金渠。到[樓前五階](https://jmedzen.github.io/pureland/#view=gallerySteps)，從兩側折梯走到[三樓](https://jmedzen.github.io/pureland/#view=balcony)回望三聖。 |
 | [諸天童子](https://jmedzen.github.io/pureland/#view=child)與[妙華宮殿](https://jmedzen.github.io/pureland/#view=shrine) | 點[捧珠雙手](https://jmedzen.github.io/pureland/#view=hands)中間的摩尼珠，光沿瓔珞向外擴散。到[翠瓦垂鈴](https://jmedzen.github.io/pureland/#view=tile)輕敲上下兩層簷角。 |
 | [白玉步橋](https://jmedzen.github.io/pureland/#view=bridge)與[水精華館](https://jmedzen.github.io/pureland/#view=harp) | 從步橋走近寶樹、花窗與珠燈。到華館橫向撥過 21 根箜篌弦，或登上[瓔珞水邸](https://jmedzen.github.io/pureland/#view=loggia)的樓梯看花窗投光。 |
+
+以下實機錄影保留 r404 的場景，點選上表可開啟 r405。
 
 [蓋映十方實機錄影](shots-r404/ten-lands.mp4)　·　[兩尊經行觀音](shots-r404/lotus-walk.mp4)　·　[寶果與聞法](shots-r404/fruit-and-assembly.mp4)
 
@@ -50,7 +62,7 @@
 
 ### 三聖造像
 
-選「設定 → 佛像 → 金身三聖」，可從開場或漫遊途中「前往瞻禮三聖」。目前收錄原有的一組。每組包含三尊的身像、身後裝飾、身光與圓光。大紅蓮臺、七彩大蓮花、花蓋與垂幡留在場景中。兩座講堂的造像也獨立保留。
+在開場或漫遊時點「西方三聖」，也可以直接開啟[造像選擇器](https://jmedzen.github.io/pureland/#view=statues)。金身與白玉兩組共用三尊的原始雕塑，分別呈現金色身光和碧琉璃蓮瓣輪光。切換範圍包含三尊身像、背飾、身光與圓光。大紅蓮臺、七彩大蓮花、花蓋、垂幡和兩座講堂的造像保持原樣。
 
 新增造像時，建議提供包含材質與貼圖的 GLB 2.0，並把身像、背光和可移除的臺座分件命名。可編輯原檔也可用 Blender。模型需先校準尺度、坐姿和蓮座接點，再透過 [statues.js](src/r404/statues.js) 註冊一組三尊。選單目前只選擇已製作完成的組別。
 
@@ -59,6 +71,8 @@
 
 | 位置 | 依據與設計 |
 |---|---|
+| [地湧寶光](https://jmedzen.github.io/pureland/#view=lightRise) | [《觀經》第二、六觀](https://deerpark.app/cbeta/T0365)寫地上寶光成光明臺、百寶樓閣、花幢與天樂。四處光源會合、樓閣自下而上顯現和八次風動的節奏都是本作的表現方式。 |
+| [寶樹映國](https://jmedzen.github.io/pureland/#view=treeMirror) | [《無量壽經》卷上第四十願](https://deerpark.app/cbeta/T0360/1)寫菩薩隨願於寶樹中照見十方佛土。樹映隨玩家選擇出現，果光化蓋另有時間與因緣。 |
 | [妙華宮殿](https://jmedzen.github.io/pureland/#view=shrine) | [《佛說觀無量壽佛經》第四觀](https://deerpark.app/cbeta/T0365)記述寶樹的真珠網、妙華宮殿、諸天童子與摩尼瓔珞。童子雙髻、捧珠坐姿、盤金蓮紋、垂鈴與雙簷樣式是美術設計。桌面放置 1,182 座華宮與 2,364 位童子，精簡場景保留 23 座與 23 位。 |
 | [七重行樹](https://jmedzen.github.io/pureland/#view=avenue) | [《佛說無量壽經》卷上](https://deerpark.app/cbeta/T0360/1)描述莖枝相準、葉葉相向、花果相應。行樹用七組寶色輪替。主樹由瑪瑙本、硨磲莖接入紫金枝、白銀條、琉璃葉、水精華和珊瑚實。樹幹與一百零八處枝杈共享連續曲面。地面沒有草叢或常駐碎花。 |
 | [蓋映十方](https://jmedzen.github.io/pureland/#view=tenLands) | [《觀經》第四觀](https://deerpark.app/cbeta/T0365)說明果光化蓋、蓋中映現佛事。[善導《觀經疏》卷三](https://deerpark.app/cbeta/T1753/3)同時提到佛國景物和其中的眾生。十種建築、寶色與依次顯現的節奏屬遊戲詮釋。 |
@@ -85,21 +99,24 @@
 - 金幢的四級模型各有 93,472、23,328、3,024、496 個三角面。近景單幢包含 569 顆切面寶珠，幢首 57 顆，幢身 512 顆。鏡頭移動時按視錐選出可見實例，交接區共用互補的像素取樣。小螢幕在金幢觀景點會暫時提高地底畫面的解析度，離開後恢復原設定。點選寶珠時先排除視線之外的鑲座，再用近景模型的實際切面判定，避免選到相鄰的小珠。
 - 兩座講堂的坐像和乘蓮菩薩分開計算光照，也會分別按視距調整精細度。左殿觀音前三個層級的每個頂點各取 1,536 條光路。桌機閒置時可在背景準備即將看到的造像，觸控和省電模式保留按需載入。
 - 兩尊經行觀音各有四級模型，前三層各取 1,536 條光路計算頂點光照。隨行取用遊戲中的同一尊人物。足部、持蓮手勢、衣褶和披帛隨步態更新。
+- [地光與天樂](src/r405/skyrise.js)共用每一臺的時鐘。桌面版六座光明臺、24 處地光，行動版四座、16 處。鏡頭近地時最多計算四處光紋，遠處由上行光帶與花星接續。減少動態時保留完整靜態光路。
+- [觀池寶樓](src/r405/gallery.js)在近處桌面畫質使用按樓層裁切的平面倒影。轉向看不到地面的位置會跳過倒影繪製，省電和觸控模式保留材質本身的照明與反光。
 - [蓋映十方](src/r404/lands.js)共用一張含透明度的 WebP。佛身和十景殿宇以 Blender Cycles 預算光影。天空、佛殿和岸邊蓮花分層取樣，水紋、倒影、寶光和視差在蓋內隨視角即時計算。每幀最多呈現兩座化蓋，精簡或減少動態模式只呈現一座。減少動態時可以手動換景。
 
 ## 工程與驗證
 
-[全景世界](blender/r404/Pureland-r404.blend)保留 94 個場景鏡位。另有[觀音](blender/r404/Pureland-r404-guanyin.blend)、[彌勒](blender/r404/Pureland-r404-maitreya.blend)、[乘蓮菩薩](blender/r404/Pureland-r404-pilgrim.blend)、[童子與宮殿](blender/r404/Pureland-r404-child.blend)四個可分件編輯的工程。請參考[Blender 說明](blender/r404/README.md)。[五十六景影像錄](blender/r404/Pureland-r404.html)可切換網頁實景與 Cycles 靜態算圖，兩者使用不同的光照計算。另見[經行立像的兩份 Blender 工程與四向圖](blender/r404/walkers/README.md)。
+r404 的 Blender 存檔[全景世界](blender/r404/Pureland-r404.blend)保留 94 個場景鏡位。另有[觀音](blender/r404/Pureland-r404-guanyin.blend)、[彌勒](blender/r404/Pureland-r404-maitreya.blend)、[乘蓮菩薩](blender/r404/Pureland-r404-pilgrim.blend)、[童子與宮殿](blender/r404/Pureland-r404-child.blend)四個可分件編輯的工程。請參考[Blender 說明](blender/r404/README.md)。[五十六景影像錄](blender/r404/Pureland-r404.html)可切換網頁實景與 Cycles 靜態算圖，兩者使用不同的光照計算。另見[經行立像的兩份 Blender 工程與四向圖](blender/r404/walkers/README.md)。
 
 GitHub Pages 使用 `main` 分支的 `/docs`。發布目錄只放遊戲 `index.html` 與 `.nojekyll`。離線遊玩可直接另存根目錄的 HTML。編輯模組後，以下嵌入指令會同步更新這兩份遊戲。要下載完整 Blender 工程、PNG 和 MP4，請在複製倉庫前先安裝 Git LFS。已有本機倉庫時可執行 `git lfs pull`。
 
-`index.html` 保留基礎引擎與既有場景。`src/r402`、`src/r403`、`src/r404` 分別提供環境、光影與本版的可編輯模組。修改後在此目錄執行以下指令。前四項只需 Python 3 和近期 Node.js。
+`index.html` 保留基礎引擎與既有場景。[r405 模組](src/r405)與 `src/r402` 至 `src/r404` 的模型、著色器和導覽共同嵌入遊戲。前五項指令只需 Python 3 和近期 Node.js。
 
 ```sh
 python3 src/r404/embed.py
 node src/r402/check.cjs
 node src/r403/check.cjs
 node src/r404/check.cjs
+node src/r405/skycheck.cjs
 # Chrome 和 playwright-core 可用時
 node src/r404/test-jewels.cjs
 node src/r404/test-journey.cjs
@@ -110,9 +127,10 @@ node src/r404/test-flowerfall.cjs
 node src/r404/test-web.cjs
 node src/r404/test-lands.cjs
 node src/r404/test-statues.cjs
+node src/r405/test-world.cjs
 ```
 
-如需重拍影像錄的遊戲實景，在 Chrome 與 playwright-core 可用時執行 `node src/r404/capture.cjs shots-r404`。最後加上 `shaftCrown,goldShaft` 可限定要更新的鏡位。這個指令會一併產生目錄縮圖。
+如需重拍上方實景，在 Chrome 與 playwright-core 可用時執行 `node src/r404/capture.cjs shots-r405 lightRise,skyWell,skyInner,skyMusic,treeMirror --webp`。省略 `--webp` 則會輸出 PNG 與目錄縮圖。
 
 若修改蓋中殿宇或池岸，可依[十景的重建說明](src/r404/bake/lands/README.md)重算圖集。
 
@@ -131,4 +149,4 @@ sh src/r404/bake/pilgrim.sh 12
 sh src/r404/bake/padma.sh 12
 ```
 
-先前版本保留在 [r403 近觀與光影](blender/r403/README.md)、[r402 國土莊嚴](blender/r402/README.md)、`blender/r401/`、[r401 網頁](src/index.r401.html) 與 [r400 網頁](src/index.r400.html)。原始人物資料在 `blender/figs-orig/`。原蓮花參考在 `ref-lotus/`，舊版截圖在 `shots-r401/` 及 Git 提交 `e1a304b`，分期構想見 [PLAN.md](PLAN.md)。
+先前版本保留在 [r404 遊戲與工程](https://github.com/jmedzen/pureland/tree/8b4f628cd6217d360d4f51f13839e99f4a141419)、[r403 近觀與光影](blender/r403/README.md)、[r402 國土莊嚴](blender/r402/README.md)、`blender/r401/`、[r401 網頁](src/index.r401.html) 與 [r400 網頁](src/index.r400.html)。原始人物資料在 `blender/figs-orig/`。原蓮花參考在 `ref-lotus/`，舊版截圖在 `shots-r401/` 及 Git 提交 `e1a304b`，分期構想見 [PLAN.md](PLAN.md)。

@@ -554,3 +554,72 @@ body.touch:has(#btnPg:not([hidden])) #map404{bottom:calc(190px + env(safe-area-i
   .statueCard404 img{aspect-ratio:3.1}
   #settings404 #seeTriad404{font-size:14px;margin:.5em 0;padding:.48em}
 }
+
+/* Direct entry from the courtyard and the upper toolbar. */
+#triadIntro405{font-family:var(--font-sutra);font-size:1.08em;letter-spacing:.15em;color:#ffdc94;
+  padding:.5em .97em;line-height:1.35;border:1px solid #e8c57b70;background:#102c2994;border-radius:1.8em;
+  white-space:nowrap;margin-right:.7em}
+#triadIntro405:is(:hover,:focus-visible){color:#132b28;background:#f7dfa5}
+#hud #triadButton405{color:#ffdd9f}
+#statueList404{gap:.72rem}
+@media(max-width:760px){
+  #place,body.touch #place{max-width:calc(100vw - 282px)}
+  #introControls404{gap:.25em}
+  #introControls404 :is(#guide404,#lite404,#triadIntro405){padding:.6em .55em;letter-spacing:.07em;margin:0}
+  #lite404:before{margin-right:1em}
+}
+@media(max-width:400px){
+  #hud button,body.touch #hud button{padding:0 .45em;font-size:11px}
+  #hud #journeyBtn kbd{display:none}
+  #place,body.touch #place{max-width:calc(100vw - 246px)}
+}
+@media(max-aspect-ratio:10/11),(max-height:630px),(max-width:618px){
+  #statueList404{grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem}
+  #statueList404 .statueCard404 img{aspect-ratio:2.3}
+  #statueList404 .statueCard404 span{font-size:14px;padding:7px 4px 7px 26px;line-height:18px;letter-spacing:.045em}
+  #statueList404 .statueCard404 input{left:6px;bottom:9px;width:14px;height:14px}
+  #statueList404 .statueCard404 small{display:none}
+  #statueList404 .statueCard404:has(:checked){box-shadow:inset 0 -2px #f1cf8c;color:#ffe2a7}
+  #settings404 #statueScope404{margin:.1em 0;line-height:1.45}
+  #settings404 #seeTriad404{margin:.42em 0 .12em;padding:.3em}
+}
+
+#wish405{border-radius:4px;border:1px solid #f7d79178;background:#103532ed;padding:.7em 1em;
+  color:#ffe0a8;font:15px var(--font-sutra);letter-spacing:.08em;white-space:nowrap}
+#wish405:hover{background:#1b4541}
+#wish405 kbd{margin-left:.4em}
+#mirror405{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 12px));
+  background:linear-gradient(117deg,#103831f2,#0c2523fa);border:1px solid #edcd9377;border-radius:11px;
+  color:var(--cream);font:15px var(--font-sutra);width:min(446px,94vw);padding:8px 16px 13px;box-shadow:0 4px 21px #081e2429}
+#mirror405 header{display:flex;align-items:center;padding-bottom:6px}
+#mirror405 h2{font:17px var(--font-sutra);letter-spacing:.14em;margin:0}
+#bearingName405{border-left:1px solid #ebd8ac59;margin-left:12px;padding-left:12px;color:#fdd595;letter-spacing:.12em}
+#endWish405{margin-left:auto;padding:.45em .35em;font:13px var(--font-ui);letter-spacing:.07em;color:#c9dcca}
+#endWish405:hover{color:#fff0ba}
+#compass405{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#compass405 button{padding:.58em .2em;min-height:37px;white-space:nowrap;
+  border-radius:6px;border:1px solid #e0cfa23d;letter-spacing:.08em;color:#f6ecd7;background:#17403b}
+#compass405 button:hover{border-color:#e6cf9a}
+#compass405 button[aria-pressed=true]{background:#f0d6a1;color:#113632;border-color:#ffeabd}
+.silent404 #mirror405,.welcome404 #mirror405,.dedication404 #mirror405,
+body:has(#mirror405:not([hidden])) #action404{display:none!important}
+body.touch #wish405 kbd{display:none}
+/* The open compass already names the scene and the selected direction. */
+body:has(#mirror405:not([hidden])) #tip{display:none}
+@media(max-height:480px),(max-width:462px){
+  body:has(#mirror405:not([hidden])) #sutra:not(.full){font-size:13px;line-height:1.53;max-width:min(69vw,274px)}
+  body:has(#sutra.show.full) #mirror405{visibility:hidden}
+}
+@media(max-width:640px){
+  #mirror405{font-size:14px;padding:6px 9px 10px}
+  #compass405{gap:4px}
+  #compass405 button{letter-spacing:.012em;padding:.4em .06em}
+  body.touch #mirror405{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+  body.touch:has(#mirror405:not([hidden])) #map404{display:none}
+}
+@media(max-height:470px) and (orientation:landscape){
+  #mirror405{width:43vw;font-size:13px;padding:4px 8px 7px;bottom:7px}
+  #mirror405 header{padding-bottom:3px}
+  #compass405{gap:3px}
+  #compass405 button{min-height:30px;padding:.24em .065em;letter-spacing:0}
+}

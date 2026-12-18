@@ -9,6 +9,10 @@ const eps=(x,y,t=1.e-5)=>assert(Math.abs(x-y)<t,x+' != '+y);
 for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read(f).trimEnd()),'Re-embed '+f);
 }
+for(const f of fs.readdirSync(path.join(__dirname,'../r405')).filter(f=>f.endsWith('.js'))){
+  assert(page.includes(read('../r405/'+f).trimEnd()),'Re-embed '+f);
+}
+assert.equal(page,read('../../docs/index.html'),'Pages build differs from the offline game');
 for(const f of ['intro.html','style.css'])assert(page.includes(read(f)),'Re-embed '+f);
 for(const f of ['realms.webp','triad.webp','votive.bin','lightfield.bin','pilgrim.bin','maitreya.bin','guanyin.bin','padma.bin','padmablue.bin'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
 assert(!/softgrass|功德草|左右旋草|const CARPET/.test(page));
@@ -147,13 +151,13 @@ function bells(a){
 function visibility(a){
   const {TONGZI,roam,visits402,visibility:v,daylight403:day,camera}=a;
   const directory=[...visits402.destinations,...a.closeups403,...roam.stops];
-  assert.equal(directory.length,119);
-  for(const key of ['fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','songQuarter','songSide','songHand','songLotus'])
+  assert.equal(directory.length,127);
+  for(const key of ['skyWell','skyInner','skyMusic','lights','lightRise','galleryInlay','treeMirror','shoreLamp','fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','songQuarter','songSide','songHand','songLotus'])
     assert(directory.some(d=>d.key===key),'Missing destination '+key);
   assert.equal(new Set(directory.map(d=>d.key).filter(Boolean)).size,directory.length);
   // One bell cannot disappear into another hall when the camera turns.
   // The source list must be restored for ray queries and the next pass.
-  for(const key of ['tile','beryl','tree','face','fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','maitreyaFace']){
+  for(const key of ['padmaPair','padmaBlueSide','padmaSide','tile','beryl','tree','face','fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','maitreyaFace']){
     visits402.travel(directory.find(d=>d.key===key));a.tick();
     const head=TONGZI.kids.find(k=>k.sz>2);
     const active=TONGZI.batches.find(b=>b.palace&&!b.lod).m;
@@ -352,6 +356,7 @@ function motion(a){
     require('./check-banners.cjs')(world);require('./check-floralroof.cjs')(world);require('./check-flight-spacing.cjs')(world);
     require('./check-homage.cjs')(world);
     require('./check-classic.cjs')(world);require('./check-water.cjs')(world);require('./check-softness.cjs')(world);motion(world);visibility(world);
+    require('../r405/check-rails.cjs')(world);
     require('./check-padma.cjs')(world);
     require('./check-statues.cjs')(world);
   }

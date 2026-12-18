@@ -35,7 +35,9 @@ async function test(browser,mobile){
     if(output)await page.screenshot({path:path.join(output,id+'-'+name+'.png'),timeout:22000});
   };
   await page.goto(url);
-  await page.waitForFunction(()=>window.__pureLand?.version===404);
+  await page.waitForFunction(()=>window.__pureLand?.version);
+  assert.equal(await page.evaluate(()=>__pureLand.version),405);
+  assert.equal(await page.title(),'極樂世界 · 寶樹光庭 r405');
   await wait(1400);await shot('start');
   const st=await state();
   assert.equal(st.low,mobile);assert.equal(st.started,false);assert.equal(st.baked,1);
@@ -218,6 +220,6 @@ async function test(browser,mobile){
   try{
     if(!process.env.ONLY_TOUCH)await test(browser,false);await test(browser,true);
     assert.deepEqual(requests,[]);assert.deepEqual(glErrors,[]);
-    console.log('r404 browser checks passed offline');
+    console.log('r405 browser checks passed offline');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

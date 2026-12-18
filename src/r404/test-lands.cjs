@@ -29,7 +29,7 @@ async function run(browser,name,width,height,touch,quiet){
       const {fruitCanopy404:f,roam,visits402}=__pureLand,gl=__RT.renderer.getContext();
       if(gl.isContextLost()||gl.getError())throw Error('WebGL error');
       const e=f.state()[0];
-      return {t:e?.age,key:e?.serial,dir:e?.direction,slot:e?.slot,life:e?.life,
+      return {held:e?.held,remaining:e?.remaining,hasLand:e?.hasLand,t:e?.age,key:e?.serial,dir:e?.direction,slot:e?.slot,life:e?.life,
         visible:f.meshes.map(o=>o.visible),hit:roam.touch.query()?.type,
         prompt:document.querySelector('#actText404').textContent,
         passage:visits402.passage()?.[0],menu:document.querySelector('#journey').open};
@@ -45,13 +45,17 @@ async function run(browser,name,width,height,touch,quiet){
       fs.writeFileSync(path.join(folder,name+i+'.png'),Buffer.from(bytes,'base64'));
     };
     const start=await sample(45);
+    assert(start.hasLand&&!start.held&&start.remaining<18);
     assert.equal(start.dir,0,JSON.stringify(start));
     assert.equal(start.slot,0);assert(start.t>3.3&&start.t<5.1);
     assert(start.visible.every(Boolean));assert.equal(start.hit,'realm',JSON.stringify(start));
     assert.equal(start.passage,'tenLands404');
     assert.match(start.prompt,/東方.*轉觀十方/);
     await capture(0);
-    if(folder)await page.screenshot({path:path.join(folder,name+'-hud.png')});
+    if(folder){
+      await page.locator('#arrival404').waitFor({state:'hidden'});
+      await page.screenshot({path:path.join(folder,name+'-hud.png')});
+    }
     // Step without invoking any privileged gameplay or camera functions.
     const expected=['東方','南方','西方','北方','東南方','西南方','西北方','東北方','上方','下方'];
     for(let i=1;i<=10;i++){
@@ -66,11 +70,57 @@ async function run(browser,name,width,height,touch,quiet){
     const end=await sample(60);
     assert(end.t>20&&end.t<21.3&&end.key===start.key);
     assert.equal(end.dir,quiet?0:1);
-    const dissolve=await sample(14);
+    // Touch directly renews the flower. Keyboard navigation alone need
+    // not keep one alive in the absence of a real pointer or finger.
+    assert(!end.held);
+    assert(touch?end.remaining>11:end.remaining<1);
+    const dissolve=await sample(Math.ceil(end.remaining*10)+5);
     assert.notEqual(dissolve.hit,'realm');
     const next=await sample(77);
     assert(next.key>start.key&&next.t>3.27&&next.visible.every(Boolean),JSON.stringify(next));
-    assert.equal(next.dir,(end.dir+1)%10);
+    assert.equal(next.dir,(dissolve.dir+1)%10);
+    const mouse=async(x,y)=>{await page.mouse.move(width*x,height*y);return sample(1);};
+    const held=(e,key)=>{
+      assert(e.held&&e.key===key&&Math.abs(e.remaining-18)<.001,JSON.stringify(e));
+    };
+    if(!touch){
+      // A real pointer is required. Stay beyond a full cycle, retain both
+      // manual and automatic navigation, leave and return before expiry.
+      held(await mouse(.5,.5),next.key);
+      const watched=await sample(242);held(watched,next.key);assert.notEqual(watched.dir,next.dir);
+      await sample(8);await page.keyboard.press('e');
+      const turned=await sample(1);held(turned,next.key);assert.notEqual(turned.dir,watched.dir);
+      const left=await mouse(.03,.7);assert(!left.held&&Math.abs(left.remaining-18)<.001);
+      const waiting=await sample(118);assert(Math.abs(waiting.remaining-6.2)<.001);
+      held(await mouse(.5,.23),next.key);
+      // A dialog over the flower must stop the dwell. Locking the pointer
+      // aims through the centre even though the last cursor was off target.
+      await page.keyboard.press('m');const menu=await sample(2);assert(menu.menu&&!menu.held);
+      await page.keyboard.press('m');await mouse(.03,.7);await page.keyboard.press('p');
+      await page.waitForFunction(()=>document.pointerLockElement?.tagName==='CANVAS');
+      held(await sample(2),next.key);
+      await page.keyboard.down('ArrowRight');const away=await sample(19);
+      await page.keyboard.up('ArrowRight');
+      assert(away.key===next.key&&!away.held&&!away.visible.some(Boolean),JSON.stringify(away));
+      await page.keyboard.down('ArrowLeft');const again=await sample(19);
+      await page.keyboard.up('ArrowLeft');held(again,next.key);
+      await page.evaluate(()=>document.exitPointerLock());
+      await page.waitForFunction(()=>!document.pointerLockElement);
+      const released=await sample(1);assert(!released.held&&Math.abs(released.remaining-18)<.001);
+      const before=await sample(179);assert.equal(before.key,next.key);assert.equal(before.hit,'realm');
+      const after=await sample(2);assert.equal(after.key,next.key);assert.notEqual(after.hit,'realm');
+      assert.notEqual((await sample(28)).key,next.key);
+    }else{
+      // Keep a genuine finger down beyond a normal cycle, then lift it.
+      const cdp=await page.context().newCDPSession(page);
+      const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+      await send('touchStart',[{x:width*.5,y:height*.5}]);
+      held(await sample(1),next.key);
+      const longPress=await sample(236);held(longPress,next.key);
+      assert.equal(longPress.dir===next.dir,quiet);
+      await send('touchEnd',[]);await cdp.detach();
+      const up=await sample(2);assert(!up.held&&Math.abs(up.remaining-18)<.001,JSON.stringify(up));
+    }
     // Selecting the macro view while the open journey panel holds focus
     // must also show the correct scene behind the non-blurred backdrop.
     const go=sel=>page.locator(sel)[touch?'tap':'click']();
@@ -78,8 +128,27 @@ async function run(browser,name,width,height,touch,quiet){
     for(const key of ['fruitLight','tenLands']){
       await go('#journey [data-view="'+key+'"]');
       const preview=await sample(50);
-      assert(preview.menu&&preview.visible.every(Boolean),JSON.stringify(preview));
-      assert.equal(preview.slot,0);assert.equal(preview.dir,0);
+      const land=key==='tenLands';
+      assert(preview.menu&&!preview.held,JSON.stringify(preview));
+      assert.deepEqual(preview.visible,[true,true,land]);assert.equal(preview.hasLand,land);
+      assert.equal(preview.slot,0);assert.equal(preview.dir,land?0:null);
+      if(!land){
+        await page.keyboard.press('m');const pure=await sample(3);
+        assert(!pure.menu&&!pure.held);assert.notEqual(pure.hit,'realm');
+        await capture('-pure');
+        if(!touch){
+          held(await mouse(.5,.25),pure.key);
+          held(await sample(237),pure.key);
+          held(await mouse(.603,.355),pure.key); // lone turquoise pendant
+          const gap=await mouse(.48,.375);assert(!gap.held&&Math.abs(gap.remaining-18)<.001);
+          assert(!(await sample(13)).held);
+        }else if(!quiet){
+          await page.touchscreen.tap(Math.round(width*.5),Math.round(height*.269));
+          held(await sample(1),pure.key);
+          const lift=await sample(2);assert(!lift.held&&lift.remaining>17.8);
+        }
+        await go('#journeyBtn');
+      }
       assert.equal(preview.passage,key==='tenLands'?'tenLands404':'treesI');
     }
     await page.keyboard.press('m');
@@ -90,7 +159,7 @@ async function run(browser,name,width,height,touch,quiet){
     const clear=await sample(3);
     assert.notEqual(clear.hit,'realm');assert.notEqual(clear.key,back.key);
     assert.deepEqual(errors,[]);
-    console.log(name,'10 directions, vase socket, full hold, next bloom, live guide and exit OK');
+    console.log(name,'ten directions, plain petals, dwell, renewal, release, guide and exit OK');
   }finally{
     await page.close();
     if(errors.length)console.error(name,errors.slice(0,3));

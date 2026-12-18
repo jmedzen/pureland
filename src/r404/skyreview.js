@@ -35,7 +35,10 @@ function processionReview404(T,canopy,button){
     d.y=Math.max(.04,p.y+s*d.level-EYE);
     d.focus=s*d.plane;
   }
-  for(const actor of padma404.actors){
+  const pair={key:'padmaPair',name:'雙尊經行',desc:'白衣與紅衣觀音同行',sel:'padma404',
+    walker:'pair',angle:0,radius:1.79,level:.583,cy:.507,cz:.026,lens:.589,plane:1.738};
+  place(pair,padma404.centre);stops.push(pair);
+  for(const actor of padma404.leaders){
     const {title,blue}=actor,dir=blue?-1:1;
     function lotus(suffix,label,desc,degrees,radius,level,cy,cz,lens,plane){
       const d={key:(blue?'padmaBlue':'padma')+suffix,name:label,desc,sel:'padma404',
@@ -65,7 +68,7 @@ function processionReview404(T,canopy,button){
     leave();canopy.reset(d);
     if(!stops.includes(d))return;
     if(d.walker){
-      hero=padma404.actors[d.walker==='blue'?0:1];
+      hero=d===pair?padma404.centre:padma404.leaders[d.walker==='blue'?0:1];
       place(d,hero);
     }else{
       const side=d.key==='contemplation';
@@ -104,7 +107,8 @@ function processionReview404(T,canopy,button){
       player.y=Math.max(EYE+.04,y);player.feet=player.y-EYE;
       at.set(player.x,player.y,player.z);
       camera.position.set(player.x,y,player.z);camera.rotation.set(phi,q,0,'YXZ');
-      lens404.aim({x:player.x,y:y-EYE,z:player.z,yaw:q,pitch:phi,focus:s*d.plane});
+      lens404.aim({x:player.x,y:y-EYE,z:player.z,yaw:q,pitch:phi,focus:s*d.plane,track:true,
+        aperture:d===pair?.019:d.radius<1?.0096:.022});
       return;
     }
     if(hero.u>.912||hero.u<.62){

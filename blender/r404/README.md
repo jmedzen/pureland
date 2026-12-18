@@ -76,7 +76,7 @@
 
 ## 重建與驗證
 
-從專案根目錄執行下列指令。需要 Node.js、Blender 與保留的 r403 全景模型。可用環境變數 `BLENDER` 指定執行檔。重建會讀取已嵌入資源的 `index.html`，輸出位置若已有同名檔，程式會停止以保留舊檔。
+從專案根目錄執行下列指令。需要 Node.js、Blender 與保留的 r403 全景模型。可用環境變數 `BLENDER` 指定執行檔。本目錄保存 r404。若目前遊戲較新，匯出器會從本機 Git 歷史的 [8b4f628](https://github.com/jmedzen/pureland/commit/8b4f628cd6217d360d4f51f13839e99f4a141419) 讀取對應網頁與場景程式，無須切換工作分支。輸出位置若已有同名檔，程式會停止以保留舊檔。
 
 ```sh
 bash blender/r404/rebuild.sh /tmp/pureland-r404-output

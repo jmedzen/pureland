@@ -143,7 +143,8 @@
       <div><button id="enter" type="button">蓮華化生</button><i></i><button id="contemplate" type="button">觀想進入</button></div>
     </div>
   </div>
-  <div id="introControls404"><button id="guide404" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#tune404"/></svg>畫質與操作</button>
+  <div id="introControls404"><button id="triadIntro405" type="button" aria-haspopup="dialog" aria-controls="settings404">西方三聖</button>
+    <button id="guide404" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#tune404"/></svg>畫質與操作</button>
     <a id="lite404" href="?quality=eco&amp;rt=off">省電模式</a>
   </div>
   <p class="verse404">《佛說無量壽經》卷上</p>
@@ -155,8 +156,14 @@
       <path d="M6 7C0 8 0 13 8 14M14 14C22 13 22 8 16 7M6 11L9 14L6 17"/><circle cx="11" cy="7" r="3.4"/>
     </svg><span>環看</span>
   </button>
+  <button id="wish405" type="button" aria-controls="mirror405" hidden>樹中觀國 <kbd id="wishKey405">B</kbd></button>
   <button type="button" id="act404"><span id="actText404">聽樹音</span><kbd id="actionKey404">E</kbd></button>
 </div>
+<section id="mirror405" aria-label="寶樹映國" hidden>
+  <header><h2>隨願觀國</h2><span id="bearingName405" role="status"></span>
+    <button type="button" id="endWish405" aria-label="收起樹中佛土">收起</button></header>
+  <div id="compass405" role="group" aria-label="選擇方位"></div>
+</section>
 <div id="aim404" hidden aria-hidden="true"></div>
 <button id="restore404" type="button" hidden>顯示介面</button>
 <div id="map404" hidden role="img" aria-label="小地圖。中央箭頭指向你面對的方向，青色為寶池，金色蓮花指向阿彌陀佛。">
@@ -199,7 +206,7 @@
       <h2 id="preferences404" class="sr404">畫質與操作</h2>
       <div class="tabset404" role="group" aria-label="設定頁面">
         <button type="button" id="imagePage404" aria-pressed="true" aria-controls="imageOptions404">畫質</button>
-        <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">佛像</button>
+        <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
       <button type="button" id="peek404">按住預覽</button>
@@ -248,9 +255,9 @@
       <p class="note404" id="storage404" hidden>瀏覽器限制儲存，設定只套用於這次遊玩。</p>
     </section>
     <section id="statueOptions404" hidden>
-      <div class="sectionHead404"><h3 id="statueTitle404">西方三聖</h3></div>
+      <div class="sectionHead404"><h3 id="statueTitle404">西方三聖 · 選擇造像</h3></div>
       <div id="statueList404" role="radiogroup" aria-labelledby="statueTitle404" aria-describedby="statueScope404"></div>
-      <p class="note404" id="statueScope404">三尊的身像、背光與身後莊嚴一同更換。紅蓮臺、七彩蓮花、花蓋與幡保持原樣。</p>
+      <p class="note404" id="statueScope404">同一尊形，切換三尊材質與背光。紅蓮臺、七彩蓮花、花蓋與幡不變。</p>
       <button type="button" id="seeTriad404">前往瞻禮三聖</button>
       <p class="note404" role="status" id="statueNote404"></p>
     </section>
@@ -286,6 +293,7 @@
         <dt>M　／　V</dt><dd>遊境　／　水深</dd>
         <dt>T　／　N</dt><dd>讀經　／　念佛</dd>
         <dt>G　／　L</dt><dd>烘焙間接光　／　即時光線追蹤</dd>
+        <dt>B　／　[　]</dt><dd>面向寶樹觀國　／　轉觀十方</dd>
         <dt>H　／　Esc</dt><dd>隱藏介面　／　設定</dd>
       </dl>
       </div>

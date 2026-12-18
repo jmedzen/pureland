@@ -53,24 +53,53 @@ function checkClassic404(a){
   // instruments against their own placement records rather than mesh IDs.
   const musicians=a.window.__MUSIC.players;
   assert.equal(musicians.length,8);
-  const small=a.scene.children.filter(o=>o.isInstancedMesh&&o.count<=8&&o.count>1);
-  for(const p of musicians){
-    near(a.poolTower404.floor(p.x,p.z),a.poolTower404.deck,'musician seat support');
-    let figures=0,seats=0,instruments=0;
-    for(const o of small){
-      const attrs=o.geometry.attributes;
-      if(!attrs.aPart&&!attrs.aM)continue;
-      for(let i=0;i<o.count;i++){
-        o.getMatrixAt(i,matrix);
-        const e=matrix.elements;
-        if(Math.hypot(e[12]-p.x,e[14]-p.z)>.0001)continue;
-        if(attrs.aPart){figures++;near(e[13],a.poolTower404.deck+.12*1.55,'musician height');}
-        else if(o.count===8){seats++;near(e[13],a.poolTower404.deck,'lotus datum');}
-        else{instruments++;near(e[13],a.poolTower404.deck+.12*1.55,'instrument height');}
+  const hall=a.poolGallery404,ensemble=hall.ensemble;
+  const sockets=hall.batches.find(b=>b.mesh.name.endsWith('天樂蓮座金剛承盤')).mesh;
+  const {x,z,deck}=a.poolTower404;
+  assert.deepEqual(Array.from(ensemble.frame,f=>f.key).sort(),['konghou','pipa','yaogu']);
+  assert.equal(sockets.count,8);
+  for(const eye of [V(x,deck+1.6,z-7),V(x,deck+1.6,z),V(x+4,deck+1.64,z-3.44)]){
+    ensemble.update(eye);
+    for(const player of musicians){
+      near(a.poolTower404.floor(player.x,player.z),deck,'musician seat support');
+      let figures=0,seats=0,instruments=0;
+      function inspect(mesh,kind,name){
+        if(!mesh.visible&&kind!=='seat')return;
+        for(let i=0;i<mesh.count;i++){
+          mesh.getMatrixAt(i,matrix);
+          const e=matrix.elements;
+          if(Math.hypot(e[12]-player.x,e[14]-player.z)>.0001)continue;
+          near(e[13],kind==='seat'?deck:ensemble.seatY,'dais, figure or instrument height');
+          near(e[8]/e[5],Math.sin(player.yaw),'aisle bearing');
+          if(kind==='figure')figures++;
+          else if(kind==='seat')seats++;
+          else{instruments++;assert.equal(name,player.ins);}
+        }
       }
+      inspect(sockets,'seat');
+      for(const level of ensemble.levels)if(level){
+        inspect(level.body,'figure');
+        for(const [j,instrument] of level.instruments.entries())
+          inspect(instrument,'instrument',ensemble.frame[j].key);
+      }
+      assert.deepEqual([figures,seats,instruments],[1,1,1]);
     }
-    assert.deepEqual([figures,seats,instruments],[1,1,1]);
   }
+  for(const [i,level] of ensemble.levels.entries())if(level){
+    const {geometry:g}=level.body;
+    const src=a.flight404.tiers[i].m.geometry;
+    assert.equal(g.attributes.position,src.attributes.position,'share the portrait vertex buffer');
+    const organ=g.attributes.organ404.array;
+    assert(g.index.array.every(j=>organ[j]!==13&&organ[j]!==16),'no held flower or halo in the music room');
+    assert(g.index.array.some(j=>organ[j]===15),'lotus must remain under musician');
+    for(const mesh of level.meshes){
+      assert(mesh.layers.isEnabled(hall.layer));
+      assert(mesh.geometry.index.array.every(j=>j<mesh.geometry.attributes.position.count));
+    }
+  }
+  ensemble.update(V(350,4,350));
+  for(const l of ensemble.levels)if(l)assert(l.meshes.every(m=>!m.visible&&!m.count));
+  ensemble.update(a.camera.position);
   for(const lane of [-.95,-.475,0,.475,.95]){
     const p=c.procession(lane,0,{}),end=p.per;
     for(let i=0;i<end;i+=.12){

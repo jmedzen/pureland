@@ -1,6 +1,6 @@
 // 《觀經》第四觀，十方佛國亦於中現。The viewing order, individual
 // buildings and colours are artistic interpretations, not named pure lands.
-// One optical volume for each visible crown. The aperture, strands and
+// Only selected flowers draw a city. The aperture, strands and
 // droplet all follow the same moving fruit socket, including in a breeze.
 TEXT.tenLands404={t:'是寶蓋中，映現三千大千世界一切佛事；十方佛國亦於中現。',s:TEXT.treesI.s,place:'蓋映十方'};
 const directions404=['東方','南方','西方','北方','東南方','西南方','西北方','東北方','上方','下方'];
@@ -36,7 +36,7 @@ function landsVolume404(T){
   const g=new T.SphereGeometry(1,LOW?24:44,LOW?14:20);
   g.setAttribute('vista',selection);
   const material=new T.ShaderMaterial({
-    transparent:true,depthWrite:true,depthTest:true,
+    transparent:true,depthWrite:false,depthTest:true,
     uniforms:{atlas404:{value:landsTexture404},colours404:{value:colors}},
     vertexShader:`
       attribute vec4 arrival,vessel,vista;
@@ -87,68 +87,110 @@ function landsVolume404(T){
         float rr=dot(q,q),r=sqrt(rr);
         vec2 p=q*(.924+.076*rr);
         vec2 parallax=vec2(front.x,.53*front.y)*smoothstep(.05,.46,abs(front.z)+abs(front.x));
-        float still=blend.w,t=phase.x*(1.-still);
-        vec2 uv=p+vec2(.007*sin(t*.33),.004*cos(.43*t))*(1.-still);
-        float horizon=-.239+.063*parallax.y;
+        float quiet=blend.w,t=phase.x*(1.-quiet);
+        // The far cloud bank moves independently of the buildings. Close
+        // haze drifts in the opposite direction, in front of the colonnades.
+        vec2 uv=p+vec2(.0035*sin(t*.41),.003*sin(.57*t))*(1.-quiet);
+        float horizon=-.244+.053*parallax.y;
         float y=uv.y-horizon,below=max(0.,-y);
-        float ripple=sin(219.*y+.67*sin(18.*p.x-2.47*t)+t*.784)+.56*sin(93.*y-3.22*t+2.41*cos(p.x*6.-t));
-        float rough=smoothstep(0.,.2,below);
-        vec2 rip=rough*vec2(ripple*.013,ripple*.016+.008*sin(128.*y+1.6*t));
-        vec2 view=vec2(uv.x,abs(y))+rip;
-        vec2 mid=vec2(.5,.151)+view*vec2(.506,.969)+vec2(.131*parallax.x,-.039*parallax.y);
-        vec2 farUV=vec2(.505,.189)+view*vec2(.437,.781)+.039*parallax+vec2(.048*sin(.11*t),0.);
+        float rough=smoothstep(.002,.21,below);
+        float swell=.66*sin(13.*p.x-.83*t)+.38*sin(7.*p.x+1.23*t);
+        float ripple=sin(81.*y-2.14*t+2.7*swell);
+        float fine=sin(197.*y+1.81*t+.57*sin(23.*p.x+1.27*t)+ripple);
+        fine*=1.-smoothstep(.008,.034,fwidth(y));
+        vec2 rippleUV=rough*vec2(.018*ripple+.007*fine,.013*fine+.009*ripple+.006*swell);
+        vec2 view=vec2(uv.x,abs(y))+rippleUV;
+        vec2 mid=vec2(.5,.148)+view*vec2(.476,.901)+vec2(.105*parallax.x,-.042*parallax.y);
+        vec2 farUV=vec2(.5,.195)+view*vec2(.34,.758)+.032*parallax;
+        farUV+=vec2(.116*sin(.166*t),.016*sin(.241*t));
         vec3 sky=lakeTile(10.,farUV).rgb;
-        // An expanding wave of coloured light reveals the next shore.
-        // Outside a turn this falls back to one lookup for the architecture.
+        vec2 cloudUV=vec2(.52,.62)+view*vec2(.373,.318)+.061*parallax;
+        cloudUV+=vec2(-.102*sin(.278*t),.048*cos(.351*t));
+        float mist=smoothstep(.07,.68,lakeTile(10.,cloudUV).r);
+        // Light spreads out from the aureole as the next shore appears.
         float spread=blend.z*1.58-.23-.58*r;
         float mixVal=smoothstep(-.22,.76,spread);
         vec4 light=mix(colours404[int(blend.x+.5)],colours404[int(blend.y+.5)],mixVal);
         vec3 hue=light.rgb;
-        float haze=1.-smoothstep(.07,.65,abs(y));
-        float cloudy=smoothstep(.09,.72,sky.r);
-        vec3 c=mix(hue*.66+sky*.33,sky*.73+vec3(.31,.17,.10),cloudy);
-        c=mix(c,hue*.225+vec3(.75,.56,.352),.23*haze);
-        vec4 city=lakeTile(blend.x,mid);
-        if(blend.z>.001)city=mix(city,lakeTile(blend.y,mid),mixVal);
-        float air=smoothstep(.0,.065,min(mid.x,1.-mid.x));
-        city.rgb=max(vec3(0.),city.rgb*(1.191+.062*hue)-.023);
-        c=mix(c,city.rgb,city.a*air);
         vec2 source=(mid-vec2(.5,light.w))*vec2(2.4,1.);
         float scale=length(source);
-        if(scale>.043&&scale<.491){
+        float halo=exp(-10.*scale*scale);
+        float haze=1.-smoothstep(.028,.47,abs(y));
+        vec3 c=mix(hue*.695+sky*.296,sky*.707+vec3(.27,.166,.1),smoothstep(.08,.56,sky.r));
+        c+=vec3(1.,.618,.22)*(.52*halo+.089*haze+.091*mist);
+        float alpha=.295+.301*mist+.171*haze+.219*halo;
+        // The subject, roofs and garden occupy the most legible plane.
+        // Keep the open arches transparent instead of filling the sky.
+        vec4 city=lakeTile(blend.x,mid);
+        if(blend.z>.001)city=mix(city,lakeTile(blend.y,mid),mixVal);
+        float cityMask=city.a*smoothstep(.0,.061,min(mid.x,1.-mid.x));
+        float shrine=1.-smoothstep(.168,.466,length(source*vec2(1.,.56)));
+        city.rgb=max(vec3(0.),city.rgb*(1.291+.117*hue)-.052);
+        c=mix(c,city.rgb,cityMask);
+        alpha=mix(alpha,.929+.055*shrine,cityMask);
+        // Soft radial shafts cross the narrow ring around the head.
+        // Attenuation by the relief keeps the face and gilding readable.
+        vec3 gold=vec3(1.22,.722,.238);
+        float phaseA=.5+.5*sin(1.21*t+light.w*13.);
+        if(scale>.035&&scale<.58){
           float angle=atan(source.y,source.x);
-          float veil=.61+.2*sin(19.*angle+.25*t)+.16*sin(31.*angle-.36*t);
-          float wheel=exp(-114.*abs(scale-.101-.004*sin(t*.855)));
-          float beam=smoothstep(.048,.106,scale)*(1.-smoothstep(.126,.49,scale));
-          c+=vec3(1.,.634,.172)*(.49*wheel+beam*veil*(.347-.266*city.a));
+          float rays=.49+.291*sin(17.*angle+.587*t)+.182*sin(36.*angle-.482*t);
+          float sheen=pow(.5+.5*cos(4.*angle-.75*t),4.);
+          float wheel=exp(-87.*abs(scale-.104-.004*sin(t*.937)));
+          float beam=smoothstep(.052,.111,scale)*(1.-smoothstep(.12,.58,scale));
+          c+=gold*(wheel*(.35+.362*phaseA+.48*sheen)+beam*rays*(.842-.677*cityMask));
+          c+=vec3(1.,.766,.349)*sheen*exp(-9.*abs(scale-.164))*beam*(.83-.696*cityMask);
         }
-        if(blend.z>.001)c+=vec3(1.,.657,.245)*(.16*exp(-39.*pow(abs(spread-.22),2.)));
+        if(blend.z>.001)c+=gold*(.132*exp(-38.*pow(abs(spread-.217),2.)));
+        // Two slow, curling wakes veil the base of the shore.
+        float veil=mist*exp(-14.*abs(y-.107-.043*swell))*(1.-.76*shrine);
+        float drift=p.x+.094*t;
+        float scroll=.5+.5*cos(8.*drift+2.1*sin(4.72*drift+.131*t));
+        float wisp=.121+.081*scroll+.035*sin(14.*drift+.54*t);
+        float silk=exp(-13.*abs(y-wisp));
+        float lace=exp(-47.*abs(y-wisp+.032+.021*swell));
+        float billow=(.46*silk+.29*lace)*scroll*mix(.194,1.,smoothstep(.067,.35,abs(uv.x)));
+        c=mix(c,mix(vec3(.93,.679,.456),vec3(.541,.817,1.087),scroll),billow+.261*veil);
+        alpha*=1.-.184*billow;
         if(y<0.){
-          vec3 water=mix(vec3(.037,.39,.455),hue,.32);
-          c=mix(c*vec3(.808,.892,.942),water,.16+.34*rough);
-          c+=vec3(1.,.72,.31)*(pow(max(0.,ripple*.665),8.)*.34+.24*exp(61.*y));
+          vec3 water=mix(vec3(.018,.392,.528),hue,.233);
+          c=mix(c*vec3(.803,.892,.966),water,.171+.426*rough);
+          float wake=exp(-13.*abs(p.x+.043*parallax.x+.057*swell));
+          float lightPath=pow(max(0.,.61*ripple+.38*fine),3.);
+          // A very shallow circle spreading across the water in front of
+          // the steps, compressed by perspective. Its edges feather away.
+          vec2 pebble=vec2(uv.x,y+.24+.005*swell);
+          float ring=length(pebble*vec2(.91,2.96));
+          float wave=fract(.279*t),crest=ring-.59*wave+.012*swell;
+          float caustic=(exp(-107.*abs(crest))+.329*exp(-52.*abs(crest+.054)))
+                        *sin(3.14159265*wave)*rough;
+          c+=vec3(1.,.831,.497)*caustic*(.46+.23*fine);
+          c+=gold*(lightPath*(.524+2.38*wake)+.242*exp(57.*y)+.219*wake);
+          alpha=mix(alpha,.787+.092*mist+.068*wake+.049*lightPath,rough);
         }
-        vec2 edge=uv*vec2(.57,.526)+vec2(.5,.49)+parallax*vec2(.248,.134);
-        edge.y+=.008*sin(.913*t+13.*p.x);
+        // Nearby lotus tips drift a little farther than the shore.
+        vec2 edge=p*vec2(.549,.492)+vec2(.5,.413)+parallax*vec2(.206,.095);
+        edge+=vec2(.016*sin(t*.6),.013*sin(.93*t+11.*p.x))*(1.-quiet);
         vec4 shore=lakeTile(11.,edge);
-        c=mix(c,shore.rgb,shore.a*smoothstep(-.02,.085,edge.y));
-        // A thin meniscus catches the upper fringe and gold seams. Keep
-        // most of the contrast in the centre, with no fullscreen bloom.
-        float rim=smoothstep(.71,1.,r);
-        vec3 rimTone=mix(vec3(.36,1.,.943),vec3(1.28,.684,.182),.5+.5*sin(10.*p.x-8.*p.y+.31*t));
-        c+=.112*rim*rimTone;
-        c+=vec3(1.12,.889,.43)*exp(-180.*abs(r-.966));
-        float highlight=exp(-59.*abs(r-.866))*smoothstep(.22,.81,-p.x+p.y);
-        c+=vec3(.631,.773,.873)*highlight*.51;
-        float alpha=phase.y*(.983-.37*rim);
-        c+=rimTone*(1.-phase.z)*.53;
+        float pad=shore.a*smoothstep(-.032,.064,edge.y);
+        c=mix(c,shore.rgb*1.158,pad);
+        alpha=mix(alpha,.924,pad);
+        // No reflective shell. Twilight thins to clear air first at the
+        // sides, then between the lotus tips and the moving reflections.
+        float margin=r+.037*swell+.09*(.49-mist);
+        float airy=1.-smoothstep(.536,.964,margin);
+        float relief=1.-smoothstep(.691,.973,margin);
+        float presence=mix(airy,relief,max(cityMask*(1.-.681*rough),pad));
+        alpha*=phase.y*presence;
+        if(alpha<.002)discard;
+        c+=gold*(1.-phase.z)*.41;
         gl_FragColor=vec4(c,alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   });
-  // Dwell on each scene. A tap or the interaction key steps through all ten
-  // immediately, then grants a new dwell. The canopy's lifetime is unchanged.
+  // A manual turn starts a new interval. The flower timer runs separately
+  // so the scenery keeps changing while the viewer lingers.
   function paint(e,t,i){
     if(!reduceMotion&&t>=e.changeAt&&e.age<e.life-4)step(e,t);
     const k=reduceMotion||e.previous===e.direction?1:Math.min(1,Math.max(0,(t-e.transition)/.66));

@@ -23,8 +23,8 @@ function guanyinVisage404(f){
     [527.4,.23,4.16],[531,0,4.16]
   ]);
   const arch=t=>463.3-12.45*sin(PI*t)**.793-5.58*t;
-  const lash=t=>478.61+1.69*sin(PI*t)-6.27*t*t;
-  const aperture=t=>(.001+sin(PI*t))**.816*(1.25-.51*t);
+  const lash=t=>478.68+.71*sin(PI*t)-3.98*t*t;
+  const aperture=t=>(.001+sin(PI*t))**.86*(1.13-.246*t);
   const line=q=>534.78+.942*g(q,.184)-1.212*g(abs(q)-.342,.181)-2.84*q*q;
   // The cheek plane, root and tip of the nose flow into one soft outline.
   function surface(x,j,out=0){
@@ -49,7 +49,7 @@ function guanyinVisage404(f){
     // rounded corneal surface meets the lashes a little below its equator.
     const near=smooth(14,24,u)*smooth(56,46,u)*smooth(17.6,3.1,abs(e));
     const lens=49.88+sqrt(max(37,36.5**2-(u-26.95)**2-(j-476.91)**2));
-    z+=(lens+2.26*g(e+6.19,4.94)+.79*g(e-4.1,2.37)-z)*.881*near;
+    z+=(lens+1.92*g(e+7.21,4.76)+.693*g(e-5.25,2.61)-z)*.881*near;
     return P(x,j,z+out);
   }
   const tone=(x,j)=>{
@@ -68,34 +68,47 @@ function guanyinVisage404(f){
   },true);
   part(2);
   for(const sign of [-1,1]){
-    const x=t=>sign*(16+38*t),limb=(t,v)=>lash(t)+(2.98-v*5.71)*aperture(t);
+    const x=t=>sign*(16+38*t),limb=(t,v)=>lash(t)+(3.96-v*8.19)*aperture(t);
     const w=seg(74,36,17,9);
     grid(w,seg(16,8,4,3),(u,v)=>{
       const t=sign===1?u:1-u;
-      return [surface(x(t),limb(t,v),.47+.69*aperture(t)*sin(PI*v)),'fff1da',23,0,t,v];
+      const j=limb(t,v);
+      // A small optical dome continues the curvature of the sclera.
+      // Its raised centre meets the lids without a sphere at either canthus.
+      const d=((abs(x(t))-33.81)/10.42)**2+((j-479.87)/10.94)**2;
+      const cornea=.79*max(0,1-d)**2;
+      return [surface(x(t),j,.57+aperture(t)*(.68*sin(PI*v)+cornea)),'fff1da',23,0,t,v];
     });
     for(const up of [true,false]){
       const lid=(t,v)=>{
         const h=aperture(t)**.671;
-        return surface(x(t),limb(t,+up)+(up?-9:5.37)*v*h,.26+h*((up?1.09:.51)*(1-v)+.47*sin(v*PI)));
+        const y=limb(t,+up)+(up?-10.3:6.84)*v*h;
+        const margin=.29+h*(up?1.39:1.04);
+        const lift=margin*(1-v)*(1-v)*(1+1.84*v)+(up?.38:.132)*h*sin(PI*v)**2;
+        return surface(x(t),y,lift+.046-.23*v**5);
       };
       if(!far)grid(w,seg(9,6,4),(u,v)=>{
         const t=(sign===1)===up?u:1-u;
-        return [lid(t,v),mix(up?'bc7858':'c88a63',tone(x(t),limb(t,+up)+(up?-9:5.37)*v),v**.627),skin];
+        return [lid(t,v),mix(up?'cb8668':'e39c83',tone(x(t),limb(t,+up)+(up?-10.3:6.84)*v*aperture(t)**.671),smooth(0,up?.97:.74,v)**.542),skin];
       });
       grid(w,seg(6,4,3,2),(u,v)=>{
-        const t=(sign===1)===up?u:1-u,h=aperture(t)**.497,p=lid(t,0);
+        const t=(sign===1)===up?u:1-u,h=aperture(t)**.644,p=lid(t,0);
         p.z+=S*(.33+.141*h);
-        p.y+=S*h*(up?2.27:-.694)*(v-.173);
-        return [p,up?mix('21151b','693e32',v*v):mix('754638','d1946f',v),eye];
+        p.y+=S*h*(up?1.83*(.77+.46*t):-.507)*(v-.21);
+        return [p,up?mix('25151a','65382a',v*v):mix('925242','eaa68b',v),eye];
       });
       if(up&&nr){
-        sweep(t=>lid(.039+.918*t,.635).add(V(0,0,.00014)),
-          t=>.000068+.000318*sin(PI*t),'b77557',skin,seg(60,32),5);
+        sweep(t=>lid(.091+.812*t,.496+.062*sin(PI*t)).add(V(0,0,.00014)),
+          t=>.000024+.000212*sin(PI*t)**.72,'c48e76',skin,seg(60,32),5);
         grid(seg(17,10),3,(u,v)=>{
           const t=sign===1?u:1-u;
-          return [surface(x(.897)+sign*8.11*t,limb(.897,1)-1.85*t-1.04*v*(1-t),1.83-.941*t),
-            mix('33202a','aa6b48',t*t),eye];
+          // Blend a single tapered extension into the upper margin.
+          const q=.826+.286*t,l=Math.min(.962,q),r=Math.max(0,q-.962);
+          const h=aperture(l)**.644,j=limb(l,1);
+          const curve=j-.34*r-22*r*r;
+          const width=1.78*h*smooth(.822,.928,q)*(1-smooth(.93,1.112,q));
+          return [surface(x(q),curve-width*(v-.08)-.18,1.29+1.1*h-2.47*r-1.47*(1-smooth(.825,.925,q))),
+            mix('2f1a1e','90563d',t**3),eye];
         });
       }
     }

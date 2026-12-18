@@ -61,6 +61,7 @@ function stone404(T,daylight){
       return (1.-smoothstep(width*.52,width+aa,abs(pos)))*min(1.,width*2./max(.001,aa));
     }
     ${shaftColour404}
+    ${wellLight405.shader}
     uniform vec2 uShaftFlux404;
     // The plate receives eight fans of caustics from the actual crown
     // settings. Keep the lighting fixed to the lattice, including when
@@ -310,6 +311,7 @@ function stone404(T,daylight){
         float focus=sat4(-dot(contact.xy,vec2(.517,.858))*4.1+.48);
         col+=edge*contact.w*(.134+.512*focus)+jewel*(-contact.z)*2.31;
       }
+      if(uWellCount405>0&&d<43.)col+=glassWell405(p,V,flower,aa,braid,inset);
       col+=poolLight404(w,N,jewel);
       float horizon=smoothstep(318.,794.,d);
       col=mix(col,vault404(normalize(vec3(-V.x,.007,-V.z))),horizon);
@@ -429,7 +431,7 @@ function stone404(T,daylight){
     Object.assign(material.uniforms,daylight.uniforms,u,{uStillWater404:constant});
     if(LOW)material.defines.COMPACT403=1;
   }
-  apply(MIRROR.ground.material,glass,{...MIRROR.land.uniforms,...yieldGlass.uniforms,...shaftGlow404.uniforms});
+  apply(MIRROR.ground.material,glass,{...MIRROR.land.uniforms,...yieldGlass.uniforms,...shaftGlow404.uniforms,...wellLight405.uniforms});
   apply(water.material,waterFS,MIRROR.pond.uniforms);
   water.material.forceSinglePass=true;
   for(const mesh of scene.children)if(mesh.material?.uniforms?.uSand402)apply(mesh.material,sand);

@@ -35,16 +35,37 @@ module.exports=w=>{
   }
   assert(triangles<(LOW?16500:22000));
   assert(cap.material.depthWrite&&!light.material.depthWrite);
-  assert(realm.material.depthWrite&&realm.renderOrder<cap.renderOrder);
+  assert(!realm.material.depthWrite&&realm.renderOrder>light.renderOrder);
   assert.equal(realm.geometry.attributes.vista.count,2);
   assert.equal(realm.material.uniforms.colours404.value.length,10);
   assert.equal(light.material.blending,T.AdditiveBlending);
   assert.equal(cap.material.uniforms.quiet.value,light.material.uniforms.quiet.value);
   assert(!tree.bless(NaN)&&!tree.bless(0,{}));
   const lamps=w.daylight403.crown.uniforms.uFruitLight404.value;
+  const ordinary=new Map(),pose=new T.Matrix4();
   const at=t=>{
     s.update(camera.position);tree.update(t,camera);
-    return tree.state();
+    const events=tree.state();
+    let k=0;
+    for(const e of events){
+      ordinary.set(e.serial,e.hasLand);
+      assert(!e.held);
+      if(!e.hasLand){
+        assert.equal(e.direction,null);assert.equal(e.lens,null);
+        assert(!tree.advance(e.serial,t));
+      }
+      if(e.hasLand&&e.age>1.87&&e.age<e.life-.91){
+        // A plain first flower must not displace the second flower's city.
+        realm.getMatrixAt(k,pose);
+        assert(here.setFromMatrixPosition(pose).distanceTo(e.at)<.001);
+        assert.equal(realm.geometry.attributes.vista.getY(k),e.direction);
+        assert(Math.abs(realm.geometry.attributes.arrival.getX(k)-e.age)<.001);
+        k++;
+      }
+    }
+    assert.equal(realm.count,k);assert.equal(realm.visible,k>0);
+    if(!k)assert.equal(tree.pick(()=>.2,15),null);
+    return events;
   };
   function view(key,t){
     const d=stops.find(o=>o.key===key);assert(d,key);
@@ -124,6 +145,17 @@ module.exports=w=>{
     assert(n>2,'No repeated visible events at '+k);
   }
   assert(locations.size>3&&tones.size>=3);
+  // Other checks in the shared simulation may have drawn from a deck
+  // before this walk began. Align by event number, skipping partial decks.
+  const results=Array.from(ordinary.values(),Number);
+  let decks=0;
+  for(const id of ordinary.keys()){
+    if((id-1)%5||!ordinary.has(id+4))continue;
+    const five=Array.from({length:5},(_,j)=>Number(ordinary.get(id+j)));
+    assert.equal(five.reduce((a,b)=>a+b),2,results.join(''));
+    decks++;
+  }
+  assert(decks>=2);
   camera.aspect=.467;camera.fov=95;camera.updateProjectionMatrix();
   const [small]=view('crown',329);
   assert(small&&small.slot===0);verify(small,0);
@@ -153,6 +185,8 @@ module.exports=w=>{
         const events=tree.state();
         assert.equal(events.length,1);
         const e=events[0];assert.equal(e.slot,0);assert(!e.idle);
+        assert(!e.hasLand&&!e.held&&!realm.visible&&realm.count===0);
+        assert.equal(tree.pick(()=>.2,15),null);
         if(i===4){assert(e.serial>previous);previous=e.serial;}
         assert.equal(e.serial,previous,'The guided bloom changed vessels');
         if(i<30)continue;
@@ -174,14 +208,14 @@ module.exports=w=>{
     // vessel but four successive blooms should disclose all ten lands.
     go('tenLands');for(let i=0;i<49;i++)w.tick();
     const start=w.window.__pureLand.view404().now,first=tree.state()[0];
-    assert.equal(first.direction,0);assert.equal(first.name,'東方');
+    assert(first.hasLand&&!first.held);assert.equal(first.direction,0);assert.equal(first.name,'東方');
     const lands=new Set(),blossoms=new Set();
     for(let i=0;i<340;i++){
       tree.update(start+i*.25,w.camera);
       const events=tree.state();
       assert.equal(events.length,1);
       const e=events[0];
-      assert.equal(e.slot,first.slot);assert(e.at.distanceTo(first.at)<1e-6);
+      assert(e.hasLand&&!e.held);assert.equal(e.slot,first.slot);assert(e.at.distanceTo(first.at)<1e-6);
       blossoms.add(e.serial);
       if(e.age<e.unfold||e.age>=e.life-e.release)continue;
       assert.equal(realm.count,1);assert(realm.visible&&cap.visible);
@@ -193,7 +227,7 @@ module.exports=w=>{
     assert.equal(blossoms.size,4);
     assert.equal(lands.size,cap.material.uniforms.quiet.value?4:10);
   }finally{w.clock.getDelta=step;w.camera.aspect=aspect;w.camera.updateProjectionMatrix();}
-  console.log(LOW?'compact':'desktop',triangles,'triangles per canopy,',locations.size,'distinct sockets,',peak,'simultaneous');
+  console.log(LOW?'compact':'desktop',triangles,'triangles per canopy,',locations.size,'distinct sockets,',peak,'simultaneous, ordinary land draws',results.join(''));
 };
 if(require.main===module)(async()=>{
   const run=require('./simulation.cjs');

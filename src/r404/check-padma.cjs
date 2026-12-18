@@ -1,23 +1,32 @@
-// Run on the actual two slots in the game. Check every bend of the pond,
+// Check every pair on all nine ponds. Sample both lanes through every bend,
 // fixed stance points, warm/cold geometry and a full orbit of both faces.
 'use strict';
 const assert=require('node:assert/strict');
 const {hypot,cos,sin,abs,min,max,PI}=Math;
 module.exports=function checkPadma(w){
-  const game=w.window.__pureLand,{actors,draw,sample,shade}=game.padma404;
-  const {walkers,meshes,update}=w.window.__WALK;
+  const game=w.window.__pureLand,{actors,leaders,centre,batches,draw,sample,shade,halo,petals}=game.padma404;
+  const {walkers,lap,update,speed}=w.window.__WALK;
   const label=w.LOW?'touch':'desktop';
-  assert.equal(actors.length,2);
-  assert.equal(walkers.filter(a=>a.padma).length,2);
-  assert.equal(Object.values(meshes).reduce((n,m)=>n+m.instanceMatrix.array.length/16,0),walkers.length-2);
-  assert.equal(actors[0].w,walkers[0]);assert.equal(actors[1].w,walkers[2]);
-  assert.equal(actors[0].blue,true);assert.equal(actors[1].blue,false);
-  const now=game.view404().now,mid=walkers[1];
-  const chord=w.classic404.procession(0,0,{}).per;
+  assert.equal(actors.length,80);assert.equal(walkers.length,actors.length);
+  assert.equal(w.ponds402.length,9);
+  assert(!w.scene.children.some(m=>m.geometry?.attributes.aW),'legacy procession');
+  assert.equal(leaders[0],actors[0]);assert.equal(leaders[1],actors[1]);
+  for(const [i,actor] of actors.entries()){
+    assert.equal(actor.w,walkers[i]);assert.equal(actor.blue,i%2===0);
+    assert.equal(actor.w.padma,actor.blue?'blue':'red');
+    assert.equal(actor.tiers,leaders[i%2].tiers);
+    assert.equal(actor.material,leaders[i%2].material);
+    assert.equal(actor.key,i%2?'padma':'padmablue');
+  }
+  for(const [index,pl] of w.ponds402.entries()){
+    const group=actors.filter(a=>a.w.pl===pl);
+    assert.equal(group.length,index===0?16:8);
+    assert.equal(group.filter(a=>a.blue).length,group.length/2);
+  }
+  const now=game.view404().now;
   const profile=[];
-  for(const actor of actors){
-    const {w:slot,material,key}=actor;
-    assert(!slot.mesh&&slot.bodhi);
+  for(const actor of leaders){
+    const {material,key}=actor;
     assert.equal(material.defines.PADMA404,1);
     const stats=[];
     for(let i=0;i<4;i++){
@@ -54,53 +63,74 @@ module.exports=function checkPadma(w){
   assert.notDeepEqual(profile[0],profile[1]);
   // Sample all four straights, all four corners, and the first seam on
   // the next lap. Plant points must remain fixed in world space.
-  const anchors=new Map(),N=8192;
+  const anchors=[],N=8192;
   let gap=Infinity,rail=Infinity,locked=0,bends=0,slip=0;
   for(let i=0;i<=N;i++){
-    const t=i*chord/.42/N;
-    update(t);sample(t);
-    const [l,r]=actors;
-    const width=l.p.distanceTo(r.p);assert(abs(width-1.9)<.00001);
-    assert.equal(shade.count,4);
-    if(abs(sin(2*l.a))>.04)bends++;
-    for(const actor of actors){
-      const {w:a,p,steps,s,gait}=actor,theta=actor.a,tx=sin(theta),tz=cos(theta);
+    update(i*lap/speed/N);sample();
+    if(abs(sin(2*leaders[0].a))>.04)bends++;
+    for(let j=0;j<actors.length;j++){
+      const actor=actors[j],{w:a,p,steps,s,gait}=actor,theta=actor.a,tx=sin(theta),tz=cos(theta);
       assert(hypot(p.x-a.x,p.z-a.z)<.000001);
-      gap=min(gap,hypot(mid.x-p.x,mid.z-p.z));
-      rail=min(rail,max(abs(p.x),abs(p.z))-36.75);
-      if(i%16===0){
-        const b={x:p.x,z:p.z,feet:0};
-        w.walk404.resolve(b);assert(hypot(b.x-p.x,b.z-p.z)<.00001);
-        assert(w.classic404.floor(p.x,p.z)==null&&w.poolTower404.floor(p.x,p.z,0)==null);
+      if(!(j%2)){
+        const separation=p.distanceTo(actors[j+1].p);
+        assert(separation>1.438&&separation<1.455);
+        gap=min(gap,separation);
+      }
+      rail=min(rail,max(abs(p.x-a.pl.x),abs(p.z-a.pl.z))-36.75);
+      if(i%32===0){
+        for(const edge of [-.35,0,.35]){
+          const x=p.x+tz*edge,z=p.z-tx*edge,body={x,z,feet:0};
+          w.walk404.resolve(body);
+          assert(hypot(body.x-x,body.z-z)<.00001,'Route overlap '+x+' '+z);
+          assert(w.classic404.floor(x,z)==null&&w.poolTower404.floor(x,z,0)==null&&
+            w.houses404.floor(x,z)==null&&w.court.floor(x,z)==null);
+        }
       }
       const contact=Math.floor(a.travel/a.stride+.5),side=contact&1;
       const step=steps[side],x=(step.x+(side?-1:1)*68.5/1246)*s,z=step.z*s;
       assert(step.y===0&&step.w===0&&steps[1-side].y>=0&&steps[1-side].y<=.04101);
       const d=theta+gait.getComponent(side),X=p.x+tz*x+tx*z,Z=p.z-tx*x+tz*z;
-      const k=actor.key+contact;
-      if(!anchors.has(k))anchors.set(k,[X,Z,d]);
+      if(anchors[j]?.[0]!==contact)anchors[j]=[contact,X,Z,d];
       else{
-        const [x0,z0,angle]=anchors.get(k);locked++;
+        const [,x0,z0,angle]=anchors[j];locked++;
         slip=max(slip,hypot(X-x0,Z-z0),abs(sin(angle-d)));
       }
     }
   }
-  assert(gap>.98&&rail>.65&&locked>13000&&slip<1e-7&&bends>500,[gap,rail,locked,slip,bends].join(','));
-  update(now);sample(now);
-  const before=actors[0].p.clone();
-  draw(new w.THREE.Vector3(440,4,440));
-  assert(!shade.visible&&actors.every(a=>a.lod===4));
-  draw(before);
-  assert(shade.visible&&actors.every(a=>a.lod<3));
-  for(const actor of actors)assert.equal(actor.tiers.filter(q=>q.visible).length,1);
+  assert(gap>1.43&&rail>.65&&locked>600000&&slip<1e-7&&bends>500,[gap,rail,locked,slip,bends].join(','));
+  update(now);sample();
+  draw(new w.THREE.Vector3(640,20,640));
+  assert(!shade.visible&&!halo.visible&&!petals.visible&&actors.every(a=>a.lod===4));
+  assert.equal(batches.length,8);
+  for(const a of actors){
+    draw(a.p);
+    assert(shade.visible&&petals.visible&&a.lod<3);
+    assert.equal(halo.count,actors.filter(q=>q.lod<4).length);
+    assert.equal(batches.reduce((n,m)=>n+m.count,0),halo.count);
+    for(const person of actors){
+      if(person.lod===4){assert.equal(person.slot,-1);continue;}
+      const mesh=person.tiers[person.lod],i=person.slot;
+      assert(mesh.visible&&i>=0&&i<mesh.count);
+      assert(abs(mesh.instanceMatrix.getX(i)-cos(person.a)*person.s)<.00001);
+      for(const [k,q] of [['footA405',person.steps[0]],['footB405',person.steps[1]],['gait405',person.gait]]){
+        const b=mesh.geometry.attributes[k];
+        assert(b.isInstancedBufferAttribute);
+        for(let j=0;j<4;j++)assert(abs(b.array[i*4+j]-q.getComponent(j))<1e-6);
+      }
+    }
+  }
   const routes=w.roam.stops.filter(d=>d.walker);
-  assert.equal(routes.length,10);
+  assert.equal(routes.length,11);
   w.start();
   for(const d of routes){
-    const actor=actors[d.walker==='blue'?0:1];
+    const actor=d.walker==='pair'?centre:actors[d.walker==='blue'?0:1];
     w.visits402.travel(d);w.tick();w.tick();
     assert(w.roam.review.tracking&&w.roam.review.stop===d,d.key);
     assert(!w.roam.touch.query());
+    if(d.walker==='pair'){
+      for(const l of leaders)assert(l.lod<2);
+      assert(centre.p.distanceTo(leaders[0].p)<.73);
+    }
     if(d.key.endsWith('Side')){
       assert(abs(abs(d.angle)-PI/2)<1e-12);
       assert(abs(w.camera.position.y-(actor.p.y+actor.s*d.cy))<.02);

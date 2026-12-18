@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 module.exports=function checkStatues(a){
   const {THREE:T,holy,scene,plinths404,statueSource404:source,minimap404,player,window:w}=a;
   const api=w.__pureLand.statues404,preview=api.choices[0].preview;
-  assert.deepEqual(Array.from(api.choices,c=>c.id),['golden']);
+  assert.deepEqual(Array.from(api.choices,c=>c.id),['golden','jade']);
   assert.equal(api.selected,'golden');assert.match(preview,/^data:image\/webp;base64,/);
   const {minis,points,seats,fixed}=source,attrs=points.geometry.attributes;
   const handles=[...holy],saved=holy.map(h=>({...h})),count=scene.children.length,near=(x,y)=>assert(Math.abs(x-y)<.0001,x+' != '+y);
@@ -29,8 +29,8 @@ module.exports=function checkStatues(a){
       lamp(3+i*12+j,x+Math.sin(angle)*.55*H,y+.02*H,z+Math.cos(angle)*.55*H);
     }
   }
-  function preserved(golden){
-    assert.equal(api.selected,golden?'golden':'qa-set');
+  function preserved(golden,id='qa-set'){
+    assert.equal(api.selected,golden?'golden':id);
     assert.equal(scene.children.length,count+(golden?0:3));
     for(const [i,h] of holy.entries()){
       const old=saved[i];assert(h===handles[i],'A live object lost its anchor');
@@ -52,6 +52,17 @@ module.exports=function checkStatues(a){
     for(const [i,m] of source.seats.meshes.entries()){
       assert.deepEqual(m.instanceMatrix.array,petals[i][0]);assert.deepEqual(m.instanceColor.array,petals[i][1]);
     }
+  }
+  assert.notEqual(api.choices[1].preview,preview);
+  for(let n=0;n<2;n++){
+    api.select('jade',false);preserved(false,'jade');api.update(n);
+    assert.equal(holy.reduce((total,f)=>total+f.halo.children[0].count,0),minis.count);
+    for(const [i,h] of holy.entries()){
+      assert.equal(h.body.geometry,saved[i].body.geometry);
+      assert.notEqual(h.body.material,saved[i].body.material);
+      assert.notEqual(h.halo.material,saved[i].halo.material);
+    }
+    api.select('golden',false);preserved(true);
   }
   let builds=0,disposed=0,animated=0;
   function alternate(three,anchors){

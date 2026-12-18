@@ -39,7 +39,7 @@ async function run(browser,width,height,touch,drag=false){
        w:panel.scrollWidth-panel.clientWidth,h:panel.scrollHeight-panel.clientHeight};
     });
     assert(await open());assert.equal(ui.blur,'none');assert.equal(ui.filter,'none');assert.equal(ui.bg,'rgba(0, 0, 0, 0)');
-    assert(ui.ids.length>=119&&ui.ids.length===new Set(ui.ids).size);
+    assert(ui.ids.length>=120&&ui.ids.length===new Set(ui.ids).size);
     assert(ui.w<3&&ui.h<3,JSON.stringify([id,ui.w,ui.h]));
     assert(ui.left>width*.51||ui.top>height*.51,'centre covered by drawer');
     await screenshot('guide');
@@ -70,6 +70,7 @@ async function run(browser,width,height,touch,drag=false){
     await page.fill('#journeyFind404','黄金柱');
     assert.equal(await page.locator('#journey [data-view]:visible').count(),3);
     await choose('shaftCrown');await choose('goldShaft');await choose('shaftPanel');
+    await page.fill('#journeyFind404','两位行走菩萨');await choose('padmaPair');
     await page.fill('#journeyFind404','树上花果');await choose('tenLands');
     await page.fill('#journeyFind404','十方佛國土');await choose('tenLands');
     await page.fill('#journeyFind404','十方佛国土');await choose('tenLands');

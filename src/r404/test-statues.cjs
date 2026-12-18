@@ -56,9 +56,15 @@ async function check(browser,touch){
     assert.equal(await page.getByRole('button',{name:/念佛/,includeHidden:true}).count(),0);
     await open('#guide404');
     const cards=page.locator('#statueList404 input');
-    assert.equal(await cards.count(),1);assert.equal(await cards.first().inputValue(),'golden');
+    assert.equal(await cards.count(),2);assert.equal(await cards.first().inputValue(),'golden');
     await page.waitForFunction(()=>document.querySelector('#statueList404 img')?.naturalWidth>0);
+    await click('#statueList404 label:nth-child(2) img');
+    assert.equal(await page.evaluate(()=>__pureLand.statues404.selected),'jade');
     await visit();await chart();
+    await click('#triadButton405');
+    await click('#statueList404 label:first-child img');
+    await click('#dismiss404');await ready();
+    assert.equal(await page.evaluate(()=>__pureLand.statues404.selected),'golden');
     const n=await page.evaluate(()=>__pureLand.S6.count);
     await page.keyboard.press('n');assert.equal(await page.evaluate(()=>__pureLand.S6.count),n+1);
     await page.keyboard.press('h');assert(!await visible());await page.keyboard.press('h');await ready();

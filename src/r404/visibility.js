@@ -7,23 +7,27 @@ function visibility404(T,plants){
   const projection=new T.PerspectiveCamera(),matrix=new T.Matrix4();
   const groups=[],active=[],known=new Set();
   const passes={eye:groups,mirror:[],pond:[],sun:[],below:[]};
-  function stream(mesh,step,twin=null){
+  function stream(mesh,step){
     const mat=mesh.instanceMatrix,col=mesh.instanceColor;
-    const copy=a=>a&&new T.InstancedBufferAttribute(new Float32Array(a.array.length),a.itemSize).setUsage(T.DynamicDrawUsage);
-    // The walking figures' colour and depth subpasses share both their
-    // matrices and each individual's phase, stride and robe tint.
-    const key=twin?'aW':'settling';
-    const stride=mesh.geometry.attributes[key];
-    return {mesh,mat,col,step,visible:copy(mat),colours:copy(col),lastMatrix:-1,lastColour:-1,
-      twin,key,stride,walk:copy(stride),lastStride:-1};
+    const copy=a=>a&&new T.InstancedBufferAttribute(new a.array.constructor(a.array.length),a.itemSize,a.normalized).setUsage(T.DynamicDrawUsage);
+    // The draw list can differ in the floor, the pond and the main view.
+    // Keep every instance's feet and robe in the same slot as its transform.
+    const extras=[];
+    for(const [key,a] of Object.entries(mesh.geometry.attributes)){
+      if(a.isInstancedBufferAttribute){
+        if(a.count!==mat.count||a.meshPerAttribute!==1)throw Error('Invalid instance stream '+key);
+        extras.push({key,source:a,visible:copy(a),version:-1});
+      }
+    }
+    return {mesh,mat,col,step,visible:copy(mat),colours:copy(col),lastMatrix:-1,lastColour:-1,extras};
   }
   function register(items,bounds,pass,prepare=null,tight=null){
     const source=items[0].mesh,n=source.instanceMatrix.count/items[0].step;
     if(!Number.isInteger(n))throw Error('Incomplete instance group '+source.name);
     passes[pass].push({items,source,n,bounds,prepare,tight,index:new Uint32Array(n),size:-1});
     if(pass!=='eye')return;
-    for(const item of items){known.add(item.mesh);if(item.twin)known.add(item.twin);}
-    const mirror=items.map(i=>stream(i.mesh,i.step,i.twin));
+    for(const item of items)known.add(item.mesh);
+    const mirror=items.map(i=>stream(i.mesh,i.step));
     register(mirror,bounds,'mirror',prepare,tight);
     // No extra buffers until the first high, downward pond view.
     passes.pond.push({pending:items,bounds,prepare,tight});
@@ -35,7 +39,7 @@ function visibility404(T,plants){
       b.radius=2.69*S+.549;
     },'eye');
   }
-  function single(mesh,pass='eye',margin=mesh.userData.tree404?.67:.204,twin=null){
+  function single(mesh,pass='eye',margin=mesh.userData.tree404?.67:.204){
     if(!mesh.isInstancedMesh||!mesh.instanceMatrix.count||known.has(mesh))return;
     const g=mesh.geometry;
     if(!g.boundingSphere)g.computeBoundingSphere();
@@ -66,7 +70,7 @@ function visibility404(T,plants){
         data[j+7]=p.x+rx;data[j+8]=p.y+ry;data[j+9]=p.z+rz;
       }
     }
-    register([stream(mesh,1,twin)],(i,b)=>{
+    register([stream(mesh,1)],(i,b)=>{
       b.center.fromArray(data,i*10);b.radius=data[i*10+3];
     },pass,prepare,(i,mirror,covers)=>{
       const j=i*10;
@@ -130,12 +134,6 @@ function visibility404(T,plants){
   for(const sitter of seated)for(const {mesh} of sitter.seat.batches)addShrine(mesh);
   if(typeof flight404!=='undefined')for(const {m} of flight404.batches)single(m,'eye',.94);
   for(const {m} of lilies404.batches)single(m);
-  for(const m of Object.values(WALK.meshes)){
-    const depth=scene.children.find(o=>o!==m&&o.geometry===m.geometry&&o.instanceMatrix===m.instanceMatrix);
-    // The longest stride moves the cloth < 0.2 m. Both sides of the depth
-    // prepass must retain exactly the same instance order through animation.
-    if(depth&&m.geometry.attributes.aW)single(m,'eye',.28,depth);
-  }
   // OFFER starts hidden between processions. Register it before the static
   // pass so its first visible frame gets the same treatment as later ones.
   single(OFFER.figs,'eye',.83);
@@ -284,16 +282,15 @@ function visibility404(T,plants){
     }
     for(const g of passes[pass]){
       if(g.pending){
-        g.items=g.pending.map(i=>stream(i.mesh,i.step,i.twin));
+        g.items=g.pending.map(i=>stream(i.mesh,i.step));
         g.source=g.items[0].mesh;g.n=g.source.instanceMatrix.count/g.items[0].step;
         g.index=new Uint32Array(g.n);g.size=-1;g.pending=null;
       }
       const {items,index,source}=g;
       if(!source.visible||!source.parent?.visible||!source.count)continue;
       // Preserve the original object depth used to sort transparent draws.
-      if(items[0].twin||source===OFFER.figs||sorted.has(source)){
+      if(source===OFFER.figs||sorted.has(source)){
         if(!source.boundingSphere)source.computeBoundingSphere();
-        if(items[0].twin)items[0].twin.boundingSphere=source.boundingSphere;
       }
 
       g.prepare?.();
@@ -318,19 +315,14 @@ function visibility404(T,plants){
       if(size!==g.size)changed=true;
       g.size=size;
       for(const item of items){
-        const {mesh,mat,col,visible,colours,step,twin,stride,walk}=item;
+        const {mesh,mat,col,visible,colours,step,extras}=item;
         item.oldCount=mesh.count;item.oldCull=mesh.frustumCulled;item.oldVisible=mesh.visible;
         active.push(item);
-        if(twin){
-          item.wasDepth=twin.visible;
-          twin.visible=twin.visible&&!!size;twin.count=size;
-          if(size)twin.instanceMatrix=visible;
-        }
-        if(stride&&size){
-          if(changed||item.lastStride!==stride.version){
-            compact(stride,walk,index,size,step);item.lastStride=stride.version;
+        if(size)for(const a of extras){
+          if(changed||a.version!==a.source.version){
+            compact(a.source,a.visible,index,size,step);a.version=a.source.version;
           }
-          mesh.geometry.setAttribute(item.key,walk);
+          mesh.geometry.setAttribute(a.key,a.visible);
         }
         if(!size){mesh.visible=false;mesh.count=0;continue;}
         if(changed||item.lastMatrix!==mat.version){
@@ -351,11 +343,8 @@ function visibility404(T,plants){
     }
     cut.clear();
     for(const item of active){
-      const {mesh,mat,col,oldCount,oldCull,oldVisible,twin,stride}=item;
-      if(twin){
-        twin.instanceMatrix=mat;twin.count=oldCount;twin.visible=item.wasDepth;
-      }
-      if(stride)mesh.geometry.setAttribute(item.key,stride);
+      const {mesh,mat,col,oldCount,oldCull,oldVisible,extras}=item;
+      for(const a of extras)mesh.geometry.setAttribute(a.key,a.source);
       mesh.instanceMatrix=mat;mesh.instanceColor=col;mesh.count=oldCount;
       mesh.frustumCulled=oldCull;mesh.visible=oldVisible;
     }
@@ -363,6 +352,6 @@ function visibility404(T,plants){
   }
   const underwater=UNDER.render;
   UNDER.render=()=>{try{begin('below');underwater();}finally{end();}};
-  return {begin,end,groups,passes,addAir:m=>single(m,'eye',.94)};
+  return {begin,end,groups,passes,addAir:m=>single(m,'eye',.94),addWalk:m=>single(m,'eye',.36)};
 }
 const visibility=visibility404(THREE,waterPlants404);

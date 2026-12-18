@@ -92,6 +92,7 @@ const roam=(()=>{
     {key:'tree',name:'寶樹光庭',desc:'廊下觀樹',sel:'tree404',x:248,z:-42,yaw:0,pitch:.15},
     {key:'bridge',name:'白玉步橋',desc:'樹下聽風',sel:'music404',x:238.5,z:-64,yaw:-Math.PI/2,pitch:.334},
     {key:'crown',name:'妙華寶果',desc:'飛入花間',sel:'crown404',x:248.351,y:6.246,z:-56.139,yaw:.172,pitch:-.304},
+    {key:'treeMirror',name:'寶樹映國',desc:'隨願觀十方',sel:'treeMirror405',x:248,y:6.81-EYE,z:-49.64,yaw:0,pitch:.247},
     {key:'fruitLight',name:'寶果化蓋',desc:'樹間觀放光',sel:'treesI',x:248.285,y:7.89-EYE,z:-55.39,yaw:.1072,pitch:-.128},
     {key:'tenLands',name:'蓋映十方',desc:'輕觸蓋中佛土換景',sel:'tenLands404',x:248.285,y:7.89-EYE,z:-55.39,yaw:.106,
       // In portrait the bud opens closer to the lip of the vessel.
@@ -110,6 +111,7 @@ const roam=(()=>{
     {key:'hip',name:'翠瓦金脊',desc:'俯看簷口',sel:'openHall',x:259.25,y:8.51,z:-54.87,yaw:-2.26,pitch:-.239},
     {key:'portico',name:'北殿重簷',desc:'雙層簷廊',sel:'openHall',x:276.96,y:12.5,z:-70.76,yaw:.913,pitch:-.413}
   ];
+  stops.push(...skyCourt405.viewpoints());
   for(const d of stops)if(d.y==null){
     const h=court.floor(d.x,d.z);
     if(typeof h==='number')d.floor=h;
@@ -126,7 +128,10 @@ const roam=(()=>{
     {key:'vault',name:'孔雀金穹',desc:'仰望珠網',sel:'pearl404',x:248,z:-223.142,yaw:0,pitch:.955},
     {key:'gallery',name:'觀池寶樓',desc:'三重琉璃簷',sel:'tower',x:3.8,y:5.52,z:32.8,yaw:Math.atan2(-19.7,-39.2),pitch:.111},
     {key:'gallerySteps',name:'樓前五階',desc:'由池畔入樓',sel:'tower',x:23.5,z:51.48,yaw:Math.PI,pitch:.23},
-    {key:'ensemble',name:'天人奏樂',desc:'一樓聽樂',sel:'tower',x:23.5,z:65.28,floor:poolTower404.deck,yaw:Math.PI,pitch:.024},
+    {key:'ensemble',name:'天人奏樂',desc:'一樓聽樂',sel:'tower',x:23.5,
+      get z(){return 65.28-4.31*THREE.MathUtils.smoothstep(1.12-camera.aspect,0,.64);},
+      floor:poolTower404.deck,yaw:Math.PI,pitch:.024},
+    {key:'galleryInlay',name:'金鈿蓮紋',desc:'琉璃聽樂中庭',sel:'tower',x:22.96,z:68.15,y:2.23,yaw:Math.PI+.12,pitch:-.618,focus:5.7},
     {key:'galleryStairs',name:'折梯登樓',desc:'沿右廊登閣',sel:'tower',x:12.1,z:63.2,floor:poolTower404.deck,yaw:Math.PI,pitch:.311},
     {key:'galleryLamp',name:'寶樓懸燈',desc:'輕叩明珠',sel:'tower',x:23.5,z:76.7,floor:poolTower404.floors[1],yaw:0,pitch:.374},
     {key:'balcony',name:'高閣望池',desc:'三樓遠眺三聖',sel:'tower',x:21.63,z:63.31,floor:poolTower404.floors[2],yaw:.098,pitch:.122}
@@ -207,6 +212,11 @@ const roam=(()=>{
   ];
   const waterStops=[
     {key:'rails',name:'四寶欄楯',desc:'金銀與琉璃',sel:'rails404',x:14.23,z:38.97,yaw:.215,pitch:-.346,focus:2.39},
+    {key:'shoreLamp',name:'四隅寶燈',desc:'金縷與珠瓔',sel:'rails404',
+      get framing(){return Math.max(1,Math.min(1.78,.64/camera.aspect));},
+      get x(){return 37.9+1.04*this.framing;},get y(){return 1.99-.22*this.framing;},
+      get z(){return 37.9+1.42*this.framing;},get focus(){return 1.59+1.775*(this.framing-1);},
+      yaw:Math.atan2(1.04,1.42),pitch:Math.atan2(.22,Math.hypot(1.04,1.42))},
     {key:'finial',name:'蓮苞欄柱',desc:'頗胝迦寶',sel:'rails404',x:14.22,z:37.89,yaw:-.075,pitch:-.464,focus:1.247},
     {key:'channels',name:'黃金為渠',desc:'十四支水',sel:'channels404',x:.614,z:31.83,yaw:-.071,pitch:-.503},
     {key:'spring',name:'如意珠王',desc:'珠中金光',sel:'channels404',x:-5.764,y:2.76,z:9.837,yaw:-.53,pitch:-.079},
@@ -281,16 +291,22 @@ const roam=(()=>{
     if(prefs.open)prefs.close();
     if(!silent)tip(isTouch?'介面已恢復':'介面已恢復　H 隱藏',1200);
   }
-  function setup(){
+  function setup(tab='image'){
     if(ritualOn||S6.pg?.lock||map.open)return;
     if(prefs.open){prefs.close();return;}
     release();el('hide404').disabled=!started;
     el('lock404').disabled=!started||!canvas.requestPointerLock;
     el('full404').disabled=!(document.documentElement?.requestFullscreen||document.documentElement?.webkitRequestFullscreen);
-    screen404.page();prefs.showModal();prefs.scrollTop=0;screen404.paint();
+    screen404.page(tab);prefs.showModal();prefs.scrollTop=0;screen404.paint();
   }
   const {scale,trace}=screen404;
-  for(const k of ['guide404','tuneButton404'])el(k).addEventListener('click',setup);
+  for(const k of ['guide404','tuneButton404'])el(k).addEventListener('click',()=>setup());
+  el('triadButton405').addEventListener('click',()=>setup('statue'));
+  el('triadIntro405').addEventListener('click',()=>{
+    if(!started)enterWorld();
+    visits402.travel(stops.find(d=>d.key==='thrones'));
+    setup('statue');
+  });
   prefs.addEventListener('click',e=>{if(e.target===prefs)prefs.close();});
   prefs.addEventListener('close',()=>{keys.clear();});
   el('hide404').addEventListener('click',hide);
@@ -318,6 +334,7 @@ const roam=(()=>{
   // At first launch the public API does not exist yet. The inspection
   // lens, glass budget and passage must match a later trip via the guide.
   function arrive(d){
+    treeMirror405.arrive(d,simT);
     flowerView(d);fruitCanopy404.arrive(d,simT);ground404.yieldGlass.begin(d);
     shaftStop=['shaftCrown','goldShaft','shaftPanel'].includes(d?.key)?d:null;
     landStop=d?.key==='tenLands'?{d,start:simT}:null;
@@ -325,7 +342,8 @@ const roam=(()=>{
     ceremony404.select(d);review.reset(d);
   }
   function openView(list){
-    const home=list.find(d=>window.location?.hash==='#view='+d.key);
+    const compare=window.location?.hash==='#view=statues';
+    const home=list.find(d=>compare?d.key==='thrones':window.location?.hash==='#view='+d.key);
     if(!home||ritualOn||S6.pg?.lock)return;
     if(!started){
       intro.hidden=true;intro.classList.add('gone');started=true;audio.on=false;
@@ -334,12 +352,10 @@ const roam=(()=>{
     if(prefs.open)prefs.close();
     visits402.travel(home);
     if(!window.__pureLand)arrive(home);
+    if(compare)setup('statue');
     document.body.classList.remove('welcome404');
   }
   const directory=[...stops,...closeups403,...visits402.destinations];
-  openView(directory);
-  addEventListener('hashchange',()=>openView(directory));
-  if(started)document.body.classList.remove('welcome404');
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   function zoom(delta){view=clamp(view+delta,27,84);}
   canvas.addEventListener('wheel',e=>{
@@ -373,6 +389,7 @@ const roam=(()=>{
       if(locked()||pending)release();
       e.stopImmediatePropagation();return;
     }
+    if(treeMirror405.keyboard(e)){e.stopImmediatePropagation?.();return;}
     if(e.code==='Escape'&&!e.repeat&&!ritualOn){
       e.preventDefault();
       if(card.classList.contains('full')&&card.classList.contains('show'))card.classList.remove('show','full');
@@ -400,7 +417,41 @@ const roam=(()=>{
     const angle=portrait?clamp(55./camera.aspect,63,97):61.4;
     if(camera.fov!==angle){camera.fov=angle;camera.updateProjectionMatrix();}
   }
+  // The comparison uses an off-axis lens. The actual visitor stays at
+  // their stop, including during a review. Closing the drawer restores
+  // the exact original framing, even if the preview was resized.
+  let compareLens=null;
+  function compareTriad(){
+    const on=prefs.open&&!el('statueOptions404').hidden;
+    if(!on){
+      if(compareLens){
+        camera.clearViewOffset();camera.fov=compareLens.fov;
+        camera.updateProjectionMatrix();lens404.subject=compareLens.focus;
+        compareLens=null;lens404.reset();MIRROR.invalidate();
+      }
+      return false;
+    }
+    if(!compareLens)compareLens={fov:camera.fov,focus:lens404.subject};
+    const r=prefs.getBoundingClientRect(),peek=prefs.classList.contains('preview404');
+    const w=innerWidth,h=innerHeight,bottom=r.bottom>h-2&&r.left<.36*w;
+    const areaW=peek||bottom?w:Math.max(.45*w,r.left-7);
+    const areaH=peek||!bottom?h:Math.max(.43*h,r.top);
+    const frame=[w,h,areaW,areaH].join('/');
+    const centre=holy.find(f=>f.key==='buddha');
+    const depth=centre.H*3.23;
+    camera.position.set(centre.x,centre.y+.07*centre.H,centre.z+depth);
+    camera.rotation.set(0,0,0,'YXZ');
+    lens404.aim(null);
+    if(frame!==compareLens.frame){
+      compareLens.frame=frame;
+      camera.fov=2*Math.atan(Math.max(137*h/areaW,67*h/areaH)/depth)*180/Math.PI;
+      camera.setViewOffset(w,h,(w-areaW)*.5,(h-areaH)*.5,w,h);
+      lens404.reset();MIRROR.invalidate();
+    }
+    return true;
+  }
   function tick(t,dt){
+    if(compareTriad())return;
     if(!started){opening(t);return;}
     if(ceremony404.tick(t,dt))return;
     review.tick();
@@ -441,7 +492,7 @@ const roam=(()=>{
     const frame=review.tracking&&review.stop.key;
     const walker=review.stop?.walker;
     if(walker)lens=view;
-    const padmaFit=walker?Math.max(1,(review.stop.radius<1?.721:.432)/camera.aspect):1;
+    const padmaFit=walker?Math.max(1,(walker==='pair'?1.16:review.stop.radius<1?.721:.432)/camera.aspect):1;
     const portraitLens=walker?review.stop.lens*padmaFit:review.stop?.altar?review.stop.lens:frame==='tiara'?.318:frame==='contemplation'?.269:frame==='posture'?.716:1;
     const fit=portraitLens*review.fit;
     const framed=fit!==1?2*Math.atan(fit*Math.tan(lens*Math.PI/360))*180/Math.PI:lens;
@@ -455,5 +506,8 @@ const roam=(()=>{
     arrive(d);view=64;lens404.reset();MIRROR.invalidate();release();
   }
   const touch=interactions404(THREE,{ready,locked,clickCapture,hide,zoom,action,aim,prompt,review,silent:()=>silent});
+  openView(directory);
+  addEventListener('hashchange',()=>openView(directory));
+  if(started)document.body.classList.remove('welcome404');
   return {tick,reset,stops,touch,review,release,ready,scale,trace,start,enterFromJourney,get silent(){return silent;},get quality(){return graphics404.pref.mode;}};
 })();

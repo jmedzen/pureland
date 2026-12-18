@@ -1,4 +1,5 @@
 // NODE_PATH=/path/to/node_modules node src/r404/capture.cjs output-dir [keys]
+// Add --webp after the keys for compact, full-resolution release stills.
 // Render the real local game canvas. Stable simulation steps give each lens
 // time to settle and ensure the moving procession follows its recorded pose.
 'use strict';
@@ -6,18 +7,19 @@ const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('
 const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..');
 const output=path.resolve(process.argv[2]||path.join(root,'shots-r404'));
+const webp=process.argv.includes('--webp');
 const keys=(process.argv[3]||[
   'goldShaft,shaftCrown,shaftPanel,beryl,panorama,approach,precinct,goldWalk,thrones,guanyinBase,shizhiBase',
   'songGuanyin,songQuarter,songFace,songSide,songHand,songLotus,maitreya,maitreyaFace,maitreyaSide,maitreyaHands,lotusThrone',
   'flowerCanopy,heavenlyCrown,florets,flowerWeave,flowerBanners,streamers,standards,rainFlowers',
-  'gallery,ensemble,galleryStairs,balcony,rails,finial,channels,spring,waterPulse,jewelBird,lotus,ponds,plan',
+  'gallery,ensemble,galleryLamp,galleryInlay,galleryStairs,balcony,skyWell,lightRise,lights,skyInner,skyMusic,shoreLamp,padmaPair,treeMirror,rails,finial,channels,spring,waterPulse,jewelBird,lotus,ponds,plan',
   'listen,sanctum,bridge,tree,branch,crystal,crown,fruitLight,tenLands,avenue,rotunda,loggia,upper,petal,harp',
   'child,childFront,face,mani,hands,shrine,tile',
   'padmaBlue,padmaBlueFace,padmaBlueQuarter,padmaBlueSide,padmaBlueBack,padma,padmaFace,padmaQuarter,padmaSide,padmaBack',
   'pilgrim,tiara,posture,contemplation,offering,homage'
 ].join(',')).split(',');
 fs.mkdirSync(output,{recursive:true});
-fs.mkdirSync(path.join(output,'thumbs'),{recursive:true});
+if(!webp)fs.mkdirSync(path.join(output,'thumbs'),{recursive:true});
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--ignore-gpu-blocklist']});
   try{
@@ -45,7 +47,7 @@ fs.mkdirSync(path.join(output,'thumbs'),{recursive:true});
     assert.equal(new Set(directory).size,directory.length);
     for(const name of keys){
       assert(directory.includes(name),'Missing camera '+name);
-      const shot=await page.evaluate(name=>{
+      const shot=await page.evaluate(([name,webp])=>{
         const {visits402,ceremony404:c}=__pureLand;
         const d=destinations.find(x=>x.key===name);
         visits402.travel(d);
@@ -53,11 +55,12 @@ fs.mkdirSync(path.join(output,'thumbs'),{recursive:true});
           advance(3);c.action();advance(2);c.bypass();advance(3);
           c.action(0);c.state.age=2.63;
         }
-        const settle={homage:5,fruitLight:153,tenLands:169,shaftPanel:25,listen:175,sanctum:335};
+        const settle={homage:5,lightRise:237,skyWell:34,skyInner:88,treeMirror:113,fruitLight:153,tenLands:169,shaftPanel:25,listen:175,sanctum:335};
         advance(settle[name]??(d.lens||name==='tiara'||name==='contemplation'?23:13));
         const r=__RT.renderer,g=r.getContext();
         const v=__pureLand.view404();
         if(!v.started||v.locked||g.getError()||g.isContextLost())throw Error('Invalid render at '+name);
+        if(webp)return [r.domElement.toDataURL('image/webp',.91),r.domElement.width,r.domElement.height];
         // Make light thumbnails at the source. Opening the catalogue
         // should not decode hundreds of MB of offscreen full-size PNGs.
         const thumb=document.createElement('canvas');
@@ -66,11 +69,16 @@ fs.mkdirSync(path.join(output,'thumbs'),{recursive:true});
         ctx.imageSmoothingQuality='high';
         ctx.drawImage(r.domElement,0,0,thumb.width,thumb.height);
         return [r.domElement.toDataURL('image/png'),thumb.toDataURL('image/webp',.86)];
-      },name);
+      },[name,webp]);
       assert.deepEqual(errors,[]);
-      assert(shot[1].startsWith('data:image/webp;'));
+      assert(shot[webp?0:1].startsWith('data:image/webp;'));
       const data=Buffer.from(shot[0].split(',')[1],'base64');
-      assert(data.length>48000,'Empty canvas '+name);
+      assert(data.length>(webp?12000:48000),'Empty canvas '+name);
+      if(webp){
+        fs.writeFileSync(path.join(output,name+'.webp'),data);
+        console.log(name,shot[1],shot[2],data.length);
+        continue;
+      }
       fs.writeFileSync(path.join(output,name+'.png'),data);
       fs.writeFileSync(path.join(output,'thumbs',name+'.webp'),Buffer.from(shot[1].split(',')[1],'base64'));
       console.log(name,data.readUInt32BE(16),data.readUInt32BE(20),data.length);

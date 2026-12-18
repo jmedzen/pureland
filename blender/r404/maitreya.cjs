@@ -8,9 +8,11 @@ module.exports=async function teacher(p,put,key){
   const g=m.tiers[0].geometry.clone(),{position,finish,organ404}=g.attributes;
   // Read the eye plane from the shader actually loaded by the scene, so
   // the portrait and the live model share one set of optical landmarks.
-  const shader=m.tiers[0].material.vertexShader
-    .replace(/#ifdef\s+GUANYIN404\b([\s\S]*?)#else([\s\S]*?)#endif/g,(_,west,east)=>song?west:east)
-    .replace(/\s/g,'');
+  // The two Padma walkers come before the teachers in this #if chain.
+  // Narrow to the selected teacher before parsing the projection.
+  const eyes=/#elif\s+defined\(GUANYIN404\)([^#]+)#else([^#]+)#endif/.exec(m.tiers[0].material.vertexShader);
+  assert(eyes,'Missing teacher branches in the installed shader');
+  const shader=eyes[song?1:2].replace(/\s/g,'');
   const projection=/position\.xy\*([\d.]+)-vec2\(sign\(position\.x\)\*([\d.]+),([\d.]+)-([\d.]+)\)\)\/vec2\(([\d.]+),([\d.]+)\)/.exec(shader);
   assert(projection,'Missing '+key+' eye projection in the installed shader');
   const [scale,cx,datum,row,rx,ry]=projection.slice(1).map(Number);

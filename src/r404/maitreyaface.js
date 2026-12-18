@@ -28,8 +28,8 @@ function maitreyaVisage404(f){
   ]);
   const brow=u=>443-12.17*sin(PI*clamp((u-10)/63))**.78-2.67*clamp((u-10)/60);
   const seam=q=>521.1+1.03*g(q,.207)-1.03*g(abs(q)-.365,.253)-1.84*q*q;
-  const axis=t=>460.86+sin(PI*t)*1.116-5.26*t*t;
-  const span=t=>max(.001,sin(t*PI))**.839*(1.07-.134*t);
+  const axis=t=>460.68+sin(PI*t)*.52-3.28*t*t;
+  const span=t=>max(.001,sin(t*PI))**.872*(1.043-.082*t);
   // Modelling the lid margins and the nose on this same surface keeps
   // the bridge and alae connected in a close lateral view.
   function relief(x,y){
@@ -60,7 +60,7 @@ function maitreyaVisage404(f){
     // the upper fold and blend the lower lid back into the cheek.
     const b=smooth(16,28,u)*smooth(62,49,u)*smooth(17.3,3.9,abs(lid));
     const cap=49+sqrt(max(39,37.6**2-(u-28.9)**2-(y-460.1)**2));
-    const eyelid=2.27*g(lid+6.41,5.07)+.88*g(lid-4.1,2.26);
+    const eyelid=1.94*g(lid+7.48,5.46)+.792*g(lid-5.68,2.75);
     z+=(cap+eyelid-z)*.867*b;
     return P(x,y,z+extra);
   };
@@ -82,38 +82,45 @@ function maitreyaVisage404(f){
   part(2);
   for(const side of [-1,1]){
     const x=t=>side*(18.5+t*42.1);
-    const slit=(t,v)=>axis(t)+(3.41-v*6.52)*span(t);
+    const slit=(t,v)=>axis(t)+(4.36-v*9.21)*span(t);
     const n=seg(83,41,18,8);
     grid(n,seg(19,9,5,3),(u,v)=>{
       const t=side>0?u:1-u;
-      return [point(x(t),slit(t,v),.468+.644*span(t)*sin(PI*v)),'ffe9d8',23,0,t,v];
+      const y=slit(t,v);
+      const d=((abs(x(t))-38.12)/11.63)**2+((y-460.86)/12.21)**2;
+      const cornea=.86*max(0,1-d)**2;
+      return [point(x(t),y,.59+span(t)*(.73*sin(PI*v)+cornea)),'ffe9d8',23,0,t,v];
     });
     for(const upper of [false,true]){
       const lid=(t,v)=>{
-        const w=span(t)**.668,y=slit(t,+upper)+(upper?-9:5.46)*w*v;
-        return point(x(t),y,.25+(upper?1.13:.66)*w*(1-v)+.44*w*sin(PI*v));
+        const w=span(t)**.668,y=slit(t,+upper)+(upper?-10.54:7.28)*w*v;
+        const margin=.29+w*(upper?1.52:1.15);
+        const lift=margin*(1-v)*(1-v)*(1+1.82*v)+(upper?.43:.144)*w*sin(PI*v)**2;
+        return point(x(t),y,lift+.046-.23*v**5);
       };
       if(!far)grid(n,seg(10,6,4),(u,v)=>{
         const t=(side>0)===upper?u:1-u;
-        const base=tint(x(t),slit(t,+upper)+(upper?-8:5)*v);
-        return [lid(t,v),mix(upper?'ba785d':'bd7964',base,v**.618),skin];
+        const base=tint(x(t),slit(t,+upper)+(upper?-10.54:7.28)*v*span(t)**.668);
+        return [lid(t,v),mix(upper?'ca886f':'df9b84',base,smooth(0,upper?.963:.745,v)**.522),skin];
       });
       grid(n,seg(7,4,3,2),(u,v)=>{
-        const t=(side>0)===upper?u:1-u,w=span(t)**.484;
+        const t=(side>0)===upper?u:1-u,w=span(t)**.661;
         const p=lid(t,0);p.z+=S*(.284+.137*w);
-        p.y+=S*(upper?2.58:-.737)*w*(v-.226);
-        return [p,upper?mix('211623','6b3d31',v**2):mix('763e33','c57d63',v),eye];
+        p.y+=S*(upper?2.01*(.75+.485*t):-.587)*w*(v-.2);
+        return [p,upper?mix('21151c','6a3c32',v**2):mix('915344','e6a68c',v),eye];
       });
       if(upper&&!far){
         // Small, rising ends to the lashes, tapered into the surface.
         grid(seg(15,9,5),3,(v,t)=>{
           const a=side>0?v:1-v;
-          const u=x(.925)+side*9.58*a;
-          const y=slit(.925,1)-1.31*a+.429*sin(a*PI)-1.13*t*(1-a);
-          return [point(u,y,1.92-.901*a),mix('221722','a56447',a*a),eye];
+          const q=.828+.279*a,l=Math.min(.964,q),r=Math.max(0,q-.964);
+          const w=span(l)**.661,y=slit(l,1)+1.15*r-29*r*r;
+          const width=2.04*w*smooth(.827,.932,q)*(1-smooth(.931,1.107,q));
+          return [point(x(q),y-width*(t-.071)-.19,1.26+1.25*w-2.58*r-1.47*(1-smooth(.827,.933,q))),
+            mix('2f1b22','8a4d37',a**3),eye];
         });
-        if(nr)sweep(t=>lid(.04+t*.903,.648).add(V(0,0,.00011)),
-          t=>.00007+.00031*sin(PI*t),'b87357',skin,seg(62,33),5);
+        if(nr)sweep(t=>lid(.083+t*.825,.493+.079*sin(PI*t)).add(V(0,0,.00011)),
+          t=>.000024+.000225*sin(PI*t)**.708,'c48670',skin,seg(62,33),5);
       }
     }
     // Narrow inner arch, denser brow head and a slowly tapering tail.

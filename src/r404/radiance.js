@@ -302,6 +302,10 @@ const atelierVertex404=`
     gl_Position=projectionMatrix*viewMatrix*w;
   }`;
 const atelierFragment404=sunlight404+`
+  #ifdef CROWN404
+    uniform vec4 uMirrorAnchor405,uMirrorPulse405;
+    uniform vec3 uMirrorTone405;
+  #endif
   #ifdef STRINGS404
     varying float vSing404;
   #endif
@@ -365,6 +369,20 @@ const atelierFragment404=sunlight404+`
         float visible=1.-shade403(vW,n);
         vec3 glow=vPath.a>=0.?vPath.rgb*vPath.rgb*1.2:vec3(.146,.24,.31);
         vec3 emitted=crystal404(V,n,vTint,visible,glow*uGI404,influence404(vW),d);
+        if(uMirrorAnchor405.w>0.){
+          vec3 at=(vW-uMirrorAnchor405.xyz)*uMirrorAnchor405.w;
+          if(dot(at.xz,at.xz)<40.&&at.y>-.6&&at.y<10.85){
+            // Raise a single crest through the selected trunk and its
+            // branches. A change of direction starts at the crown.
+            float t=at.y+.31*length(at.xz)-7.*uMirrorPulse405.x;
+            float shift=at.y-3.36-6.*uMirrorPulse405.y;
+            float crest=exp(-.94*t*t)+.56*exp(-.85*shift*shift);
+            float canopy=uMirrorPulse405.w*smoothstep(2.61,6.14,at.y);
+            vec3 shine=vec3(1.09,.667,.261)*crest;
+            emitted=mix(emitted,emitted*.67+uMirrorTone405*.25+vec3(.08,.043,.018),canopy*uMirrorPulse405.z);
+            emitted+=shine*(.62+.41*abs(dot(n,V)))*uMirrorPulse405.z;
+          }
+        }
         gl_FragColor=vec4(max(vec3(.001),emitted),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

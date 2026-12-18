@@ -1,10 +1,30 @@
 // Export typed buffers instead of rounding the web geometry to OBJ decimals.
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
-const run=require('../../src/r404/simulation.cjs');
+// This editor project reconstructs the archived r404 meshes by identity.
+// A later game has another cast and other instrument buffers. Load the
+// matching self-contained release, leaving the working tree untouched.
+async function release404(){
+  const root=path.resolve(__dirname,'../..');
+  if(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('version:404,'))
+    return require('../../src/r404/simulation.cjs')(false);
+  const rev='8b4f628cd6217d360d4f51f13839e99f4a141419';
+  const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pureland-r404-'));
+  try{
+    for(const file of ['index.html','src/index.r401.html','src/r402/check.cjs','src/r402/visit.js',
+      'src/r402/world.js','src/r404/check-figures.cjs','src/r404/simulation.cjs']){
+      const dest=path.join(tmp,file);
+      fs.mkdirSync(path.dirname(dest),{recursive:true});
+      const bytes=require('node:child_process').execFileSync('git',['show',rev+':'+file],
+        {cwd:root,maxBuffer:48*1024*1024});
+      fs.writeFileSync(dest,bytes);
+    }
+    return await require(path.join(tmp,'src/r404/simulation.cjs'))(false);
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+}
 fs.mkdirSync(process.argv[2],{recursive:true});
 const write=(name,blob)=>fs.writeFileSync(path.join(process.argv[2],name),blob);
 (async()=>{
-  const p=await run(false);
+  const p=await release404();
   const objects=[],tables=[];
   const T=p.THREE;
   function put(group,name,g,loc,phase=-1){

@@ -22,6 +22,7 @@ const statues404=(()=>{
     const figures=holy.map(({key,grp,body,halo})=>({key,grp,body,halo}));
     original=current={id:first,figures,animate:updateStage5};
     register(first,'金身三聖',preview,()=>original);
+    register('jade','白玉三聖','data:image/webp;base64,'+jadePreview405,(T,p)=>jadeTriad405(T,p,original));
     refresh=repaint;
     let saved;
     try{saved=localStorage.getItem(key);}catch{}

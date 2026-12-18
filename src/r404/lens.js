@@ -13,7 +13,7 @@ class Lens404 extends Pass {
       uniforms:{colour:{value:null},depthMap:{value:null},history:{value:null},pixel:{value:new T.Vector2()},
         toWorld:{value:new T.Matrix4()},prev:{value:new T.Matrix4()},eye:{value:new T.Vector3()},
         depthParams:{value:new T.Vector2(camera.near,camera.far)},uDepth403:{value:null},uAtlas403:{value:null},
-        uSun403:{value:null},frame:{value:0},running:{value:0},mixIn:{value:0},rayGain:{value:.00077}},
+        uSun403:{value:null},frame:{value:0},running:{value:0},mixIn:{value:0},rayGain:{value:.00077},follow:{value:0}},
       vertexShader:v,fragmentShader:`
         varying vec2 st;
         uniform sampler2D colour,depthMap,history;
@@ -21,7 +21,7 @@ class Lens404 extends Pass {
         uniform mat4 toWorld,prev,uAtlas403;
         uniform vec2 pixel,depthParams;
         uniform vec3 uSun403,eye;
-        uniform float frame,running,mixIn,rayGain;
+        uniform float frame,running,mixIn,rayGain,follow;
         vec3 clipped(vec2 uv){
           vec3 c=texture2D(colour,uv).rgb;
           uvec3 bad=floatBitsToUint(c)&0x7f800000u;
@@ -58,7 +58,11 @@ class Lens404 extends Pass {
           vec2 motion=(uv-st)/pixel;
           float speed=length(motion);
           float stable=(1.-running)*(1.-smoothstep(.8,1.8,speed));
-          uv=mix(uv,st,stable);
+          // The follow rig and both walkers have the same translation.
+          // Retain the distant world's reprojection, but keep the portrait
+          // at its screen position rather than dragging it behind the path.
+          float tracking=follow>0.?1.-smoothstep(.38,.88,abs(z-follow)):0.;
+          uv=mix(uv,st,max(stable,tracking));
           vec4 old=texture2D(history,uv);
           float inside=step(max(abs(uv.x-.5),abs(uv.y-.5)),.499)*step(.05,reproj.w);
           float valid=1.-smoothstep(.015,.086,abs(old.a-reproj.w)/(.35+abs(reproj.w)));
@@ -74,6 +78,7 @@ class Lens404 extends Pass {
           vec3 prior=clamp(old.rgb,lo-extra,hi+extra*2.+base);
           float retain=inside*mix(valid,1.,stable)*mix(.73,.91,stable)*mixIn;
           retain*=mix(1.,.568,smoothstep(6.,35.,speed));
+          retain*=1.-.58*tracking;
           float y=dot(now,vec3(.21,.72,.07));
           float h=dot(prior,vec3(.21,.72,.07));
           // Compress high-contrast outliers instead of smearing a bright
@@ -134,7 +139,7 @@ class Lens404 extends Pass {
     const distance=at.focus||{crown:1.97,candana:1.977,fruit:1.978,crystal:1.484,harp:4.355,pearl:6.5,alcove:4.21}[at.key];
     if(distance){
       this.eye.set(at.x,(at.y||at.floor||0)+1.6,at.z);
-      this.subject={distance,yaw:at.yaw,pitch:at.pitch,aperture:at.focus?Math.min(.092,at.focus*.0145):at.key==='harp'?.092:.038};
+      this.subject={distance,yaw:at.yaw,pitch:at.pitch,track:!!at.track,aperture:at.aperture??(at.focus?Math.min(.092,at.focus*.0145):at.key==='harp'?.092:.038)};
     }
   }
   setSize(w,h){
@@ -151,8 +156,8 @@ class Lens404 extends Pass {
     for(let step=.5;x>0;step*=.5){a+=step*(x%2);x=x>>1;}
     for(let step=1/3;y>0;step/=3){b+=step*(y%3);y=Math.floor(y/3);}
     const gain=RT.still?.94:.73;
-    pm[8]=2*(a-.5)*gain/this.targets[0].width;
-    pm[9]=2*(b-.5)*gain/this.targets[0].height;
+    pm[8]+=2*(a-.5)*gain/this.targets[0].width;
+    pm[9]+=2*(b-.5)*gain/this.targets[0].height;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     if(RT.reset&&rayLight.enabled)this.active=false;
   }
@@ -167,6 +172,7 @@ class Lens404 extends Pass {
     u.depthMap.value=rayLight.enabled?rayLight.mLight.uniforms.tDepth.value:read.depthTexture;
     u.toWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);
     u.mixIn.value=this.active?1:0;u.running.value=RT.stillT>.075?0:1;
+    u.follow.value=this.subject?.track&&roam.review.tracking?this.subject.distance:0;
     renderer.setRenderTarget(curr);this.draw.material=this.resolve;this.draw.render(renderer);
     u.prev.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     const opt=this.copy.uniforms;
@@ -180,9 +186,12 @@ class Lens404 extends Pass {
       if(d>1.103)this.subject=null;
       else framed=1-THREE.MathUtils.smoothstep(d,.09,1.1);
     }
-    opt.subject.value=framed>.85&&manual<.21?1/this.subject.distance:0;
+    // A portrait lens may be narrow even without a user zoom. In a
+    // paired view the centre of the screen lies between both subjects.
+    const tracking=framed>.85&&this.subject?.track;
+    opt.subject.value=framed>.85&&(tracking||manual<.21)?1/this.subject.distance:0;
     const closeup=typeof fruitCanopy404==='undefined'?1:fruitCanopy404.iris();
-    opt.diameter.value=closeup*Math.max(manual*.022,framed*(this.subject?.aperture||.038))*curr.height/(4*Math.tan(camera.fov*Math.PI/360));
+    opt.diameter.value=closeup*Math.max(tracking?0:manual*.022,framed*(this.subject?.aperture||.038))*curr.height/(4*Math.tan(camera.fov*Math.PI/360));
     renderer.setRenderTarget(write);this.draw.material=this.copy;this.draw.render(renderer);
     this.active=true;this.i=1-this.i;
   }

@@ -48,7 +48,7 @@ async function run(browser,kind){
   const press=k=>page.keyboard.press(k);
   const wait=fn=>page.waitForFunction(fn);
   const visible=k=>locator(k).isVisible();
-  const ready=()=>wait(()=>window.__pureLand?.version===404&&__RT.renderer.info.render.frame>0);
+  const ready=()=>wait(()=>window.__pureLand?.version===405&&__RT.renderer.info.render.frame>0);
   const shot=async label=>{if(out)await page.screenshot({path:path.join(out,kind+'-'+label+'.png'),scale:'css'});};
   const next=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
   const state=()=>page.evaluate(()=>{
