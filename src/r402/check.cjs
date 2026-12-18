@@ -25,7 +25,9 @@ function env(low){
   const document={addEventListener:noop,body:element(),createElement:element,getElementById(id){
     if(!elements.has(id))elements.set(id,element());return elements.get(id);
   }};
-  const w={stub,document,Path2D:dummy,navigator:{hardwareConcurrency:low?4:12},atob,performance,
+  // Inspect all four source levels on both layouts. The low-memory cold
+  // start and later swaps are exercised in the browser by test-release.
+  const w={stub,document,Path2D:dummy,navigator:{hardwareConcurrency:low?4:12,deviceMemory:8},atob,performance,
     Blob,Response,DecompressionStream,console,setTimeout:noop,clearTimeout:noop,addEventListener:noop,requestAnimationFrame:noop,
     matchMedia:q=>({matches:low&&q.includes('coarse')}),innerWidth:low?390:1600,innerHeight:low?844:900,devicePixelRatio:1};
   w.window=w;

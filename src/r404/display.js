@@ -6,14 +6,14 @@ const screen404=(()=>{
   const policy={auto:'rtAuto',still:'rtStill',on:'rtOn'};
   const effects=['occlusion','reflection','bounce'];
   const description={
-    auto:'依照實際幀率調整，優先保留眼前的物件細節。',
+    auto:'以穩定 30 FPS 為目標，依裝置及實際幀率調整畫質與解析度。',
     high:'保留完整近景和清晰倒影，適合效能較高的裝置。',
     balanced:'保留近景細節，降低遠景、陰影與倒影的負載。',
     fast:'減少遠景細節，關閉景深。適合邊走邊看。',
     eco:'減少模型與陰影細節，省去景深和泛光。適合較弱的裝置。'
   };
   const cadence=cadence404();
-  let fps=0,previous=0,elapsed=0,count=0;
+  let fps=0,previous=0,elapsed=0,count=0,allowRiseAt=0;
   function resetStats(){fps=previous=count=elapsed=0;cadence.reset();stats();}
   function info(){
     return {...budget404,quality:pref.mode,hdr:caps.hdr,trace:RT.on,active:rayLight.enabled,
@@ -51,8 +51,12 @@ const screen404=(()=>{
     }
     // Start the warm-up when controls become available, even if the opening
     // screen or the map has been left up for a long time.
-    if(pref.mode!=='auto'||budget404.economy||!roam.ready()){cadence.reset();return;}
-    if(cadence.sample(ms)&&graphics404.reduce())apply(false);
+    if(pref.mode!=='auto'||!roam.ready()){cadence.reset();return;}
+    const direction=cadence.sample(ms,now>=allowRiseAt);
+    if(direction===1&&graphics404.reduce()){
+      allowRiseAt=now+22000;
+      apply(false);
+    }else if(direction===-1&&graphics404.recover())apply(false);
   }
   function paint(){
     const on=budget404.on;
@@ -60,7 +64,8 @@ const screen404=(()=>{
     for(const [mode,key] of Object.entries(policy))active(key,budget404.when===mode);
     el('lite').textContent=pref.mode==='eco'?'切回自動':'省電模式';
     el('budgetText').textContent=pref.mode==='auto'&&budget404.mode!=='auto'?
-      '自動調整中，目前採用「'+el(budget404.mode).textContent+'」畫質。':description[pref.mode];
+      '自動調整中，目前採用「'+el(budget404.mode).textContent+'」畫質'+
+      (budget404.renderScale<1?'，渲染比例 '+Math.round(budget404.renderScale*100)+'%':'')+'。':description[pref.mode];
     el('rt').disabled=!caps.hdr;
     el('traceState').textContent=on?'開':'關';active('rt',on);
     el('rayOptions').hidden=!on;
@@ -112,6 +117,13 @@ const screen404=(()=>{
     if(persist)store();
   }
   function scale(mode){graphics404.change(mode);apply();}
+  function rebuild(){
+    // Re-enter automatic mode one step down after an interruption.
+    // Respect a manual quality lock and never persist the transient budget.
+    graphics404.reduce();
+    allowRiseAt=performance.now()+22000;
+    apply(false);
+  }
   function trace(){
     if(!caps.hdr)return;
     pref.rt=!RT.on;
@@ -151,5 +163,5 @@ const screen404=(()=>{
   film404.uniforms.exposure.value=pref.exposure;
   paint();
   document.addEventListener('visibilitychange',resetStats);
-  return {scale,trace,globalLight,paint,page,info,frame,resetStats};
+  return {scale,trace,globalLight,paint,page,info,frame,resetStats,rebuild};
 })();

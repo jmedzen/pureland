@@ -102,72 +102,130 @@ function skyPlatform405(k){
   }
 }
 
-// Six individually cupped flowers share a slender stem. Each tier is
-// a crown of folded, ribbed glass suspended above a gilded openwork calyx.
-function skyStandard405(k){
-  const {V,P,up,seg,detail,near,lod,part,PI,tau,sin,cos,lathe,ring,rod,grid,sweep,
-    petal,flame,bead,pearl,tear,chain,au,crystal,nacre,jade,mix,blush,moon,ruby,
-    gold,rim,shell,ice,indigo,coral,lake,emerald,pale,violet}=k;
-  lathe(V(),[[.006,-.424],[.146,-.281],[.156,-.11],[.071,.12],[.046,6.575],
-    [.117,6.65],[.043,6.916]],au,seg(14,9,6,5),gold,.11,6);
-  if(near){
-    for(const side of [0,PI])sweep(t=>P(side+tau*6*t,.087,.067+t*6.693),
-      .022,rim,au,seg(80,42),4);
-  }
-  for(let j=0;j<6;j++){
-    const h=.398+j*1.071,scale=1-.041*j+.137*(j%2),phase=j*.321;
-    const n=seg(10,8,7,6),radius=.817*scale;
-    const c=[ruby,emerald,indigo][j%3],tint=[blush,pale,ice][j%3];
-    if(lod<3){
-      lathe(V(0,h),[[.074,-.309],[.137,-.249],[.161,-.198],[.143,-.142],
-        [.212,-.065],[.327,-.022],[.322,.037]],au,seg(15,10,7),gold,.084,5);
-      part(5);
-      pearl(V(0,h+.304),.202,moon,1.253,crystal);
-      part(0);
-    }
-    for(let i=0;i<n;i++){
-      const a=i*tau/n+phase,b=a+PI/n;
-      const p=P(a,.106,h-.033);
-      part(14);
-      if(lod<3)petal(p,a,radius,.275*scale,.328,-.585,crystal,c,tint);
-      else grid(2,2,(u,t)=>[P(a+(2*u-1)*.491*sin(PI*t),.087+radius*t,h+.362*t-.238*sin(PI*t)),
-        t<.68?c:tint,crystal]);
-      part(0);
-      if(near){
-        petal(P(b,.087,h-.023),b,.431*scale,.201*scale,.612,-.31,crystal,
-          j%2?coral:lake,j%2?blush:moon,0);
-        const tip=P(a,radius+.106,h+.296);
-        bead(tip,.044,.061,moon,nacre);
-        if(i%2===0){
-          const neck=P(a,radius+.106,h+.121);
-          rod(tip,neck,.012,gold,au,4);
-          tear(neck,.288,i%4?lake:coral);
-        }
-        if(detail){
-          sweep(t=>P(a,.146+radius*.802*t,h-.172-.121*sin(PI*t)+.267*t*t),
-            t=>.014+.015*(1-t),gold,au,10,4);
-        }
-      }
-    }
-    if(near){
-      for(let i=0;i<5;i++){
-        const a=i*tau/5+phase;
-        const arc=t=>P(a+t*tau/5,.46+.144*sin(t*PI),h-.063-.23*sin(t*PI));
-        chain(arc,8,.018,shell);
-      }
-      for(const h0 of [-.345,-.246])ring(V(0,h+h0),.126,.019,rim,au,seg(13,8),4);
-    }
-  }
+// One suspended bell. The sound bow, turned rim and inside of the casting
+// are a single continuous surface. Its eye faces +Z, in the XY plane.
+function skyBell405(k){
+  const {V,P,PI,tau,sin,cos,up,detail,near,lod,seg,part,au,jade,mix,
+    grid,lathe,sweep,set,rim,gold,ochre,emerald,lake}=k;
+  const bronze='c7772d',honey='eca245',light='ffcf71',shade='a34a20';
+  const N=seg(96,36,24,12),tube=seg(7,5,4,3);
+  part(0);
+  // The shadow within the dome takes the warm colour of the striking ring.
+  // A small sixfold lift to the turned lip is repeated on the inner wall.
+  const section=[
+    [.003,.994,'75351e'],[.26,.977,'80341c'],[.449,.869,'8f411c'],
+    [.588,.681,'98471b'],[.664,.424,'9e4b1d'],[.706,.114,shade],
+    [.754,-.24,'aa5421'],[.815,-.511,'bd6422'],[.924,-.78,bronze],
+    [1.069,-.992,'d8822c'],[1.177,-1.125,honey],[1.231,-1.216,bronze],
+    [1.247,-1.287,bronze],[1.274,-1.318,honey],[1.31,-1.328,light],
+    [1.377,-1.311,rim],[1.408,-1.275,light],[1.403,-1.236,gold],
+    [1.367,-1.205,bronze],[1.314,-1.171,light],[1.256,-1.081,gold],
+    [1.176,-1.014,honey],[1.094,-.917,honey],[1.015,-.796,gold],
+    [.951,-.661,light],[.893,-.477,honey],[.852,-.235,gold],
+    [.799,.096,honey],[.778,.437,light],[.732,.709,honey],
+    [.687,.828,gold],[.604,.955,honey],[.486,1.057,light],
+    [.341,1.128,honey],[.249,1.15,bronze],[.207,1.211,gold],
+    [.192,1.262,light],[.151,1.302,honey],[.003,1.309,rim]];
+  const reduced=[0,2,4,7,9,12,14,16,18,21,23,25,28,30,32,34,36,38];
+  const distant=[0,3,7,12,16,22,25,29,32,35,38];
+  const rows=near?section:(lod===2?reduced:distant).map(i=>section[i]);
+  const cast=(a,r,y)=>{
+    const w=Math.max(0,Math.min(1,(-y-.589)/.65));
+    const lobe=.5+.5*cos(6*a),lift=w*w*(.17*lobe+.095);
+    return P(a,r+.032*w*w*lobe,y+lift);
+  };
+  grid(N,rows.length-1,(u,t,i,j)=>{
+    const [r,y,c]=rows[j];
+    return [cast(tau*u,r,y),c,au];
+  },true);
+  // Closed annular mouldings share the normals around the circumference.
+  // Bury the seam of the returned edge inside the body of the casting.
+  const wire=(r,y,w,c,n=N,m=seg(6,4,4),lip=false,inner=false)=>{
+    grid(n,m,(u,t)=>{
+      const a=u*tau,b=t*tau,rr=r+(inner?1:-1)*w*cos(b);
+      const p=lip?cast(a,rr,y):P(a,rr,y);
+      p.y+=w*sin(b);
+      return [p,c,au];
+    },true);
+  };
+  // A single forged eye seated in the crown. The broad open centre of the
+  // eye and the overhang of the skirt survive on the silhouette model.
+  sweep(t=>V(.315*sin(tau*t),1.61-.354*cos(tau*t)),
+    t=>.076+.034*(.5+.5*cos(tau*t))**4,light,au,seg(48,24,16,10),tube);
   if(lod<3){
-    for(let i=0;i<8;i++){
-      const a=i*PI/4;
-      const h=i%2?-.476:-.721;
-      sweep(t=>P(a,.08+.339*t,-.071+.098*t-.163*t*t),t=>.039-.017*t,rim,au,seg(6,4,2),4);
-      rod(P(a,.419,-.131),P(a,.419,h+.217),.015,gold,au,4);
-      tear(P(a,.419,h+.217),.271,i%2?lake:coral);
-      if(near)petal(P(a,.018,6.414),a,.317,.123,.323,-.177,au,gold,rim,0);
-    }
-    tear(V(0,-.322),.619,ice);
+    wire(.224,1.202,.036,rim,seg(40,24,12),tube);
+    wire(.782,.435,.022,light);
+    wire(.903,-.497,.03,rim);
+    if(near)wire(1.36,-1.201,.029,light,N,seg(6,4),true);
   }
-  flame(V(0,6.557),.244,.865,moon);
+  if(near){
+    // Chase a narrow lapis fillet into the shoulder and keep the plain
+    // surface below it clear, so the form is legible against the sky.
+    lathe(V(),[[.78,.449],[.782,.458],[.773,.509],[.76,.515]],jade,N,emerald);
+    wire(.768,.515,.014,rim,N,seg(5,4));
+    if(detail){
+      wire(.896,-.45,.012,bronze,N,4);
+      wire(.92,-.553,.012,gold,N,4);
+    }
+    // Follow the turned dome. Raised contours return flush to the surface
+    // at both ends; the eye and clapper are the only projecting parts.
+    const outer=(a,y,h)=>{
+      let i=25;
+      while(section[i+1][1]<y)i++;
+      const [r,b]=section[i],[x,t]=section[i+1];
+      return P(a,r+(x-r)*(y-b)/(t-b)+h,y);
+    };
+    for(let i=0;i<12;i++){
+      const a=tau*i/12;
+      const tooth=(u,t,h=0)=>{
+        const s=sin(PI*t),x=2*u-1;
+        const span=(.126+.116*t)*(.012+.988*Math.pow(s,.694));
+        return outer(a+x*span,.561+.54*t,h+.048*s*(1.-x*x));
+      };
+      grid(seg(6,4),seg(9,5),(u,t)=>{
+        const h=sin(PI*u)*sin(PI*t);
+        return [tooth(u,t,-.002),mix(bronze,rim,.139+.799*h),au];
+      });
+      if(detail)for(const u of [0,1])sweep(t=>tooth(u,t,.001),.0097,rim,au,12,4);
+    }
+    // A small cast lotus medallion on each broad face of the bell.
+    for(const a of [0,PI]){
+      const face=(x,y,h=0)=>outer(a+x/.802,y,h);
+      for(let i=-2;i<=2;i++){
+        const j=Math.abs(i),s=Math.sign(i);
+        const dx=s*[0,.145,.234][j],dy=[.309,.241,.126][j],len=Math.hypot(dx,dy);
+        const leaf=(u,t)=>{
+          const b=sin(PI*t),q=(u-.5)*(.147-.01*j)*Math.pow(b,.734);
+          return face(.023*i+dx*t+q*dy/len,-.114-.016*j+dy*t-q*dx/len-.021*j*b,
+            -.002+(.041-.005*j)*sin(PI*u)*b);
+        };
+        grid(seg(6,3),seg(7,4),(u,t)=>[leaf(u,t),mix(ochre,rim,.315+.632*sin(PI*u)**.524),au]);
+        if(detail)for(const u of [.02,.98])sweep(t=>leaf(u,t),.0075,light,au,11,4);
+      }
+      for(const sign of [-1,1]){
+        const wave=t=>face(sign*.254*t,-.153-.073*sin(t*PI)+.052*t,.005);
+        sweep(wave,t=>.018-.011*t,rim,au,seg(14,8),seg(5,4));
+      }
+      set(face(0,-.147,.009),.048,lake,.994,P(a+PI/2,1),up);
+    }
+    if(detail){
+      // Rounded gold wire follows the splay of the mouth on both faces.
+      for(const [r,y,w,c] of [[1.096,-.915,.017,rim],[1.263,-1.085,.023,bronze],
+        [1.245,-1.268,.012,light]]){
+        wire(r,y,w,c,N,4,true,y< -1.24);
+      }
+    }
+  }
+  // The clapper is one rigid articulated part. Pivot at (0,.96,0);
+  // a swing of ±.31 rad still clears the mouth. No external tassels.
+  lathe(V(),[[.162,1.006],[.131,.928],[.107,.893],[.061,.907]],au,seg(28,16,10,7),bronze);
+  part(11);
+  const tongue=[
+    [.002,-1.96,light],[.118,-1.934,gold],[.221,-1.855,honey],
+    [.287,-1.751,light],[.313,-1.64,rim],[.292,-1.521,honey],
+    [.221,-1.401,bronze],[.13,-1.331,gold],[.089,-1.184,bronze],
+    [.051,.766,bronze],[.087,.872,honey],[.074,.939,ochre],[.002,.96,bronze]];
+  lathe(V(),lod<3?tongue:[0,3,5,7,9,12].map(i=>tongue[i]),au,seg(40,20,12,8));
+  if(near)wire(.131,-1.308,.02,rim,seg(24,12),5);
+  part(0);
 }

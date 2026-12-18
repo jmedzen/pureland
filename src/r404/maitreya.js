@@ -17,9 +17,9 @@ async function installSeated404(T,day,blob,id,title,side,sculpt,makeSeat){
     const field=lights[lod],g=portraits404.take(id,lod,field)??sculpt(T,lod);
     if(field){
       if(field.length!==4*g.attributes.position.count)throw Error('請更新'+title+'光照 L'+lod);
-      g.setAttribute('courtLight',new T.Uint8BufferAttribute(field,4,true));
+      g.setAttribute('courtLight',new T.BufferAttribute(field,4,true));
     }
-    const mesh=new T.InstancedMesh(g,material,1);
+    const mesh=new T.InstancedMesh(buffers406.pack(g),material,1);
     mesh.name=title+' · '+['近觀','衣冠','殿堂','遠景'][lod];
     mesh.setMatrixAt(0,pose.matrix);mesh.computeBoundingSphere();
     mesh.visible=false;

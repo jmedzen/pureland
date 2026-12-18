@@ -5,20 +5,29 @@ here = Path(__file__).resolve().parent
 root = here.parents[1]
 page = root / 'index.html'
 source = page.read_text()
-blocks = re.compile(r'^// BEGIN (r40[2345]) (\w+)\n.*?^// END \1 \2$', re.M | re.S)
+release = (here.parent / 'release.txt').read_text().strip()
+assert re.fullmatch(r'[1-9][0-9]{2,}',release), 'Expected a numeric release'
+blocks = re.compile(r'^// BEGIN (r\d{3,}) (\w+)\n.*?^// END \1 \2$', re.M | re.S)
 def module(m):
     rev, name = m.groups()
     body = (here.parent / rev / (name+'.js')).read_text().rstrip('\n')+'\n'
     assert '</script' not in body.lower()
     return f'// BEGIN {rev} {name}\n{body}// END {rev} {name}'
 result, count = blocks.subn(module, source)
-assert count == source.count('// BEGIN r40') and count >= 8
+assert count == len(re.findall(r'^// BEGIN r\d+ ',source,re.M)) and count >= 8
+# Stamp the loader before the first script runs. The JS version, title and
+# all visible labels come from one file, independently of module names.
+for pattern in (r'(<title>極樂世界 · 寶樹光庭 r)\d+(?=</title>)',
+                r'^(window\.__pureLand\s*=\s*\{[^\n}]*?\bversion:)\d+\b'):
+    result,n = re.subn(pattern,lambda m: m[1]+release,result,flags=re.M)
+    assert n == 1, 'Missing release field'
 for ext, tag in [('css','style'),('html','intro')]:
     start,end=(f'/* r404 {tag} */',f'/* end r404 {tag} */') if ext=='css' else (f'<!-- r404 {tag} -->',f'<!-- end r404 {tag} -->')
     if start not in result:continue
     assert result.count(start)==result.count(end)==1
-    value=(here/f'{tag}.{ext}').read_text()
+    value=(here/f'{tag}.{ext}').read_text().replace('{{release}}',release)
     result=result[:result.index(start)+len(start)]+'\n'+value+result[result.index(end):]
+assert '{{release}}' not in result
 if '// LIGHTFIELD 404' in result:
     raw=base64.b64encode((here/'lightfield.bin').read_bytes()).decode()
     a,b='// LIGHTFIELD 404\n','\n// END LIGHTFIELD 404'
@@ -29,6 +38,10 @@ for field in ('votive','pilgrim','maitreya','guanyin','padma','padmablue'):
         raw=base64.b64encode((here/(field+'.bin')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
+if '// DISTANCE 406' in result:
+    raw=base64.b64encode((here.parent/'r406'/'distance.bin').read_bytes()).decode()
+    a,b='// DISTANCE 406\n','\n// END DISTANCE 406'
+    result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 for name,tag in [('triad','TRIAD PREVIEW 404'),('../r405/jade','JADE PREVIEW 405'),('realms','LANDS 404')]:
     if '// '+tag in result:
         raw=base64.b64encode((here/(name+'.webp')).read_bytes()).decode()

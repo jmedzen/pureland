@@ -113,5 +113,5 @@ function createDaylight403(T,low,oldMat){
     try{visibility.begin('sun',eye);renderer.setRenderTarget(atlas);renderer.clear();renderer.render(depthScene,eye);}
     finally{visibility.end();renderer.setRenderTarget(before);}
   }
-  return {cast,receive,update,base,material,crown,enamel,uniforms,pair};
+  return {cast,receive,update,base,material,crown,enamel,uniforms,pair,invalidate(){lastU=Infinity;}};
 }

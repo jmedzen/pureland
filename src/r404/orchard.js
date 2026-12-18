@@ -9,7 +9,11 @@ function orchard404(T,realm,batches,top,material,low){
     group.push(new T.InstancedMesh(treeForm404(T,2,i===0).g,material,places.length),distant);
     // Compact still uses the full engraving on a single specimen when
     // inspecting the fruit at arm's length. Keep the rest of the grove light.
-    if(low&&i)group.unshift(new T.InstancedMesh(treeForm404(T,0,false).g,material,1));
+    if(low&&i){
+      const engrave=()=>treeForm404(T,0,false).g;
+      const geo=budget404.quick?buffers406.reserve(near.geometry,engrave):engrave();
+      group.unshift(new T.InstancedMesh(geo,material,1));
+    }
     for(const [level,o] of group.entries()){
       const lod=level+Number(low&&!i);
       if(o!==near&&o!==distant){
@@ -43,6 +47,7 @@ function orchard404(T,realm,batches,top,material,low){
         const [x,y,z,s,a,row=0]=places[j],lod=last[j];
         if(lod<0)continue;
         const mesh=group[lod];
+        if(!lod&&low&&i)buffers406.load(mesh.geometry);
         matrix.compose(v.set(x,y,z),rotation.setFromAxisAngle(up,a),size.setScalar(s));
         mesh.setColorAt(mesh.count,palette[i?row%7:1]);
         mesh.setMatrixAt(mesh.count++,matrix);

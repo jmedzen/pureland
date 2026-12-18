@@ -7,19 +7,20 @@ function visibility404(T,plants){
   const projection=new T.PerspectiveCamera(),matrix=new T.Matrix4();
   const groups=[],active=[],known=new Set();
   const passes={eye:groups,mirror:[],pond:[],sun:[],below:[]};
+  // Create an independent upload buffer only when a batch first enters this view.
+  const copy=a=>a&&new T.InstancedBufferAttribute(new a.array.constructor(a.array.length),a.itemSize,a.normalized).setUsage(T.DynamicDrawUsage);
   function stream(mesh,step){
     const mat=mesh.instanceMatrix,col=mesh.instanceColor;
-    const copy=a=>a&&new T.InstancedBufferAttribute(new a.array.constructor(a.array.length),a.itemSize,a.normalized).setUsage(T.DynamicDrawUsage);
     // The draw list can differ in the floor, the pond and the main view.
     // Keep every instance's feet and robe in the same slot as its transform.
     const extras=[];
     for(const [key,a] of Object.entries(mesh.geometry.attributes)){
       if(a.isInstancedBufferAttribute){
         if(a.count!==mat.count||a.meshPerAttribute!==1)throw Error('Invalid instance stream '+key);
-        extras.push({key,source:a,visible:copy(a),version:-1});
+        extras.push({key,source:a,visible:null,version:-1});
       }
     }
-    return {mesh,mat,col,step,visible:copy(mat),colours:copy(col),lastMatrix:-1,lastColour:-1,extras};
+    return {mesh,mat,col,step,visible:null,colours:null,lastMatrix:-1,lastColour:-1,extras};
   }
   function register(items,bounds,pass,prepare=null,tight=null){
     const source=items[0].mesh,n=source.instanceMatrix.count/items[0].step;
@@ -41,25 +42,58 @@ function visibility404(T,plants){
   }
   function single(mesh,pass='eye',margin=mesh.userData.tree404?.67:.204){
     if(!mesh.isInstancedMesh||!mesh.instanceMatrix.count||known.has(mesh))return;
-    const g=mesh.geometry;
-    if(!g.boundingSphere)g.computeBoundingSphere();
-    if(!g.boundingBox)g.computeBoundingBox();
     // Cached world bounds. First reject spheres in bulk, then use the actual
     // height of each roof, lily pad, jewel, etc. Their spheres often cross
     // the edge of a mirror even when no part of the model can be seen.
     const prev=new T.Matrix4(),data=new Float32Array(10*mesh.instanceMatrix.count);
-    const extent=g.boundingBox.getSize(new T.Vector3()).multiplyScalar(.5);
-    const center=g.boundingBox.getCenter(new T.Vector3()),p=new T.Vector3();
-    const {x,y,z}=extent,abs=Math.abs;
-    let version=-1,count=0;
-    function prepare(){
+    const extent=new T.Vector3(),center=new T.Vector3(),p=new T.Vector3(),abs=Math.abs;
+    let version=-1,count=0,g,pos,idx,pv,iv;
+    function syncShape(){
+      // Quick startup can share the middle tier's attributes. A later
+      // upgrade keeps the mesh and sometimes even the geometry object.
+      const next=mesh.geometry,a=next.attributes.position,k=next.index;
+      if(next===g&&pos===a&&idx===k&&pv===a.version&&iv===k?.version)return;
+      const changed=!!g;
+      g=next;pos=a;idx=k;pv=a.version;iv=k?.version;
+      if(changed||!g.boundingSphere)g.computeBoundingSphere();
+      if(changed||!g.boundingBox)g.computeBoundingBox();
+      g.boundingBox.getSize(extent).multiplyScalar(.5);
+      g.boundingBox.getCenter(center);
+      if(changed){
+        version=-1;trees.delete(mesh);
+        if(mesh.boundingSphere)mesh.computeBoundingSphere();
+        if(mesh.boundingBox)mesh.computeBoundingBox();
+      }
+    }
+    syncShape();
+    // Only prebound large static streams. Rebuilding a union on every
+    // animation tick costs more than testing moving petals individually.
+    // A shorter draw count can reuse a box around the complete stream.
+    const batch=mesh.instanceMatrix.usage===T.StaticDrawUsage&&mesh.instanceMatrix.count>=24?new T.Box3():null;
+    function prepare(mirror){
+      syncShape();
       mesh.updateWorldMatrix(true,false);
-      if(count>=mesh.count&&version===mesh.instanceMatrix.version&&prev.equals(mesh.matrixWorld))return;
+      if(count>=mesh.count&&version===mesh.instanceMatrix.version&&prev.equals(mesh.matrixWorld)){
+        if(!batch||count<24)return;
+        box.copy(batch);
+        if(mirror){
+          const y=box.min.y;
+          box.min.y=WATER_Y-box.max.y;box.max.y=WATER_Y-y;
+          box.expandByScalar(-WATER_Y);
+        }
+        return frustum.intersectsBox(box);
+      }
+      if(batch)batch.makeEmpty();
       version=mesh.instanceMatrix.version;prev.copy(mesh.matrixWorld);count=mesh.count;
+      const {x,y,z}=extent;
       for(let i=0,j=0;i<count;i++,j+=10){
         mesh.getMatrixAt(i,matrix);matrix.premultiply(mesh.matrixWorld);
         sphere.copy(g.boundingSphere).applyMatrix4(matrix);
         sphere.center.toArray(data,j);data[j+3]=sphere.radius+margin;
+        if(batch){
+          sphere.radius+=margin+.002;
+          batch.union(sphere.getBoundingBox(box));
+        }
         // The support of the oriented box on the three world axes.
         p.copy(center).applyMatrix4(matrix);
         const e=matrix.elements;
@@ -76,7 +110,11 @@ function visibility404(T,plants){
       const j=i*10;
       box.min.fromArray(data,j+4);box.max.fromArray(data,j+7);
       if(mirror){
-        if(box.max.y<WATER_Y||covers&&!covers(box))return false;
+        if(box.max.y<WATER_Y)return false;
+        // Keep the full mirrored frustum for independently moving tiers
+        // near a bank. Their coarse boxes do not track the reflected tip
+        // of every ornament when the view just skims the surface.
+        if(covers&&!mesh.userData.cull404&&!covers(box))return false;
         box.min.y=2*WATER_Y-data[j+8];box.max.y=-data[j+5];
       }
       return frustum.intersectsBox(box);
@@ -87,9 +125,9 @@ function visibility404(T,plants){
   // including moving sleeves, against both ends of this slab in hall space.
   // If both cross-sections of the view cone fit, every ray to this child
   // strikes the backing. Never use this test for reflections or sunlight.
-  const figures=new Map(),backs=new Uint8Array(TONGZI.halls.length);
+  const figures=new Map(),niches=new Set(),backs=new Uint8Array(TONGZI.halls.length);
   for(const b of TONGZI.batches){
-    single(b.m);
+    niches.add(b.m);single(b.m);
     if(!b.palace&&b.lod<2)figures.set(b.m,b);
   }
   function behindArch(batch,i,eye,near){
@@ -187,11 +225,11 @@ function visibility404(T,plants){
   // triangles from the same tree in a single instance. Reject complete
   // runs only; keep every vertex, index, material and visible draw order.
   const trees=new Map(),cut=new Set(),local=new T.Frustum(),clip=new T.Matrix4();
-  const block=3*1024;
+  const block=3*512;
   function clusters(m){
     if(trees.has(m))return trees.get(m);
     const g=m.geometry;
-    if(!g.index||g.index.count<(shrine.has(m)?300000:600000)||g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
+    if(!g.index||g.index.count<300000||g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
     const idx=g.index.array,pos=g.attributes.position.array,parts=[];
     for(let start=0;start<idx.length;start+=block){
       const b=new T.Box3(),end=Math.min(idx.length,start+block);
@@ -212,7 +250,7 @@ function visibility404(T,plants){
   function trim(m,mirror){
     if(m.count>3||m.userData.lod404>1)return;
     const state=clusters(m);if(!state)return;
-    const {parts,bits,g}=state,rigid=shrine.has(m);
+    const {parts,bits,g}=state,rigid=shrine.has(m),niche=niches.has(m);
     if(g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count)||Array.isArray(m.material))return;
     state.material=state.draw[0]=m.material;
     bits.fill(0);
@@ -224,7 +262,10 @@ function visibility404(T,plants){
       local.setFromProjectionMatrix(clip.multiplyMatrices(view,matrix));
       // Apply the same allowance in metres as the instance cull, plus
       // half the distance between reflected images in a shared pass.
-      const pad=((rigid?.04:.67)-(mirror?WATER_Y:0))/matrix.getMaxScaleOnAxis();
+      const scale=matrix.getMaxScaleOnAxis();
+      // Allow the full local swing as well as the world-space padding.
+      // A .268 long pendant at .237 radians sweeps less than .064.
+      const pad=(rigid?.04/scale:niche?Math.max(.069,.204/scale):.67/scale)-(mirror?WATER_Y/scale:0);
       for(const p of local.planes)p.constant+=pad;
       for(let j=0;j<bits.length;j++)if(!bits[j]&&local.intersectsBox(parts[j])){bits[j]=1;visible++;}
       if(visible===bits.length)return;
@@ -240,10 +281,11 @@ function visibility404(T,plants){
       if(bits[j]){j++;continue;}
       const from=j;
       while(!bits[j])j++;
-      if(j-from>=(rigid?14:42))gaps.push({from,to:j,len:j-from});
+      if(j-from>=16)gaps.push({from,to:j,len:j-from});
     }
+    // At least 8192 culled triangles per additional draw.
     if(gaps.length){
-      const remove=gaps.sort((x,y)=>y.len-x.len).slice(0,4).sort((x,y)=>x.from-y.from);
+      const remove=gaps.sort((x,y)=>y.len-x.len).slice(0,6).sort((x,y)=>x.from-y.from);
       for(const {from,to} of remove){g.addGroup(a*block,(from-a)*block,0);a=to;}
       g.addGroup(a*block,Math.min(b*block,g.index.count)-a*block,0);
       m.material=state.draw;
@@ -252,6 +294,32 @@ function visibility404(T,plants){
       g.setDrawRange(a*block,Math.min(b*block,g.index.count)-a*block);
     }
     cut.add(state);
+  }
+  // The original sculptures each have one depth-only prepass with the
+  // identical rigid surface. Keep the pair together. Their halos and
+  // alternate installed templates have independent silhouettes.
+  const icons=[],hidden=[];
+  for(const {grp,body} of holy){
+    const prep=grp.children.find(m=>m!==body&&m.geometry===body.geometry&&m.material?.colorWrite===false);
+    if(!prep||!body.geometry?.attributes?.aPart)continue;
+    const g=body.geometry;
+    if(!g.boundingBox)g.computeBoundingBox();
+    icons.push({grp,body,prep,bounds:g.boundingBox.clone()});
+  }
+  function iconsInFrame(mirror,covers){
+    for(const {grp,body,prep,bounds} of icons){
+      if(!grp.visible||!body.visible||!prep.visible)continue;
+      body.updateWorldMatrix(true,false);
+      box.copy(bounds).applyMatrix4(body.matrixWorld).expandByScalar(.064);
+      const keep=!covers||covers(box);
+      if(mirror){
+        const a=box.min.y;
+        box.min.y=2*WATER_Y-box.max.y;box.max.y=-a;
+      }
+      if(!keep||!frustum.intersectsBox(box)){
+        hidden.push(body,prep);body.visible=prep.visible=false;
+      }
+    }
   }
   function begin(pass='eye',cam=camera,covers=null){
     if(!canopy&&window.__flowers)installCrown();
@@ -271,6 +339,7 @@ function visibility404(T,plants){
       projection.updateProjectionMatrix();
       frustum.setFromProjectionMatrix(view.multiplyMatrices(projection.projectionMatrix,cam.matrixWorldInverse));
     }
+    if(!below&&pass!=='sun')iconsInFrame(mirror,covers);
     let near=0;
     if(pass==='eye'){
       // A sample may be at a frustum corner rather than on its axis.
@@ -293,8 +362,8 @@ function visibility404(T,plants){
         if(!source.boundingSphere)source.computeBoundingSphere();
       }
 
-      g.prepare?.();
-      const n=g.prepare?source.count:g.n,fig=near&&figures.get(source);
+      const skip=g.prepare?.(mirror)===false;
+      const n=skip?0:g.prepare?source.count:g.n,fig=near&&figures.get(source);
       let size=0,changed=false;
       for(let i=0;i<n;i++){
         g.bounds(i,sphere);
@@ -315,16 +384,21 @@ function visibility404(T,plants){
       if(size!==g.size)changed=true;
       g.size=size;
       for(const item of items){
-        const {mesh,mat,col,visible,colours,step,extras}=item;
+        const {mesh,mat,col,step,extras}=item;
         item.oldCount=mesh.count;item.oldCull=mesh.frustumCulled;item.oldVisible=mesh.visible;
         active.push(item);
-        if(size)for(const a of extras){
+        if(!size){mesh.visible=false;mesh.count=0;continue;}
+        if(!item.visible){
+          item.visible=copy(mat);item.colours=copy(col);
+          for(const a of extras)a.visible=copy(a.source);
+        }
+        const {visible,colours}=item;
+        for(const a of extras){
           if(changed||a.version!==a.source.version){
             compact(a.source,a.visible,index,size,step);a.version=a.source.version;
           }
           mesh.geometry.setAttribute(a.key,a.visible);
         }
-        if(!size){mesh.visible=false;mesh.count=0;continue;}
         if(changed||item.lastMatrix!==mat.version){
           compact(mat,visible,index,size,step);item.lastMatrix=mat.version;
         }
@@ -333,11 +407,14 @@ function visibility404(T,plants){
         }
         mesh.instanceMatrix=visible;mesh.instanceColor=colours;
         mesh.count=size*step;mesh.frustumCulled=false;
-        if(pass!=='sun'&&(mesh.userData.tree404||shrine.has(mesh)))trim(mesh,mirror);
+        if(pass!=='sun'&&(mesh.userData.tree404||shrine.has(mesh)||niches.has(mesh)))trim(mesh,mirror);
       }
     }
+    if(pass==='eye'||mirror)distant406.begin(cam,mirror);
   }
   function end(){
+    distant406.end();
+    while(hidden.length)hidden.pop().visible=true;
     for(const {m,g,material} of cut){
       m.material=material;g.clearGroups();g.setDrawRange(0,Infinity);
     }

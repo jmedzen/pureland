@@ -46,7 +46,8 @@ async function run(browser,width,height,touch,quiet){
     const press=target=>touch?target.tap():target.click();
     const buttons=page.locator('#compass405 button');
     const home=await step(54);
-    assert.equal(home.version,405);assert.equal(home.terraces,touch?4:6);
+    assert.equal(home.version,Number(require('node:fs').readFileSync(path.join(__dirname,'../release.txt'),'utf8')));
+    assert.equal(home.terraces,touch?4:6);
     assert.deepEqual([home.site[0],home.site[2]],[248,-64]);
     assert.ok(home.opened&&home.visible&&home.phase===1&&home.power>.8);
     assert.equal(await buttons.count(),10);

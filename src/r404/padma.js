@@ -28,7 +28,7 @@ const padma404=await (async function(T,day){
       for(const name of ['footA405','footB405','gait405']){
         g.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(count*4),4).setUsage(T.DynamicDrawUsage));
       }
-      const mesh=new T.InstancedMesh(g,material,count);
+      const mesh=new T.InstancedMesh(buffers406.pack(g),material,count);
       mesh.name=title+' · '+['近觀','瓔珞','經行','遠景'][lod];
       mesh.visible=false;mesh.count=0;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);

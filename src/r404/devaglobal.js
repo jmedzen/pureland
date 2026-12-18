@@ -5,8 +5,7 @@ async function netPalaces404(T,day,compact,blob){
   const rs=new T.Vector3(0,1,0),q=new T.Quaternion(),scale=new T.Vector3();
   let offset=0;
   if(typeof DecompressionStream!=='undefined'&&blob){
-    const chars=atob(blob),bytes=new Uint8Array(chars.length);
-    for(let i=0;i<bytes.length;i++)bytes[i]=chars.charCodeAt(i);
+    const bytes=bytes406(blob);
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
     const buffer=await new Response(stream).arrayBuffer();
     offset=44;
@@ -26,7 +25,7 @@ async function netPalaces404(T,day,compact,blob){
       const geometry=gate.o.geometry;
       const data=lights[i+6];
       if(data.length===4*geometry.attributes.position.count)
-        geometry.setAttribute('pathLight',new T.Uint8BufferAttribute(data,4,true));
+        geometry.setAttribute('pathLight',new T.BufferAttribute(data,4,true));
       else console.warn('四寶欄楯已更新，請重算光照');
     }
   }
@@ -47,11 +46,17 @@ async function netPalaces404(T,day,compact,blob){
       return {at,scale:s,matrix:new T.Matrix4().compose(o.p,q.setFromAxisAngle(rs,palace?o.rot:o.a),scale.setScalar(s))};
     });
     const bins=[];
-    for(let lod=0;lod<4;lod++){
+    function sculpt(lod){
       const geo=throneDetail404(T,lod,palace);
       const v=lod<3&&lights[2*lod+Number(palace)];
-      if(v&&v.length===4*geo.attributes.position.count)geo.setAttribute('courtLight',new T.Uint8BufferAttribute(v,4,true));
+      if(v&&v.length===4*geo.attributes.position.count)geo.setAttribute('courtLight',new T.BufferAttribute(v,4,true));
       else if(v)console.warn('妙華宮殿模型已更新，請重算光照');
+      return geo;
+    }
+    const middle=sculpt(1);
+    for(let lod=0;lod<4;lod++){
+      const geo=lod===1?middle:lod===0&&budget404.quick?
+        buffers406.reserve(middle,()=>sculpt(0)):sculpt(lod);
       const m=new T.InstancedMesh(geo,mats,sites.length);
       m.name=(palace?'妙華宮殿 · 雙簷珠閣':'諸天童子 · 摩尼瓔珞')+' · '+lod;
       m.count=0;m.frustumCulled=false;m.userData.cull404=true;
@@ -74,6 +79,7 @@ async function netPalaces404(T,day,compact,blob){
         if(palace&&j>1&&at.distanceToSquared(eye)<scale*scale*4.8**2)j=1;
         if(j>=4)continue;
         const b=bins[j];
+        if(!j&&!b.n)buffers406.load(b.m.geometry);
         if(b.ids[b.n]!==i){
           b.ids[b.n]=i;b.m.setMatrixAt(b.n,matrix);b.touched=true;
         }

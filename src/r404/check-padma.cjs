@@ -4,7 +4,10 @@
 const assert=require('node:assert/strict');
 const {hypot,cos,sin,abs,min,max,PI}=Math;
 module.exports=function checkPadma(w){
-  const game=w.window.__pureLand,{actors,leaders,centre,batches,draw,sample,shade,halo,petals}=game.padma404;
+  const game=w.window.__pureLand,{actors,leaders,centre,batches,draw,sample,shade,halo,aura,petals}=game.padma404;
+  assert.equal(halo.material.uniforms.radiance.value,1.50);
+  assert.equal(aura.material.uniforms.radiance,halo.material.uniforms.radiance);
+  assert.equal(aura.material.uniforms.diameter.value,3.2*1.30);
   const {walkers,lap,update,speed}=w.window.__WALK;
   const label=w.LOW?'touch':'desktop';
   assert.equal(actors.length,80);assert.equal(walkers.length,actors.length);
@@ -106,6 +109,10 @@ module.exports=function checkPadma(w){
     draw(a.p);
     assert(shade.visible&&petals.visible&&a.lod<3);
     assert.equal(halo.count,actors.filter(q=>q.lod<4).length);
+    actors.filter(q=>q.lod<4).forEach((person,i)=>{
+      const m=halo.instanceMatrix.array;
+      assert(abs(hypot(m[16*i],m[16*i+2])-.157*1.30*person.s)<1e-6,'head light radius');
+    });
     assert.equal(batches.reduce((n,m)=>n+m.count,0),halo.count);
     for(const person of actors){
       if(person.lod===4){assert.equal(person.slot,-1);continue;}

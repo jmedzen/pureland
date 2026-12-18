@@ -2,6 +2,14 @@
 const assert=require('node:assert/strict');
 function checkClassic404(a){
   const {THREE:T,LOW:compact,walk404,classic404:c}=a;
+  // Other tests may have stopped mid-manifestation with the sky stairs
+  // still folded away. Inspect the finished buildings, as on arrival.
+  const game=a.window.__pureLand,city=game.skyCourt405;
+  if(city.flow.active>=0){
+    city.reveal(city.viewpoints().find(q=>q.key==='skyInner'));
+    city.update(game.view404().now,0,a.camera);
+    assert.equal(city.flow.active,-1);
+  }
   const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
   const down=V(0,-1,0),eye=new T.Raycaster(),matrix=new T.Matrix4();
   const near=(x,y,message)=>assert.ok(Math.abs(x-y)<.0001,message+' '+x+' '+y);

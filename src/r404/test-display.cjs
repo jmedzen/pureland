@@ -11,8 +11,8 @@ function governor(){
   // overloaded GPU. This uses the exact governor in the shipped page.
   const source=fs.readFileSync(path.resolve(__dirname,'../../index.html'),'utf8')
     .split('// BEGIN r404 quality\n')[1].split('// END r404 quality')[0];
-  const preferences=(saved,cores=12)=>vm.runInNewContext(source+'\n;({cadence404,graphics404})',
-    {isTouch:false,navigator:{hardwareConcurrency:cores},innerWidth:6000,innerHeight:1200,
+  const preferences=(saved,cores=12,memory,isTouch=false)=>vm.runInNewContext(source+'\n;({cadence404,graphics404})',
+    {isTouch,navigator:{hardwareConcurrency:cores,deviceMemory:memory},innerWidth:6000,innerHeight:1200,
       window:{localStorage:{getItem:()=>saved},devicePixelRatio:2}});
   const {cadence404,graphics404:g}=preferences('{invalid');
   const meter=cadence404(),feed=(n,ms)=>Array.from({length:n},(_,i)=>meter.sample(typeof ms==='function'?ms(i):ms)).filter(Boolean).length;
@@ -24,8 +24,30 @@ function governor(){
   for(const expected of ['balanced','fast','eco']){
     assert(g.reduce());assert.equal(g.pref.mode,'auto');assert.equal(g.params.mode,expected);
   }
-  assert(!g.reduce());g.change('high');assert(!g.reduce());
+  const eco=g.ratio();
+  for(const scale of [.84,.72]){
+    assert(g.reduce());assert.equal(g.params.renderScale,scale);assert.equal(g.ratio(),eco*scale);
+  }
+  assert(!g.reduce());
+  for(let i=0;i<5;i++)assert(g.recover());
+  assert(!g.recover());assert.equal(g.params.mode,'auto');assert.equal(g.params.renderScale,1);
+  g.change('high');assert(!g.reduce());assert(!g.recover());
   g.change('auto');assert.equal(g.params.mode,'auto');
+  meter.reset();
+  for(let i=0;i<850;i++)assert.equal(meter.sample(16.7,true),0);
+  assert.equal(Array.from({length:230},()=>meter.sample(16.7,true)).filter(Boolean).join(','),'-1');
+  for(const [cores,mem,start,ceiling] of [[2,8,'eco','fast'],[4,2,'eco','fast'],[4,4,'fast','balanced'],[8,4,'balanced','auto']]){
+    const small=preferences(null,cores,mem).graphics404;
+    assert.equal(small.params.mode,start);
+    while(small.recover()){}
+    assert.equal(small.params.mode,ceiling);
+    small.change('balanced');assert.equal(small.params.mode,'balanced');assert(!small.reduce());
+    small.restore();assert.equal(small.params.mode,start);
+  }
+  const mobile=preferences(null,6,undefined,true).graphics404;
+  assert.equal(mobile.params.mode,'fast');
+  assert(mobile.recover()&&mobile.recover());assert.equal(mobile.params.mode,'auto');
+  mobile.change('high');assert.equal(mobile.params.mode,'high');
   // A damaged preference or an oversized viewport cannot request an
   // unsupported framebuffer. A small desktop can also use compact mode.
   const low=preferences(JSON.stringify({mode:'unknown',rt:'yes',exposure:8,
@@ -48,7 +70,7 @@ async function run(browser,kind){
   const press=k=>page.keyboard.press(k);
   const wait=fn=>page.waitForFunction(fn);
   const visible=k=>locator(k).isVisible();
-  const ready=()=>wait(()=>window.__pureLand?.version===405&&__RT.renderer.info.render.frame>0);
+  const ready=()=>wait(()=>window.__pureLand?.version&&__RT.renderer.info.render.frame>0);
   const shot=async label=>{if(out)await page.screenshot({path:path.join(out,kind+'-'+label+'.png'),scale:'css'});};
   const next=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
   const state=()=>page.evaluate(()=>{
@@ -92,8 +114,9 @@ async function run(browser,kind){
   }
   async function preset(mode){
     await click(mode);await next();
-    const a=await state(),full=['auto','high'].includes(mode),expensive=full||mode==='balanced';
-    assert.equal(a.quality,mode);assert.equal(a.mode,mode);assert.equal(await button(mode),'true');
+    const actual=mode==='auto'&&touch?'fast':mode;
+    const a=await state(),full=['auto','high'].includes(actual),expensive=full||actual==='balanced';
+    assert.equal(a.quality,mode);assert.equal(a.mode,actual);assert.equal(await button(mode),'true');
     assert.equal(a.low,touch);assert.equal(a.hdr,!fallback);assert.equal(a.gl,0);
     assert.equal(a.trace,main&&expensive);assert.equal(a.lens,main&&full);
     assert.equal(a.bloom,!fallback&&mode!=='eco');assert.equal(a.mirror,mode!=='eco');
@@ -147,7 +170,9 @@ async function run(browser,kind){
     await click('guide');await panel();
     const start=await state(),list=[];
     for(const mode of ['eco','fast','balanced','auto','high'])list.push(await preset(mode));
-    for(let i=1;i<list.length;i++)assert(list[i-1].width<=list[i].width);
+    const fixed=list.filter(a=>a.quality!=='auto');
+    for(let i=1;i<fixed.length;i++)assert(fixed[i-1].width<=fixed[i].width);
+    assert.equal(list[3].width,touch?list[1].width:start.width);
     assert((await state()).now>start.now);
     await shot('settings');
     console.log(kind,'quality widths',list.map(a=>a.width),'MSAA',list.at(-1).samples);
@@ -222,7 +247,12 @@ async function run(browser,kind){
     await click('rtStill');await press('w');await press('f');await press('p');await preview();
     assert.deepEqual(await pose(),eye);assert(!(await state()).locked);
     await press('Escape');await page.mouse.click(522,216);await wait(()=>document.pointerLockElement);
-    await press('p');await wait(()=>!document.pointerLockElement);
+    // Unlocked is observable before pointerlockchange has cleared the
+    // previously held keys. Wait for the handler before a new keystroke.
+    await page.evaluate(()=>{window.unlocked=new Promise(resolve=>{
+      document.addEventListener('pointerlockchange',()=>resolve(!document.pointerLockElement),{once:true});
+    });});
+    await press('p');assert(await page.evaluate(()=>window.unlocked));
     await page.keyboard.down('w');await wait(()=>!__RT.still&&!__RT.pass.enabled);await page.keyboard.up('w');
     await wait(()=>__RT.still&&__RT.pass.enabled);assert.equal((await state()).gl,0);
     console.log('Persistence, temporary link, click lock, Esc / Esc, P and still-only rays passed');

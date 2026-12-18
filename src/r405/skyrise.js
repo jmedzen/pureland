@@ -20,7 +20,10 @@ function skyRadiance405(T,root,decks,low){
   const period=19.2;
   const uSkyTime405={value:0},uSkyMotion405={value:reduceMotion?0:1};
   const uManifest405={value:new T.Vector4(0,0,0,0)};
-  const uniforms={uSkyTime405,uSkyMotion405,uManifest405};
+  // x is the moving boundary in the court's construction order. y controls
+  // the soft return to light. Neither changes the 19.2 s well or music loop.
+  const uBuild405={value:new T.Vector2(10,0)};
+  const uniforms={uSkyTime405,uSkyMotion405,uManifest405,uBuild405};
   // A single indexed batch carries the four ground sources, curved gold
   // filaments, folded flowers and the eight outward breaths at each court.
   const verts=[],uv=[],indices=[];
@@ -65,9 +68,13 @@ function skyRadiance405(T,root,decks,low){
   let time=0;
   decks.forEach((d,i)=>{
     d.offset=period*i/decks.length;d.age=d.offset;
+    d.formed=10;d.restUntil=0;d.lastRise=-99;
+    d.sight=new T.Sphere(new T.Vector3(d.x,d.y+6,d.z),13.7);
     d.wells=skyWells405(T,d);
     d.chorus=instruments.filter(it=>it.court===i);
     d.chorus.sort((a,b)=>a.k-b.k);
+    d.chorus.push(...d.bells);
+    for(const it of d.chorus)it.skyQuiet=false;
     d.wells.forEach((a,j)=>{
       const angle=Math.atan2(a.x-d.x,a.z-d.z);
       const b=new T.Vector3(d.x+Math.sin(angle)*1.813,d.y-2.41,d.z+Math.cos(angle)*1.813);
@@ -99,6 +106,7 @@ function skyRadiance405(T,root,decks,low){
     vertexShader:`
       uniform float uSkyTime405,uSkyMotion405;
       uniform vec4 uManifest405;
+      uniform vec2 uBuild405;
       attribute vec3 mark,ink405;
       attribute vec4 origin405,target405;
       attribute vec2 timing405;
@@ -131,6 +139,7 @@ function skyRadiance405(T,root,decks,low){
         float age=mod(uSkyTime405+timing405.y,19.2);
         float seed=1.311*seq+.643*origin405.w;
         vec3 a=origin405.xyz,b=target405.xyz,p=a;
+        bool forming=uManifest405.w>.5&&wind<.5&&distance(b,uManifest405.xyz)<5.;
         float span=wind>.5?2.171:4.027;
         float depart=wind>.5?6.594+.146*seq:.561+.149*seq;
         // A still frame must connect all the way to the lotus centre.
@@ -142,6 +151,10 @@ function skyRadiance405(T,root,decks,low){
         gl_Position=vec4(2.,2.,2.,1.);
         point405=vec4(0.);tint405=ink405;age405=mix(age,3.,fixed405);
         if((role<.5&&wind>.5)||(role>2.5&&wind>.5)||(wind>.5&&fixed405>.5))return;
+        // During rest, only the fine axial thread and the paired glints
+        // survive. Omit the swept flower vertices before evaluating a lane.
+        if(wind<.5&&fixed405<.5&&age>8.25&&role<4.5&&
+           (role>2.5||(role>.5&&role<1.5&&position.z>.5)))return;
         if(wind>.5&&position.z>1.1&&role<2.5)return;
         if(role<.5){
           float wave=smoothstep(.016,.859,age)*(1.-smoothstep(3.772,6.193,age));
@@ -163,7 +176,7 @@ function skyRadiance405(T,root,decks,low){
             vec2 center405=b.xz-normalize(a.xz-b.xz)*1.813;
             p=vec3(center405.x+12.786*sin(polar),b.y+2.761,center405.y+12.786*cos(polar));
             p+=(right*st.x+up*st.y)*1.173;
-            if(uManifest405.w>.5&&distance(b,uManifest405.xyz)<5.)al*=smoothstep(5.314,5.683,age);
+            if(forming)al*=smoothstep(5.314,5.683,uBuild405.x);
           }
           if(al<.001)return;
         }else{
@@ -176,17 +189,18 @@ function skyRadiance405(T,root,decks,low){
           if(strand){
             // Suppress any hint of the destination before the first
             // ascent on a guided replay. The ordinary loop wraps evenly.
-            bool starting=uManifest405.w>.5&&distance(b,uManifest405.xyz)<5.&&age<4.9;
+            float thread=forming?smoothstep(4.43,5.301,uBuild405.x):1.;
+            bool starting=thread<.001;
             float h=fract((age-.149*seq)/6.4+.193*seq);
             if(!starting&&role<1.5&&position.z<.5){
               float tilt=cos(12.56637*(h-position.y));
-              carry=.163+.244*pow(.5+.5*tilt,5.);
+              carry=(.163+.244*pow(.5+.5*tilt,5.))*thread;
             }
             if(!starting&&role>1.5&&(position.z==0.||position.z==3.)){
               rest=smoothstep(1.775,1.887,progress)+1.-smoothstep(-.128,.058,progress);
               if(rest>.001){
                 progress=fract(h+position.z/6.)+.077*position.z;
-                reveal=.446*rest;
+                reveal=.446*rest*thread;
               }
             }
           }
@@ -339,49 +353,80 @@ function skyRadiance405(T,root,decks,low){
     m,base:m.instanceMatrix.array.slice(),
     slots:m.userData.placements.map(([x,y,z])=>decks.findIndex(d=>Math.hypot(d.x-x,d.z-z)<9&&Math.abs(d.y-y)<1.75))
   }));
-  let showing=-1,previous=-1;
+  const settle=4.064,begin=period-settle,complete=9.261;
+  const smooth=T.MathUtils.smoothstep,wrap=t=>t-period*Math.floor(t/period);
+  let showing=-1,previous=-1,booked=-1,opened=false,guided=false;
+  let first=-1,until=0,release=0,retimed=false;
+  // The guard surrounds all the platforms, gantries and instruments.
+  // A person on the road below is outside it, including under the low pair.
+  function clearance(d,p){
+    const out=Math.max(0,Math.hypot(p.x-d.x,p.z-d.z)-21.65);
+    const up=Math.max(0,d.y-5.84-p.y,p.y-d.y-20.21);
+    return Math.hypot(out,up);
+  }
   function reveal(d){
-    showing=!reduceMotion&&d.key==='lightRise'?d.skyCourt:-1;
     if(d.skyCourt==null)return;
-    const t=decks[d.skyCourt];
+    // A commanded replay starts from clear sky. Moving to an ordinary
+    // destination never pulls the current manifestation to the viewer.
+    if(showing>=0)decks[showing].formed=10;
+    const id=d.skyCourt,t=decks[id];
     const at=d.skyAge??.019;
-    t.offset=at-time;t.age=at;
-    keep.fill(-1);
+    showing=!reduceMotion&&d.key==='lightRise'?id:-1;
+    booked=-1;first=-1;guided=showing>=0;release=0;
+    until=time+period+.68;
+    t.offset=at-time;t.age=at;t.restUntil=time+period*2.73;
+    keep.fill(-1);retimed=true;
   }
-  function manifest(camera){
-    const signal=uManifest405.value;
-    let phase=10;
-    if(showing>=0){
-      const d=decks[showing];
-      const eye=camera.position;
-      if(d.age>9.261||Math.hypot(eye.x-d.x,eye.y-d.y,eye.z-d.z)<20)showing=-1;
-      else{phase=d.age;signal.set(d.x,d.y,d.z,1);}
-    }
-    if(showing<0)signal.w=0;
-    if(previous===-1&&showing<0)return;
-    for(const {m,base,slots} of fittings){
-      let changed=false;
-      for(let i=0;i<slots.length;i++){
-        const id=slots[i];
-        if(id===-1||id!==showing&&id!==previous)continue;
-        const start=i*16,stream=m.instanceMatrix.array;
-        const hf=m===pearl?4.312:5.218;
-        const scale=id===showing?T.MathUtils.smoothstep(phase,hf,hf+(m===pearl?1.251:.354)):1;
-        const target=scale<.001?0:scale;
-        const bit=base[start+5]*target;
-        if(Math.abs(stream[start+5]-bit)<.0000001)continue;
-        for(let n=0;n<12;n++)stream[start+n]=base[start+n]*target;
-        changed=true;
-      }
-      if(changed)m.instanceMatrix.needsUpdate=true;
-    }
-    previous=showing;
-  }
-  function tick(t,camera,frustum){
-    const now=t;uSkyTime405.value=now;
+  function enter(now,eye){
+    // On entering the first court the nearest suspended pavilion is above
+    // the west gallery. Start its retreat a moment after crossing the gate.
+    // The other wells retain their equal phase spacing. This happens once.
+    opened=true;
+    const gate=eye.x>=211&&Math.abs(eye.z+47)<=54;
+    const road=eye.y<4&&Math.abs(eye.z+16)<4&&
+      (Math.abs(eye.x-144)<4||Math.abs(eye.x-48)<4);
+    if(until>now||!(gate||road))return;
+    first=decks.findIndex(d=>d.x>130&&d.z<0);
+    if(first<0)return;
+    const shift=begin-1.431-now-decks[first].offset;
     for(const d of decks){
-      const prev=d.age;
-      d.age=((now+d.offset)%period+period)%period;
+      d.offset=wrap(d.offset+shift);d.age=wrap(now+d.offset);
+    }
+    retimed=true;keep.fill(-1);
+  }
+  function reserve(now,eye,frustum){
+    // Reserve one of the next two natural pulses. Prefer an unobstructed
+    // direction of view and give a rested court precedence over a repeat.
+    // The reservation is fixed once chosen. No camera-bound light source.
+    let best=Infinity;
+    const step=period/decks.length;
+    for(let i=0;i<decks.length;i++){
+      const d=decks[i],wait=wrap(begin-d.age);
+      if(d.restUntil>now+wait||clearance(d,eye)<19.3)continue;
+      const seen=frustum.intersectsSphere(d.sight)&&eye.distanceToSquared(d.sight.center)<232*232;
+      const score=wait-(seen?step*1.56:0)+(d.lastRise<0?0:step*.32);
+      if(score<best){best=score;booked=i;}
+    }
+    if(first>=0){booked=first;first=-1;}
+    if(booked<0)until=now+.73;
+  }
+  function evolve(now,camera,frustum){
+    const eye=camera.position,signal=uManifest405.value,build=uBuild405.value;
+    const live=started&&!reduceMotion;
+    if(live&&!opened)enter(now,eye);
+    if(live&&showing<0&&booked<0&&now>=until)reserve(now,eye,frustum);
+    for(let id=0;id<decks.length;id++){
+      const d=decks[id],prev=d.age;
+      d.age=wrap(now+d.offset);
+      if(id===booked&&prev<=begin&&d.age>=begin){
+        booked=-1;
+        // Skip this turn if a traveller approached during the reservation.
+        if(clearance(d,eye)>19.3){
+          showing=id;guided=false;release=0;
+          d.lastRise=now;d.restUntil=now+period*2.73;
+          until=now+13.844;
+        }
+      }
       for(let i=0;i<8;i++){
         const s=8.765+.146*i;
         if(prev<s&&d.age>=s){
@@ -391,10 +436,59 @@ function skyRadiance405(T,root,decks,low){
         }
       }
     }
-    wellLight405.move(camera.position);
-    manifest(camera);select(camera,frustum);
-    for(const d of decks)for(const it of d.chorus)it.skyQuiet=decks[showing]===d;
-    time=now;
+    if(showing>=0){
+      const d=decks[showing],before=!guided&&d.age>=begin;
+      const retiring=before?smooth(d.age,begin,period-.302):0;
+      let phase=before?10-6.104*retiring:d.age;
+      // Ease back into solid architecture before the camera can reach
+      // a string, roof or landing. Once recovered, the same turn cannot
+      // start to vanish again if the traveller steps or flies away.
+      release=Math.max(release,1-smooth(clearance(d,eye),3.4,19.2));
+      if(release>0){
+        const recovered=phase+(10-phase)*release;
+        phase=before?Math.max(Math.min(10,d.formed+Math.max(0,now-time)*2.984),recovered):Math.max(d.formed,recovered);
+      }
+      if((!before&&d.age>complete)||release>=.99999||release>0&&phase>=9.999){
+        d.formed=10;showing=-1;guided=false;
+      }else{
+        d.formed=phase;
+        signal.set(d.x,d.y,d.z,1);
+        build.set(phase,before?1:0);
+      }
+    }
+    if(showing<0){signal.w=0;build.set(10,0);}
+    if(showing!==previous){
+      if(previous>=0)for(const it of decks[previous].chorus)it.skyQuiet=false;
+      if(showing>=0)for(const it of decks[showing].chorus)it.skyQuiet=true;
+    }
   }
-  return {uniforms,reveal,tick,period,rays};
+  function manifest(){
+    if(previous===-1&&showing<0)return;
+    for(const {m,base,slots} of fittings){
+      let changed=false;
+      for(let i=0;i<slots.length;i++){
+        const id=slots[i];
+        if(id===-1||id!==showing&&id!==previous)continue;
+        const start=i*16,stream=m.instanceMatrix.array;
+        const hf=m===pearl?4.312:5.218;
+        const scale=id===showing?smooth(decks[id].formed,hf,hf+(m===pearl?1.251:.354)):1;
+        const target=scale<.001?0:scale;
+        if(Math.abs(stream[start+5]-base[start+5]*target)<.0000001)continue;
+        for(let n=0;n<12;n++)stream[start+n]=base[start+n]*target;
+        changed=true;
+      }
+      if(changed)m.instanceMatrix.needsUpdate=true;
+    }
+    previous=showing;
+  }
+  function tick(t,camera,frustum){
+    uSkyTime405.value=t;
+    evolve(t,camera,frustum);
+    wellLight405.move(camera.position);
+    manifest();select(camera,frustum);
+    time=t;
+    const reset=retimed;retimed=false;
+    return reset;
+  }
+  return {uniforms,reveal,tick,period,rays,get active(){return showing;},get guided(){return guided;}};
 }

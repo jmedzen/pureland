@@ -5,6 +5,15 @@ const arrival404=(()=>{
   const el=id=>document.getElementById(id);
   const veil=el('arrival404'),progress=el('loading404'),line=progress.firstElementChild;
   const label=el('loadingStep404'),number=el('loadingNumber404');
+  // Offer a smaller cold start even when a browser did not expose its
+  // memory budget. Preserve a direct destination and leave preferences alone.
+  const lighter=el('lighter406'),target=new URL(location.href);
+  let slowTimer;
+  if(target.searchParams.get('lite')!=='1'){
+    target.searchParams.delete('quality');target.searchParams.delete('rt');
+    target.searchParams.set('lite','1');lighter.href=target.href;
+    slowTimer=setTimeout(()=>{lighter.hidden=false;},10000);
+  }
   const locked=Array.from(document.querySelectorAll('body > :not(script):not(#arrival404):not(#fail)')).filter(o=>!o.inert);
   for(const o of locked)o.inert=true;
   const block=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.code!=='F5')e.stopImmediatePropagation();};
@@ -30,6 +39,7 @@ const arrival404=(()=>{
     });
   }
   function finish(){
+    clearTimeout(slowTimer);lighter.hidden=true;
     window.removeEventListener('keydown',block,true);
     for(const o of locked)o.inert=false;
     write(100,'載入完成');

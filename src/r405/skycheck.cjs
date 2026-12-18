@@ -6,9 +6,9 @@ const simulate=require('../r404/simulation.cjs');
 function testCourt(a){
   const {THREE:T,LOW:low,window,realm402,camera,classic404,ponds402}=a;
   const city=window.__pureLand.skyCourt405;
-  const {decks,batches,instruments,banners,flow}=city;
+  const {decks,batches,instruments,bells,flow}=city;
   assert.equal(decks.length,low?4:6);
-  assert.equal(banners.length,decks.length*(low?6:10));
+  assert.equal(bells.length,decks.length*2);
   assert.equal(batches.filter(b=>b.moving).length,6);
   assert.equal(batches.filter(b=>!b.moving).length,5);
   const near=(a,b,msg,tol=1e-5)=>assert.ok(Math.abs(a-b)<tol,msg+' '+a+' '+b);
@@ -22,7 +22,9 @@ function testCourt(a){
   };
   for(const [id,t] of decks.entries()){
     assert.equal(t.wells.length,4);
-    assert.equal(t.chorus.length,low?3:4);
+    assert.equal(t.chorus.length,low?5:6);
+    assert.equal(t.bells.length,2);
+    near(xz(t.bells[0].base,t.bells[1].base),33,'two opposing bells');
     assert.equal(classic404.sites.filter(p=>p.y>0&&xz(t,p)<8).length,7);
     for(const {x,y,z} of t.wells){
       assert.ok(y>0&&y<.04&&dry([x,z]),'dry gold border');
@@ -32,8 +34,12 @@ function testCourt(a){
     }
     for(const it of t.chorus){
       assert.equal(it.court,id);
-      near(xz(it.base,t),18.68,'orbital placement');
-      for(const b of banners)assert.ok(xz(it.base,b)>3.34,'standing flower and instrument overlap');
+      if(t.bells.includes(it)){
+        near(xz(it.base,t),16.5,'bell hangs beyond platform');
+        near(it.base.y-t.y,1.8,'suspension height');
+        assert.equal(it.k,4);
+      }else near(xz(it.base,t),18.68,'orbital placement');
+      for(const b of bells)if(it!==b)assert.ok(xz(it.base,b.base)>3.64,'bell and instrument overlap');
     }
   }
   let meshes=0,count=0;
@@ -63,6 +69,11 @@ function testCourt(a){
         const x=Math.max(-box.min.x,box.max.x),z=Math.max(-box.min.z,box.max.z);
         assert.ok(xz(t,q)+q.s*Math.hypot(x,z)<22,'radial clearance');
       }
+      if(batch.gilded){
+        assert.ok(g.attributes.organ404.array.includes(11),'separate clapper at every distance');
+        near(box.min.y,-1.96,'clapper tip',.094);
+        near(box.max.y,2.04,'suspension',.094);
+      }
       if(batch.moving&&triangles>2000){
         const role=g.attributes.organ404.array,k=batch.sites[0].it.k;
         if(k===1||k===2)assert.ok(role.includes(10),'plucked string');
@@ -73,7 +84,8 @@ function testCourt(a){
     }
   }
   const views=city.viewpoints(),[rise,music,inside,well]=views;
-  assert.deepEqual(Array.from(views,d=>d.key),['lightRise','skyMusic','skyInner','skyWell']);
+  assert.deepEqual(Array.from(views,d=>d.key),['lightRise','skyMusic','skyInner','skyWell','skyBell','skyWalk']);
+  assert.equal(views.at(-1).skyCourt,undefined,'road observation must not trigger a guided replay');
   for(const view of views)assert.ok(a.roam.stops.some(d=>d.key===view.key));
   const t=decks[rise.skyCourt],pearl=realm402.top.getObjectByName('光明臺 · 華光垂瓔');
   const stairs=classic404.batches.find(q=>q.at.some(([x,y,z])=>x===t.x&&z===t.z));
@@ -165,7 +177,87 @@ function testCourt(a){
     instruments.length+' instruments, '+meshes+' LOD meshes, '+count+' triangles in all assets, '+
     peak+' peak in rise view, eight timed voices. OK');
 }
+// Run the roaming sequence in a fresh instance. The main world check also
+// calls testCourt after other guided visits, so leave its clock and player
+// state alone. A 20 Hz schedule catches both fast and missed boundary cases.
+function ambient(a){
+  const {camera:eye,LOW:low}=a,city=a.window.__pureLand.skyCourt405;
+  const {flow,decks,batches}=city;
+  const east=decks.findIndex(d=>d.x>130&&d.z<0);
+  const face=(x,y,z,d)=>{
+    eye.position.set(x,y,z);eye.lookAt(d.x,d.y+4,d.z);eye.updateMatrixWorld();
+  };
+  const ground=()=>face(248,1.6,-42,decks[east]);
+  const dt=.05;
+  let now=flow.uniforms.uSkyTime405.value;
+  const step=()=>city.update(now+=dt,dt,eye);
+  const track=new Map(),sites=batches.flatMap(q=>q.sites);
+  const quiet=()=>decks.forEach((d,i)=>{
+    const on=i===flow.active;
+    for(const it of d.chorus)assert.equal(it.skyQuiet,on,'quiet only while forming');
+    if(!on)assert.equal(d.formed,10,'the other courts must remain visible');
+  });
+  ground();
+  for(let i=0;i<200;i++){step();assert.equal(flow.active,-1,'intro');}
+  const entry=now;
+  a.start();
+  let last=-1,since=entry,count=0,empty=false,retiring=false;
+  for(let i=0;i<3200;i++){
+    step();quiet();
+    const id=flow.active;
+    assert.ok(!flow.guided);
+    if(id!==last){
+      if(id>=0){
+        assert.equal(last,-1);
+        const d=decks[id],gap=now-since;
+        if(!count){assert.equal(id,east);assert.ok(gap>1&&gap<2);}
+        else assert.ok(gap>13.7&&gap<20,'staggered intervals '+gap);
+        if(track.has(id))assert.ok(now-track.get(id)>57.48,'two whole pulses of rest');
+        track.set(id,now);
+        assert.ok(d.age>15&&d.formed>9.95);
+        count++;since=now;empty=false;retiring=false;
+      }else{
+        assert.ok(retiring&&empty,'soft retreat then transparent sky');
+        assert.ok(now-since>13&&now-since<13.5);
+      }
+      last=id;
+    }
+    if(id>=0){
+      const d=decks[id];
+      if(d.formed>5&&d.formed<8&&d.age>15)retiring=true;
+      if(d.age>.1&&d.age<3.8){
+        assert.ok(sites.every(q=>q.court!==id||q.tier<0),'no phantom detail or reflections');
+        empty=true;
+      }
+    }
+  }
+  assert.equal(track.size,decks.length,'all courts form');
+  // Approach an instrument midway through a blank sky. Descend once and
+  // back away again. The court must remain solid after arrival.
+  for(let i=0;i<450;i++){
+    step();
+    if(flow.active>=0&&decks[flow.active].age<1.2)break;
+  }
+  const near=decks[flow.active];
+  assert.ok(near&&near.age<1.2);
+  const instrument=near.chorus[0];
+  let formed=near.formed;
+  for(let j=0;j<=80;j++){
+    const v=j/80,p=instrument.base;
+    face(near.x+66*(1-v)+(p.x-near.x)*v,p.y,p.z,near);
+    step();quiet();
+    assert.ok(near.formed>=formed-1e-6,'monotone on approach');formed=near.formed;
+  }
+  assert.equal(formed,10);assert.equal(flow.active,-1);
+  ground();step();quiet();assert.equal(near.formed,10);
+  for(const [obj,proxy] of a.daylight403.pair)if(obj.userData.sky405){
+    assert.equal(proxy.material.uniforms.uBuild405,flow.uniforms.uBuild405);
+    assert.match(proxy.material.vertexShader,/part405=uBuild405.x-stage405/);
+    assert.match(proxy.material.fragmentShader,/part405<-.127/);
+  }
+  console.log((low?'touch':'desktop')+' ambient, '+count+' staggered turns, all courts and approach OK');
+}
 module.exports=testCourt;
 if(require.main===module)(async()=>{
-  for(const compact of [false,true])testCourt(await simulate(compact));
+  for(const compact of [false,true]){const a=await simulate(compact);ambient(a);testCourt(a);}
 })().catch(e=>{console.error(e.stack);process.exitCode=1;});

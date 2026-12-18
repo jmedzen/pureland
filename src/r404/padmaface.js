@@ -34,10 +34,10 @@ function padmaFace404(f){
     [397.49,3.14,3.34],[400.84,.62,3.09],[403.17,0,3.82]
   ]);
   const brow=blue?t=>353.38-8.07*sin(PI*t)**.764-3.69*t:t=>353.34-8.22*sin(PI*t)**.796-4.17*t;
-  const lid=blue?t=>367.48+1.247*sin(PI*t)-4.147*t*t:t=>366.52+1.96*sin(PI*t)-4.19*t*t;
+  const lid=blue?t=>367.73-.18*sin(PI*t)-2.39*t*t:t=>367.28+.067*sin(PI*t)-2.74*t*t;
   const mouth=blue?14.28:15.04;
   const seam=q=>(blue?409.41:409)+.69*g(q,.19)-.715*g(abs(q)-.33,.19)-2.12*q*q;
-  const eyeSpan=t=>(.0007+sin(t*PI))**.791*(1.22-.332*t);
+  const eyeSpan=t=>max(0,sin(t*PI))**.70*(1.097-.177*t);
   function face(x,j,offset=0){
     const u=abs(x),[r,m,z0]=shape(j),a=sqrt(max(0,1-(x/r)**2));
     const d=j-lid(clamp((u-12.16)/27.77)),b=j-brow(clamp((u-6.99)/35.96));
@@ -128,20 +128,47 @@ function padmaFace404(f){
   part(2);
   for(const s of [-1,1]){
     const X=t=>s*(12.16+27.77*t);
-    const margin=(t,upper)=>lid(t)+(upper?-.68:.68)*eyeSpan(t);
+    // The upper lid follows the brow. Its outer corner turns up gently
+    // while a flatter lower rim covers the bottom of each iris.
+    const margin=(t,upper)=>lid(t)+(upper?-(blue?3.24:3.32):(blue?2.89:3.01))*eyeSpan(t);
     const L=t=>sin(PI*t)**.615;
-    // A lowered gaze with a very narrow aperture. The cornea remains
-    // under the folded lid from the front and in profile.
-    grid(seg(48,29,15,6),seg(8,5,3,2),(u,v)=>{
-      const t=s>0?u:1-u,j=lid(t)+(.68-1.36*v)*eyeSpan(t);
-      return [face(X(t),j,.362+.41*eyeSpan(t)*sin(PI*v)),'f5e2cc',23,0,t,v];
+    const n=seg(61,31,15,7);
+    // Each front elevation is in its own drawing units. Rest the clear
+    // dome inside both lids, with a slight rise over the iris only.
+    grid(n,seg(17,9,5,3),(u,v)=>{
+      const t=s>0?u:1-u,x=X(t),j=margin(t,false)*(1-v)+margin(t,true)*v;
+      const r=((abs(x)-(blue?25.34:25.31))/7.84)**2+((j-(blue?367.88:367.64))/8.21)**2;
+      const cap=.43*max(0,1-r)**2;
+      return [face(x,j,.36+eyeSpan(t)*(.48+cap)*sin(PI*v)),'ffe9d8',23,0,t,v];
     });
     for(const upper of [true,false]){
-      grid(seg(52,31,13,7),seg(11,6,4,2),(u,t)=>{
-        const v=s>0?u:1-u,b=L(v),x=X(v);
-        const j=margin(v,upper)+(upper?-6.38:3.61)*t*b;
-        const p=face(x,j,.18+b*((upper?.812:.306)*(1-t)+.356*sin(t*PI)));
-        return [p,mix(tone(x,j),'a95842',b*(upper?.226:.11)*(1-t)**2),skin];
+      const rim=(t,v)=>{
+        const w=L(t),j=margin(t,upper)+(upper?-7.27:4.64)*v*w;
+        const h=(.362+w*(upper?1.034:.673))*(1-v)**2*(1+1.74*v)
+          +w*(upper?.314:.137)*sin(v*PI)**2+.04-.193*v**3;
+        return face(X(t),j,h);
+      };
+      grid(n,seg(11,6,4,2),(u,v)=>{
+        const t=(s>0)===upper?u:1-u,b=L(t),x=X(t);
+        const j=margin(t,upper)+(upper?-7.27:4.64)*v*b;
+        const peach=mix(tone(x,j),upper?'b45d49':'c47862',b*(upper?.40:.26)*(1-v)**1.75);
+        // A soft crease in the upper fold tapers out towards both canthi.
+        const crease=upper?.39*b*g(v-.598+.057*t,.073):0;
+        return [rim(t,v),mix(peach,'b76957',crease),skin];
+      });
+      // Tapered lash lines share the rim, so their ends meet the skin
+      // when the face is viewed from the far side of the procession.
+      grid(n,seg(6,4,3,2),(u,v)=>{
+        const t=((s>0)===upper?u:1-u)*(upper?1.062:1);
+        const b=Math.min(t,upper?.922:1),k=upper?(t-b)/.14:0;
+        const w=L(b)*(1-k*k);
+        // Continue the upper contour into one tapered brushstroke. A
+        // second overlapping strip can detach in profile or at low LOD.
+        const q=k>0?face(X(t),margin(b,true)+(margin(1,true)-margin(b,true))*smooth(0,.59,k)
+          -.78*smooth(.44,1,k),(.524+1.15*L(b))*(1-.86*smooth(.17,1,k))):rim(t,0);
+        if(k===0)q.z+=U*(.122+.116*w);
+        q.y+=U*(upper?1.47*(.62+.73*t):-.366)*w*(v-.215);
+        return [q,upper?mix('2f1a22','834637',v*v):mix('a05848','e8a785',v),eye];
       });
     }
     const browInk='54302b';
@@ -151,13 +178,7 @@ function padmaFace404(f){
       return [face(x,j,.297+.6*b*sin(PI*v)),mix(tone(x,j),browInk,
         (.31+.68*smooth(0,.119,t)*smooth(1,.929,t))*(.59+.41*sin(v*PI)**.223)),eye];
     });
-    const lash=t=>face(X(t),margin(t,true)-.185*L(t),.347+.71*L(t));
-    wire(lash,t=>.063+(.586+.69*t)*L(t),'3c2223',eye,seg(48,26,13,6),seg(8,6,4,3));
-    wire(t=>face(X(.872+.128*t)+s*2.05*t,margin(.872+.128*t,true)-1.37*t,.73-.49*t),
-      t=>.572*(1-t)+.036,'3b2125',eye,seg(14,8,4,3));
     if(!far){
-      wire(t=>face(X(t),lid(t)-4.168*L(t)-.742,.236),t=>.03+.146*L(t),'bd7863',lip,seg(36,22,11),4);
-      wire(t=>face(X(t),margin(t,false)+.179,.375+.152*L(t)),t=>.054+.128*L(t),'864335',lip,seg(32,21,12),4);
       grid(seg(23,14,7),seg(6,4,3),(u,v)=>{
         const t=s===1?u:1-u,b=L(t),x=s*(2.09+8.714*t);
         const j=395.19-2.253*t-.916*sin(PI*t)+(.779-v*1.53)*b;

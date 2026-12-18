@@ -1,12 +1,48 @@
 // The court and the instruments share the world's sun atlas, reflection
 // field, refracted light and exposure. The instrument strings and silks
 // respond to the very same impulse that starts the five-tone voice.
+// One construction order for the colour pass and the depth atlas. It is
+// evaluated in the original mesh frame even after the sun pass repacks
+// and reorders its own instance matrices.
+const skyOrder405=`
+  uniform vec4 uManifest405;
+  uniform vec2 uBuild405;
+  float stage405(float kind,vec3 p,float scale){
+    if(kind<.5)return 4.512+.074*length(p.xz)+.044*(p.y+2.7);
+    if(kind<1.5)return 5.247+.102*p.y+(scale<.49?.396:0.);
+    if(kind<2.5)return 6.416+.162*p.y;
+    return 8.124+.184*p.y;
+  }
+  float court405(vec3 centre){
+    vec3 d=centre-uManifest405.xyz;
+    return uManifest405.w*(1.-step(22.*22.,dot(d,d)));
+  }`;
+function skyDepth405(source,stage){
+  const m=source.clone();
+  m.uniforms={...source.uniforms,kind405:{value:stage}};
+  m.vertexShader=m.vertexShader.replace('void main(){',`
+      ${skyOrder405}
+      uniform float kind405;
+      varying float part405;
+      void main(){`)
+    .replace('gl_Position=projectionMatrix',`
+      part405=1.;
+      if(court405(base[3].xyz)>.5)
+        part405=uBuild405.x-stage405(kind405,position,dot(base[0].xyz,base[0].xyz));
+      gl_Position=projectionMatrix`);
+  m.fragmentShader=m.fragmentShader.replace('void main(){',`
+      varying float part405;
+      void main(){
+        if(part405<-.127)discard;`);
+  return m;
+}
+
 function skyFinish405(T,day){
   const vertex=atelierVertex404
     .replace('attribute vec3 jewel;',`attribute vec3 jewel;
       attribute vec4 skyState;
       uniform float uSkyTime405,uSkyMotion405;
-      uniform vec4 uManifest405;
+      ${skyOrder405}
       varying vec2 vArrival405;
       varying vec4 vInterior405;
       attribute float organ404;
@@ -19,23 +55,20 @@ function skyFinish405(T,day){
       float swing=uSkyMotion405;
       float age405=mod(uSkyTime405+skyState.z,19.2);
       float kind405=skyState.w;
-      float radius405=length(position.xz);
-      float echo405=kind405<.5?4.512+.074*radius405+.044*(position.y+2.7):
-        kind405<1.5?5.247+.102*position.y:kind405<2.5?6.416+.162*position.y:8.124+.184*position.y;
       vec3 center405=basis[3].xyz;
-      if(kind405==1.&&length(basis[0].xyz)<.7)echo405+=.396;
       float scale405=dot(basis[0].xyz,basis[0].xyz);
+      float echo405=stage405(kind405,position,scale405);
       vInterior405=vec4(.0,.0,.0,-1.);
       if(kind405==1.&&scale405>.49){
         vInterior405=vec4((cameraPosition-center405)*mat3(basis)/scale405,swing>.5?age405:12.);
       }
       float nearby405=smoothstep(13.,26.,distance(center405,cameraPosition));
-      float range405=distance(center405,uManifest405.xyz);
-      float transfer405=uManifest405.w*(1.-step(22.,range405));
+      float transfer405=court405(center405);
       vArrival405=vec2(age405-echo405,-2.);
       if(kind405>=0.&&swing>.5){
         float haze405=nearby405*smoothstep(1.27,3.31,age405)*(1.-smoothstep(-.547,.164,vArrival405.x));
-        vArrival405.y=transfer405>.001?1.:haze405*.361;
+        vArrival405.y=haze405*.361;
+        if(transfer405>.5)vArrival405=vec2(uBuild405.x-echo405,1.+uBuild405.y);
       }
       float response405=(age405-echo405)*(kind405<1.5?2.031:1.521);
       float travel405=exp(-response405*response405);
@@ -48,13 +81,21 @@ function skyFinish405(T,day){
       }
       if(drum>.5)local405.z+=.013*sign(position.z)*sin((1.-pulse)*23.7)
           *pulse*swing*(1.-smoothstep(.021,.56,length(position.xy)));
-      if(fringes>.5){
+      vec3 normal405=normal;
+      if(kind405==2.){
+        // Hang the bell from the top of its loop. The clapper has a
+        // shorter pendulum and its own spindle inside the hollow body.
+        float elapsed=(1.-pulse);
+        float wind=sin(uBreeze402*1.29+skyState.x);
+        float lean=swing*(.016*wind+.046*pulse*sin(elapsed*8.7));
+        float strike=swing*fringes*(.037*wind-.225*pulse*sin(elapsed*15.4));
+        mat2 tongue=mat2(cos(strike),sin(strike),-sin(strike),cos(strike));
+        mat2 loop=mat2(cos(lean),sin(lean),-sin(lean),cos(lean));
+        local405.xy=vec2(0.,2.04)+loop*(tongue*(local405.xy-vec2(0.,.96))-vec2(0.,1.08));
+        normal405.xy=loop*tongue*normal405.xy;
+      }else if(fringes>.5){
         float wavy=sin(2.*uBreeze402+skyState.z);
         local405.x+=swing*.049*wavy*max(0.,-position.y-.811);
-      }
-      if(kind405==2.){
-        float bend405=max(0.,position.y+.35);
-        local405.x+=swing*bend405*(.008+.033*light405)*sin(uBreeze402*1.71+skyState.x+position.y*.23);
       }
       vMusic405=vec4(organ404,pulse,light405,kind405);
       vec4 w=basis*vec4(local405,1.);`)
@@ -68,13 +109,13 @@ function skyFinish405(T,day){
         float value=dot(jewel,vec3(.23,.641,.129));
         vTint=mix(jewel,tint*(.302+2.137*value),organ404==1.?.824:.772);
       }
-      vNor=mat3(basis)*normal;`);
+      vNor=mat3(basis)*normal405;`);
   const fragment=atelierFragment404
     .replace('  void main(){',lotusRoundel405+'  varying vec4 vInterior405;\n  void main(){')
     .replace('varying vec3 vW,vNor,vTint,vObj;','varying vec3 vW,vNor,vTint,vObj;\n  varying vec4 vMusic405;\n  varying vec2 vArrival405;')
     .replace('vec3 V=normalize(cameraPosition-vW);',`
-      // In the direct demonstration the rising edge is opaque and
-      // illuminated. It leaves clear sky rather than a white silhouette.
+      // Reject the unseen part of a forming level before sampling the
+      // mineral, light and environmental fields.
       if(vArrival405.y>.99&&vArrival405.x<-.226)discard;
       vec3 V=normalize(cameraPosition-vW);`)
     .replace('c+=poolLight404(vW,N,base);',`
@@ -159,13 +200,21 @@ function skyFinish405(T,day){
         float drift405=.021*sin(1.146*vObj.x+1.128*vObj.z+3.072*vObj.y);
         float line405=vArrival405.x+drift405;
         if(line405<-.147)discard;
-        float first405=1.-smoothstep(-.147,.251,line405);
-        vec3 ignited=mix(vec3(1.091,.443,.076),vec3(.29,1.437,1.927),.697*teal+.627*glass);
-        c=mix(c,c*.37+ignited*.874+shine,.94*first405);
-        c+=vec3(2.236,1.319,.338)*(1.-smoothstep(.009,.083,abs(line405+.098)));
+        if(vArrival405.y>1.5){
+          // The departing layer thins from the spire down into the same
+          // sky that is visible behind it. Leave only a warm, receding rim.
+          float fade=1.-smoothstep(-.143,1.047,line405);
+          vec3 veil=env404(vW,-V,.286)*.724+base*.173+.107*refl;
+          c=mix(c,veil,fade*.973);
+          c+=vec3(.641,.398,.138)*(1.-smoothstep(.011,.218,abs(line405+.056)));
+        }else{
+          float first405=1.-smoothstep(-.147,.251,line405);
+          vec3 ignited=mix(vec3(1.091,.443,.076),vec3(.29,1.437,1.927),.697*teal+.627*glass);
+          c=mix(c,c*.37+ignited*.874+shine,.94*first405);
+          c+=vec3(2.236,1.319,.338)*(1.-smoothstep(.009,.083,abs(line405+.098)));
+        }
       }else if(vArrival405.y>.001){
-        // Once it has appeared, the inhabited court is never removed.
-        // The next cycle returns some of the incident sky through the gem.
+        // The shorter light pulses keep the inhabited court in place.
         vec3 through405=env404(vW,-V,.215);
         c=mix(c,through405*.671+base*.234+.169*refl,vArrival405.y);
       }
@@ -185,9 +234,11 @@ function skyGalleries405(T,day,low){
   const root=new T.Group(),batches=[],pose=new T.Object3D();
   root.name='光明臺 · 百寶樓閣與天樂';scene.add(root);
   const material=skyFinish405(T,day);
+  const cuts=[],sunPoint=new T.Vector3();
+  let sunPair=null,shadowKey=-1;
   const sphere=new T.Sphere(),eye=new T.Frustum(),vp=new T.Matrix4();
   function shape(name,sites,build,range,kind='stone'){
-    const levels=[],moving=kind==='music',gilded=kind==='banner';
+    const levels=[],moving=kind==='music',gilded=kind==='bell';
     function create(i){
       if(levels[i])return;
       const kit=skyJewels405(T,i);kit.part(0);build(kit);
@@ -199,12 +250,16 @@ function skyGalleries405(T,day,low){
       m.frustumCulled=false;m.count=0;m.visible=false;
       m.userData.sky405=true;root.add(m);levels[i]=m;
       if(!moving&&!gilded&&i<3){
-        m.userData.cull404=true;day.cast(m);
+        day.cast(m);
         // Keep the glass inlays out of the shadow atlas. The silhouette
         // of the roof, open bays, pillars and stairs is retained.
-        if(i===0){
-          const pair=day.pair.find(([o])=>o===m);
-          if(pair)pair[1].geometry=levels[1].geometry;
+        const pair=day.pair.find(([o])=>o===m);
+        if(pair){
+          const proxy=pair[1],kind=sites===decks?0:1;
+          if(i===0)proxy.geometry=levels[1].geometry;
+          if(!cuts[kind])cuts[kind]=skyDepth405(proxy.material,kind);
+          proxy.material=cuts[kind];
+          sunPair??=pair;
         }
       }
     }
@@ -213,9 +268,14 @@ function skyGalleries405(T,day,low){
     for(let i=1;i<4;i++)create(i);
     const detail=low&&!moving?null:()=>create(0);
     const local=levels[1].geometry.boundingSphere;
+    const floor=local.center.y-local.radius;
     for(const q of sites){
       q.court=moving?q.it.court:decks.findIndex(t=>Math.hypot(t.x-q.x,t.z-q.z)<21.4);
       q.stage=q.court<0?-1:moving?3:gilded?2:q.y===decks[q.court].y?0:1;
+      // Conservative lower bound. Entirely absent forms are also omitted
+      // from the depth pass, reflected eyes and near-detail builders.
+      q.first=q.stage===0?4.236:q.stage===1?(q.s<.7?5.424:5.03):
+        q.stage===2?6.207+.162*floor:7.914+.184*floor;
       pose.position.set(q.x,q.y,q.z);pose.rotation.set(0,q.a,0);pose.scale.setScalar(q.s);
       pose.updateMatrix();q.init=pose.matrix.clone();
       q.sphere=local.clone().applyMatrix4(q.init);
@@ -233,7 +293,20 @@ function skyGalleries405(T,day,low){
     });
     shape('光明臺 · '+n+'重飛簷',sites,k=>skyTower405(k,n,width),[18,64,176]);
   }
-  shape('光明臺 · 六重花幢',banners.map((b,i)=>({...b,s:1,a:b.phase,tint:i%6})),skyStandard405,[10.5,36,114],'banner');
+  // One unencumbered bell on each side. The original six voices keep
+  // their world positions and share the resonant bell voice with these.
+  const bells=[];
+  decks.forEach((d,court)=>{
+    d.bells=[];
+    const dx=-Math.sin(d.a),dz=Math.cos(d.a),yaw=Math.atan2(-dz,dx);
+    for(const side of [-1,1]){
+      const base=new T.Vector3(d.x+dx*side*16.5,d.y+1.8,d.z+dz*side*16.5);
+      const it={base,k:4,name:'清風寶鈴',size:1,court,side,yaw,pulse:0};
+      d.bells.push(it);bells.push(it);
+    }
+  });
+  shape('光明臺 · 清風寶鈴',bells.map((it,i)=>({it,...it.base,s:1,a:it.yaw,tint:i,phase:i})),
+    skyBell405,[11,25,75],'bell');
   for(let k=0;k<6;k++){
     const sites=[];
     for(const it of instruments)if(it.k===k){
@@ -248,6 +321,29 @@ function skyGalleries405(T,day,low){
   }
   const flow=skyRadiance405(T,root,decks,low);
   material.uniforms={...day.material.uniforms,...flow.uniforms};
+  for(const m of cuts)if(m)Object.assign(m.uniforms,flow.uniforms);
+  // The sun atlas is cached. A moving crest only needs a few samples as
+  // each roof is formed. Do not invalidate it for a distant manifestation.
+  function shadows(t){
+    if(!sunPair)return;
+    let key=-1;
+    const id=flow.active;
+    if(id>=0){
+      const d=decks[id];
+      if(d.formed<7.92){
+        sunPoint.copy(d.sight.center).applyMatrix4(day.uniforms.uAtlas403.value);
+        if(Math.max(Math.abs(sunPoint.x),Math.abs(sunPoint.y))<1.55)
+          key=d.formed<=4.18?-2-id:Math.floor(t*(low?3:5));
+      }
+    }
+    // Keep ordinary LOD swaps out of the atlas invalidation list. Only
+    // request a refresh at a crest sample or a change of visible state.
+    sunPair[0].userData.cull404=key!==shadowKey;
+    if(key!==shadowKey){
+      sunPair[1].userData.drawn404=-1;
+      shadowKey=key;
+    }
+  }
   let retime=false;
   function reveal(d){
     // Keep the seven silhouettes in a narrow phone frame. The camera
@@ -262,8 +358,23 @@ function skyGalleries405(T,day,low){
     }else if(d.key==='lightRise'){
       const a=decks[d.skyCourt],depth=63.28*Math.max(1,.559/aspect);
       d.z=a.z-depth;d.yaw=Math.atan2(3.861,-depth);
+    }else if(d.key==='skyBell'){
+      Object.assign(d,bellLens());
+    }else if(d.key==='skyWalk'){
+      Object.assign(d,roadLens());
     }
     flow.reveal(d);retime=true;
+  }
+  function bellLens(){
+    const bell=bells[0].base,reach=Math.max(1.13,.739/camera.aspect);
+    return {x:bell.x-4.07*reach,z:bell.z-1.15*reach,y:bell.y-1.26*reach-EYE,
+      yaw:Math.atan2(-4.07,-1.15),pitch:.246,focus:3.88*reach};
+  }
+  function roadLens(){
+    // An ordinary stop at walking height, without a scripted replay.
+    // A wide horizon fits two courts. Centre the closer one in portrait.
+    return camera.aspect<1?{x:144,z:-16,yaw:-.119,pitch:.573}:
+      {x:48,z:-16,yaw:-1.432,pitch:.279};
   }
   function viewpoints(){
     const link=decks.findIndex(t=>t.z>70&&t.x>0),a=decks[link];
@@ -284,21 +395,29 @@ function skyGalleries405(T,day,low){
     const well={key:'skyWell',name:'地光初起',desc:'金繩花紋湧光',sel:'terrace',
       x:light.x+1.291,z:light.z-2.823,yaw:Math.atan2(1.291,-2.823),pitch:-.313,
       focus:3.344,skyCourt:link,skyAge:.039};
-    return [rise,music,inside,well];
+    const chime={key:'skyBell',name:'清風寶鈴',desc:'輕叩聽鈴音',sel:'music',
+      ...bellLens(),skyCourt:0,skyAge:7.38};
+    const road={key:'skyWalk',name:'道上望樓',desc:'仰觀地光化閣',sel:'terrace',...roadLens()};
+    return [rise,music,inside,well,chime,road];
   }
   function update(t,dt,camera){
     vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     eye.setFromProjectionMatrix(vp);
-    flow.tick(t,camera,eye);
+    if(flow.tick(t,camera,eye))retime=true;
+    shadows(t);
     let built=false;
     const gain=Math.abs(camera.projectionMatrix.elements[5])*.628*budget404.distance*(low?.763:1);
     for(const {levels,sites,range,moving,gilded,detail} of batches){
       let changed=retime;
       for(const q of sites){
-        if(moving&&dt>0)q.it.pulse=Math.max(0,q.it.pulse-dt*1.35);
+        if(q.it?.pulse>0){
+          if(dt>0)q.it.pulse=Math.max(0,q.it.pulse-dt*1.35);
+          changed=true;
+        }
         const sphere0=q.sphere,dist=sphere0.center.distanceTo(camera.position);
         let level=-1;
-        if(dist<542+sphere0.radius){
+        const tangible=q.court<0||decks[q.court].formed>=q.first;
+        if(tangible&&dist<542+sphere0.radius){
           if(eye.intersectsSphere(sphere0)){
             const d=Math.max(.01,dist-.328*sphere0.radius)/(q.s*gain);
             level=d<range[0]?0:d<range[1]?1:d<range[2]?2:3;
@@ -354,6 +473,6 @@ function skyGalleries405(T,day,low){
     const beams=mist.instanceCount*mist.index.count/3;
     return {n,tris:tris+beams,calls:calls+(beams>0?1:0),beams};
   }
-  return {root,batches,decks,update,stats,instruments,banners,viewpoints,reveal,flow};
+  return {root,batches,decks,update,stats,instruments,bells,viewpoints,reveal,flow};
 }
 const skyCourt405=skyGalleries405(THREE,daylight403,LOW);

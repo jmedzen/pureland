@@ -148,7 +148,12 @@ async function inspect(browser,phone,reduced){
     if(phone){
       assert(f.width<200,'the close view increased the whole world budget');
       await page.setViewportSize({width:viewport.height,height:viewport.width});
-      await page.waitForFunction(()=>innerWidth>innerHeight);
+      // The viewport changes before the resize event reaches the game.
+      // Wait for the landscape canvas before advancing the frozen clock.
+      await page.waitForFunction(()=>{
+        const canvas=__RT.renderer.domElement;
+        return innerWidth>innerHeight&&canvas.width>canvas.height;
+      });
       await go('shaftPanel');
       const side=await read(4);
       assert.equal(side.target,'shaft');assert(Math.abs(side.fov-27)<1);

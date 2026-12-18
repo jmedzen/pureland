@@ -1,6 +1,10 @@
 // Restore only the known pedestal mounting expressions and the redundant index conversion for comparison
 // against r401. Neither character code nor shaders can be skipped by this test.
 const changes=[
+  // Only the byte decoder changed. Keep hashing the original payloads,
+  // unpacking and sculpt in their entirety.
+  ['const bin = bytes406(data);','const bin = Uint8Array.from(atob(data), c => c.charCodeAt(0));'],
+  ['const bin = bytes406(F.d);','const bin = Uint8Array.from(atob(F.d), c => c.charCodeAt(0));'],
   // Isolate the three body groups and their attached lights. The actual
   // sculpt, paint and flower geometry must still match byte-for-byte.
   ["    statueSource404.fixed.push(lights.length-1);\n    holy.push({ key: st.key,", "    holy.push({ key: st.key,"],

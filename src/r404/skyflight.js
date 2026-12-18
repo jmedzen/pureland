@@ -3,7 +3,7 @@
 async function figureField404(T,material,blob,label){
   const lights=[];
   if(typeof DecompressionStream!=='undefined'&&blob){
-    const bytes=Uint8Array.from(atob(blob),x=>x.charCodeAt(0));
+    const bytes=bytes406(blob);
     const data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
     let start=12;
     for(const n of new Uint32Array(data,0,3)){
@@ -33,9 +33,9 @@ async function pilgrims404(T,day,route,blob){
     const field=lights[lod],geo=portraits404.take('pilgrim',lod,field)??pilgrimModel404(T,lod);
     if(field){
       if(field.length!==4*geo.attributes.position.count)throw Error('請更新飛行菩薩光照');
-      geo.setAttribute('courtLight',new T.Uint8BufferAttribute(field,4,true));
+      geo.setAttribute('courtLight',new T.BufferAttribute(field,4,true));
     }
-    const m=new T.InstancedMesh(geo,material,travellers.length);
+    const m=new T.InstancedMesh(buffers406.pack(geo),material,travellers.length);
     m.name='十方菩薩 · '+labels[lod];m.count=0;m.visible=false;
     m.setColorAt(0,colour);m.instanceColor.setUsage(T.DynamicDrawUsage);
     m.instanceMatrix.setUsage(T.DynamicDrawUsage);

@@ -29,6 +29,8 @@ function journeyGuide404(panel){
   const aliases={
     lightRise:'琉璃地 寶光 光明臺 台 地光成臺 光化樓閣 變現 天上的樓閣 八種清風 幻化',
     skyMusic:'天樂 箜篌 樂器 天上音樂 琵琶 鼓 笙 簫',
+    skyBell:'天樂 音樂 空中樓閣 光明臺 寶鈴 鈴鐺 風鈴 铃铛',
+    skyWalk:'漫遊 步行 地面 黃金道 琉璃地 光明台 空中樓閣 幻化 地涌寶光',
     skyWell:'光明臺 光源 地涌寶光 琉璃地 金繩 八瓣 來源',
     skyInner:'空中樓閣 寶樓 樓內 七層 宮殿 天上 光明台 樓心 珠燈',
     galleryInlay:'觀池寶樓 中庭 琉璃地 伎樂 天人 聽樂 蓮紋',

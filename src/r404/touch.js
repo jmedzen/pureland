@@ -10,6 +10,7 @@ function interactions404(T,ui){
   const treeSites=realm402.treeSets.flat();
   labels.shaft='輕觸寶珠，映光更盛';
   labels.listening='靜聽五音';
+  labels.skyBell='輕叩清風寶鈴';
   labels.realm='轉觀十方';
   const jewelLamps=[...court.lamps,...houses404.lights,...gates404.batches.at(-1).where.map(([x,,z])=>V(x,3.464,z))];
   const lights=daylight403.uniforms;
@@ -58,6 +59,14 @@ function interactions404(T,ui){
     }
     const bell=TONGZI.bells.pick(a,ell,best);
     if(bell)return bell;
+    for(const it of skyCourt405.bells){
+      const p=it.base;
+      if(Math.abs(a.x-p.x)>best+1.5||Math.abs(a.z-p.z)>best+1.5||
+        skyCourt405.decks[it.court].formed<6.82)continue;
+      const body=ell(p.x,p.y-.24,p.z,1.4,1.56,1.4,best);
+      const loop=ell(p.x,p.y+1.48,p.z,.54,.61,.54,best);
+      choose('skyBell',Math.min(body,loop),it);
+    }
     for(const [p,r] of resonators){
       const t=ell(p.x,p.y,p.z,1.021*r,.889*r,1.021*r,best);
       choose('chime',t,p,r);
@@ -140,6 +149,7 @@ function interactions404(T,ui){
     if(!id||shield+.13<best)return null;
     if(id==='harp')return string;
     const hit=ray.ray.at(best,V());
+    if(id==='skyBell')return {type:id,hit,center:anchor.base.clone(),site:anchor,scale};
     if(id==='tree'){
       const [x,y,z]=anchor;
       treeHit.set(x,y,z);
@@ -192,6 +202,10 @@ function interactions404(T,ui){
     }else if(type==='harp'){
       kind=6;tint.setRGB(1,.714,.247);state.power=1.777;state.note=hit.note;
       strings404.stroke(hit,previous);
+    }else if(type==='skyBell'){
+      kind=5;tint.setRGB(1,.64,.218);state.power=4.1;
+      hit.site.pulse=1;
+      if(audio.on)audio.sky405?.(hit.site,hit.site.side>0?3:1);
     }else if(type==='bell'){
       kind=8;tint.setRGB(1,.567,.117);state.power=.361*scale;
       TONGZI.bells.strike(hit);

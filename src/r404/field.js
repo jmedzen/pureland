@@ -1,10 +1,17 @@
 // The packed light field is produced by bake/trace.metal from these meshes.
 // No network requests, native executables or special GPU extensions at runtime.
+function bytes406(payload){
+  // Avoid creating a temporary array of one-character strings per light
+  // map. Older WebGL 2 browsers can fill the byte array directly as well.
+  if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(payload);
+  const raw=atob(payload),bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return bytes;
+}
 async function readField404(T,payload) {
   let decoded=null;
   if(typeof DecompressionStream!=='undefined'){
-    const raw=atob(payload),bytes=new Uint8Array(raw.length);
-    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    const bytes=bytes406(payload);
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
     decoded=await new Response(stream).arrayBuffer();
   }
@@ -47,8 +54,10 @@ async function readField404(T,payload) {
       const lod=o.userData.lod404;
       if(lod>=3)continue;
       const data=trees[(1-i)*3+lod];
-      if(o.geometry.attributes.position.count!==data.length/4)throw Error('寶樹模型已更新，請重算光照');
-      o.geometry.setAttribute('pathLight',new T.Uint8BufferAttribute(data,4,true));
+      buffers406.light(o.geometry,g=>{
+        if(g.attributes.position.count!==data.length/4)throw Error('寶樹模型已更新，請重算光照');
+        g.setAttribute('pathLight',new T.BufferAttribute(data,4,true));
+      });
     }
   }
   return {uniforms,install};

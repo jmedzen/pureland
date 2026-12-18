@@ -5,6 +5,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const run=require('./simulation.cjs');
 const read=(f,encoding='utf8')=>fs.readFileSync(path.resolve(__dirname,f),encoding);
 const page=read('../../index.html');
+const release=read('../release.txt').trim();
+assert(page.includes('<title>極樂世界 · 寶樹光庭 r'+release+'</title>'));
+assert.equal(page.split('data-release>R'+release+'</span>').length,4);
 const eps=(x,y,t=1.e-5)=>assert(Math.abs(x-y)<t,x+' != '+y);
 for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read(f).trimEnd()),'Re-embed '+f);
@@ -13,7 +16,7 @@ for(const f of fs.readdirSync(path.join(__dirname,'../r405')).filter(f=>f.endsWi
   assert(page.includes(read('../r405/'+f).trimEnd()),'Re-embed '+f);
 }
 assert.equal(page,read('../../docs/index.html'),'Pages build differs from the offline game');
-for(const f of ['intro.html','style.css'])assert(page.includes(read(f)),'Re-embed '+f);
+for(const f of ['intro.html','style.css'])assert(page.includes(read(f).replaceAll('{{release}}',release)),'Re-embed '+f);
 for(const f of ['realms.webp','triad.webp','votive.bin','lightfield.bin','pilgrim.bin','maitreya.bin','guanyin.bin','padma.bin','padmablue.bin'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
 assert(!/softgrass|功德草|左右旋草|const CARPET/.test(page));
 assert(!/\b(?:src|href)=["']https?:\/\//i.test(page),'Remote resource required');
@@ -151,8 +154,8 @@ function bells(a){
 function visibility(a){
   const {TONGZI,roam,visits402,visibility:v,daylight403:day,camera}=a;
   const directory=[...visits402.destinations,...a.closeups403,...roam.stops];
-  assert.equal(directory.length,127);
-  for(const key of ['skyWell','skyInner','skyMusic','lights','lightRise','galleryInlay','treeMirror','shoreLamp','fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','songQuarter','songSide','songHand','songLotus'])
+  assert.equal(directory.length,129);
+  for(const key of ['skyWell','skyInner','skyMusic','skyBell','lights','lightRise','galleryInlay','treeMirror','shoreLamp','fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','songQuarter','songSide','songHand','songLotus'])
     assert(directory.some(d=>d.key===key),'Missing destination '+key);
   assert.equal(new Set(directory.map(d=>d.key).filter(Boolean)).size,directory.length);
   // One bell cannot disappear into another hall when the camera turns.

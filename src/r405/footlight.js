@@ -4,6 +4,9 @@
 function footlight405(T,count){
   const o=new T.Object3D(),point={},colour=new T.Color();
   const {sin,cos,PI}=Math;
+  // Scale both aureoles in world space. Boost only the emitted light,
+  // leaving the face, footfall light and the scene exposure untouched.
+  const radiusScale=1.30, radiance={value:1.50};
   const passes=[];
   function make(name,shape,capacity,vertex,fragment,order,add=true,uniforms={}){
     const material=new T.ShaderMaterial({
@@ -23,7 +26,7 @@ function footlight405(T,count){
       q=position.xy;
       gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
     }`,`
-    uniform float uTime;
+    uniform float uTime,radiance;
     varying vec2 q;
     void main(){
       float r=length(q),a=atan(q.y,q.x);
@@ -32,25 +35,27 @@ function footlight405(T,count){
       float line=exp(-pow((r-.858)/.04,2.));
       float rim=exp(-pow((r-.915)/.013,2.));
       vec3 c=mix(vec3(1.,.86,.55),seven,.43);
-      gl_FragColor=vec4(c*(.8*line+.48*rim)+vec3(1.,.93,.73)*fill,fill+.78*line+.36*rim);
+      gl_FragColor=vec4(radiance*(c*(.8*line+.48*rim)+vec3(1.,.93,.73)*fill),fill+.78*line+.36*rim);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-    }`,7);
+    }`,7,true,{radiance});
   const aura=make('身光',new T.PlaneGeometry(1,1),count,`
+    uniform float diameter;
     varying vec2 vUv;
     void main(){
       vec4 eye=modelViewMatrix*instanceMatrix[3];
-      eye.xy+=position.xy*3.2;
+      eye.xy+=position.xy*diameter;
       vUv=uv;
       gl_Position=projectionMatrix*eye;
     }`,`
     uniform sampler2D glow;
+    uniform float radiance;
     varying vec2 vUv;
     void main(){
-      gl_FragColor=vec4(1.,.869,.69,.183*texture2D(glow,vUv).a);
+      gl_FragColor=vec4(vec3(1.,.869,.69)*radiance,.183*texture2D(glow,vUv).a);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-    }`,5,true,{glow:{value:GLOW}});
+    }`,5,true,{glow:{value:GLOW},diameter:{value:3.2*radiusScale},radiance});
   const floorVertex=`
     varying vec2 vUv;
     varying vec3 data;
@@ -93,7 +98,7 @@ function footlight405(T,count){
     const rise=w.padma==='blue'?.855:.846;
     const dx=.91*gait.z*s,dz=-.092*s;
     o.position.set(p.x+dx*cos(a)+dz*sin(a),(rise+gait.w)*s,p.z-dx*sin(a)+dz*cos(a));
-    o.rotation.set(0,a,0);o.scale.setScalar(.157*s);o.updateMatrix();
+    o.rotation.set(0,a,0);o.scale.setScalar(.157*s*radiusScale);o.updateMatrix();
     halo.setMatrixAt(halo.count++,o.matrix);
     if(distance>88)return;
     o.position.set(p.x,.61*s,p.z);o.updateMatrix();

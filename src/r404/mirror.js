@@ -129,13 +129,13 @@ const MIRROR=(()=>{
       const shifted=lastEye.distanceToSquared(camera.position)>.00021 ||
         lastLook.distanceToSquared(dir)>.000028||Math.abs(camera.fov-prevFov)>.15;
       const stride=shifted?(budget404.quick?3:isWater&&!LOW&&budget404.full?1:2):budget404.quick?10:isWater?4:8;
-      // Use the sparse buffer only during full-detail aerial flight. This
-      // mode refreshes every moving frame. Ground, compact and lower presets
-      // retain a shared frustum and their original cadence on both planes.
-      const aerial=isWater&&!LOW&&budget404.full&&camera.position.y>25&&camera.fov>29;
-      const wet=aerial&&(water.material.uniforms.uWet404?.value.w>0||
+      // A water-only setup can use the regular mirror lists. Keep an
+      // independent list only if the glass required a wider frustum.
+      const solo=!budget404.land&&!window.__forceMirror;
+      const wet=isWater&&(water.material.uniforms.uWet404?.value.w>0||
         ripples402.value.some(r=>r.z>shared.uTime.value-3.4));
-      const reusable=!rt.scissorTest||(aerial&&(!wet||lastWet)&&lastEye.distanceToSquared(camera.position)<36);
+      const reusable=!rt.scissorTest||(!wet||lastWet)&&lastEye.distanceToSquared(camera.position)<36
+        &&lastLook.distanceToSquared(dir)<.015&&Math.abs(prevFov-camera.fov)<3;
       if(reusable&&on.value&&last+stride>frame&&w===rt.width&&h===rt.height&&prev===camera.aspect)return;
 
       rt.setSize(w,h);
@@ -154,14 +154,15 @@ const MIRROR=(()=>{
       clip.multiplyScalar(2/clip.dot(corner));
       e[2]=clip.x;e[6]=clip.y;e[10]=clip.z+1;e[14]=clip.w;
       rt.scissorTest=false;
-      if(aerial&&!culled&&footprint(mat,w,h,wet,rt)){
+      if(isWater&&footprint(mat,w,h,wet,rt)){
         last=-100;on.value=0;return;
       }
       lastWet=wet||!rt.scissorTest;
-      const trimmed=aerial&&rt.scissorTest;
+      const trimmed=isWater&&rt.scissorTest;
+      if(trimmed&&culled){visibility.end();culled=false;}
       if(!culled){
         culled=true;
-        visibility.begin(trimmed?'pond':'mirror',camera,trimmed?covers:null);
+        visibility.begin(trimmed&&!solo?'pond':'mirror',camera,trimmed?covers:null);
       }
       const before=renderer.getRenderTarget();
       try{
@@ -186,9 +187,8 @@ const MIRROR=(()=>{
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     renderer.getDrawingBufferSize(size);
-    // Ground is due every other moving frame. On those frames the
-    // prism and the water reuse one conservative object list. Only do
-    // extra work for ripples when the pond is the sole reflection.
+    // The water samples the current glass reflection. Preserve this
+    // order, reusing its lists whenever the water covers the whole view.
     try{land.draw();pond.draw();}
     finally{if(culled)visibility.end();culled=false;}
   }

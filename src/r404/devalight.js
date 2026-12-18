@@ -219,9 +219,9 @@ function devaLight404(T,day,pilgrim=false){
           // Keep the iris under both lids even at portrait distances.
           if(finish==23.){
             #if defined(BLUE_PADMA404)
-              vTex=(position.xy*vec2(1246.,1229.)-vec2(sign(position.x)*24.85,1418.-367.71))/vec2(6.48,6.54);
+              vTex=(position.xy*vec2(1246.,1229.)-vec2(sign(position.x)*25.34,1418.-367.88))/vec2(6.34,6.64);
             #elif defined(PADMA404)
-              vTex=(position.xy*1246.-vec2(sign(position.x)*24.78,1418.-366.74))/vec2(6.52,6.59);
+              vTex=(position.xy*1246.-vec2(sign(position.x)*25.31,1418.-367.64))/vec2(6.42,6.71);
             #elif defined(GUANYIN404)
               vTex=(position.xy*960.-vec2(sign(position.x)*33.81,1190.-479.87))/vec2(8.27,8.69);
             #else
@@ -598,9 +598,9 @@ function devaLight404(T,day,pilgrim=false){
         }
         #ifdef PILGRIM404
           if(kind(23.)>.5){
-            #if defined(MAITREYA404) && !defined(PADMA404)
-            // The seated figures look across the hall. Under a shared
-            // upper window the reflection slides on the cornea, while the
+            #ifdef MAITREYA404
+            // Seated and walking figures share these optics. The
+            // opening in the sky slides on the cornea, while the
             // iris, pupil and their gaze remain fixed inside each eye.
             vec2 glance=vec2(dot(X,V),dot(normalize(cross(Z,X)),V));
             vec2 d=vTex-vec2(.101,.062)*glance;

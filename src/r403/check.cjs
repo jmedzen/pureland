@@ -87,7 +87,10 @@ function inspect(a,output,low){
   const objects=[];
   for(const b of c.batches){
     const {geometry:g,name}=b.item;
-    const attrs=Object.fromEntries(Object.entries(g.attributes).map(([k,v])=>[k,Array.from(v.array)]));
+    // Normalized streams use integers in memory. Check and export the
+    // values seen by the vertex shader, including compressed jewel colours.
+    const attrs=Object.fromEntries(Object.entries(g.attributes).map(([k,v])=>[k,
+      v.normalized?Array.from(v.array,(_,i)=>v.getComponent(Math.floor(i/v.itemSize),i%v.itemSize)):Array.from(v.array)]));
     for(const v of Object.values(attrs))assert(v.every(Number.isFinite),name);
     assert(g.index.array.every(i=>i<g.attributes.position.count));
     assert(attrs.finish.every(n=>n>=0&&n<=(b.item.userData.tree404?12:7)&&Number.isInteger(n)));
