@@ -1,0 +1,128 @@
+// Run inside simulation.cjs. Keep the throne, flower and light assertions
+// independent of the radio buttons used in test-statues.cjs.
+'use strict';
+const assert=require('node:assert/strict');
+module.exports=function checkStatues(a){
+  const {THREE:T,holy,scene,plinths404,statueSource404:source,minimap404,player,window:w}=a;
+  const api=w.__pureLand.statues404,preview=api.choices[0].preview;
+  assert.deepEqual(Array.from(api.choices,c=>c.id),['golden']);
+  assert.equal(api.selected,'golden');assert.match(preview,/^data:image\/webp;base64,/);
+  const {minis,points,seats,fixed}=source,attrs=points.geometry.attributes;
+  const handles=[...holy],saved=holy.map(h=>({...h})),count=scene.children.length,near=(x,y)=>assert(Math.abs(x-y)<.0001,x+' != '+y);
+  const roots=[...plinths404.stands,...seats.meshes];
+  assert.equal(plinths404.stands.length,3);assert.equal(seats.meshes.length,6);
+  const mounts=roots.map(m=>[m,...m.position.toArray(),...m.scale.toArray(),...m.children]);
+  const petals=seats.meshes.map(m=>[m.instanceMatrix.array.slice(),m.instanceColor.array.slice()]);
+  const phases=attrs.aPh.array.slice(),positions=attrs.position.array.slice();
+  assert.equal(minis.count,a.LOW?84:125);
+  assert.equal(fixed.length,39);assert.equal(new Set(fixed).size,39);
+  // Check physical ownership, not just an index count. The first three
+  // are on the ground and each subsequent ring contains twelve lights.
+  function lamp(i,x,y,z){
+    const j=fixed[i],p=attrs.position;
+    near(p.getX(j),x);near(p.getY(j),y);near(p.getZ(j),z);
+  }
+  for(const [i,{x,y,z,H}] of saved.entries()){
+    lamp(i,x,1.2,z+.9*H);
+    for(let j=0;j<12;j++){
+      const angle=j*6.2832/12;
+      lamp(3+i*12+j,x+Math.sin(angle)*.55*H,y+.02*H,z+Math.cos(angle)*.55*H);
+    }
+  }
+  function preserved(golden){
+    assert.equal(api.selected,golden?'golden':'qa-set');
+    assert.equal(scene.children.length,count+(golden?0:3));
+    for(const [i,h] of holy.entries()){
+      const old=saved[i];assert(h===handles[i],'A live object lost its anchor');
+      assert.equal(old.grp.visible,golden);assert(h.grp.visible&&h.grp.parent===scene);
+      for(const k of ['grp','body','halo'])assert.equal(h[k]===old[k],golden);
+      for(const part of [h.body,h.halo])assert(part.isMesh&&part.parent===h.grp);
+      for(const k of ['x','y','z']){near(h.grp.position[k],old[k]);near(h.grp.scale[k],old.H);}
+    }
+    assert.equal(minis.visible,golden);assert(points.visible&&points.parent===scene);
+    if(golden)assert.equal(points.geometry.index,null);
+    else assert.deepEqual([...points.geometry.index.array],[...fixed]);
+    assert.deepEqual(attrs.aPh.array,phases);assert.deepEqual(attrs.position.array,positions);
+    for(const [i,m] of [...plinths404.stands,...source.seats.meshes].entries()){
+      assert(m.visible&&m.parent===scene);
+      const values=[m,...m.position.toArray(),...m.scale.toArray(),...m.children];
+      assert.equal(values.length,mounts[i].length);
+      assert(values.every((v,j)=>v===mounts[i][j]),'A permanent mount changed');
+    }
+    for(const [i,m] of source.seats.meshes.entries()){
+      assert.deepEqual(m.instanceMatrix.array,petals[i][0]);assert.deepEqual(m.instanceColor.array,petals[i][1]);
+    }
+  }
+  let builds=0,disposed=0,animated=0;
+  function alternate(three,anchors){
+    assert.equal(three,T);assert(Object.isFrozen(anchors)&&anchors.every(Object.isFrozen));
+    assert.deepEqual(Array.from(anchors,p=>p.key),['buddha','guanyin','shizhi']);
+    const pairs={};
+    for(const {key} of anchors){
+      const h=saved.find(f=>f.key===key);
+      pairs[key]={body:h.body.clone(),halo:h.halo.clone()};
+    }
+    return pairs;
+  }
+  api.register('qa-set','測試三尊',preview,(...args)=>{
+    builds++;
+    return {...alternate(...args),animate(t){animated=t;},dispose(){disposed++;}};
+  });
+  assert.throws(()=>api.register('golden','重複',preview,alternate));
+  assert.throws(()=>api.register('bad id','無效',preview,alternate));
+  const failures=['missing','shared','parent','throw','animate','dispose'];
+  for(const kind of failures){
+    api.register(kind,'故障測試',preview,(...args)=>{
+      const m=alternate(...args);
+      if(kind==='throw')throw Error('fixture');
+      if(kind==='animate'||kind==='dispose')m[kind]='invalid';
+      if(kind==='missing')delete m.shizhi.halo;
+      if(kind==='shared')m.guanyin.body=m.buddha.body;
+      if(kind==='parent')m.shizhi.body=saved[0].body;
+      return m;
+    });
+  }
+  assert.throws(()=>api.select('missing',false));preserved(true);
+  for(let i=1;i<=3;i++){
+    api.select('qa-set',false);api.select('qa-set',false);preserved(false);
+    assert.equal(builds,i);api.update(i);assert.equal(animated,i);
+    const active=holy.map(h=>h.grp);
+    for(const id of [...failures,'unknown']){
+      assert.throws(()=>api.select(id,false));preserved(false);
+      assert(holy.every((h,j)=>h.grp===active[j]));
+    }
+    assert.equal(disposed,i-1);
+    api.select('golden',false);api.update(i+.5);preserved(true);
+    assert.equal(disposed,i);assert(active.every(g=>g.parent===null));
+    for(const h of holy)near(h.body.material.uniforms.uGlow.value,1+.06*Math.sin((i+.5)*.7+h.x));
+  }
+  // Runtime failures happen after the change was committed. Animation
+  // failure restores the default, whereas cleanup must keep the new set.
+  const fault=()=>{throw Error('broken callback');};
+  for(const key of ['animate','dispose']){
+    const id='broken-'+key;
+    api.register(id,'回呼測試',preview,(...args)=>({...alternate(...args),[key]:fault}));
+    api.select(id,false);assert.equal(api.selected,id);
+    if(key==='animate'){
+      api.update(4);assert.match(w.document.getElementById('statueNote404').textContent,/金身三聖/);
+    }else{
+      const original=w.console,warnings=[];
+      w.console=Object.assign(Object.create(original),{warn:message=>warnings.push(message)});
+      try{api.select('qa-set',false);}finally{w.console=original;}
+      assert.equal(warnings.length,1);preserved(false);api.select('golden',false);
+    }
+    preserved(true);
+  }
+  // The chart translates in metres. North stays fixed as the viewer turns.
+  const savedView={x:player.x,z:player.z,yaw:player.yaw},home=a.sanctuarySite404;
+  const transform=id=>w.document.getElementById(id+'404').transform.split('(')[1].slice(0,-1).split(/[,\s]+/).map(Number);
+  a.start();
+  for(const [dx,dz,yaw] of [[0,0,0],[21,-37,-Math.PI/2],[-220,347,Math.PI],[114,-335,1.243]]){
+    player.x=home.x+dx;player.z=home.z+dz;player.yaw=yaw;minimap404.tick();
+    const [x,z]=transform('chart'),[u,v]=transform('lotusPin'),[angle]=transform('bearing');
+    near(x,-player.x);near(z,-player.z);near(angle,-yaw*180/Math.PI);
+    const k=106/Math.max(106,Math.hypot(dx,dz));near(u,-k*dx);near(v,-k*dz);
+  }
+  Object.assign(player,savedView);minimap404.tick();
+  console.log('Triad registry, mounts, 36 + 3 lights and minimap passed');
+};

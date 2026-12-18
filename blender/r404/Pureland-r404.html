@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>寶樹光庭　｜　極樂世界影像錄</title>
+<style>
+:root{--paper:#fff7df;--muted:#c1c6c9;--gold:#eaca8b;--line:#eaca8b38;--night:#071622;--serif:"Songti TC","Noto Serif TC","PMingLiU",serif;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--night);color:var(--paper)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 29% 22%,#12334b8a,transparent 66%);min-height:100svh}
+main{max-width:1960px;padding:0 clamp(16px,4vw,76px) 24px;margin:auto}
+a,button{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+button{background:transparent;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+button:hover,a:hover{color:white}
+header,.brand,.player,.mode,.action,footer,.stage-top,nav{display:flex;align-items:center}
+header,.stage-top,footer{justify-content:space-between}
+header{height:clamp(64px,9vh,96px);border-bottom:1px solid var(--line);font-family:var(--serif)}
+.brand svg{width:46px;height:40px;color:var(--gold);margin-right:14px}
+.brand{font-size:21px;letter-spacing:.19em}
+.brand small{font-size:14px;letter-spacing:.26em;border-left:1px solid var(--line);padding-left:21px;margin-left:16px;color:var(--gold)}
+.action{background:#eacd91;color:#142030;letter-spacing:.145em;font:600 15px var(--serif);padding:10px 18px 10px 20px;border-radius:3px;gap:16px}
+.action:hover{color:#101b22;background:#ffe3ad}
+.stage-top{margin:clamp(15px,2.7vh,40px) 0 20px;gap:14px}
+#counter{font:500 12px ui-monospace,monospace;color:var(--gold);letter-spacing:.13em}
+h1{font:500 clamp(25px,2.4vw,42px)/1.23 var(--serif);letter-spacing:.14em;margin:0}
+h2{font:400 14px/1 var(--serif);letter-spacing:.25em;margin:0 0 16px;color:var(--gold)}
+h2:not(:first-child){margin-top:28px}
+.player{gap:20px}
+.mode{font-size:14px;gap:4px;border:1px solid var(--line);padding:3px;border-radius:4px;letter-spacing:.08em}
+.mode button{min-height:34px;padding:5px 14px;color:var(--muted);border-radius:2px;letter-spacing:inherit}
+.mode button[aria-pressed=true]{color:var(--paper);background:#33505f}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(238px,19.6vw,334px);align-items:start;gap:clamp(21px,2.48vw,46px)}
+#stage{margin:0;position:relative}
+.preview{display:flex;width:100%;justify-content:center;align-items:center;background:#050f19;position:relative;aspect-ratio:1.6;max-height:calc(100svh - 264px);min-height:285px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.preview img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.preview a{position:absolute;bottom:16px;right:16px;background:#06141acf;border:1px solid #fff2cf5e;color:var(--paper);display:grid;place-items:center;border-radius:2px;width:40px;height:40px}
+.preview a:hover{background:#06141a}
+#description a{color:var(--gold);text-decoration:underline;text-underline-offset:.2em}
+figcaption{display:flex;gap:26px;justify-content:space-between;align-items:center;margin:15px 0 0}
+#description{font-family:var(--serif);font-size:clamp(15px,1.22vw,21px);letter-spacing:.055em;line-height:1.7;color:#f7e6c5}
+nav{gap:10px}
+nav button{width:42px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:3px}
+nav button:hover{background:#ffffff12}
+#scenes{height:0;min-height:100%;overflow-y:auto;padding:4px 15px 0 2px;scrollbar-width:thin;scrollbar-color:#4d6270 transparent}
+#scenes button{display:flex;width:100%;align-items:center;gap:14px;text-align:left;margin:6px 0;line-height:1.6;padding:5px;border-radius:3px;color:var(--muted);font-size:15px;letter-spacing:.08em}
+#scenes button:hover{background:#ffffff08;color:var(--paper)}
+#scenes [aria-current=true]{color:var(--gold);background:#eaca8b16;box-shadow:inset 0 0 0 1px #eaca8b75}
+#scenes img{width:36%;aspect-ratio:1.6;border-radius:2px}
+footer{font-size:13px;letter-spacing:.044em;color:var(--muted);border-top:1px solid var(--line);margin-top:20px;padding-top:16px;gap:24px}
+footer{align-items:flex-start;gap:12px 30px;flex-wrap:wrap;line-height:1.8}
+footer a{color:var(--gold);white-space:nowrap}
+footer .links{display:flex;flex-wrap:wrap;gap:5px 20px}
+footer .links a:hover{text-decoration:underline;text-underline-offset:.24em}
+footer .hint{font-size:12px;letter-spacing:.04em}
+#scenes img{background-color:#21404a;object-fit:cover}
+#picture{touch-action:pan-y pinch-zoom}
+@media(min-width:961px){#scenes{scrollbar-gutter:stable}}
+svg{fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+@media(max-height:670px){.preview{min-height:390px}}
+@media(max-width:960px){
+ .layout{display:flex;flex-direction:column}
+ #stage{width:100%}.preview{min-height:0;max-height:unset}
+ #scenes{display:flex;gap:10px;scroll-snap-type:x proximity;overflow-x:auto;width:100%;height:auto;min-height:0;padding:0 0 9px}
+ #scenes h2{display:none}
+ #scenes button{scroll-snap-align:start;flex:none;width:clamp(114px,21vw,162px);flex-direction:column;align-items:start;gap:6px;margin:0;font-size:14px;padding:6px}
+ #scenes img{width:100%}
+ footer{flex-wrap:wrap;gap:13px}footer span:first-child{display:none}
+ .preview a{width:34px;height:34px;bottom:9px;right:9px}
+}
+@media(max-width:660px){
+ .brand{font-size:18px}.brand svg{width:36px;margin-right:8px}.brand small{display:none}
+ .action{font-size:14px;gap:9px;padding:9px 11px}
+ .stage-top{align-items:start;flex-direction:column;margin:19px 0 13px}
+ .mode{width:100%}.mode button{flex:1;letter-spacing:.05em;padding:5px}
+ #counter{font-size:11px}.player{gap:12px}h1{font-size:25px}
+ figcaption{align-items:start;gap:12px}
+ nav{gap:4px}nav button{width:35px;height:38px}
+ #description{font-size:15px;letter-spacing:.012em}
+ .layout{gap:13px}footer .links{gap:9px 16px}footer{font-size:13px}
+}
+@media(min-width:961px) and (max-height:1000px){
+  main{padding-bottom:12px}
+  header{height:66px}
+  .stage-top{margin:13px 0}
+  footer{padding-top:10px;margin-top:13px}
+}
+@media(min-width:961px) and (max-width:1240px){footer .hint{display:none}}
+@media(min-width:620px) and (max-height:545px){
+  main{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:15px;padding:0 2.6vw 10px}
+  .brand{display:none}
+  header{height:54px;border-bottom:0;grid-column:2;grid-row:1}
+  .stage-top{grid-column:1;grid-row:1;flex-direction:row;gap:8px;margin:0;align-items:center}
+  .player{gap:10px}.mode{width:auto}.mode button{font-size:13px;min-height:28px;padding:4px 9px}
+  .action{padding:8px 11px;font-size:14px;gap:8px}
+  h1{font-size:21px}h2{font-size:13px;margin-bottom:8px}
+  .layout,footer{grid-column:1/-1}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(172px,23.5vw);gap:15px}
+  .preview{max-height:calc(100svh - 115px);min-height:0}
+  #scenes{display:block;height:0;min-height:100%;overflow-y:auto;scroll-snap-type:none;padding-right:5px}
+  #scenes h2{display:block}
+  #scenes button{flex-direction:row;width:100%;align-items:center;font-size:13px;gap:9px;padding:4px;margin:4px 0}
+  #scenes img{width:36%}
+  figcaption{margin-top:8px;gap:12px}#description{font-size:13px;letter-spacing:.03em;line-height:1.54}
+  nav{gap:4px}nav button{height:34px;width:35px}
+  footer{margin-top:12px;padding-top:10px;font-size:12px}footer .hint{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 54 46" aria-hidden="true">
+    <path d="M27 36Q8 19 27 3Q46 19 27 36M27 36Q7 37 8 11Q15 13 18 17M27 36Q47 37 46 11Q39 13 36 17"/>
+    <path d="M27 38Q6 44 2 23L9 25M27 38Q48 44 52 23L45 25M14 43H40M27 16V28"/>
+    </svg>寶樹光庭<small>極樂世界影像錄</small></div>
+  <a class="action" id="enter" href="../../index.html#view=goldShaft">入此遊境 <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 17 17 3M5 3H17V15"/></svg></a>
+</header>
+<div class="stage-top">
+  <div class="player"><span id="counter"></span><h1 id="title" aria-live="polite">七寶金幢</h1></div>
+  <div class="mode" role="group" aria-label="選擇光影版本">
+    <button aria-pressed="true" id="game">遊戲實景</button>
+    <button aria-pressed="false" id="cycles">Cycles 算圖</button>
+  </div>
+</div>
+<div class="layout">
+  <figure id="stage">
+    <div class="preview">
+      <img id="picture" alt="" decoding="async">
+      <a id="full" title="開啟原圖" target="_blank" rel="noopener" aria-label="開啟原圖">
+        <svg width="19" height="19" viewBox="0 0 22 22"><path d="M2 8V2H8M14 2H20V8M2 14V20H8M20 14V20H14"/></svg>
+      </a>
+    </div>
+    <figcaption>
+      <span id="description"></span>
+      <nav aria-label="切換畫面">
+        <button id="prev" aria-label="上一景" title="上一景"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M20 12H4L10 6M4 12L10 18"/></svg></button>
+        <button id="next" aria-label="下一景" title="下一景"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 12H20L14 6M20 12L14 18"/></svg></button>
+      </nav>
+    </figcaption>
+  </figure>
+  <aside id="scenes" aria-label="觀景目錄"></aside>
+</div>
+<footer>
+  <span class="hint">←　→　切換景點　　　空白鍵　切換實景與算圖</span>
+  <div class="links">
+    <span>遊戲錄影</span>
+    <a href="../../shots-r404/jewels-and-halls.mp4">金幢與雙殿</a>
+    <a href="../../shots-r404/canopy-and-streamers.mp4">花蓋與垂幡</a>
+    <a href="../../shots-r404/fruit-and-assembly.mp4">寶果與聞法</a>
+  </div>
+  <div class="links">
+    <span>Blender</span>
+    <a href="Pureland-r404.blend">全景</a><a href="Pureland-r404-guanyin.blend">觀音</a>
+    <a href="Pureland-r404-maitreya.blend">彌勒</a><a href="Pureland-r404-pilgrim.blend">乘蓮菩薩</a>
+    <a href="Pureland-r404-child.blend">童子華宮</a><a href="README.md">編修說明</a>
+  </div>
+</footer>
+</main>
+<script>
+'use strict';
+const entries=[
+['goldShaft','七寶金幢','隔著琉璃看八面金幢。幢首的七色珠光映成八瓣。進入遊境後按 E，或輕點幢上的寶珠，看珠光映回地面。','琉璃地與金幢'],
+['shaftCrown','八稜幢首','八方各嵌一枚長瓣形寶石，細金縷在切面之間收成卷葉。'],
+['shaftPanel','金幢側面','幢首下的八面以細金線穿連七寶，色序逐面轉動，隔一層再換兩色。'],
+['beryl','琉璃地','從池岸俯望，金繩下的八稜幢身向深處延伸八十公尺。'],
+['panorama','三聖全景','從池面上空往前看，左右講堂遙對，中間留出瞻禮三聖的視線。','三聖與天華'],
+['thrones','三聖華座','兩側的紅摩尼花臺與中央臺座同形，按比例縮小。'],
+['standards','寶蓋懸空','寶蓋懸於三聖上方，兩道前幡向外側轉開，朝向佛前的視野保持開闊。'],
+['flowerCanopy','天華寶蓋','仰望花蓋，大華之間以中型寶華和細小的花串相連，周緣垂下輕薄的彩幡。'],
+['florets','天華細觀','花心聚著小顆真珠，金色的細脈沿著珊瑚、天青與蜜色花瓣的邊緣伸展。'],
+['flowerBanners','寶縵垂珠','從簷底仰視，青玉與紅寶間的真珠垂成重重弧線。'],
+['streamers','微風垂幡','六幅寶幡從花蓋周緣垂下，主幡兩旁的薄紗和長帶在風中捲起。'],
+['flowerWeave','珠網細觀','透過淡藍薄紗望向金線與主珠，切面映出天光。'],
+['heavenlyCrown','頂上摩尼','從上方看層層華蓋如何收向頂端的摩尼寶珠。'],
+['goldWalk','講堂金道','沿三聖前的橫道轉向右側講堂，可見一條金道繞往後方。'],
+['precinct','俯觀雙道','兩道在講堂附近折向後方，華座下保留完整的七寶地。'],
+['listen','菩薩聞法','從兩行聽眾中間望向說法者。進入遊境後，沿中央通道近前停留，可聽見寶樹隨風和鳴。'],
+['songGuanyin','觀世音菩薩','白衣坐像安於左殿的紅蓮華上。青碧背屏與暖色圓光映在身後。','左講堂'],
+['songQuarter','白衣觀音','由斜側看肩帛、瓔珞與垂到膝前的衣褶。'],
+['songFace','觀音慈顏','髮髻向上盤起，額前金冠和耳邊垂珠襯著低垂的眉眼。'],
+['songSide','觀音側顏','側觀低垂的眼簾與鼻唇輪廓，耳側一束髮絲繞向後髻。'],
+['songHand','接引寶手','玉鐲環腕，五指在面頰一側自然屈伸。'],
+['songLotus','觀音蓮座','看前後兩層蓮瓣的脈絡，花心下承一圈碧玉和金縷。'],
+['maitreya','彌勒菩薩','右殿合掌像披白衣，結跏趺坐於重瓣紅蓮上。','右講堂'],
+['maitreyaFace','彌勒慈顏','天冠下露出淺青色髮絲，鬢邊收成細弧。'],
+['maitreyaSide','彌勒側顏','金冠映著淺青髮髻，側面可見眉間白毫與微垂的眼眸。'],
+['maitreyaHands','合掌心光','十指相向，兩腕的金釧貼合手勢。'],
+['lotusThrone','寶蓮華座','仰蓮向上包覆坐像，覆蓮沿著下方的寶臺展開。'],
+['pilgrim','乘蓮菩薩','進入遊境後，鏡頭跟著乘蓮菩薩飛行，移動即可離開隨行。','來覲供養'],
+['tiara','菩薩慈顏','目光朝向阿彌陀佛，冠側垂珠落到兩耳前。'],
+['offering','天妙華','雙手從花下托起供華，指間可見金色花托。'],
+['rails','四寶欄楯','金、銀、琉璃與水晶交織成鏤空欄面，四面階道留有入口。','七寶池'],
+['channels','黃金為渠','十四道金渠從池心曲折分水，穿行於四色蓮華之間。'],
+['lotus','四色蓮華','六輪蓮瓣護著蓮臺和十九顆蓮子。'],
+['plan','池中蓮華','由高處俯看青、黃、赤、白四色交錯的池面。'],
+['gallery','觀池寶樓','樓前五階通往首層，抬頭可見三重樓簷。','觀池寶樓'],
+['ensemble','樓中天樂','八位樂師分坐兩側，中間留出登樓的通道。'],
+['galleryStairs','登樓觀池','從樓內登階回轉，透過欄楯可以看見寶池。'],
+['balcony','樓上瞻禮','從高處越過四色蓮華望向三聖與花蓋。'],
+['child','諸天童子','珠網之間，雙髻童子坐在蓮華上，兩手捧著摩尼珠。','妙華宮殿'],
+['childFront','正觀童子','正面可見交領、三重瓔珞、披帛與垂裳上的盤金蓮紋。'],
+['face','雙髻寶冠','順著金冠看向兩側，垂珠下方是沿耳輪彎曲的金環。'],
+['mani','摩尼瓔珞','七色寶石各嵌在金托裡。輕觸手中的寶珠，光沿瓔珞傳向簷下。'],
+['hands','蓮華捧珠','指腹承托雙層蓮瓣，七道金爪沿著藍綠色寶珠的切面向上收攏。'],
+['shrine','妙華宮殿','宮殿懸在珠網間。進入遊境，點「環看」可從側面看雙層飛簷。'],
+['tile','翠瓦垂鈴','開啟遊戲聲音，試著敲上、下兩層簷角的金鈴。'],
+['tree','寶樹光庭','走過金繩中軸，穿過迴廊看寶樹與水中的倒影。','七寶行樹'],
+['bridge','白玉步橋','橋上可看見樹幹轉入七寶枝條的漸變。'],
+['branch','硨磲與紫金','每一條側枝都從樹幹表面連續分出。'],
+['crystal','琉璃寶葉','成對的寶葉有稜面與厚度，折射後方的枝條和天光。'],
+['crown','妙華寶果','水精花萼托起珊瑚色寶瓶形果實。'],
+['avenue','七重行樹','沿寬道望去，七列寶樹的枝、葉、華、果彼此相對。'],
+['rotunda','明月圓殿','穿過列柱，中央圓形天窗把寶光引進殿內的水庭。','七寶居舍'],
+['loggia','瓔珞水邸','沿水岸走入尖拱迴廊，階梯通往二樓。'],
+['upper','花窗樓廊','從樓廊望向花窗與垂珠，地面留著透過花窗的彩光。'],
+['petal','水精華館','八瓣穹頂在水面舒展，弧形支柱托起金色屋脊。'],
+['harp','懸空箜篌','在遊戲中點一根弦，或橫向滑過二十一根弦聽連續的琴音。']
+];
+const el=id=>document.getElementById(id),list=el('scenes');
+let index=0,cycles=false;
+const buttons=entries.map(([key,name,,chapter],i)=>{
+  if(chapter){
+    const h=document.createElement('h2');
+    h.textContent=chapter;list.append(h);
+  }
+  const b=document.createElement('button'),img=document.createElement('img');
+  img.loading='lazy';img.decoding='async';img.alt='';
+  img.src='../../shots-r404/thumbs/'+key+'.webp';
+  b.append(img,name);list.append(b);
+  b.addEventListener('click',()=>show(i,cycles,false));
+  return b;
+});
+function show(next,mode,scroll=true,save=true){
+  index=(next+entries.length)%entries.length;
+  cycles=mode;
+  const [key,name,description]=entries[index],label=cycles?'Cycles 算圖':'遊戲實景';
+  const file=(cycles?'Pureland-r404-':'../../shots-r404/')+key+'.png';
+  el('game').setAttribute('aria-pressed',String(!cycles));
+  el('cycles').setAttribute('aria-pressed',String(cycles));
+  el('counter').textContent=String(index+1).padStart(2,'0')+' / '+entries.length;
+  el('title').textContent=name;
+  el('picture').alt=name+' · '+label;
+  el('picture').src=file;el('full').href=file;
+  el('description').textContent=description;
+  if(key==='flowerWeave'){
+    const a=document.createElement('a');
+    a.href='Pureland-r404-gemWeave.png';a.target='_blank';a.rel='noopener';
+    a.textContent='另看珠幡正面近照';el('description').append(' ',a);
+  }
+  el('enter').href='../../index.html#view='+key;
+  buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
+  if(scroll){
+    const a=buttons[index].getBoundingClientRect(),r=list.getBoundingClientRect();
+    if(getComputedStyle(list).display==='flex'){
+      if(a.right>r.right||a.left<r.left)list.scrollLeft+=a.left-r.left-(r.width-a.width)/2;
+    }else if(a.bottom>r.bottom||a.top<r.top)list.scrollTop+=a.top-r.top-(r.height-a.height)/2;
+  }
+  if(save){
+    const hash='#'+key+(cycles?'-cycles':'');
+    try{history.replaceState(null,'',hash);}catch{location.hash=hash;}
+  }
+}
+function openHash(){
+  const key=location.hash.slice(1).split('-');
+  show(Math.max(0,entries.findIndex(e=>e[0]===key[0])),key[1]==='cycles',true,false);
+}
+el('prev').onclick=()=>show(index-1,cycles);
+el('next').onclick=()=>show(index+1,cycles);
+el('game').onclick=()=>show(index,false);
+el('cycles').onclick=()=>show(index,true);
+window.addEventListener('keydown',e=>{
+  if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1),cycles);
+  }else if(e.code==='Space'&&e.target===document.body){
+    e.preventDefault();if(!e.repeat)show(index,!cycles);
+  }
+});
+let finger;
+el('picture').addEventListener('touchstart',e=>finger=e.touches.length===1?e.touches[0]:null,{passive:true});
+el('picture').addEventListener('touchend',e=>{
+  if(!finger)return;
+  const t=e.changedTouches[0],x=finger.clientX-t.clientX,y=finger.clientY-t.clientY;
+  if(Math.abs(x)>Math.max(50,Math.abs(y)*1.52))show(index+Math.sign(x),cycles);
+  finger=null;
+},{passive:true});
+addEventListener('hashchange',openHash);
+openHash();
+</script>
+</body>
+</html>

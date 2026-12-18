@@ -1,4 +1,0 @@
-[{"n":"start","go":[0,-66,0,0.1,4],"offOnly":true,"js":"console.log('warn STATS '+JSON.stringify(__pureLand.stats()))"},
- {"n":"tree-near","go":[16,46.5,0,0.15],"offOnly":true},
- {"n":"trees-mid","go":[-7,38,2.2,0.12],"offOnly":true},
- {"n":"trees-wide","go":[0,20,3.1416,0.12,9],"offOnly":true}]

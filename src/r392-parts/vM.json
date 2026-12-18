@@ -1,4 +1,0 @@
-[{"n":"start","go":[0,23.5,0,-0.06],"js":"console.log('warn STATS '+JSON.stringify(__pureLand.stats()))"},
- {"n":"tree","go":[16,47,3.1416,0.18]},
- {"n":"triad","go":[16,33,3.1416,0.0]},
- {"n":"flowers","go":[0,-30,0,0.28],"js":"__pureLand.shower()","wait":6000}]

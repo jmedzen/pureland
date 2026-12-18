@@ -1,0 +1,96 @@
+// Hold to inspect the world at full size without losing a selection, a
+// search or the dialog's scroll position. Capture keeps release local.
+function holdPreview404(panel,peek){
+  function preview(hide){panel.classList.toggle('preview404',hide);}
+  const restorePanel=()=>preview(false);
+  peek.addEventListener('contextmenu',e=>e.preventDefault());
+  peek.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    peek.setPointerCapture?.(e.pointerId);preview(true);
+  });
+  for(const k of ['pointercancel','pointerup','lostpointercapture','blur'])peek.addEventListener(k,restorePanel);
+  addEventListener('keydown',e=>{
+    if(e.target===peek&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();preview(true);}
+  },true);
+  peek.addEventListener('keyup',restorePanel);
+  addEventListener('blur',restorePanel);panel.addEventListener('close',restorePanel);
+}
+// Register the catalogue on first opening, after all districts and both
+// sets of close-ups have supplied their buttons. The live scene is the preview.
+function journeyGuide404(panel){
+  if(!document.defaultView)return {open(){},mark(){}};
+  const id=k=>document.getElementById('journey'+k+'404');
+  const field=id('Find'),region=id('Group'),header=id('Current'),help=id('Help');
+  holdPreview404(panel,id('Peek'));
+  const scroller=panel.querySelector('.stops404');
+  const variants={台:'臺',華:'花',黄:'黃',宝:'寶',观:'觀',弥:'彌',萨:'薩',盖:'蓋',莲:'蓮',讲:'講',楞:'稜',棱:'稜',
+    国:'國',现:'現',树:'樹',变:'變',发:'發',经:'經',红:'紅',蓝:'藍'};
+  const normalize=s=>s.toLowerCase().replace(/./gu,c=>variants[c]||c).replace(/\s+/g,'');
+  const aliases={
+    tenLands:'寶蓋 十方佛國土 映現十方佛國 蓋中佛土 蓋中十方 近觀 小花蓋 樹上花果',
+    fruitLight:'寶果 發光 放光 花蓋 寶蓋 小花蓋 幻化 花果變化 寶果放光',
+    shaftPanel:'黄金柱 黃金柱 地下金幢 七宝金床 寶石 侧面',
+    listen:'听法 聽法 說法 说法 听众 眾會',sanctum:'听法 聽法 說法 说法 七寶講堂 五音',
+    standards:'花蓋 華蓋 蓋下',flowerBanners:'垂珠 寶幡 寶幔 瓔珞',
+    shaftCrown:'黃金柱 柱頭 八面金幢 八方柱 琉璃地下',
+    goldShaft:'黃金柱 地下金柱 金剛七寶金幢 八方柱 琉璃地下',
+    songGuanyin:'宋式觀世音 觀音菩薩 左講堂',
+    maitreya:'右講堂',flowerCanopy:'花蓋',streamers:'寶幡 珠幡'
+  };
+  for(const blue of [true,false])for(const suffix of ['','Face','Quarter','Side','Back']){
+    aliases[(blue?'padmaBlue':'padma')+suffix]='經行 走路 行走 地面 菩薩 觀世音 立像 经行 '+
+      (blue?'白衣 藍髮 蓝发 青髮 花苞':'紅衣 紅髮 红衣 红发 珊瑚')+
+      ({Side:' 侧脸 側臉 侧面 90度',Quarter:' 45度 側顏 侧颜',Back:' 背影',Face:' 五官 臉 脸'}[suffix]||'');
+  }
+  const groups=Array.from(scroller.querySelectorAll('section'),list=>{
+    const title=list.previousElementSibling;
+    const choice=document.createElement('option');
+    choice.textContent=title.textContent;choice.value=list.id;region.append(choice);
+    const labels=Array.from(list.children,b=>({b,match:normalize(b.textContent+title.textContent+'|'+(aliases[b.dataset.view]||''))}));
+    return {list,title,labels};
+  });
+  const items=new Map(Array.from(scroller.querySelectorAll('button[data-view]'),b=>[b.dataset.view,b]));
+  let current=null;
+  function mark(d){
+    const next=items.get(d?.key);
+    if(current!==next){
+      current?.removeAttribute('aria-current');
+      next?.setAttribute('aria-current','location');
+      current=next;
+    }
+    header.textContent=next?d.name:'';
+    help.textContent=d?.key==='homage'?'點畫面進入供養，也可繼續選景。':
+      isTouch?'點地名預覽，輕觸場景開始漫遊。':'點地名預覽，點回畫面開始漫遊。';
+  }
+  function filter(){
+    const key=normalize(field.value);
+    let count=0;
+    for(const {list,title,labels} of groups){
+      const included=!region.value||region.value===list.id;
+      let n=0;
+      for(const {b,match} of labels){
+        b.hidden=!included||!match.includes(key);if(!b.hidden)n++;
+      }
+      title.hidden=list.hidden=n===0;
+      if(list.id==='depthStops')id('Detail').hidden=list.hidden;
+      count+=n;
+    }
+    id('Empty').hidden=count>0;
+    scroller.scrollTop=0;
+  }
+  field.addEventListener('input',filter);
+  region.addEventListener('change',()=>{field.value='';filter();});
+  id('All').addEventListener('click',()=>{field.value=region.value='';filter();});
+  function open(d){
+    mark(d);
+    if(!current||current.hidden||current.parentElement.hidden){
+      region.value=field.value='';filter();
+    }
+    if(current){
+      const item=current.getBoundingClientRect(),area=scroller.getBoundingClientRect();
+      if(item.top<area.top||item.bottom>area.bottom)
+        scroller.scrollTop+=item.top-area.top-area.height*.32;
+    }
+  }
+  return {mark,open};
+}

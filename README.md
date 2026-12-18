@@ -1,36 +1,134 @@
-# 網頁 3D 極樂世界
+# 極樂世界 · 寶樹光庭 r404
 
-依《佛說阿彌陀經》、《佛說觀無量壽佛經》及大藏經相關經文，在瀏覽器中漫遊的 3D 極樂世界。以 three.js 製作，場景、材質、聲音以程式生成，部分佛像身形與烘焙光影由 Blender 算出。電腦與手機瀏覽器都可以走。
+[**進入極樂世界**](https://jmedzen.github.io/pureland/)　·　[蓋映十方](https://jmedzen.github.io/pureland/#view=tenLands)　·　[寶果化蓋](https://jmedzen.github.io/pureland/#view=fruitLight)　·　[白衣觀音](https://jmedzen.github.io/pureland/#view=padmaBlue)　·　[紅衣觀音](https://jmedzen.github.io/pureland/#view=padma)
 
-## 怎麼打開
+以淨土三經、世親《往生論》與曇鸞《往生論註》為依據的第一人稱漫遊。用支援 WebGL 2 的瀏覽器開啟 [index.html](index.html)。這一個檔案已包含 Three.js 0.170.0、模型、聲音程式及光照資料，可以離線使用。
 
-- 直接用瀏覽器開啟 `index.html`（單一檔案，約 2.8 MB，目前為 r401）。
-- three.js 從 CDN 載入，第一次開啟需要連網。
-- 若瀏覽器限制本機檔案，可在此資料夾執行 `python3 -m http.server 8000`，再開 `http://localhost:8000/`。
+[七寶金幢](https://jmedzen.github.io/pureland/#view=goldShaft)　·　[八稜幢首](https://jmedzen.github.io/pureland/#view=shaftCrown)　·　[左講堂觀音](https://jmedzen.github.io/pureland/#view=songGuanyin)　·　[右講堂彌勒](https://jmedzen.github.io/pureland/#view=maitreya)　·　[五十六景影像錄](blender/r404/Pureland-r404.html)
+
+[![寶樹枝葉間，果光所化的花蓋中映出遠方佛土](shots-r404/tenLands.png)](https://jmedzen.github.io/pureland/#view=tenLands)
+
+## 從哪裡開始
+
+初次載入會顯示進度。選「入庭漫遊」可從寶樹光庭出發，也可以從「蓮華化生」或「觀想進入」開始。指定景點的連結會直接入境並靜音，按右上「聲音」可開啟。
+
+按 **M** 或點「遊境」，可在 **119 個景點** 中搜尋。選完景點，選單會留在畫面旁供你繼續比較。點回場景即可開始漫遊。預設點一下鎖定滑鼠，移動滑鼠轉頭，按 **Esc** 顯示游標。偏好按住拖曳可到設定切換。右下小地圖標出寶池、主要道路、三聖方向和目前朝向。
+
+| 想看什麼 | 到景點後試試 |
+|---|---|
+| [寶果化蓋](https://jmedzen.github.io/pureland/#view=fruitLight)與[蓋映十方](https://jmedzen.github.io/pureland/#view=tenLands) | 前者看瓶形寶果放光，後者自動拉近。展開後，每一蓋完整停留 18 秒。看向蓋中按 **E**，或輕觸佛土、點「轉觀十方」。不操作時依次換景。停在近觀點，收光後再開，延續上一輪的方位。 |
+| [白衣觀音](https://jmedzen.github.io/pureland/#view=padmaBlue)與[紅衣觀音](https://jmedzen.github.io/pureland/#view=padma) | 跟著兩位持蓮菩薩經行。各有全身、正面、斜側、側面與背面五個視角。試著從[白衣側面](https://jmedzen.github.io/pureland/#view=padmaBlueSide)或[紅衣斜側](https://jmedzen.github.io/pureland/#view=padmaQuarter)旋轉觀察。移動時退出隨行。 |
+| [菩薩聞法](https://jmedzen.github.io/pureland/#view=listen)與[講堂內殿](https://jmedzen.github.io/pureland/#view=sanctum) | 面向會眾稍歇或按 **E**，依次觀察集會、四方風動、五音和華雨。開啟「聲音」聽寶樹，按 **T** 讀相應經文。 |
+| [八稜幢首](https://jmedzen.github.io/pureland/#view=shaftCrown)、[七寶金幢](https://jmedzen.github.io/pureland/#view=goldShaft)與[幢身側面](https://jmedzen.github.io/pureland/#view=shaftPanel) | 在琉璃上看寶珠自行映光。點一顆珠或瞄準後按 **E** 可暫時加強它的映色。長按 **Q** 細看金縷與對側稜面，按 **T** 重讀第二觀。 |
+| [琉璃地](https://jmedzen.github.io/pureland/#view=beryl)與[七寶柔軟](https://jmedzen.github.io/pureland/#view=softness) | 離開幢首，輕觸空曠地面，再試行走和跳落。足下短暫下陷，折光回復。 |
+| [三聖全景](https://jmedzen.github.io/pureland/#view=panorama)與[來覲供養](https://jmedzen.github.io/pureland/#view=homage) | 看池岸、兩座講堂和三聖的相對位置。進入供養後可選擇先向哪一座呈華，也可選「自動」。[天華寶蓋](https://jmedzen.github.io/pureland/#view=flowerCanopy)、[華間細觀](https://jmedzen.github.io/pureland/#view=florets)、[微風垂幡](https://jmedzen.github.io/pureland/#view=streamers)可分開看。 |
+| [宋式觀世音](https://jmedzen.github.io/pureland/#view=songGuanyin)與[彌勒](https://jmedzen.github.io/pureland/#view=maitreya) | 點「環看」後拖曳。兩側各有正面、斜側、慈顏、側臉、手部與蓮座六個鏡位。按 **0** 回正，移動退出環看。 |
+| [如意珠王](https://jmedzen.github.io/pureland/#view=spring)與[觀池寶樓](https://jmedzen.github.io/pureland/#view=gallery) | 從如意珠觀水脈，觸水看光走過金渠。到[樓前五階](https://jmedzen.github.io/pureland/#view=gallerySteps)，從兩側折梯走到[三樓](https://jmedzen.github.io/pureland/#view=balcony)回望三聖。 |
+| [諸天童子](https://jmedzen.github.io/pureland/#view=child)與[妙華宮殿](https://jmedzen.github.io/pureland/#view=shrine) | 點[捧珠雙手](https://jmedzen.github.io/pureland/#view=hands)中間的摩尼珠，光沿瓔珞向外擴散。到[翠瓦垂鈴](https://jmedzen.github.io/pureland/#view=tile)輕敲上下兩層簷角。 |
+| [白玉步橋](https://jmedzen.github.io/pureland/#view=bridge)與[水精華館](https://jmedzen.github.io/pureland/#view=harp) | 從步橋走近寶樹、花窗與珠燈。到華館橫向撥過 21 根箜篌弦，或登上[瓔珞水邸](https://jmedzen.github.io/pureland/#view=loggia)的樓梯看花窗投光。 |
+
+[蓋映十方實機錄影](shots-r404/ten-lands.mp4)　·　[兩尊經行觀音](shots-r404/lotus-walk.mp4)　·　[寶果與聞法](shots-r404/fruit-and-assembly.mp4)
+
+[金幢映光與雙殿實機錄影](shots-r404/jewels-and-halls.mp4)　·　[天華寶蓋與垂幡實機錄影](shots-r404/canopy-and-streamers.mp4)　·　[經論出處與美術取捨](經論對照與美術建議.md)　·　[經論中的變現](極樂世界的變現.md)
 
 ## 操作
 
-| 動作 | 電腦 | 手機 |
+| 動作 | 電腦預設 | 手機與平板 |
 |---|---|---|
-| 移動 | 方向鍵或 WASD | 畫面上的觸控按鈕 |
-| 轉頭 | 滑鼠拖曳 | 手指拖曳 |
-| 跳 | 空白鍵 | 觸控按鈕 |
-| 飛行 | 連按兩下空白鍵，或 F | 觸控按鈕 |
-| 念佛 | 「念佛」按鈕或 N | 「念佛」按鈕 |
-| 普觀（十念後出現） | 「普觀」按鈕或 Enter | 「普觀」按鈕 |
-| 結束普觀 | 「出定」按鈕 | 「出定」按鈕 |
-| 光線追蹤開關 | L | （手機不支援） |
+| 行走、轉頭 | WASD 移動，滑鼠轉頭，Shift 加速 | 左下圓盤移動，右側滑動轉頭 |
+| 越過欄杆 | 向前走，按空白鍵跳躍，平地跳高約 2.25 公尺 | 移動時按跳躍 |
+| 起飛或落地 | F 切換，連按空白鍵維持原本模式 | 飛行或落地按鈕 |
+| 飛行中 | 空白鍵上升，C 下降，Shift 加速 | 按住上升、下降 |
+| 縮放、互動 | 滾輪、長按 Q 或加減鍵，0 還原，點物件或按 E | 雙指開合，輕點物件 |
+| 遊境與入池深度 | M 選景，V 切換至足、至膝、至腰、至頸 | 在遊境選擇 |
+| 閱讀、念佛、普觀 | T 讀此處經文，N 念佛，十念後按 Enter 普觀 | 點左上地名讀經。畫面已移除念佛按鈕和計數 |
+| 操作與設定 | Esc 釋放游標，再按 Esc 開設定，P 切換鎖定 | 右上設定 |
+| 介面 | H 隱藏或顯示 | 在設定隱藏，再輕點兩下恢復 |
+| 光影 | G 切換間接光，L 切換桌面即時光追 | 在設定中調整間接光、畫質和曝光 |
 
-## 資料夾
+「設定 → 操作 → 自訂按鍵」可更改十個動作。選用已被占用的鍵時，兩個動作互換。Esc 可取消這次設定。瀏覽器允許本機儲存時會記住選擇，點「還原預設」可復原。
 
-- `index.html`：目前最新版本的網頁。
-- `src/`、`r399-parts/`～`r401-parts/`：各輪的原始碼（`index.rNNN.html` 等）與修補腳本。
-- `blender/`：Blender 建模、烘焙腳本與佛菩薩身形資料（`figs-orig/` 為高精度原始身形）。
-- `shots-rNN/`、`previews-r10/`、`preview-*.png`：舊版截圖可從 Git 提交 `e1a304b` 取回。
-- `shots-r401/`：保留第 401 輪截圖與測試紀錄。
-- `ref-lotus/`：蓮花參考圖與筆記。
-- `PLAN.md`：分階段計畫與美術原則。
+### 三聖造像
 
-## 美術原則
+選「設定 → 佛像 → 金身三聖」，可從開場或漫遊途中「前往瞻禮三聖」。目前收錄原有的一組。每組包含三尊的身像、身後裝飾、身光與圓光。大紅蓮臺、七彩大蓮花、花蓋與垂幡留在場景中。兩座講堂的造像也獨立保留。
 
-極樂世界一切物體皆光明、輕柔、半透明；天空乾淨無雲無霧；七寶色彩鮮豔而柔和，沒有黑暗。
+新增造像時，建議提供包含材質與貼圖的 GLB 2.0，並把身像、背光和可移除的臺座分件命名。可編輯原檔也可用 Blender。模型需先校準尺度、坐姿和蓮座接點，再透過 [statues.js](src/r404/statues.js) 註冊一組三尊。選單目前只選擇已製作完成的組別。
+
+
+## 經論與造形取捨
+
+| 位置 | 依據與設計 |
+|---|---|
+| [妙華宮殿](https://jmedzen.github.io/pureland/#view=shrine) | [《佛說觀無量壽佛經》第四觀](https://deerpark.app/cbeta/T0365)記述寶樹的真珠網、妙華宮殿、諸天童子與摩尼瓔珞。童子雙髻、捧珠坐姿、盤金蓮紋、垂鈴與雙簷樣式是美術設計。桌面放置 1,182 座華宮與 2,364 位童子，精簡場景保留 23 座與 23 位。 |
+| [七重行樹](https://jmedzen.github.io/pureland/#view=avenue) | [《佛說無量壽經》卷上](https://deerpark.app/cbeta/T0360/1)描述莖枝相準、葉葉相向、花果相應。行樹用七組寶色輪替。主樹由瑪瑙本、硨磲莖接入紫金枝、白銀條、琉璃葉、水精華和珊瑚實。樹幹與一百零八處枝杈共享連續曲面。地面沒有草叢或常駐碎花。 |
+| [蓋映十方](https://jmedzen.github.io/pureland/#view=tenLands) | [《觀經》第四觀](https://deerpark.app/cbeta/T0365)說明果光化蓋、蓋中映現佛事。[善導《觀經疏》卷三](https://deerpark.app/cbeta/T1753/3)同時提到佛國景物和其中的眾生。十種建築、寶色與依次顯現的節奏屬遊戲詮釋。 |
+| [講堂聞法](https://jmedzen.github.io/pureland/#view=sanctum) | [《無量壽經》卷下](https://deerpark.app/cbeta/T0360/2)述七寶講堂集會、四方風起、寶樹五音與散華供養。遊戲用空間音效、樹光、風和飄花表現，經文可選讀。 |
+| [七寶金幢](https://jmedzen.github.io/pureland/#view=goldShaft) | [《觀經》第二觀](https://deerpark.app/cbeta/T0365)與[善導《觀經疏》卷三](https://deerpark.app/cbeta/T1753/3)描述地內外映徹、八面八稜、眾寶散彩。幢高 80 公尺，琉璃透射量為原設定的 70%。鏤金花葉、幢身分段和輕點後的加強映光是本作設計。 |
+| [池中蓮華](https://jmedzen.github.io/pureland/#view=plan) | [《佛說阿彌陀經》](https://deerpark.app/cbeta/T0366)與[《稱讚淨土佛攝受經》](https://deerpark.app/cbeta/T0367)記述四色蓮華及四邊階道。每座大池保留青、黃、赤、白各 38 朵的配置與池心金蓮，沿用原始的六輪 93 瓣和十九顆蓮子。 |
+| [黃金為渠](https://jmedzen.github.io/pureland/#view=channels) | [《觀無量壽佛經》第五觀](https://deerpark.app/cbeta/T0365)記述八池水、如意珠王、十四支水與黃金渠。遊戲沿用九品對應九座大池的導覽安排，每池十四道金渠。 |
+| [四寶欄楯](https://jmedzen.github.io/pureland/#view=rails) | [玄奘譯《稱讚淨土佛攝受經》](https://deerpark.app/cbeta/T0367)的七重欄楯用金、銀、吠琉璃、頗胝迦交飾。[《往生論》](https://deerpark.app/cbeta/T1524)與[《往生論註》](https://deerpark.app/cbeta/T1819/1)也記有寶欄圍繞。中央大道、池岸、開口與跨欄位置依遊戲動線安排。 |
+| [明月圓殿](https://jmedzen.github.io/pureland/#view=rotunda)、[瓔珞水邸](https://jmedzen.github.io/pureland/#view=upper)、[水精華館](https://jmedzen.github.io/pureland/#view=petal) | [《佛說無量壽經》卷上](https://deerpark.app/cbeta/T0360/1)描述宮殿樓閣隨意化成。羅馬式圓殿、歐式拱廊與曲面花瓣穹頂為本作詮釋，與原有重簷寶閣並存。 |
+| [三聖華座](https://jmedzen.github.io/pureland/#view=thrones)與[雙道](https://jmedzen.github.io/pureland/#view=precinct) | [《觀經》第七、八觀](https://deerpark.app/cbeta/T0365)描述華座及左右蓮座。三聖等比放大兩倍並後移，兩側紅摩尼花臺各為中央臺座的 65.45%。橫向主道位於三聖前方，只有兩條支道在講堂附近向後延伸。 |
+| [天華寶蓋](https://jmedzen.github.io/pureland/#view=flowerCanopy)與[寶幔垂珠](https://jmedzen.github.io/pureland/#view=flowerBanners) | [《大寶積經》卷十八](https://deerpark.app/cbeta/T0310/18)有散花成蓋的供養情景，[《觀經》第七觀](https://deerpark.app/cbeta/T0365)另述四柱、寶縵與寶珠。遊戲以 69 朵大花、336 朵中花和 2,016 朵小花連成淺色花蓋。這一版省去四根立柱。六面垂幡用淡彩透光的雙尾、金縷、珠網和寶石，珠串隨幡一起擺動。 |
+| [左講堂](https://jmedzen.github.io/pureland/#view=songFace)與[右講堂](https://jmedzen.github.io/pureland/#view=maitreyaFace) | 依提供的宋式觀世音與彌勒四面圖塑造立體坐像，蓮座、圓光與背屏另行建模。左殿寶手、瓔珞參考[《觀經》第十觀](https://deerpark.app/cbeta/T0365)。兩殿選像與朝向依本作安排，彌勒更新為淺青銀色頭髮。 |
+| [觀池寶樓](https://jmedzen.github.io/pureland/#view=gallery) | [《阿彌陀經》](https://deerpark.app/cbeta/T0366)提到池旁階道和樓閣。[《阿彌陀經疏鈔》卷二](https://deerpark.app/cbeta/X0424/2)解釋重屋為樓。本作把樓移至池外寬地，三層皆可進入。樓高、位置及八位樂師的安排是設計選擇。 |
+
+## 光影與效能
+
+漫遊世界沒有可見的太陽。入境前「觀想進入」的日想保留在引導段落。
+
+參考 [OpenAI Afterlight](https://developers.openai.com/showcase/afterlight) 對環境反射、間接照明、透明材質和即時互動的處理。場景使用自己的模型與光照資料。按 G 在固定曝光下比較間接光，調整曝光時可保留七寶顏色。
+
+- 建模階段用 Metal 硬體射線追蹤，計算光庭、三種居舍、樹木、寶欄、宮殿與童子的反射和遮蔽。童子和宮殿取前三級幾何分別計算每頂點的光照，近景每點取 1,280 條路徑。手中珠、額前與簷角各有一張當地的高動態範圍反射圖。
+- 遊戲以 WebGL 2 顯示。桌面版從畫面深度即時追蹤接觸陰影、反光與間接光，移動時降低取樣，靜止後逐幀累積。水與琉璃地有獨立倒影鏡頭，琉璃寶葉與捧珠沿切面計算折射、吸收和內反射。畫面外的照明由預先計算的光場和反射圖補足。精簡版保留預先計算的光照與水面倒影。
+- 畫質可選自動、精細、均衡、流暢、省電。可獨立啟閉即時光追，在自動、僅靜止時、全程之間切換，並單獨調整接觸陰影、反彈光、反射和倒影。近景模型按視距分為四級，主鏡頭、倒影、金幢和陰影各自判斷可見物件。
+- 金幢的四級模型各有 93,472、23,328、3,024、496 個三角面。近景單幢包含 569 顆切面寶珠，幢首 57 顆，幢身 512 顆。鏡頭移動時按視錐選出可見實例，交接區共用互補的像素取樣。小螢幕在金幢觀景點會暫時提高地底畫面的解析度，離開後恢復原設定。點選寶珠時先排除視線之外的鑲座，再用近景模型的實際切面判定，避免選到相鄰的小珠。
+- 兩座講堂的坐像和乘蓮菩薩分開計算光照，也會分別按視距調整精細度。左殿觀音前三個層級的每個頂點各取 1,536 條光路。桌機閒置時可在背景準備即將看到的造像，觸控和省電模式保留按需載入。
+- 兩尊經行觀音各有四級模型，前三層各取 1,536 條光路計算頂點光照。隨行取用遊戲中的同一尊人物。足部、持蓮手勢、衣褶和披帛隨步態更新。
+- [蓋映十方](src/r404/lands.js)共用一張含透明度的 WebP。佛身和十景殿宇以 Blender Cycles 預算光影。天空、佛殿和岸邊蓮花分層取樣，水紋、倒影、寶光和視差在蓋內隨視角即時計算。每幀最多呈現兩座化蓋，精簡或減少動態模式只呈現一座。減少動態時可以手動換景。
+
+## 工程與驗證
+
+[全景世界](blender/r404/Pureland-r404.blend)保留 94 個場景鏡位。另有[觀音](blender/r404/Pureland-r404-guanyin.blend)、[彌勒](blender/r404/Pureland-r404-maitreya.blend)、[乘蓮菩薩](blender/r404/Pureland-r404-pilgrim.blend)、[童子與宮殿](blender/r404/Pureland-r404-child.blend)四個可分件編輯的工程。請參考[Blender 說明](blender/r404/README.md)。[五十六景影像錄](blender/r404/Pureland-r404.html)可切換網頁實景與 Cycles 靜態算圖，兩者使用不同的光照計算。另見[經行立像的兩份 Blender 工程與四向圖](blender/r404/walkers/README.md)。
+
+GitHub Pages 使用 `main` 分支的 `/docs`。發布目錄只放遊戲 `index.html` 與 `.nojekyll`。離線遊玩可直接另存根目錄的 HTML。編輯模組後，以下嵌入指令會同步更新這兩份遊戲。要下載完整 Blender 工程、PNG 和 MP4，請在複製倉庫前先安裝 Git LFS。已有本機倉庫時可執行 `git lfs pull`。
+
+`index.html` 保留基礎引擎與既有場景。`src/r402`、`src/r403`、`src/r404` 分別提供環境、光影與本版的可編輯模組。修改後在此目錄執行以下指令。前四項只需 Python 3 和近期 Node.js。
+
+```sh
+python3 src/r404/embed.py
+node src/r402/check.cjs
+node src/r403/check.cjs
+node src/r404/check.cjs
+# Chrome 和 playwright-core 可用時
+node src/r404/test-jewels.cjs
+node src/r404/test-journey.cjs
+node src/r404/test-keys.cjs
+node src/r404/test-display.cjs
+node src/r404/test-portraits.cjs
+node src/r404/test-flowerfall.cjs
+node src/r404/test-web.cjs
+node src/r404/test-lands.cjs
+node src/r404/test-statues.cjs
+```
+
+如需重拍影像錄的遊戲實景，在 Chrome 與 playwright-core 可用時執行 `node src/r404/capture.cjs shots-r404`。最後加上 `shaftCrown,goldShaft` 可限定要更新的鏡位。這個指令會一併產生目錄縮圖。
+
+若修改蓋中殿宇或池岸，可依[十景的重建說明](src/r404/bake/lands/README.md)重算圖集。
+
+光照資料已嵌入網頁。若修改幾何或材質分類，可在支援 Metal 硬體光追且已安裝 Apple Command Line Tools 的 Mac 執行下列指令。
+
+```sh
+# 光庭、居舍、樹木
+sh src/r404/bake/build.sh 8
+# 童子、妙華宮殿、欄楯
+sh src/r404/bake/votive.sh 10
+# 左殿、右殿、飛行菩薩
+sh src/r404/bake/guanyin.sh 12
+sh src/r404/bake/maitreya.sh 12
+sh src/r404/bake/pilgrim.sh 12
+# 兩尊持蓮經行像
+sh src/r404/bake/padma.sh 12
+```
+
+先前版本保留在 [r403 近觀與光影](blender/r403/README.md)、[r402 國土莊嚴](blender/r402/README.md)、`blender/r401/`、[r401 網頁](src/index.r401.html) 與 [r400 網頁](src/index.r400.html)。原始人物資料在 `blender/figs-orig/`。原蓮花參考在 `ref-lotus/`，舊版截圖在 `shots-r401/` 及 Git 提交 `e1a304b`，分期構想見 [PLAN.md](PLAN.md)。

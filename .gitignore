@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.blend[1-9]
+*.blend[1-9][0-9]
+.next-game.html
+.index.html.*.tmp
+
+blender/r404/walkers/.tmp/

@@ -1,0 +1,368 @@
+// Keep independent lists for the eye, the two reflected eyes, the light
+// atlas and the golden standards under the glass. Every pass starts from the
+// complete matrix stream, so an object outside the frame can still cast a
+// shadow into it or appear in the pond.
+function visibility404(T,plants){
+  const sphere=new T.Sphere(),box=new T.Box3(),frustum=new T.Frustum(),view=new T.Matrix4();
+  const projection=new T.PerspectiveCamera(),matrix=new T.Matrix4();
+  const groups=[],active=[],known=new Set();
+  const passes={eye:groups,mirror:[],pond:[],sun:[],below:[]};
+  function stream(mesh,step,twin=null){
+    const mat=mesh.instanceMatrix,col=mesh.instanceColor;
+    const copy=a=>a&&new T.InstancedBufferAttribute(new Float32Array(a.array.length),a.itemSize).setUsage(T.DynamicDrawUsage);
+    // The walking figures' colour and depth subpasses share both their
+    // matrices and each individual's phase, stride and robe tint.
+    const key=twin?'aW':'settling';
+    const stride=mesh.geometry.attributes[key];
+    return {mesh,mat,col,step,visible:copy(mat),colours:copy(col),lastMatrix:-1,lastColour:-1,
+      twin,key,stride,walk:copy(stride),lastStride:-1};
+  }
+  function register(items,bounds,pass,prepare=null,tight=null){
+    const source=items[0].mesh,n=source.instanceMatrix.count/items[0].step;
+    if(!Number.isInteger(n))throw Error('Incomplete instance group '+source.name);
+    passes[pass].push({items,source,n,bounds,prepare,tight,index:new Uint32Array(n),size:-1});
+    if(pass!=='eye')return;
+    for(const item of items){known.add(item.mesh);if(item.twin)known.add(item.twin);}
+    const mirror=items.map(i=>stream(i.mesh,i.step,i.twin));
+    register(mirror,bounds,'mirror',prepare,tight);
+    // No extra buffers until the first high, downward pond view.
+    passes.pond.push({pending:items,bounds,prepare,tight});
+  }
+  if(plants.sites){
+    const a=plants.sites;
+    register(plants.meshes.map(m=>stream(m,m.count/a.length)),(i,b)=>{
+      const {x,z,S}=a[i];b.center.set(x,WATER_Y+S*.38,z);
+      b.radius=2.69*S+.549;
+    },'eye');
+  }
+  function single(mesh,pass='eye',margin=mesh.userData.tree404?.67:.204,twin=null){
+    if(!mesh.isInstancedMesh||!mesh.instanceMatrix.count||known.has(mesh))return;
+    const g=mesh.geometry;
+    if(!g.boundingSphere)g.computeBoundingSphere();
+    if(!g.boundingBox)g.computeBoundingBox();
+    // Cached world bounds. First reject spheres in bulk, then use the actual
+    // height of each roof, lily pad, jewel, etc. Their spheres often cross
+    // the edge of a mirror even when no part of the model can be seen.
+    const prev=new T.Matrix4(),data=new Float32Array(10*mesh.instanceMatrix.count);
+    const extent=g.boundingBox.getSize(new T.Vector3()).multiplyScalar(.5);
+    const center=g.boundingBox.getCenter(new T.Vector3()),p=new T.Vector3();
+    const {x,y,z}=extent,abs=Math.abs;
+    let version=-1,count=0;
+    function prepare(){
+      mesh.updateWorldMatrix(true,false);
+      if(count>=mesh.count&&version===mesh.instanceMatrix.version&&prev.equals(mesh.matrixWorld))return;
+      version=mesh.instanceMatrix.version;prev.copy(mesh.matrixWorld);count=mesh.count;
+      for(let i=0,j=0;i<count;i++,j+=10){
+        mesh.getMatrixAt(i,matrix);matrix.premultiply(mesh.matrixWorld);
+        sphere.copy(g.boundingSphere).applyMatrix4(matrix);
+        sphere.center.toArray(data,j);data[j+3]=sphere.radius+margin;
+        // The support of the oriented box on the three world axes.
+        p.copy(center).applyMatrix4(matrix);
+        const e=matrix.elements;
+        const rx=x*abs(e[0])+y*abs(e[4])+z*abs(e[8])+margin;
+        const ry=x*abs(e[1])+y*abs(e[5])+z*abs(e[9])+margin;
+        const rz=x*abs(e[2])+y*abs(e[6])+z*abs(e[10])+margin;
+        data[j+4]=p.x-rx;data[j+5]=p.y-ry;data[j+6]=p.z-rz;
+        data[j+7]=p.x+rx;data[j+8]=p.y+ry;data[j+9]=p.z+rz;
+      }
+    }
+    register([stream(mesh,1,twin)],(i,b)=>{
+      b.center.fromArray(data,i*10);b.radius=data[i*10+3];
+    },pass,prepare,(i,mirror,covers)=>{
+      const j=i*10;
+      box.min.fromArray(data,j+4);box.max.fromArray(data,j+7);
+      if(mirror){
+        if(box.max.y<WATER_Y||covers&&!covers(box))return false;
+        box.min.y=2*WATER_Y-data[j+8];box.max.y=-data[j+5];
+      }
+      return frustum.intersectsBox(box);
+    });
+  }
+  // Each niche has a continuous, opaque backing from z=.24 to z=.353
+  // across the arch (devaPavilion404). Test the complete silhouette,
+  // including moving sleeves, against both ends of this slab in hall space.
+  // If both cross-sections of the view cone fit, every ray to this child
+  // strikes the backing. Never use this test for reflections or sunlight.
+  const figures=new Map(),backs=new Uint8Array(TONGZI.halls.length);
+  for(const b of TONGZI.batches){
+    single(b.m);
+    if(!b.palace&&b.lod<2)figures.set(b.m,b);
+  }
+  function behindArch(batch,i,eye,near){
+    const kid=TONGZI.kids[batch.ids[i]];
+    if(!backs[kid.hall])return false;
+    const {s,p}=TONGZI.halls[kid.hall];
+    const sn=Math.sin(kid.a),cs=Math.cos(kid.a);
+    const dx=eye.x-p.x,dz=eye.z-p.z;
+    const depth=-(sn*dx+cs*dz)/s;
+    if((depth-.355)*s<=near)return false;
+    const x=Math.abs(cs*dx-sn*dz)/s,y=(eye.y-p.y)/s;
+    // Local silhouette, wider than the animated body at every crease.
+    // The projection is monotone between the two z faces of its box.
+    const a=(depth-.355)/(depth+.72),b=(depth-.238)/(depth+.30);
+    return x*(1-a)+.211*a<.212&&x*(1-b)+.211*b<.212
+      &&y*(1-a)-.04*a>.006&&y*(1-b)-.04*b>.006
+      &&y*(1-a)+.478*a<.449&&y*(1-b)+.478*b<.449;
+  }
+  for(const {group} of sanctuary403.orchard.groups)for(const m of group)single(m);
+  for(const {mesh} of court.batches)if(mesh.instanceMatrix.count>1)single(mesh);
+  for(const {o} of gates404.batches)single(o);
+  for(const {m} of houses404.batches)single(m);
+  for(const {mesh} of canals404.batches)single(mesh);
+  // The shell still shares its draw calls across the two halls. Even small
+  // batches span both sides of the court. Preserve the full sort sphere.
+  const halls=new Set(),shrine=new Set();
+  const shell=typeof lecture404==='undefined'?{}:lecture404.core;
+  for(const mesh of Object.values(shell)){
+    if(!mesh?.isInstancedMesh)continue;
+    if(!mesh.boundingSphere)mesh.computeBoundingSphere();
+    single(mesh,'eye',.04);
+  }
+  if(typeof lectureCraft404!=='undefined')for(const {mesh} of lectureCraft404.batches){
+    halls.add(mesh);single(mesh);
+  }
+  // Keep the installed seats' independently culled lotus sectors.
+  function addShrine(mesh){
+    shrine.add(mesh);
+    single(mesh,'eye',.04);
+  }
+  const seated=[maitreya404,guanyin404];
+  for(const sitter of seated)for(const {mesh} of sitter.seat.batches)addShrine(mesh);
+  if(typeof flight404!=='undefined')for(const {m} of flight404.batches)single(m,'eye',.94);
+  for(const {m} of lilies404.batches)single(m);
+  for(const m of Object.values(WALK.meshes)){
+    const depth=scene.children.find(o=>o!==m&&o.geometry===m.geometry&&o.instanceMatrix===m.instanceMatrix);
+    // The longest stride moves the cloth < 0.2 m. Both sides of the depth
+    // prepass must retain exactly the same instance order through animation.
+    if(depth&&m.geometry.attributes.aW)single(m,'eye',.28,depth);
+  }
+  // OFFER starts hidden between processions. Register it before the static
+  // pass so its first visible frame gets the same treatment as later ones.
+  single(OFFER.figs,'eye',.83);
+  // Older, fixed seating and architecture also span multiple courtyards.
+  // Preserve all per-instance shader attributes, draw order and animation.
+  scene.traverse(m=>{
+    if(!m.isInstancedMesh||known.has(m)||m.count<2||m.instanceMatrix.usage!==T.StaticDrawUsage)return;
+    if(!m.visible||m.count*(m.geometry.index?.count||m.geometry.attributes.position.count)<90000)return;
+    if(Object.values(m.geometry.attributes).some(a=>a.isInstancedBufferAttribute))return;
+    if(!m.material.vertexShader?.includes('instanceMatrix')||m.material.vertexShader.includes('gl_InstanceID'))return;
+    if(m.frustumCulled&&!m.boundingSphere)m.computeBoundingSphere();
+    single(m,'eye',.83);
+  });
+  for(const [source,proxy] of daylight403.pair)if(source.isInstancedMesh&&source.instanceMatrix.count>1)single(proxy,'sun',.5);
+  // A sphere around an 80 m shaft is far too broad near the horizon. Test
+  // the actual eight-sided capital, foot and jewellery as a box instead.
+  for(const m of UNDER.scene.children)if(m.isInstancedMesh){
+    const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();
+    const bounds=g.boundingBox.clone().expandByScalar(.18);
+    register([stream(m,1)],i=>{
+      // Matrix columns are translations on a 14-metre lattice.
+      box.copy(bounds).translate(sphere.center.fromArray(m.instanceMatrix.array,16*i+12));
+    },'below',()=>{});
+  }
+  function compact(src,dst,ids,len,step){
+    const count=step*src.itemSize;
+    // Copy contiguous runs, including every petal of each selected lotus.
+    for(let i=0,j;i<len;i=j){
+      for(j=i+1;j<len&&ids[j]===ids[j-1]+1;j++);
+      dst.array.set(src.array.subarray(ids[i]*count,(ids[j-1]+1)*count),i*count);
+    }
+    dst.clearUpdateRanges();
+    if(len)dst.addUpdateRange(0,len*count);
+    dst.needsUpdate=true;
+  }
+  // The suspended canopy, its pendants and the two flower showers are
+  // installed after this module. Their initial selection combines real
+  // and reflected views. Compact once more for each actual draw.
+  let canopy=false;
+  const sorted=new Set();
+  function installCrown(){
+    canopy=true;
+    function add(m,margin){sorted.add(m);single(m,'eye',margin*sanctuarySite404.scale);}
+    for(const {levels} of floralRoof404.batches)for(const m of levels)add(m,.048);
+    // Bound both the moving pearl strings and the ends of the streamers.
+    for(const {mesh} of blossomBanners404.batches)add(mesh,6.84);
+    add(blossomBanners404.veil.mesh,6.84);
+    for(const m of window.__flowers.children){sorted.add(m);single(m,'eye',.083);}
+  }
+  // A viewer at the trunk or peering into a crown can have a million
+  // triangles from the same tree in a single instance. Reject complete
+  // runs only; keep every vertex, index, material and visible draw order.
+  const trees=new Map(),cut=new Set(),local=new T.Frustum(),clip=new T.Matrix4();
+  const block=3*1024;
+  function clusters(m){
+    if(trees.has(m))return trees.get(m);
+    const g=m.geometry;
+    if(!g.index||g.index.count<(shrine.has(m)?300000:600000)||g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
+    const idx=g.index.array,pos=g.attributes.position.array,parts=[];
+    for(let start=0;start<idx.length;start+=block){
+      const b=new T.Box3(),end=Math.min(idx.length,start+block);
+      let x=Infinity,y=x,z=x,u=-x,v=-x,w=-x;
+      for(let j=start;j<end;j++){
+        const k=idx[j]*3;
+        const a=pos[k],c=pos[k+1],d=pos[k+2];
+        if(a<x)x=a;if(a>u)u=a;
+        if(c<y)y=c;if(c>v)v=c;
+        if(d<z)z=d;if(d>w)w=d;
+      }
+      b.min.set(x,y,z);b.max.set(u,v,w);parts.push(b);
+    }
+    const state={m,g,parts,material:m.material,draw:[m.material],bits:new Uint8Array(parts.length)};
+    trees.set(m,state);
+    return state;
+  }
+  function trim(m,mirror){
+    if(m.count>3||m.userData.lod404>1)return;
+    const state=clusters(m);if(!state)return;
+    const {parts,bits,g}=state,rigid=shrine.has(m);
+    if(g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count)||Array.isArray(m.material))return;
+    state.material=state.draw[0]=m.material;
+    bits.fill(0);
+    let visible=0;
+    for(let i=0;i<m.count;i++){
+      m.getMatrixAt(i,matrix);matrix.premultiply(m.matrixWorld);
+      const e=matrix.elements;
+      if(mirror){e[1]*=-1;e[5]*=-1;e[9]*=-1;e[13]=WATER_Y-e[13];}
+      local.setFromProjectionMatrix(clip.multiplyMatrices(view,matrix));
+      // Apply the same allowance in metres as the instance cull, plus
+      // half the distance between reflected images in a shared pass.
+      const pad=((rigid?.04:.67)-(mirror?WATER_Y:0))/matrix.getMaxScaleOnAxis();
+      for(const p of local.planes)p.constant+=pad;
+      for(let j=0;j<bits.length;j++)if(!bits[j]&&local.intersectsBox(parts[j])){bits[j]=1;visible++;}
+      if(visible===bits.length)return;
+    }
+    if(!visible){m.visible=false;m.count=0;return;}
+    let a=0,b=bits.length;
+    while(!bits[a])a++;
+    while(!bits[b-1])b--;
+    const gaps=[];
+    // A range split changes instance order when there are two trees.
+    // In that case only trim the leading and trailing unobserved runs.
+    if(m.count===1)for(let j=a;j<b;){
+      if(bits[j]){j++;continue;}
+      const from=j;
+      while(!bits[j])j++;
+      if(j-from>=(rigid?14:42))gaps.push({from,to:j,len:j-from});
+    }
+    if(gaps.length){
+      const remove=gaps.sort((x,y)=>y.len-x.len).slice(0,4).sort((x,y)=>x.from-y.from);
+      for(const {from,to} of remove){g.addGroup(a*block,(from-a)*block,0);a=to;}
+      g.addGroup(a*block,Math.min(b*block,g.index.count)-a*block,0);
+      m.material=state.draw;
+    }else{
+      if(a===0&&b===bits.length)return;
+      g.setDrawRange(a*block,Math.min(b*block,g.index.count)-a*block);
+    }
+    cut.add(state);
+  }
+  function begin(pass='eye',cam=camera,covers=null){
+    if(!canopy&&window.__flowers)installCrown();
+    // Near tiers are built on demand. Register each once, before its
+    // first reflection, regardless of which render pass runs first.
+    for(const sitter of seated){
+      const figure=sitter.tiers[sitter.lod];
+      if(figure&&!shrine.has(figure))addShrine(figure);
+    }
+    const mirror=pass==='mirror'||pass==='pond',below=pass==='below';
+    cam.updateMatrixWorld();
+    if(pass==='sun'){
+      frustum.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    }else{
+      projection.fov=Math.min(147,cam.fov*(mirror?1.058:1.006));
+      projection.near=.003;projection.far=cam.far;projection.aspect=cam.aspect;
+      projection.updateProjectionMatrix();
+      frustum.setFromProjectionMatrix(view.multiplyMatrices(projection.projectionMatrix,cam.matrixWorldInverse));
+    }
+    let near=0;
+    if(pass==='eye'){
+      // A sample may be at a frustum corner rather than on its axis.
+      const t=Math.tan(projection.fov*Math.PI/360);
+      near=cam.near*Math.hypot(1,t,t*cam.aspect)+.012;
+      backs.fill(0);
+      for(const {m,palace,lod,ids} of TONGZI.batches)if(palace&&lod<3&&m.visible)
+        for(let i=0;i<m.count;i++)backs[ids[i]]=1;
+    }
+    for(const g of passes[pass]){
+      if(g.pending){
+        g.items=g.pending.map(i=>stream(i.mesh,i.step,i.twin));
+        g.source=g.items[0].mesh;g.n=g.source.instanceMatrix.count/g.items[0].step;
+        g.index=new Uint32Array(g.n);g.size=-1;g.pending=null;
+      }
+      const {items,index,source}=g;
+      if(!source.visible||!source.parent?.visible||!source.count)continue;
+      // Preserve the original object depth used to sort transparent draws.
+      if(items[0].twin||source===OFFER.figs||sorted.has(source)){
+        if(!source.boundingSphere)source.computeBoundingSphere();
+        if(items[0].twin)items[0].twin.boundingSphere=source.boundingSphere;
+      }
+
+      g.prepare?.();
+      const n=g.prepare?source.count:g.n,fig=near&&figures.get(source);
+      let size=0,changed=false;
+      for(let i=0;i<n;i++){
+        g.bounds(i,sphere);
+        if(mirror){
+          // Cover reflections in both y=0 and y=WATER_Y with one sphere.
+          if(sphere.center.y+sphere.radius<WATER_Y)continue;
+          sphere.center.y=WATER_Y-sphere.center.y;sphere.radius-=WATER_Y;
+        }
+        if(below?!frustum.intersectsBox(box):!frustum.intersectsSphere(sphere))continue;
+        if(g.tight&&(source.boundingSphere||halls.has(source))&&!g.tight(i,mirror,covers))continue;
+        if(fig&&behindArch(fig,i,cam.position,near))continue;
+        if(index[size]!==i)changed=true;
+        index[size++]=i;
+      }
+      // Keep the paired roofs in their original instance slots. Repacking a
+      // single one can change the fine tile shading on a distant eave.
+      if(size&&source===shell.roof)continue;
+      if(size!==g.size)changed=true;
+      g.size=size;
+      for(const item of items){
+        const {mesh,mat,col,visible,colours,step,twin,stride,walk}=item;
+        item.oldCount=mesh.count;item.oldCull=mesh.frustumCulled;item.oldVisible=mesh.visible;
+        active.push(item);
+        if(twin){
+          item.wasDepth=twin.visible;
+          twin.visible=twin.visible&&!!size;twin.count=size;
+          if(size)twin.instanceMatrix=visible;
+        }
+        if(stride&&size){
+          if(changed||item.lastStride!==stride.version){
+            compact(stride,walk,index,size,step);item.lastStride=stride.version;
+          }
+          mesh.geometry.setAttribute(item.key,walk);
+        }
+        if(!size){mesh.visible=false;mesh.count=0;continue;}
+        if(changed||item.lastMatrix!==mat.version){
+          compact(mat,visible,index,size,step);item.lastMatrix=mat.version;
+        }
+        if(col&&(changed||item.lastColour!==col.version)){
+          compact(col,colours,index,size,step);item.lastColour=col.version;
+        }
+        mesh.instanceMatrix=visible;mesh.instanceColor=colours;
+        mesh.count=size*step;mesh.frustumCulled=false;
+        if(pass!=='sun'&&(mesh.userData.tree404||shrine.has(mesh)))trim(mesh,mirror);
+      }
+    }
+  }
+  function end(){
+    for(const {m,g,material} of cut){
+      m.material=material;g.clearGroups();g.setDrawRange(0,Infinity);
+    }
+    cut.clear();
+    for(const item of active){
+      const {mesh,mat,col,oldCount,oldCull,oldVisible,twin,stride}=item;
+      if(twin){
+        twin.instanceMatrix=mat;twin.count=oldCount;twin.visible=item.wasDepth;
+      }
+      if(stride)mesh.geometry.setAttribute(item.key,stride);
+      mesh.instanceMatrix=mat;mesh.instanceColor=col;mesh.count=oldCount;
+      mesh.frustumCulled=oldCull;mesh.visible=oldVisible;
+    }
+    active.length=0;
+  }
+  const underwater=UNDER.render;
+  UNDER.render=()=>{try{begin('below');underwater();}finally{end();}};
+  return {begin,end,groups,passes,addAir:m=>single(m,'eye',.94)};
+}
+const visibility=visibility404(THREE,waterPlants404);

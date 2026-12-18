@@ -1,0 +1,79 @@
+// NODE_PATH=/path/to/node_modules node src/r404/capture.cjs output-dir [keys]
+// Render the real local game canvas. Stable simulation steps give each lens
+// time to settle and ensure the moving procession follows its recorded pose.
+'use strict';
+const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../..');
+const output=path.resolve(process.argv[2]||path.join(root,'shots-r404'));
+const keys=(process.argv[3]||[
+  'goldShaft,shaftCrown,shaftPanel,beryl,panorama,approach,precinct,goldWalk,thrones,guanyinBase,shizhiBase',
+  'songGuanyin,songQuarter,songFace,songSide,songHand,songLotus,maitreya,maitreyaFace,maitreyaSide,maitreyaHands,lotusThrone',
+  'flowerCanopy,heavenlyCrown,florets,flowerWeave,flowerBanners,streamers,standards,rainFlowers',
+  'gallery,ensemble,galleryStairs,balcony,rails,finial,channels,spring,waterPulse,jewelBird,lotus,ponds,plan',
+  'listen,sanctum,bridge,tree,branch,crystal,crown,fruitLight,tenLands,avenue,rotunda,loggia,upper,petal,harp',
+  'child,childFront,face,mani,hands,shrine,tile',
+  'padmaBlue,padmaBlueFace,padmaBlueQuarter,padmaBlueSide,padmaBlueBack,padma,padmaFace,padmaQuarter,padmaSide,padmaBack',
+  'pilgrim,tiara,posture,contemplation,offering,homage'
+].join(',')).split(',');
+fs.mkdirSync(output,{recursive:true});
+fs.mkdirSync(path.join(output,'thumbs'),{recursive:true});
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--ignore-gpu-blocklist']});
+  try{
+    const page=await browser.newPage({viewport:{width:1500,height:938},deviceScaleFactor:1});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message.slice(0,200)));
+    page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200));});
+    await page.addInitScript(()=>{
+      let seed=404,time=0;
+      Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+      const raf=requestAnimationFrame;
+      performance.now=()=>time;
+      window.requestAnimationFrame=fn=>fn.name==='tick'?(window.draw=fn,1):raf(fn);
+      window.advance=(n=1)=>{while(n--){time+=1000/30;window.draw(time);}};
+    });
+    await page.goto(pathToFileURL(path.join(root,'index.html')).href+'?quality=high&rt=on#view=tree');
+    await page.waitForFunction(()=>window.__pureLand&&window.draw,null,{timeout:60000});
+    const directory=await page.evaluate(()=>{
+      document.body.classList.add('silent404');
+      const {roam,closeups403,visits402}=__pureLand;
+      window.destinations=[...roam.stops,...closeups403,...visits402.destinations];
+      advance(4);
+      return destinations.map(d=>d.key);
+    });
+    assert.equal(new Set(directory).size,directory.length);
+    for(const name of keys){
+      assert(directory.includes(name),'Missing camera '+name);
+      const shot=await page.evaluate(name=>{
+        const {visits402,ceremony404:c}=__pureLand;
+        const d=destinations.find(x=>x.key===name);
+        visits402.travel(d);
+        if(name==='homage'){
+          advance(3);c.action();advance(2);c.bypass();advance(3);
+          c.action(0);c.state.age=2.63;
+        }
+        const settle={homage:5,fruitLight:153,tenLands:169,shaftPanel:25,listen:175,sanctum:335};
+        advance(settle[name]??(d.lens||name==='tiara'||name==='contemplation'?23:13));
+        const r=__RT.renderer,g=r.getContext();
+        const v=__pureLand.view404();
+        if(!v.started||v.locked||g.getError()||g.isContextLost())throw Error('Invalid render at '+name);
+        // Make light thumbnails at the source. Opening the catalogue
+        // should not decode hundreds of MB of offscreen full-size PNGs.
+        const thumb=document.createElement('canvas');
+        thumb.width=256;thumb.height=160;
+        const ctx=thumb.getContext('2d',{alpha:false});
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(r.domElement,0,0,thumb.width,thumb.height);
+        return [r.domElement.toDataURL('image/png'),thumb.toDataURL('image/webp',.86)];
+      },name);
+      assert.deepEqual(errors,[]);
+      assert(shot[1].startsWith('data:image/webp;'));
+      const data=Buffer.from(shot[0].split(',')[1],'base64');
+      assert(data.length>48000,'Empty canvas '+name);
+      fs.writeFileSync(path.join(output,name+'.png'),data);
+      fs.writeFileSync(path.join(output,'thumbs',name+'.webp'),Buffer.from(shot[1].split(',')[1],'base64'));
+      console.log(name,data.readUInt32BE(16),data.readUInt32BE(20),data.length);
+    }
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
