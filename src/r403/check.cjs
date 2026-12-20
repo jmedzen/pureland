@@ -6,14 +6,14 @@ const html=fs.readFileSync(at('../../index.html'),'utf8');
 const crypto=require('node:crypto');
 for(const [a,b,hash] of [
   ['/* ---------- 第四階段','/* ---------- 天雨','5cb5e755643de8ed5030a1850452f2d4e4ea1e65dc8ee8d1276663bd74a3f597'],
-  ['/* ---------- 觀經第八觀','/* ---------- player & controls','552ecc55d64f295149c44fdfaaae16646844ca3801e1b590f485383882e578bb']
+  ['/* ---------- 觀經第五觀：其摩尼水','/* ---------- player & controls','552ecc55d64f295149c44fdfaaae16646844ca3801e1b590f485383882e578bb']
 ]){
   let block=html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
   if(a.includes('第四階段'))block=require('../r404/check-figures.cjs')(block);
   // r401 placed the channel mesh and its decorative lotus between two figure
   // sections. Verify the original hash for all unaffected figures. The user
   // also asked to refine the figures at the miniature and travelling seats.
-  if(a.includes('觀經第八觀')){
+  if(a.includes('觀經第五觀')){
     // The end-of-ritual hint now reflects the current bindings.
     block=block.replace("controls404.hint()+'　N 念佛　T 看經文'", "'WASD 行走，滑鼠轉頭；空白鍵跳躍，連按兩下或按 F 飛行；N 念佛；T 看此處經文'");
     const base=fs.readFileSync(at('../index.r401.html'),'utf8');
@@ -23,16 +23,14 @@ for(const [a,b,hash] of [
     const walk='// BEGIN r405 walkers\n'+fs.readFileSync(at('../r405/walkers.js'),'utf8').trimEnd()+'\n// END r405 walkers';
     assert.equal(block.split(walk).length,2);
     block=block.replace(walk,()=>historic('/* ---------- 經行: 諸上善人','window.__WALK = WALK;')+'window.__WALK = WALK;');
-    // The new survey changes the seating lists and their instance counts.
-    // Restore only these preambles, not the original lotus or figure code.
+    // R407 retires the complete under-tree installation. Reinsert only
+    // that exact historic prefix for the r401 digest, checking the shared
+    // vector helper and the unaffected water/assembly code as before.
+    const start='/* ---------- 觀經第五觀：其摩尼水流注華間，尋樹上下 ---------- */\n'+
+      'const V7 = (x, y, z) => new THREE.Vector3(x, y, z);\n';
+    assert(block.startsWith(start+'{\n  // the water of the 摩尼 jewel'));
+    block=historic('/* ---------- 觀經第八觀','{\n  // the water of the 摩尼 jewel')+block.slice(start.length);
     const seats=[
-      [`const treeTriads = assembly404.triads;
-const V7 = (x, y, z) => new THREE.Vector3(x, y, z);
-{
-  const slots = assembly404.images;
-`,historic('const treeTriads = [];','  const seats = lotusSet(slots.length')],
-      ['  const nT = treeTriads.length;','  const nT = host.length;'],
-      ['  assembly404.treeMeshes = {seats:seats.meshes,meshOf};\n',''],
       [`const ASSEMBLY = assembly404.groups; window.__ASM = ASSEMBLY;
 {
   const slots = assembly404.slots;

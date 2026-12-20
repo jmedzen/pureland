@@ -1,5 +1,5 @@
 // Survey the actual petals and figures after mounting. Check the whole
-// aisle as well as each seat, including the three images under a tree.
+// aisle, each seat and the unoccupied space at the former tree seats.
 'use strict';
 const assert=require('node:assert/strict');
 module.exports=function checkAssembly(a){
@@ -42,7 +42,10 @@ module.exports=function checkAssembly(a){
     // copies of the three images in the centre of the principal pool.
     for(const [key,m] of Object.entries(meshOf))assert.equal(m.count,counts[key]);
   }
-  inspect(b.slots,b.meshes);inspect(b.images,b.treeMeshes);
+  inspect(b.slots,b.meshes);
+  for(const key of ['images','treeMeshes','triads'])assert(!(key in b));
+  assert.equal(all.length,(LOW?7:9)*6);
+  assert(all.every(s=>['teach','bodhi','monk'].includes(s.kind)));
   const [hearts,plinths]=b.supports;
   assert.equal(hearts.at.length,all.length);assert.equal(plinths.at.length,b.groups.length);
   for(const {mesh,at} of b.supports){
@@ -58,8 +61,22 @@ module.exports=function checkAssembly(a){
     close(y+tops*k,y+.02+.09*k,.012);
   }
   close(plinths.mesh.geometry.boundingBox.max.y,hearts.at.find(p=>p[1]>0)[1],.03);
-  assert.equal(b.groups.length,6);assert.equal(b.images.length,b.triads.length*3);
-  assert.equal(b.triads.length,LOW?2:12);
+  assert.equal(b.groups.length,6);
+  // A hidden figure still blocks a walk. Sample the old plinths in
+  // both layouts, offset just enough to resolve a circular obstacle.
+  function open(x,z,dx,dz){
+    for(const j of [0,1,-1]){
+      const X=x+j*dx+.13,Z=z+j*dz+.09,p={x:X,z:Z,feet:0};
+      a.walk404.resolve(p);close(p.x,X);close(p.z,Z);
+    }
+  }
+  for(const side of [-1,1]){
+    for(const z of [63.5,80.5])open(-24+side*9.8,z,5.3,0);
+    for(const u of [59.35,72.28]){
+      open(side*u,79,-4.81,-side*2.125);
+      open(side*79,u,2.125,side*4.81);
+    }
+  }
   // Use the large-model railing profiles, including the crowns of posts.
   const half=m=>{
     const geom=m.o.geometry;if(!geom.boundingBox)geom.computeBoundingBox();

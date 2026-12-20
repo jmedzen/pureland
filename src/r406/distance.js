@@ -110,5 +110,10 @@ async function distance406(T,payload){
     for(const {meshes,base} of active)for(const m of meshes)m.geometry=base;
     active.length=0;
   }
-  return {begin,end,stats};
+  // A small manifestation can reuse a fixed, precomputed level without
+  // touching the sanctuary's own view-dependent draw choices.
+  function reduced(base){
+    return entries.find(m=>m.base===base)?.options[0]?.distant;
+  }
+  return {begin,end,stats,reduced};
 }

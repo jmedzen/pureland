@@ -13,7 +13,7 @@ function blossomWater404(T,low,daylight){
   const sites=[],g=new T.Group(),batches=[];
   g.name='七寶池 · 雜色蓮華';
   function add(x,z,r,tone,rot,lake,birth=false,y=WATER_Y){
-    sites.push({x,z,r,tone,rot,lake,birth,echo:0,at:[x,y,z,r,rot]});
+    sites.push({x,z,r,tone,rot,lake,birth,echo:0,glow407:0,gold407:0,at:[x,y,z,r,rot]});
   }
   for(const [i,q] of ponds402.entries())for(const f of lakePlans404[i].flowers)
     add(q.x+f.x,q.z+f.z,f.birth?1.893:f.radius,f.tone,f.rot,i,f.birth);
@@ -84,6 +84,17 @@ function blossomWater404(T,low,daylight){
           vec3 hue=pow(max(uTip,vec3(.01)),vec3(1.517));
           col+=hue*response*(.344+1.141*line+.978*lip+.316*vein);
         }
+        // Distinct instance channels leave the Mani water pulse intact.
+        // Light crosses all six whorls, from the centre to the petal tips.
+        if(vCol.g>1.001){
+          float petal407=vCol.g-1.,gift407=vCol.b-1.;
+          float edge407=smoothstep(.26,.5,abs(x))+.57*smoothstep(.78,1.,s);
+          float glow407=(.171+.639*edge407+.316*vein+.47*rib)*(.72+.42*tone);
+          vec3 dye407=pow(max(uTip,vec3(.014)),vec3(1.44));
+          col=mix(col,col*mix(vec3(1.),dye407*1.29,.543),min(1.,petal407*1.38)*smoothstep(.24,.74,s));
+          col+=dye407*petal407*(glow407*.643+.37*(1.-s));
+          col+=vec3(1.1,.566,.242)*gift407*(.164+.315*tone+.12*edge407);
+        }
         gl_FragColor = vec4(applyFog(col), a);`);
     const group=sites.filter(f=>f.tone===tone);
     for(let k=0;k<3;k++)batch(group,k,kind.name+'蓮',petals[k],kind.mat,1,.05,3);
@@ -101,9 +112,11 @@ function blossomWater404(T,low,daylight){
       let n=0,dirty=false,lit=false;
       for(let i=0;i<arr.length;i++)if(level<0?arr[i].level<(level===-1?3:2):arr[i].level===level){
         if(m.instanceColor){
-          // Brighten just the flower brushed by this current.
-          const light=Math.fround(1+2.697*arr[i].echo);
-          if(m.instanceColor.array[n*3]!==light){m.instanceColor.setXYZ(n,light,light,light);lit=true;}
+          const f=arr[i],v=m.instanceColor.array;
+          const light=Math.fround(1+2.697*f.echo),cup=Math.fround(1+f.glow407),gift=Math.fround(1+f.gold407);
+          if(v[n*3]!==light||v[n*3+1]!==cup||v[n*3+2]!==gift){
+            m.instanceColor.setXYZ(n,light,cup,gift);lit=true;
+          }
         }
         if(ids[n]!==i){
           ids[n]=i;m.instanceMatrix.array.set(cache.subarray(16*i,16*i+16),16*n);dirty=true;

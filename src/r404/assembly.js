@@ -1,10 +1,10 @@
 // Ground seating, in metres. The 48 m street grid has smaller clearings
-// inside the balustrades. Reserve whole courts so no tree image, procession,
+// inside the balustrades. Reserve whole courts so no procession,
 // pool, or other assembly can occupy the space between a teacher and a row.
 // Radii measured on the open flowers, including the tips: 2.96 / 2.19 m.
 const assembly404=(()=>{
   const {sin,cos,atan2,PI}=Math;
-  const groups=[],slots=[],triads=[],images=[];
+  const groups=[],slots=[];
   function court(cx,cz,yaw){
     // Keep both ends of the fan equally far from the centre. A low device
     // sees the same teacher and aisle from every approach.
@@ -33,25 +33,6 @@ const assembly404=(()=>{
     court(s*24,120,-s*PI/2);
   }
 
-  // 觀經第八觀 · 一一樹下亦有三蓮華. Keep the 3 images together. At the
-  // two elbow courts the old two rows crossed one another at the corner.
-  // Cant each set along the return so both wings have their own sight line.
-  function trio(x,z,dx,dz){
-    const yaw=atan2(-dz,dx);
-    triads.push({x,z});
-    images.push({x,z,H:3.7,yaw,kind:'buddha'},
-      {x:x+dx,z:z+dz,H:3.2,yaw,kind:'guanyin'},
-      {x:x-dx,z:z-dz,H:3.2,yaw,kind:'shizhi'});
-  }
-  for(const s of [-1,1]){
-    trio(-24+s*9.8,63.5,5.3,0);
-    if(LOW)continue;
-    trio(-24+s*9.8,80.5,-5.3,0);
-    for(const u of [-12.65,.28]){
-      trio(s*(72+u),79,-4.81,-s*2.125);
-      trio(s*79,72+u,2.125,s*4.81);
-    }
-  }
   const supports=[];
   function mount(){
     if(supports.length)return;
@@ -73,7 +54,7 @@ const assembly404=(()=>{
       [.382,.015],[.423,.026,'ffd77c'],[.392,.031],[.334,.048],
       [.271,.077],[.153,.092],[.001,.094]],nacre,n,'ffd8a3',.027,10);
     if(!LOW)ring(V(0,.034),.393,.0062,bright,au,40,4);
-    install('樹下三蓮與聽眾 · 金色蓮房',[...images,...slots].map(s=>[s.x,s.seatY||0,s.z,s.H,s.yaw]));
+    install('聞法眾 · 金色蓮房',slots.map(s=>[s.x,s.seatY||0,s.z,s.H,s.yaw]));
 
     // A fluted sleeve closes the space from the existing taper to the
     // underside of the elevated flower. No change to the figure or petals.
@@ -107,5 +88,5 @@ const assembly404=(()=>{
       ring(V(0,h),r,.019,gold,au,steps,LOW?4:6);
     install('說法蓮座 · 仰覆金蓮',groups.map(g=>[g.x,0,g.z,1,g.rot]));
   }
-  return {groups,slots,triads,images,supports,mount};
+  return {groups,slots,supports,mount};
 })();

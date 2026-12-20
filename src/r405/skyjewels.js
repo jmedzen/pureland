@@ -1,16 +1,28 @@
 // All fittings use metre coordinates in the loom of the parent terrace.
 // A pearl may be simplified to a cut stone in the distance. Its location,
 // height, socket and the load-bearing ribs remain on the same axes.
-function skyJewels405(T,lod){
+// The instruments on the ground share these moulds with the suspended
+// ones. Choose the inlay colours once when casting each LOD, so daylight,
+// reflections and the strike animation all read the same pigments.
+const courtStones405={
+  gold:'eea63f',rim:'ffda81',ochre:'bb5621',copper:'9c3620',
+  blue:'1068d1',moss:'008b88',lake:'08c8b9',emerald:'176376',indigo:'143b7d',
+  violet:'833bad',garnet:'d32646',coral:'fb5f37',ruby:'bb173c',ice:'42b1ed'
+};
+const skyStones407={
+  gold:'f5c986',rim:'ffe5ae',ochre:'db9667',copper:'c47b60',
+  blue:'629cda',moss:'55afa7',lake:'61cfc4',emerald:'5198a6',indigo:'5277ad',
+  violet:'a36fca',garnet:'db607a',coral:'fb9474',ruby:'d66a73',ice:'6cc0eb'
+};
+function skyJewels405(T,lod,airborne=false){
   const f=atelier404(T);
   const {V,P,PI,sin,cos,tau,part,mix,rod,ring,grid,cubic,sweep,box,ellipsoid,lathe,bead,
     au,crystal,jade,nacre,lamp,silver,cinnabar,silk}=f;
   const detail=lod===0,near=lod<2,far=lod>1;
   const seg=(a,b,c=5,d=3)=>lod===0?a:lod===1?b:lod===2?c:d;
-  const gold='eea63f',rim='ffda81',champagne='ffdcb1',ochre='bb5621',copper='9c3620',
-    shell='fff1d9',moon='ffecba',blue='1068d1',moss='008b88',lake='08c8b9',
-    emerald='176376',indigo='143b7d',violet='833bad',garnet='d32646',coral='fb5f37',
-    blush='ffb6aa',cloud='bfefec',ruby='bb173c',pale='87edf7',ice='42b1ed';
+  const {gold,rim,ochre,copper,blue,moss,lake,emerald,indigo,violet,garnet,coral,ruby,ice}=
+    airborne?skyStones407:courtStones405;
+  const champagne='ffdcb1',shell='fff1d9',moon='ffecba',blush='ffb6aa',cloud='bfefec',pale='87edf7';
   const metals=[rim,champagne,gold],jewels=[lake,blue,coral,violet,moss,ruby,pale];
   const petalHue=[garnet,blue,coral,violet,moss,ruby,ice];
   // A vertical ring faces outward, in the XY plane.

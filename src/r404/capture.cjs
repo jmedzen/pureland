@@ -12,7 +12,7 @@ const keys=(process.argv[3]||[
   'goldShaft,shaftCrown,shaftPanel,beryl,panorama,approach,precinct,goldWalk,thrones,guanyinBase,shizhiBase',
   'songGuanyin,songQuarter,songFace,songSide,songHand,songLotus,maitreya,maitreyaFace,maitreyaSide,maitreyaHands,lotusThrone',
   'flowerCanopy,heavenlyCrown,florets,flowerWeave,flowerBanners,streamers,standards,rainFlowers',
-  'gallery,ensemble,galleryLamp,galleryInlay,galleryStairs,balcony,skyWell,lightRise,lights,skyInner,skyMusic,skyBell,skyWalk,shoreLamp,padmaPair,treeMirror,rails,finial,channels,spring,waterPulse,jewelBird,lotus,ponds,plan',
+  'gallery,ensemble,galleryLamp,galleryInlay,galleryStairs,balcony,skyWell,lightRise,lights,skyInner,skyMusic,skyBell,skyWalk,shoreLamp,lotusLight,padmaPair,treeMirror,rails,finial,channels,spring,waterPulse,jewelBird,lotus,ponds,plan',
   'listen,sanctum,bridge,tree,branch,crystal,crown,fruitLight,tenLands,avenue,rotunda,loggia,upper,petal,harp',
   'child,childFront,face,mani,hands,shrine,tile',
   'padmaBlue,padmaBlueFace,padmaBlueQuarter,padmaBlueSide,padmaBlueBack,padma,padmaFace,padmaQuarter,padmaSide,padmaBack',
@@ -55,7 +55,7 @@ if(!webp)fs.mkdirSync(path.join(output,'thumbs'),{recursive:true});
           advance(3);c.action();advance(2);c.bypass();advance(3);
           c.action(0);c.state.age=2.63;
         }
-        const settle={homage:5,lightRise:237,skyWell:34,skyInner:88,treeMirror:113,fruitLight:153,tenLands:169,shaftPanel:25,listen:175,sanctum:335};
+        const settle={lotusLight:255,homage:5,lightRise:237,skyWell:34,skyInner:88,treeMirror:113,fruitLight:153,tenLands:169,shaftPanel:25,listen:175,sanctum:335};
         advance(settle[name]??(d.lens||name==='tiara'||name==='contemplation'?23:13));
         const r=__RT.renderer,g=r.getContext();
         const v=__pureLand.view404();

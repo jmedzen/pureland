@@ -12,8 +12,8 @@ const eps=(x,y,t=1.e-5)=>assert(Math.abs(x-y)<t,x+' != '+y);
 for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read(f).trimEnd()),'Re-embed '+f);
 }
-for(const f of fs.readdirSync(path.join(__dirname,'../r405')).filter(f=>f.endsWith('.js'))){
-  assert(page.includes(read('../r405/'+f).trimEnd()),'Re-embed '+f);
+for(const rev of ['r405','r406','r407'])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
+  assert(page.includes(read('../'+rev+'/'+f).trimEnd()),'Re-embed '+f);
 }
 assert.equal(page,read('../../docs/index.html'),'Pages build differs from the offline game');
 for(const f of ['intro.html','style.css'])assert(page.includes(read(f).replaceAll('{{release}}',release)),'Re-embed '+f);
@@ -154,7 +154,8 @@ function bells(a){
 function visibility(a){
   const {TONGZI,roam,visits402,visibility:v,daylight403:day,camera}=a;
   const directory=[...visits402.destinations,...a.closeups403,...roam.stops];
-  assert.equal(directory.length,129);
+  assert.equal(directory.length,130);
+  assert(directory.some(d=>d.key==='lotusLight'&&d.bloom),'Missing lotus light');
   for(const key of ['skyWell','skyInner','skyMusic','skyBell','lights','lightRise','galleryInlay','treeMirror','shoreLamp','fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','songQuarter','songSide','songHand','songLotus'])
     assert(directory.some(d=>d.key===key),'Missing destination '+key);
   assert.equal(new Set(directory.map(d=>d.key).filter(Boolean)).size,directory.length);

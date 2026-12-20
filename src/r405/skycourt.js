@@ -101,13 +101,14 @@ function skyFinish405(T,day){
       vec4 w=basis*vec4(local405,1.);`)
     .replace('vNor=mat3(basis)*normal;',`
       if(organ404==1.||organ404==14.){
-        // The roof kept its old surveyed tint family, varied from bay to bay.
+        // Six related glazes. The broad lotus keel catches more reflected
+        // light than the small ridged tiles, especially viewed from below.
         float phase=mod(floor(skyState.x+.1),6.);
-        vec3 tint=phase<.5?vec3(.011,.538,.493):phase<1.5?vec3(.058,.218,.832):
-          phase<2.5?vec3(.83,.095,.047):phase<3.5?vec3(.36,.136,.733):
-          phase<4.5?vec3(.034,.387,.793):vec3(.95,.394,.051);
+        vec3 tint=phase<.5?vec3(.101,.594,.553):phase<1.5?vec3(.148,.333,.816):
+          phase<2.5?vec3(.841,.218,.159):phase<3.5?vec3(.435,.247,.749):
+          phase<4.5?vec3(.128,.469,.782):vec3(.949,.512,.173);
         float value=dot(jewel,vec3(.23,.641,.129));
-        vTint=mix(jewel,tint*(.302+2.137*value),organ404==1.?.824:.772);
+        vTint=mix(jewel,tint*((organ404==1.?.311:.468)+1.92*value),organ404==1.?.824:.772);
       }
       vNor=mat3(basis)*normal405;`);
   const fragment=atelierFragment404
@@ -160,7 +161,7 @@ function skyFinish405(T,day){
         float lattice=min(abs(fract(tile.x+tile.y)-.5),abs(fract(tile.x-tile.y)-.5));
         float frame=1.-smoothstep(.019,.063+length(fwidth(tile))*.392,lattice);
         float kick=pow(sat404(sin(3.142*vTex.y)),.706);
-        c=(.18*c+.51*vec3(1.31,.364,.067)+vec3(1.54,.815,.143)*kick)
+        c=(.18*c+.51*vec3(1.31,.522,.199)+vec3(1.54,.927,.348)*kick)
           *(1.-.77*jamb)*(1.-.623*frame);
       }else if(role==3.){
         float joist=pow(.5+.5*cos(vTex.x*56.5486),5.)*(1.-smoothstep(.011,.094,fwidth(vTex.x)));
@@ -241,7 +242,7 @@ function skyGalleries405(T,day,low){
     const levels=[],moving=kind==='music',gilded=kind==='bell';
     function create(i){
       if(levels[i])return;
-      const kit=skyJewels405(T,i);kit.part(0);build(kit);
+      const kit=skyJewels405(T,i,true);kit.part(0);build(kit);
       const geo=kit.geometry();
       const state=new T.InstancedBufferAttribute(new Float32Array(sites.length*4),4);
       geo.setAttribute('skyState',state.setUsage(T.DynamicDrawUsage));

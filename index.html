@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r406</title>
+<title>極樂世界 · 寶樹光庭 r407</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -822,7 +822,7 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R406</span>
+    <span class="release406" data-release>R407</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -894,7 +894,7 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R406</span>
+  <span class="release406" data-release>R407</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -975,7 +975,7 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R406</span>
+      <span class="release406" data-release>R407</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -13135,12 +13135,12 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
 
 // BEGIN r404 assembly
 // Ground seating, in metres. The 48 m street grid has smaller clearings
-// inside the balustrades. Reserve whole courts so no tree image, procession,
+// inside the balustrades. Reserve whole courts so no procession,
 // pool, or other assembly can occupy the space between a teacher and a row.
 // Radii measured on the open flowers, including the tips: 2.96 / 2.19 m.
 const assembly404=(()=>{
   const {sin,cos,atan2,PI}=Math;
-  const groups=[],slots=[],triads=[],images=[];
+  const groups=[],slots=[];
   function court(cx,cz,yaw){
     // Keep both ends of the fan equally far from the centre. A low device
     // sees the same teacher and aisle from every approach.
@@ -13169,25 +13169,6 @@ const assembly404=(()=>{
     court(s*24,120,-s*PI/2);
   }
 
-  // 觀經第八觀 · 一一樹下亦有三蓮華. Keep the 3 images together. At the
-  // two elbow courts the old two rows crossed one another at the corner.
-  // Cant each set along the return so both wings have their own sight line.
-  function trio(x,z,dx,dz){
-    const yaw=atan2(-dz,dx);
-    triads.push({x,z});
-    images.push({x,z,H:3.7,yaw,kind:'buddha'},
-      {x:x+dx,z:z+dz,H:3.2,yaw,kind:'guanyin'},
-      {x:x-dx,z:z-dz,H:3.2,yaw,kind:'shizhi'});
-  }
-  for(const s of [-1,1]){
-    trio(-24+s*9.8,63.5,5.3,0);
-    if(LOW)continue;
-    trio(-24+s*9.8,80.5,-5.3,0);
-    for(const u of [-12.65,.28]){
-      trio(s*(72+u),79,-4.81,-s*2.125);
-      trio(s*79,72+u,2.125,s*4.81);
-    }
-  }
   const supports=[];
   function mount(){
     if(supports.length)return;
@@ -13209,7 +13190,7 @@ const assembly404=(()=>{
       [.382,.015],[.423,.026,'ffd77c'],[.392,.031],[.334,.048],
       [.271,.077],[.153,.092],[.001,.094]],nacre,n,'ffd8a3',.027,10);
     if(!LOW)ring(V(0,.034),.393,.0062,bright,au,40,4);
-    install('樹下三蓮與聽眾 · 金色蓮房',[...images,...slots].map(s=>[s.x,s.seatY||0,s.z,s.H,s.yaw]));
+    install('聞法眾 · 金色蓮房',slots.map(s=>[s.x,s.seatY||0,s.z,s.H,s.yaw]));
 
     // A fluted sleeve closes the space from the existing taper to the
     // underside of the elevated flower. No change to the figure or petals.
@@ -13243,37 +13224,12 @@ const assembly404=(()=>{
       ring(V(0,h),r,.019,gold,au,steps,LOW?4:6);
     install('說法蓮座 · 仰覆金蓮',groups.map(g=>[g.x,0,g.z,1,g.rot]));
   }
-  return {groups,slots,triads,images,supports,mount};
+  return {groups,slots,supports,mount};
 })();
 // END r404 assembly
 
-/* ---------- 觀經第八觀：一一樹下亦有三蓮華，諸蓮華上各有一佛二菩薩像，遍滿彼國 ---------- */
 /* ---------- 觀經第五觀：其摩尼水流注華間，尋樹上下 ---------- */
-const treeTriads = assembly404.triads;
 const V7 = (x, y, z) => new THREE.Vector3(x, y, z);
-{
-  const slots = assembly404.images;
-  const seats = lotusSet(slots.length, {
-    mat: refPetalMat({ opacity: 0.74, depthWrite: true, glow: 1.1 }), renderOrder: 3,
-    tips: (k, r) => slots[k].kind === 'buddha' ? (r.ri % 2 ? '#e8849c' : '#f0a0b2') : (r.ri % 2 ? '#f3a6b8' : '#f8c4cf'),
-  });
-  const o = new THREE.Object3D(), lights = [];
-  const mk = (geo, col, n) => { const m = new THREE.InstancedMesh(geo, HOLY_KIT.holyMat({ ...col, opacity: 0.72 }), n); m.renderOrder = 7; m.frustumCulled = false; scene.add(m); return m; };
-  const nT = treeTriads.length;
-  const buds = mk(HOLY_KIT.miniGeo, HOLY_KIT.BUDDHA_COL, nT), gy = mk(HOLY_KIT.figureGeo('guanyin', false), HOLY_KIT.BODHI_COL, nT), sz = mk(HOLY_KIT.figureGeo('shizhi', false), HOLY_KIT.BODHI_COL, nT);
-  const idx = { buddha: 0, guanyin: 0, shizhi: 0 }, meshOf = { buddha: buds, guanyin: gy, shizhi: sz };
-  slots.forEach((st, k) => {
-    const fy = 0.02 + st.H * 0.09, R = st.H * 0.6;
-    seats.set(k, new THREE.Matrix4().makeTranslation(st.x, fy - st.H * 0.07, st.z).multiply(new THREE.Matrix4().makeScale(R, R * 0.48, R)), 1, k * 0.37);
-    o.position.set(st.x, fy, st.z); o.rotation.set(0, st.yaw, 0); o.scale.setScalar(st.H); o.updateMatrix();
-    meshOf[st.kind].setMatrixAt(idx[st.kind]++, o.matrix);
-    // 佛菩薩像皆放妙光；其光金色，照諸寶樹
-    lights.push({ p: V7(st.x, fy + st.H * 0.78, st.z), c: C(st.kind === 'buddha' ? '#ffd890' : '#ffe2c8', 0.55), s: st.H * 1.6 });
-  });
-  assembly404.treeMeshes = {seats:seats.meshes,meshOf};
-  [buds, gy, sz].forEach(m => { m.instanceMatrix.needsUpdate = true; });
-  scene.add(glowPoints(lights, { size: 1, twinkle: 0.15 }));
-}
 {
   // the water of the 摩尼 jewel climbs each trunk in a slow spiral, spills over the crown and runs back down among the flowers
   const flowTrees = [];
@@ -13933,6 +13889,7 @@ canvas.addEventListener('pointermove', joyMove); canvas.addEventListener('pointe
 const AMI = '《佛說阿彌陀經》';
 const GUAN = '《佛說觀無量壽佛經》';
 const TEXT = {
+  lotus407:{t:'寶蓮華各放本色光，光中現無量紫金色佛身，諸佛又放光明，為十方說法。',s:'《佛說無量壽經》卷上・意譯',place:'寶蓮放光'},
   pilgrim404:{t:'十方世界的菩薩各自捧著天上妙華，來到安樂國，瞻禮供養無量壽佛。',s:'《佛說無量壽經》卷下・意譯',place:'十方菩薩'},
   tree404:{t:'或有寶樹，瑪瑙為本、硨磲為莖、紫金為枝、白銀為條、琉璃為葉、水精為華、珊瑚為實。',s:'《佛說無量壽經》卷上',place:'寶樹光庭'},
   crown404:{t:'此諸寶樹，行行相當，葉葉相次，於眾葉間生諸妙花，花上自然有七寶果。',s:'《佛說觀無量壽佛經》第四觀',place:'妙華寶果'},
@@ -14002,7 +13959,6 @@ const TEXT = {
   g8: { t: '如一念頃，即得往生七寶池中蓮花之內，經於六劫，蓮花乃敷。當華敷時，觀世音、大勢至，以梵音聲安慰彼人，為說大乘甚深經典。', s: GUAN + '　第十六觀・下品中生', place: '下品中生' },
   g9: { t: '命終之時見金蓮花，猶如日輪，住其人前，如一念頃，即得往生極樂世界。於蓮花中滿十二大劫，蓮花方開。當花敷時，觀世音、大勢至以大悲音聲，即為其人廣說實相，除滅罪法。', s: GUAN + '　第十六觀・下品下生', place: '下品下生' },
   birth: { t: '佛及菩薩俱放光明，照行者身，目即開明。因前宿習，普聞眾聲，純說甚深第一義諦。即下金臺，禮佛合掌讚歎世尊。', s: GUAN + '　第十四觀・上品中生', place: '即下金臺' },
-  treeLotus: { t: '一一樹下亦有三蓮華，諸蓮華上各有一佛二菩薩像，遍滿彼國。此想成時，行者當聞水流、光明及諸寶樹、鳧鴈、鴛鴦皆說妙法。', s: GUAN + '　第八觀・像想', place: '樹下三蓮華' },
   maniFlow: { t: '其摩尼水流注華間，尋樹上下。其聲微妙，演說苦、空、無常、無我、諸波羅蜜，復有讚歎諸佛相好者。', s: GUAN + '　第五觀・寶池觀', place: '摩尼水尋樹上下' },
   assembly: { t: '眾生聞者，應當發願，願生彼國。所以者何？得與如是諸上善人俱會一處。彼佛有無量無邊聲聞弟子，皆阿羅漢；諸菩薩眾，亦復如是。', s: AMI, place: '諸上善人俱會一處' },
   sky: { t: '從是西方過十萬億佛土，有世界名曰極樂。其土有佛，號阿彌陀，今現在說法。', s: AMI, place: '極樂國土' },
@@ -14013,7 +13969,7 @@ let currentKey = null;
 function pickPassage() {
   if (S6.override && simT < S6.override.until) return S6.override.sel;
   if (window.__pureLand?.roam?.review.tracking) return ['pilgrim404',roam.review.stop.name+' · 隨行環看'];
-  { const o = hallWind404.passage() || visits402.passage() || S6.passage(); if (o) return o; }
+  { const o = lotusLight407.passage() || hallWind404.passage() || visits402.passage() || S6.passage(); if (o) return o; }
   const { x, z } = player;
   { let nb = null, nd = 9; for (const b of birds) { const d = Math.hypot(x - b.pos.x, player.y - b.pos.y, z - b.pos.z); if (d < nd) { nd = d; nb = b; } }
     if (nb) return [nb.si === 5 || nb.si === 4 ? 'birds2' : 'birds', '此為' + nb.sp.name]; }
@@ -14051,9 +14007,7 @@ function pickPassage() {
   const sqd = Math.max(Math.abs(x), Math.abs(z));
   if(poolTower404.clear(x,z,1.75))return ['tower','觀池寶樓'];
   for (const tw of towers) if (!tw.lot&&Math.hypot(x - tw.x, z - tw.z) < tw.r + 3.5) return ['tower', '樓閣中有無量諸天，作天伎樂'];
-  { let nt = null, nd = 8.5; for (const q of treeTriads) { const d = Math.hypot(x - q.x, z - q.z); if (d < nd) { nd = d; nt = q; } }
-    if (nt) return ['treeLotus', '一佛二菩薩，坐樹下蓮華'];
-    if (best && best.flow && Math.hypot(x - best.x, z - best.z) < 3.4) return ['maniFlow', '摩尼水尋樹上下，其聲演法']; }
+  if (best && best.flow && Math.hypot(x - best.x, z - best.z) < 3.4) return ['maniFlow', '摩尼水尋樹上下，其聲演法'];
   for (const g of ASSEMBLY) if (Math.hypot(x - g.cx, z - g.cz) < 14) return ['assembly', '諸上善人俱會一處'];
   for (let i = 0; i < RAIL_RINGS.length; i++) if (Math.abs(sqd - RAIL_RINGS[i]) < 0.9 && Math.min(Math.abs(x), Math.abs(z)) > 3.5) return ['rails', '第' + '一二三四五六七'[i] + '重欄楯，四寶所成'];
   if (best && best.bodhi) return ['bodhi'];
@@ -14756,6 +14710,7 @@ function journeyGuide404(panel){
     国:'國',现:'現',树:'樹',变:'變',发:'發',经:'經',红:'紅',蓝:'藍',双:'雙',两:'兩',并:'並'};
   const normalize=s=>s.toLowerCase().replace(/./gu,c=>variants[c]||c).replace(/\s+/g,'');
   const aliases={
+    lotusLight:'蓮花放光 蓮華現佛 花中現佛 光中出佛 紫金色 佛身 寶池 觀佛',
     lightRise:'琉璃地 寶光 光明臺 台 地光成臺 光化樓閣 變現 天上的樓閣 八種清風 幻化',
     skyMusic:'天樂 箜篌 樂器 天上音樂 琵琶 鼓 笙 簫',
     skyBell:'天樂 音樂 空中樓閣 光明臺 寶鈴 鈴鐺 風鈴 铃铛',
@@ -17593,6 +17548,7 @@ function stone404(T,daylight){
   const waterFS=optics+waves+`
     uniform vec3 uRipple402[4];
     uniform vec4 uWet404;
+    uniform vec4 uBloomPool407,uBloomLight407;
     uniform float uStillWater404;
     void main(){
       vec3 w=vWPos,V=normalize(cameraPosition-w);
@@ -17649,6 +17605,24 @@ function stone404(T,daylight){
       vec3 c=energy*volume*(1.-fresnel)+rf*fresnel+sparkle+vec3(.63,1.21,1.26)*foam;
       c+=vec3(.124,.657,1.079)*wake+vec3(.911,.384,.061)*wake*wave;
       c+=poolLight404(w,N,vec3(.529,.849,.865))*.61;
+      // Flower-coloured caustics around the actual pad. The reflected
+      // sculpture itself comes from the ordinary oblique pond camera.
+      vec2 offset407=(p-uBloomPool407.xy)*uBloomPool407.z;
+      if(uBloomPool407.w>.001&&dot(offset407,offset407)<16.){
+        float age407=uBloomLight407.w;
+        float back407=smoothstep(5.41,7.94,age407);
+        vec2 v407=offset407+1.43*slope;
+        float radius407=length(v407);
+        float arc407=atan(v407.x,v407.y+.00001);
+        float caustic407=.5+.5*cos(18.*arc407+.7*sin(3.51*radius407-.532*age407));
+        float spokes407=pow(caustic407,4.)*.51+.31;
+        float crest407=radius407-.94-1.74*max(0.,age407-5.39);
+        float crestLight407=exp(-18.*crest407*crest407);
+        float edge407=1.-smoothstep(1.17,3.09,radius407);
+        float intensity407=(.185+.28*back407)*edge407*spokes407+.41*back407*crestLight407;
+        vec3 glow407=mix(uBloomLight407.rgb,vec3(1.39,.754,.181),.43*back407);
+        c+=glow407*intensity407*(.59+.62*focus)*uBloomPool407.w*(1.-smoothstep(3.,4.,radius407));
+      }
       float a=sat4(fresnel+volume*(1.-fresnel)+foam+sparkle.y*.735);
       gl_FragColor=vec4(c/max(a,.001),a);
       #include <tonemapping_fragment>
@@ -17684,7 +17658,8 @@ function stone404(T,daylight){
     if(LOW)material.defines.COMPACT403=1;
   }
   apply(MIRROR.ground.material,glass,{...MIRROR.land.uniforms,...yieldGlass.uniforms,...shaftGlow404.uniforms,...wellLight405.uniforms});
-  apply(water.material,waterFS,MIRROR.pond.uniforms);
+  apply(water.material,waterFS,{...MIRROR.pond.uniforms,
+    uBloomPool407:{value:new T.Vector4(0,0,0,0)},uBloomLight407:{value:new T.Vector4()}});
   water.material.forceSinglePass=true;
   for(const mesh of scene.children)if(mesh.material?.uniforms?.uSand402)apply(mesh.material,sand);
   return {sand,yieldGlass};
@@ -18070,16 +18045,28 @@ function galleryFinish405(T,day,low,plan,batches){
 // All fittings use metre coordinates in the loom of the parent terrace.
 // A pearl may be simplified to a cut stone in the distance. Its location,
 // height, socket and the load-bearing ribs remain on the same axes.
-function skyJewels405(T,lod){
+// The instruments on the ground share these moulds with the suspended
+// ones. Choose the inlay colours once when casting each LOD, so daylight,
+// reflections and the strike animation all read the same pigments.
+const courtStones405={
+  gold:'eea63f',rim:'ffda81',ochre:'bb5621',copper:'9c3620',
+  blue:'1068d1',moss:'008b88',lake:'08c8b9',emerald:'176376',indigo:'143b7d',
+  violet:'833bad',garnet:'d32646',coral:'fb5f37',ruby:'bb173c',ice:'42b1ed'
+};
+const skyStones407={
+  gold:'f5c986',rim:'ffe5ae',ochre:'db9667',copper:'c47b60',
+  blue:'629cda',moss:'55afa7',lake:'61cfc4',emerald:'5198a6',indigo:'5277ad',
+  violet:'a36fca',garnet:'db607a',coral:'fb9474',ruby:'d66a73',ice:'6cc0eb'
+};
+function skyJewels405(T,lod,airborne=false){
   const f=atelier404(T);
   const {V,P,PI,sin,cos,tau,part,mix,rod,ring,grid,cubic,sweep,box,ellipsoid,lathe,bead,
     au,crystal,jade,nacre,lamp,silver,cinnabar,silk}=f;
   const detail=lod===0,near=lod<2,far=lod>1;
   const seg=(a,b,c=5,d=3)=>lod===0?a:lod===1?b:lod===2?c:d;
-  const gold='eea63f',rim='ffda81',champagne='ffdcb1',ochre='bb5621',copper='9c3620',
-    shell='fff1d9',moon='ffecba',blue='1068d1',moss='008b88',lake='08c8b9',
-    emerald='176376',indigo='143b7d',violet='833bad',garnet='d32646',coral='fb5f37',
-    blush='ffb6aa',cloud='bfefec',ruby='bb173c',pale='87edf7',ice='42b1ed';
+  const {gold,rim,ochre,copper,blue,moss,lake,emerald,indigo,violet,garnet,coral,ruby,ice}=
+    airborne?skyStones407:courtStones405;
+  const champagne='ffdcb1',shell='fff1d9',moon='ffecba',blush='ffb6aa',cloud='bfefec',pale='87edf7';
   const metals=[rim,champagne,gold],jewels=[lake,blue,coral,violet,moss,ruby,pale];
   const petalHue=[garnet,blue,coral,violet,moss,ruby,ice];
   // A vertical ring faces outward, in the XY plane.
@@ -19891,13 +19878,14 @@ function skyFinish405(T,day){
       vec4 w=basis*vec4(local405,1.);`)
     .replace('vNor=mat3(basis)*normal;',`
       if(organ404==1.||organ404==14.){
-        // The roof kept its old surveyed tint family, varied from bay to bay.
+        // Six related glazes. The broad lotus keel catches more reflected
+        // light than the small ridged tiles, especially viewed from below.
         float phase=mod(floor(skyState.x+.1),6.);
-        vec3 tint=phase<.5?vec3(.011,.538,.493):phase<1.5?vec3(.058,.218,.832):
-          phase<2.5?vec3(.83,.095,.047):phase<3.5?vec3(.36,.136,.733):
-          phase<4.5?vec3(.034,.387,.793):vec3(.95,.394,.051);
+        vec3 tint=phase<.5?vec3(.101,.594,.553):phase<1.5?vec3(.148,.333,.816):
+          phase<2.5?vec3(.841,.218,.159):phase<3.5?vec3(.435,.247,.749):
+          phase<4.5?vec3(.128,.469,.782):vec3(.949,.512,.173);
         float value=dot(jewel,vec3(.23,.641,.129));
-        vTint=mix(jewel,tint*(.302+2.137*value),organ404==1.?.824:.772);
+        vTint=mix(jewel,tint*((organ404==1.?.311:.468)+1.92*value),organ404==1.?.824:.772);
       }
       vNor=mat3(basis)*normal405;`);
   const fragment=atelierFragment404
@@ -19950,7 +19938,7 @@ function skyFinish405(T,day){
         float lattice=min(abs(fract(tile.x+tile.y)-.5),abs(fract(tile.x-tile.y)-.5));
         float frame=1.-smoothstep(.019,.063+length(fwidth(tile))*.392,lattice);
         float kick=pow(sat404(sin(3.142*vTex.y)),.706);
-        c=(.18*c+.51*vec3(1.31,.364,.067)+vec3(1.54,.815,.143)*kick)
+        c=(.18*c+.51*vec3(1.31,.522,.199)+vec3(1.54,.927,.348)*kick)
           *(1.-.77*jamb)*(1.-.623*frame);
       }else if(role==3.){
         float joist=pow(.5+.5*cos(vTex.x*56.5486),5.)*(1.-smoothstep(.011,.094,fwidth(vTex.x)));
@@ -20031,7 +20019,7 @@ function skyGalleries405(T,day,low){
     const levels=[],moving=kind==='music',gilded=kind==='bell';
     function create(i){
       if(levels[i])return;
-      const kit=skyJewels405(T,i);kit.part(0);build(kit);
+      const kit=skyJewels405(T,i,true);kit.part(0);build(kit);
       const geo=kit.geometry();
       const state=new T.InstancedBufferAttribute(new Float32Array(sites.length*4),4);
       geo.setAttribute('skyState',state.setUsage(T.DynamicDrawUsage));
@@ -22416,7 +22404,7 @@ function blossomWater404(T,low,daylight){
   const sites=[],g=new T.Group(),batches=[];
   g.name='七寶池 · 雜色蓮華';
   function add(x,z,r,tone,rot,lake,birth=false,y=WATER_Y){
-    sites.push({x,z,r,tone,rot,lake,birth,echo:0,at:[x,y,z,r,rot]});
+    sites.push({x,z,r,tone,rot,lake,birth,echo:0,glow407:0,gold407:0,at:[x,y,z,r,rot]});
   }
   for(const [i,q] of ponds402.entries())for(const f of lakePlans404[i].flowers)
     add(q.x+f.x,q.z+f.z,f.birth?1.893:f.radius,f.tone,f.rot,i,f.birth);
@@ -22487,6 +22475,17 @@ function blossomWater404(T,low,daylight){
           vec3 hue=pow(max(uTip,vec3(.01)),vec3(1.517));
           col+=hue*response*(.344+1.141*line+.978*lip+.316*vein);
         }
+        // Distinct instance channels leave the Mani water pulse intact.
+        // Light crosses all six whorls, from the centre to the petal tips.
+        if(vCol.g>1.001){
+          float petal407=vCol.g-1.,gift407=vCol.b-1.;
+          float edge407=smoothstep(.26,.5,abs(x))+.57*smoothstep(.78,1.,s);
+          float glow407=(.171+.639*edge407+.316*vein+.47*rib)*(.72+.42*tone);
+          vec3 dye407=pow(max(uTip,vec3(.014)),vec3(1.44));
+          col=mix(col,col*mix(vec3(1.),dye407*1.29,.543),min(1.,petal407*1.38)*smoothstep(.24,.74,s));
+          col+=dye407*petal407*(glow407*.643+.37*(1.-s));
+          col+=vec3(1.1,.566,.242)*gift407*(.164+.315*tone+.12*edge407);
+        }
         gl_FragColor = vec4(applyFog(col), a);`);
     const group=sites.filter(f=>f.tone===tone);
     for(let k=0;k<3;k++)batch(group,k,kind.name+'蓮',petals[k],kind.mat,1,.05,3);
@@ -22504,9 +22503,11 @@ function blossomWater404(T,low,daylight){
       let n=0,dirty=false,lit=false;
       for(let i=0;i<arr.length;i++)if(level<0?arr[i].level<(level===-1?3:2):arr[i].level===level){
         if(m.instanceColor){
-          // Brighten just the flower brushed by this current.
-          const light=Math.fround(1+2.697*arr[i].echo);
-          if(m.instanceColor.array[n*3]!==light){m.instanceColor.setXYZ(n,light,light,light);lit=true;}
+          const f=arr[i],v=m.instanceColor.array;
+          const light=Math.fround(1+2.697*f.echo),cup=Math.fround(1+f.glow407),gift=Math.fround(1+f.gold407);
+          if(v[n*3]!==light||v[n*3+1]!==cup||v[n*3+2]!==gift){
+            m.instanceColor.setXYZ(n,light,cup,gift);lit=true;
+          }
         }
         if(ids[n]!==i){
           ids[n]=i;m.instanceMatrix.array.set(cache.subarray(16*i,16*i+16),16*n);dirty=true;
@@ -33769,15 +33770,13 @@ const walk404=(()=>{
   for(const [x,,z] of gates404.batches.at(-1).where)barrier(x,z,.387,4.1);
   // Use separate circular footprints, never an obstacle around a whole
   // gathering. Above the petals the knee, sleeve and crown recede in turn.
-  for(const [row,r] of [[assembly404.images,.655],[assembly404.slots,.677]]){
-    for(const {x,z,H,kind,seatY=0} of row){
-      const high=kind==='teach',h=seatY+.02;
-      const top=kind==='bodhi'||kind==='shizhi'?1.12:kind==='buddha'||kind==='monk'?1.025:1.055;
-      barrier(x,z,H*(high?.778:r),h+H*(high?.338:.27),0,0,0,0,true);
-      barrier(x,z,.426*H,h+.411*H);
-      barrier(x,z,.345*H,h+.728*H);
-      barrier(x,z,.174*H,h+top*H);
-    }
+  for(const {x,z,H,kind,seatY=0} of assembly404.slots){
+    const high=kind==='teach',h=seatY+.02;
+    const top=kind==='bodhi'?1.12:kind==='monk'?1.025:1.055;
+    barrier(x,z,H*(high?.778:.677),h+H*(high?.338:.27),0,0,0,0,true);
+    barrier(x,z,.426*H,h+.411*H);
+    barrier(x,z,.345*H,h+.728*H);
+    barrier(x,z,.174*H,h+top*H);
   }
   for(const list of realm402.treeSets)for(const [x,y,z,s] of list)barrier(x,z,s*.893,y+s*7.84,0,0,y,s);
   for(const [x,h,z,r] of realm402.basins)barrier(x,z,r*1.104,h+.08);
@@ -34006,6 +34005,8 @@ function interactions404(T,ui){
         ell(px,h+1.943*s,pz,.697*s,2.74*s,.697*s,best));
       choose('tree',t,item,s);
     }
+    const cup=lotusLight407.pick(ell,a,Math.min(best,shield,32));
+    if(cup)choose('lotus',cup.t,cup.site);
     if(d.y<-.003){
       const t=(WATER_Y-a.y)/d.y;
       ray.ray.at(t,scratch);
@@ -34014,7 +34015,7 @@ function interactions404(T,ui){
         const basin=court.floor(x,z);
         if(basin==='water'||houses404.well(x,z)||Math.max(Math.abs(x),Math.abs(z))<P||inGradePool(x,z)){
           const pad=lilies404.at(x,z)||ponds402.some(q=>Math.hypot(x-q.x,z-q.z)<1.87);
-          choose(pad?'lotus':'water',t);
+          choose(pad?'lotus':'water',t,pad?.lake<ponds402.length?pad:null);
         }
       }
     }
@@ -34038,6 +34039,7 @@ function interactions404(T,ui){
     if(!id||shield+.13<best)return null;
     if(id==='harp')return string;
     const hit=ray.ray.at(best,V());
+    if(id==='lotus'&&anchor)return {type:id,hit,center:V(anchor.x,WATER_Y,anchor.z),scale,site:anchor};
     if(id==='skyBell')return {type:id,hit,center:anchor.base.clone(),site:anchor,scale};
     if(id==='tree'){
       const [x,y,z]=anchor;
@@ -34117,6 +34119,7 @@ function interactions404(T,ui){
       if(audio.on)audio.echo404?.(type,center.x,center.z,state.count);
     }else{
       kind=4;tint.setRGB(.397,.871,1.);state.power=type==='lotus'?2.953:1.913;
+      if(type==='lotus'&&hit.site)lotusLight407.request(hit.site,simT);
       RUYI.touch(type,center);
       visits402.ripple(center.x,center.z,simT);
       waterSound(center.x,center.z,type==='lotus');
@@ -34228,6 +34231,7 @@ function interactions404(T,ui){
       lights.uArrival404.value.z=0;
     }
     if(!ready()){
+      lotusLight407.focus(null);
       action.hidden=true;aim.hidden=true;hovering=false;
       if(lastPrompt)lastPrompt='';
       canvas.style.cursor='';
@@ -34237,9 +34241,13 @@ function interactions404(T,ui){
     refresh=t+.093;
     aim.hidden=!locked();
     target=query();treeMirror405.offer(target);
-    hovered=hovering&&t-previousPointer<3?query(point.x,point.y):null;
+    hovered=hovering&&!locked()&&(lotusLight407.state.site||t-previousPointer<3)?query(point.x,point.y):null;
+    const gaze=hovering&&!locked()?hovered:target;
+    lotusLight407.focus(gaze?.type==='lotus'?gaze.site:null);
     canvas.style.cursor=hovered?'pointer':'';
-    const next=target?.type==='realm'?target.land+' · '+labels.realm:target?labels[target.type]:'';
+    const next=target?.type==='lotus'&&target.site?
+      (lotusLight407.state.site!==target.site?'輕觸寶蓮放光':lotusLight407.canReplay()?'重現寶蓮放光':'觀蓮華光'):
+      target?.type==='realm'?target.land+' · '+labels.realm:target?labels[target.type]:'';
     if(lastPrompt!==next){
       prompt.textContent=next;lastPrompt=next;
     }
@@ -38594,6 +38602,510 @@ const hallWind404=(()=>{
 })();
 // END r404 hallwind
 
+// BEGIN r407 radiance
+// The seated figure uses the original sculpt's vertices, folds and face map.
+// The light, materials and depth pass belong to this flower alone. Switching
+// templates in the sanctuary must never recolour or hide the manifestation.
+function lotusRadiance407(T,source){
+  const root=new T.Group();
+  root.name='七寶池 · 寶蓮放光，光中現佛';
+  root.visible=false;
+  scene.add(root);
+  // x = motion in seconds, y = light rising, z = figure, w = return light.
+  const phase=new T.Vector4(),hue=new T.Color(),power={value:0};
+  const uniforms={uPhase407:{value:phase},uHue407:{value:hue},uPower407:power};
+  const common=`
+    uniform vec4 uPhase407;
+    uniform vec3 uHue407;
+    uniform float uPower407;
+  `;
+  function mount(name,geometry,material,order){
+    const m=new T.Mesh(geometry,material);
+    m.name=name;m.renderOrder=order;
+    root.add(m);return m;
+  }
+  const detailed=source.geometry;
+  const gold=HOLY_KIT.holyMat({...HOLY_KIT.BUDDHA_COL,
+    robe:'#a84264',hair:'#514184',face:'#ffd17e',skin:'#ffd17e',
+    orn:'#ffe6b0',spark:.77,opacity:.965});
+  gold.uniforms.uRed.value.w=.44;
+  gold.name='紫金色 · 袈裟與金身';
+  Object.assign(gold.uniforms,uniforms);
+  // Keep the minute shadows under the lids and lip, the painted urna and
+  // the figure's own cloth normals. Violet metal is visible in half shade,
+  // warm gold on the lit planes. Resolve the entire silhouette in light
+  // before disclosing detail so a rising ray never cuts across the face.
+  const marker='col *= pfS;';
+  if(!gold.fragmentShader.includes(marker))throw Error('缺少金身明暗層');
+  gold.fragmentShader=common+gold.fragmentShader.replace(marker,`
+    float value407=dot(max(col,vec3(0.)),vec3(.23,.666,.104));
+    float cloth407=is(p,6.)?1.-skinW:(is(p,0.)||is(p,7.)||is(p,8.)?1.:0.);
+    vec3 shade407=mix(vec3(.264,.078,.148),vec3(.202,.074,.207),cloth407);
+    vec3 mid407=mix(vec3(1.089,.526,.143),vec3(.977,.394,.264),cloth407);
+    vec3 sunny407=mix(vec3(1.63,1.134,.597),vec3(1.42,.693,.247),cloth407);
+    float key407=dot(nf,normalize(vec3(-.703,.555,.483)));
+    float fill407=dot(nf,normalize(vec3(.913,.171,-.371)));
+    float silk407=value407+.185*cloth407*(.31+max(.0,key407));
+    vec3 cast407=mix(shade407,mid407,smoothstep(.094,.677,silk407));
+    cast407=mix(cast407,sunny407,smoothstep(.541,1.126,value407));
+    cast407*=.723+.37*value407+.143*key407;
+    // A warm elongated glint along the carved folds and a cool reflection
+    // on the far shoulder. The two shift independently around the flower.
+    vec3 bounce407=reflect(-Vv,nf);
+    float sky407=pow(max(.0,dot(bounce407,normalize(vec3(.282,.779,.586)))),6.);
+    float gleam407=pow(max(.0,1.-abs(bounce407.x+.472)),9.);
+    cast407+=vec3(1.,.617,.311)*(.316*sky407+.215*gleam407)*(.54+.68*cloth407);
+    cast407+=vec3(.319,.397,.77)*(.166*max(0.,fill407));
+    float ink407=max(urna,max(eyeM,mark));
+    if(!is(p,2.)&&!is(p,3.)&&!is(p,5.))
+      col=mix(col,cast407,.894*(1.-clamp(ink407,0.,1.)));
+    float contour407=pow(max(0.,1.-abs(dot(nf,Vv))),2.);
+    vec3 light407=mix(uHue407,vec3(1.,.671,.236),.54);
+    col+=light407*contour407*(.312+.41*uPhase407.w);
+    col+=pow(max(dot(normalize(Lk+Vv),nf),.0),39.)*vec3(.72,.512,.255)*(.14+.49*uPhase407.w);
+    float mist407=(1.-smoothstep(.18,1.,uPhase407.z));
+    col=mix(col,light407*(1.19+.41*contour407)+vec3(.433,.261,.174),mist407*.869);
+    col *= pfS;`);
+  // Exact matching geometry in the prepass removes back surfaces of the
+  // translucent robe. The prepass is disabled along with the last trace.
+  const depth=mount('蓮華化佛 · 深度',detailed,new T.MeshBasicMaterial({
+    transparent:true,colorWrite:false,depthWrite:true,polygonOffset:true,
+    polygonOffsetFactor:2,polygonOffsetUnits:8
+  }),6.7);
+  const body=mount('蓮華化佛 · 紫金身',detailed,gold,6.8);
+
+  // A pair of shallow convex aureoles, fixed to the sculpture's local back.
+  // The two rims separate in profile. Their facets, veins and fine pearl
+  // strings are filtered in screen pixels instead of adding tiny meshes.
+  const globe=new T.SphereGeometry(1,LOW?32:64,LOW?20:36);
+  function aureole(head){
+    const material=new T.ShaderMaterial({
+      transparent:true,depthWrite:false,uniforms,
+      defines:head?{HEAD407:1}:{},
+      vertexShader:`
+        varying vec3 disc407;
+        varying float rear407;
+        void main(){
+          disc407=position;
+          rear407=dot(normalize(cameraPosition-modelMatrix[3].xyz),normalize(modelMatrix[2].xyz));
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader:common+`
+        varying vec3 disc407;
+        varying float rear407;
+        float line407(float v,float width,float aa){
+          return (1.-smoothstep(max(0.,width-aa),width+aa,abs(v)))*min(1.,1.41*width/aa);
+        }
+        void main(){
+          vec2 v=disc407.xy;
+          float r=length(v);
+          float a=atan(v.x,v.y+.000001);
+          float aa=clamp(length(fwidth(v)),.00072,.12);
+          float t=uPhase407.x;
+          #ifdef HEAD407
+            float folds=12.,R=.662;
+            vec3 heart=vec3(1.272,.773,.205);
+            float opacity=.87;
+          #else
+            float folds=18.,R=.68;
+            vec3 heart=mix(vec3(.093,.171,.398),uHue407,.103);
+            float opacity=.917;
+          #endif
+          float haze=1.-smoothstep(.63,.998,r);
+          float fan=.5+.5*cos(folds*a);
+          float point=R+.084+.111*pow(fan,.73);
+          float scallop=line407(point-r,.0038,aa*1.41)+.64*line407(point-r-.024,.0027,aa*1.3);
+          float seam=line407(r-R,.0064,aa)+.59*line407(r-R+.026,.0033,aa);
+          float pulse=.53+.47*cos(4.*a-.73*t+.19*sin(a*7.));
+          float ray=pow(fan,6.)*(.23+.77*pulse);
+          float veil=smoothstep(.193,.68,r)*(1.-smoothstep(point-.173,point+.034,r));
+          float petal=(.24+.59*fan+.54*ray)*veil;
+          // Alternating petals open out of the gold rim. The inner, finer
+          // whorl is offset by half a petal. Fade before aliasing at range.
+          float vein=line407(r-(R-.154+.106*sqrt(1.-fan)),.0036,aa);
+          float spine=line407(r-(R-.126+.285*fan),.0038,aa*1.25);
+          float drop=length(vec2(r-R-.045,.037*sin(folds*a)));
+          float chain=1.-smoothstep(.006,.014+aa,drop);
+          float fine=1.-smoothstep(.019,.061,aa);
+          float lace=(.85*scallop+.87*seam+.72*chain+.54*vein+.51*spine)*fine;
+          float halo=exp(-19.*abs(r-R));
+          vec3 pale=mix(uHue407,vec3(1.,.785,.424),.59);
+          vec3 field=mix(heart,pale,.48*smoothstep(.527,.796,r));
+          vec3 edges=vec3(2.279,1.427,.51)*(.82+.38*pulse);
+          float spill=uPhase407.w;
+          vec3 color=field*(.84+.55*petal)+edges*(.129*halo+.065*ray+lace)*(.57+.54*spill);
+          color+=pale*spill*(.127*petal+.086*halo);
+          float alpha=opacity*(1.-smoothstep(.583,.832,r))+.24*halo+.376*petal+.93*lace;
+          float rise=uPower407*smoothstep(.06,.96,uPhase407.z);
+          // When circling the back, the gold rim remains but the light
+          // between its threads thins, revealing the back of the robe.
+          float side=smoothstep(-.16,.28,rear407);
+          float coat=min(.972,alpha)*rise*haze*mix(.082+.40*lace,1.,side);
+          if(coat<.018)discard;
+          gl_FragColor=vec4(color,coat);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    });
+    const m=mount(head?'眉間 · 項光':'金縷蓮瓣 · 身光',globe,material,head?4.36:4.31);
+    if(head){m.position.set(0,.779,-.174);m.scale.set(.358,.358,.023);}
+    else{m.position.set(0,.461,-.241);m.scale.set(.837,.872,.063);}
+    return m;
+  }
+  const mandorla=aureole(false),nimbus=aureole(true);
+  // The transparent halo has no hard edge. Give the portrait lens only
+  // its bright interior as a focal surface, leaving background buildings
+  // seen through the outer filigree at their real optical depth.
+  const core=mount('身光 · 焦面',new T.CircleGeometry(.69,50),depth.material,4.68);
+  core.position.copy(mandorla.position);core.scale.copy(mandorla.scale);
+
+  // Integrate the glowing heart and the rising flower light along the ray
+  // through a unit sphere. The camera can circle it or look straight down.
+  // No screen-wide pass, depth texture, camera-facing quad or bloom change.
+  const mist=mount('寶華本色 · 蓮心光',globe,new T.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`
+      varying vec3 vPoint407,vEye407;
+      void main(){
+        vec3 eye=cameraPosition-modelMatrix[3].xyz;
+        mat3 b=mat3(modelMatrix);
+        vEye407=(eye*b)/vec3(dot(b[0],b[0]),dot(b[1],b[1]),dot(b[2],b[2]));
+        vPoint407=position;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:common+`
+      varying vec3 vPoint407,vEye407;
+      void main(){
+        vec3 ray=normalize(vPoint407-vEye407);
+        float span=max(0.,-2.*dot(ray,vPoint407));
+        vec3 scatter=vec3(0.);
+        float rise=uPhase407.y;
+        const int steps=${LOW?4:7};
+        for(int i=0;i<steps;i++){
+          vec3 p=vPoint407+ray*span*(float(i)+.5)/float(steps);
+          float h=p.y+.54;
+          float rho=dot(p.xz,p.xz);
+          float reach=1.-smoothstep(.01+1.13*rise,.39+1.25*rise,h);
+          float cone=.076+.242*max(0.,h);
+          float fan=exp(-rho/cone)*max(0.,1.-dot(p,p));
+          float heart=exp(-rho*9.-h*h*18.);
+          float veil=fan*reach*smoothstep(-.38,-.15,h);
+          scatter+=uHue407*(heart*(1.38-.974*uPhase407.z)+veil*(1.22-1.05*uPhase407.z));
+          scatter+=vec3(1.21,.661,.194)*veil*(.094+.063*uPhase407.w);
+        }
+        gl_FragColor=vec4(scatter,span*uPower407/float(steps));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }),4.13);
+  mist.position.set(0,.373,0);mist.scale.set(.885,1.083,.885);
+
+  // Split the lotus filament light into narrow, gently curving ribbons.
+  // One indexed draw, including the travelling lights at their tips.
+  const xyz=[],indices=[],count=LOW?26:52,steps=LOW?10:16;
+  for(let i=0;i<count;i++){
+    for(let j=0;j<=steps;j++){
+      const k=xyz.length/3;
+      xyz.push(-1,j/steps,i,1,j/steps,i);
+      if(j)indices.push(k-2,k-1,k,k-1,k,k+1);
+    }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(indices);
+  g.boundingSphere=new T.Sphere(new T.Vector3(0,.477,0),1.55);
+  const rays=mount('寶蓮放光 · 金蕊',g,new T.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+    vertexShader:common+`
+      varying vec4 fine407;
+      void main(){
+        float i=position.z,h=position.y,t=uPhase407.x;
+        float seed=fract(.45121+i*.618034);
+        float a=6.283185*i/${count}.+.26*seed;
+        float longRay=step(.58,seed);
+        float arch=sin(3.14159*h);
+        float curve=.26*sin(a*2.+.51*t)*arch;
+
+        float r=.103+seed*.157+(.31+.191*seed)*arch+.262*h+.047*curve;
+        float y=-.147+h*(.81+.56*seed+.391*longRay)+.094*arch;
+        float width=.028+.053*seed+.021*arch;
+        float spin=a+curve+.113*h+position.x*width;
+        vec3 q=vec3(sin(spin)*r,y,cos(spin)*r);
+        fine407=vec4(position.x,h,seed,q.z);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
+      }`,
+    fragmentShader:common+`
+      varying vec4 fine407;
+      void main(){
+        float s=fine407.y,r=fine407.z;
+        float x=abs(fine407.x);
+        float rise=1.-smoothstep(uPhase407.y-.21,uPhase407.y+.093,s);
+        float life=fract(.089*uPhase407.x+1.96*r);
+        float bead=exp(-pow(78.*abs(s-life),2.)-17.*x*x);
+        float thread=(.237*exp(-4.*x*x)+.356*exp(-57.*x*x));
+        float veil=(1.-smoothstep(.417,1.,s))*smoothstep(0.,.054,s);
+        float front=1.-.84*smoothstep(.04,.39,fine407.w)*smoothstep(.075,.56,s)*uPhase407.z;
+        float strength=(thread*(4.13-2.81*uPhase407.z)+bead*6.826)*(.261+.739*r);
+        vec3 c=mix(uHue407,vec3(1.87,1.094,.432),r*.64+.32*uPhase407.w);
+        gl_FragColor=vec4(c,strength*rise*veil*front*uPower407);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }),4.51);
+  rays.material.forceSinglePass=true;
+
+  function draw(f,yaw,base,height,seconds,lit,rise,formed,returning){
+    root.visible=lit>.0008;
+    root.position.set(f.x,base,f.z);root.rotation.y=yaw;root.scale.setScalar(height);
+    hue.set(LOTUS_KINDS[f.tone].light);power.value=lit;
+    phase.set(reduceMotion?0:seconds,rise,formed,returning);
+    gold.uniforms.uFade.value=lit*formed;
+    gold.uniforms.uGlow.value=.962+.099*returning;
+    mandorla.visible=nimbus.visible=formed>.06;
+    const rear=(camera.position.x-f.x)*Math.sin(yaw)+(camera.position.z-f.z)*Math.cos(yaw)<0;
+    mandorla.renderOrder=rear?7.32:4.31;
+    nimbus.renderOrder=rear?7.27:4.36;
+    core.visible=budget404.lens&&!rear&&formed*lit>.72;
+    rays.visible=rise>.012;
+    body.visible=depth.visible=lit*formed>.002;
+    if(body.visible){
+      const pixels=.5*renderer.domElement.height*Math.abs(camera.projectionMatrix.elements[5]);
+      const range=camera.position.distanceTo(root.position)/height;
+      const projected=pixels/Math.max(.1,range-.36);
+      // Sharing the precomputed 37k index stream costs no extra vertices.
+      // At macro range return to the full carving, with hysteresis.
+      const threshold=body.geometry===detailed?680:825;
+      const small=budget404.quick||projected<threshold;
+      const next=small?distant406.reduced(detailed)||detailed:detailed;
+      depth.geometry=body.geometry=next;
+    }
+  }
+  return {root,body,depth,phase,draw};
+}
+// END r407 radiance
+// BEGIN r407 lotus
+// 《無量壽經》卷上, T0360. The flower gives its own light first.
+// One near figure at a time, then light returns to the neighbouring cups.
+// All positions come from the existing planted beds, never a second layout.
+const lotusLight407=(()=>{
+  const T=THREE,smooth=T.MathUtils.smoothstep;
+  const beds=ponds402.map((_,i)=>lilies404.sites.filter(f=>f.lake===i));
+  const central=holy.find(h=>h.key==='buddha'),sculpture=central.body;
+  const pond=water.material.uniforms;
+  const pool=pond.uBloomPool407.value,colour=pond.uBloomLight407.value;
+  const palette=LOTUS_KINDS.map(k=>new T.Color(k.light));
+  const beam=new T.Vector3(),trial=new T.Vector3(),eye=new T.Vector3();
+  const seed=site=>WATER_Y+.05+.673*site.r;
+  const height=site=>1.183*site.r;
+  const centre=site=>seed(site)+.352*height(site);
+  const visible=f=>!f.birth||!waterPlants404.born();
+  // The south bank's rose flower is away from the central sight line,
+  // clear of stairs, lanterns and the Mani jewel's shaft.
+  const bloom=lilies404.at(-13.85,33.86);
+  const bearing=.709,range=2.851*bloom.r;
+  const pivot=[bloom.x,centre(bloom),bloom.z];
+  const tilt=-.181;
+  const stop={key:'lotusLight',name:'寶蓮放光',desc:'光中現佛',sel:'lotus407',
+    bloom,pivot,x:bloom.x+range*Math.sin(bearing),z:bloom.z+range*Math.cos(bearing),
+    y:pivot[1]-EYE-range*Math.tan(tilt),yaw:bearing,pitch:tilt,
+    focus:range/Math.cos(tilt)-.078*bloom.r,aperture:.033};
+  const state={site:null,mode:'',age:0,lit:0,formed:0,returned:0,held:false,yaw:0,scale:1};
+  let model=null,last=null,next=0,watch=null,at=0,release=0,sequence=0,settle=0,queue=null;
+  const near=[],recent=[];
+  // Only a handful of nearby cups can receive the second wave. Keep these
+  // independent of the fourteen currents excited by the Mani jewel.
+  function clearLamps(){
+    for(const f of recent)f.glow407=f.gold407=0;
+    recent.length=0;
+  }
+  function illuminate(f,v,gold=0){
+    if(!(v>.0001))return;
+    if(!f.glow407)recent.push(f);
+    f.glow407=Math.max(f.glow407||0,v);
+    f.gold407=Math.max(f.gold407||0,gold);
+  }
+  function clear(){
+    if(model)model.root.visible=false;
+    clearLamps();near.length=0;
+    pool.w=0;watch=null;
+    Object.assign(state,{site:null,mode:'',lit:0,formed:0,age:0,returned:0,held:false});
+  }
+  function begin(f,mode,t,yaw,scale=1){
+    clear();
+    const a=camera.position;
+    at=t;release=t+16.5;settle=0;
+    state.site=f;state.mode=mode;state.scale=scale;state.yaw=yaw??Math.atan2(a.x-f.x,a.z-f.z);
+    for(const q of beds[f.lake]){
+      if(q===f)continue;
+      const d=Math.hypot(q.x-f.x,q.z-f.z);
+      if(d<10.8)near.push({q,d});
+    }
+    last=f;
+  }
+  function arrive(d,t){
+    clear();queue=null;next=t+1.74;
+    if(d?.bloom)begin(d.bloom,'guide',t,d.yaw);
+  }
+  const canReplay=()=>!reduceMotion&&state.age>8.74;
+  function request(f,t){
+    if(!f||!beds[f.lake]||!visible(f))return;
+    // A new cup frees the camera from an earlier guided orbit.
+    if(roam.review.stop?.bloom&&roam.review.stop.bloom!==f)roam.review.reset(null);
+    if(f===state.site){
+      queue=null;settle=0;release=t+15;
+      // An early touch lets the unfolding finish. A later touch replays it.
+      if(canReplay()){settle=t+.694;queue=f;}
+    }else if(!state.site||state.lit<.015||reduceMotion){
+      queue=null;begin(f,'touch',t);
+    }else{
+      if(!queue)settle=t+.694;
+      queue=f;
+    }
+  }
+  // Test a cup in space, not its projection at the waterline several
+  // metres behind it. The animated body shares its flower's focus target.
+  function pick(ell,origin,limit){
+    if(origin.y>limit+6||origin.y<WATER_Y-.1)return null;
+    let chosen=null,t=limit;
+    const f=state.site;
+    if(f&&(state.lit>.001||state.mode==='guide')){
+      const h=height(f)*state.scale,hit=ell(f.x,seed(f)+h*.46,f.z,h*.462,h*.607,h*.415,t);
+      if(hit<t){t=hit;chosen=f;}
+    }
+    for(const [i,{x,z}] of ponds402.entries()){
+      if(Math.abs(origin.x-x)>P+t+3||Math.abs(origin.z-z)>P+t+3)continue;
+      for(const q of beds[i]){
+        if(!visible(q))continue;
+        const r=q.r;
+        const hit=ell(q.x,WATER_Y+.05+.413*r,q.z,r*.954,r*.382,r*.954,t);
+        if(hit<t){t=hit;chosen=q;}
+      }
+    }
+    return chosen?{site:chosen,t}:null;
+  }
+  function focus(f){watch=f;}
+  function opportunity(a){
+    if(a.y<.03||a.y>11.6)return null;
+    let best=null,scale=1,score=Infinity;
+    const maxDist=budget404.quick?14:19;
+    const tx=central.x-a.x,tz=central.z-a.z,toShrine=tx*tx+tz*tz;
+    for(const [i,p] of ponds402.entries()){
+      if(Math.max(Math.abs(a.x-p.x),Math.abs(a.z-p.z))>P+maxDist)continue;
+      for(const f of beds[i]){
+        if(f.birth||(!p.x&&Math.abs(f.x)<3.11+f.r))continue;
+        const y=centre(f),r2=(f.x-a.x)**2+(f.z-a.z)**2+(y-a.y)**2;
+        if(r2>maxDist**2||r2<(1.83*f.r)**2)continue;
+        trial.set(f.x,y,f.z).project(camera);
+        if(trial.z<0||trial.z>=1||Math.abs(trial.x)>.84||Math.abs(trial.y)>.78)continue;
+        // Project the lower edge of the distant face onto the flower's
+        // depth. A portrait viewport can contain very few complete cups.
+        // Prefer a wide berth and also allow light below the line of sight.
+        const dx=f.x-a.x,dz=f.z-a.z,along=(dx*tx+dz*tz)/toShrine;
+        let penalty=0,fit=1;
+        if(along>0&&along<1){
+          const offset=Math.abs(dx*tz-dz*tx)/Math.sqrt(toShrine);
+          if(offset<f.r+1.1){
+            const chin=a.y+along*(central.y+.668*central.H-a.y);
+            // Keep the entire luminous silhouette below the chin or to
+            // one side of the face. Fix this scale at the moment of birth.
+            fit=Math.min(1,Math.max((chin-seed(f)-.036)/(1.312*height(f)),
+              (offset-along*central.H*.129)/(.837*height(f))));
+            if(fit<.744)continue;
+            penalty=4;
+          }
+        }
+        const rank=Math.sqrt(r2)/(fit*f.r)+4*trial.x**2+5*trial.y**2+(last===f?6:0)+penalty;
+        if(rank<score){score=rank;best=f;scale=fit;}
+      }
+    }
+    return best?{site:best,scale}:null;
+  }
+  // Far pools only breathe through existing petals and their reflected
+  // instances. One staggered pulse per pond with no additional draw calls.
+  function distant(t,a){
+    if(reduceMotion)return;
+    let count=0;
+    for(const [i,p] of ponds402.entries()){
+      if(i===state.site?.lake)continue;
+      const d=(p.x-a.x)**2+(p.z-a.z)**2;
+      if(d>169**2||d<47**2)continue;
+      const offset=t+i*6.346,age=offset%22.7;
+      if(age>7.46)continue;
+      const list=beds[i],f=list[(i*37+41*Math.floor(offset/22.7))%list.length];
+      if(f.birth)continue;
+      const s=smooth(age,0,2.34)*(1.-smooth(age,3.77,7.46));
+      illuminate(f,.617*s);
+      if(++count>=(budget404.quick?1:3))break;
+    }
+  }
+  function update(t){
+    const a=camera.position;
+    clearLamps();
+    // This particular orbit passes through the bank's floating name.
+    // S6 restores its distance-based opacity on the next ordinary frame.
+    if(roam.review.stop?.bloom&&S6.greatLab)S6.greatLab.material.opacity=0;
+    if(!started||ritualOn||S6.pg?.lock||ceremony404.active||roam.review.tracking){
+      if(state.site)clear();
+      queue=null;next=t+1.7;return;
+    }
+    if(queue&&t>=settle){
+      const q=queue;queue=null;
+      if(q===state.site)begin(q,'touch',t,state.yaw,state.scale);
+      else begin(q,'touch',t);
+    }
+    if(!state.site&&t>=next&&roam.ready()&&!roam.review.stop&&!reduceMotion){
+      const f=opportunity(a);
+      if(f)begin(f.site,'natural',t,undefined,f.scale);
+      next=t+.51;
+    }
+    distant(t,a);
+    const f=state.site;
+    if(!f)return;
+    const h=height(f)*state.scale,y=seed(f);
+    const distance=eye.set(f.x,y+.43*h,f.z).distanceTo(a);
+    if(!visible(f)||distance>38){
+      clear();queue=null;next=t+1.23;return;
+    }
+    // Extend the stay for a steady cursor, the centre reticle and a
+    // guided orbit, including when the side guide is still open.
+    const aimed=watch===f||(roam.review.stop?.bloom===f&&(roam.review.active||!roam.ready()));
+    state.held=aimed;
+    if(aimed)release=Math.max(release,t+4.65);
+    const age=reduceMotion?9.1:Math.max(0,t-at);
+    state.age=age;
+    const dim=queue?smooth(t,settle-.694,settle):smooth(t,release,release+3.38);
+    if(dim===1&&!queue){
+      clear();next=t+5.6+(++sequence*3.71)%6;return;
+    }
+    const fade=(1.-dim)*(1.-smooth(distance,24,37.8));
+    const lit=smooth(age,0,1.933)*fade,up=smooth(age,.42,3.196);
+    const formed=smooth(age,2.58,5.83),out=smooth(age,5.41,7.94);
+    state.lit=lit;state.formed=formed*fade;state.returned=out*fade;
+    const shine=.896+.104*Math.cos(1.364*age);
+    illuminate(f,lit*(1.04-.625*formed)*shine,lit*out*(.284+.084*shine));
+    if(out>0){
+      for(const {q,d} of near){
+        const u=age-5.625-d*.384;
+        const pass=smooth(u,-.69,.665)*(1.-smooth(u,.748,3.014));
+        const gift=(.22*pass+.139*smooth(u,.14,1.6))*out*fade*(1.-smooth(d,5.6,10.8));
+        illuminate(q,gift*1.58,gift);
+      }
+    }
+    pool.set(f.x,f.z,1/f.r,lit*shine);
+    const c=palette[f.tone];
+    colour.set(c.r,c.g,c.b,age);
+    if(!model)model=lotusRadiance407(T,sculpture);
+    model.draw(f,state.yaw,y,h,age,lit,up,formed,out);
+  }
+  function passage(){
+    const f=state.site;
+    if(!f||state.lit<.23)return null;
+    beam.set(f.x,centre(f),f.z).project(camera);
+    if(beam.z<0||beam.z>=1||Math.abs(beam.x)>.7||Math.abs(beam.y)>.75)return null;
+    return ['lotus407',LOTUS_KINDS[f.tone].name+'蓮放光 · 光中現佛'];
+  }
+  return {stop,arrive,pick,focus,request,canReplay,update,passage,state,get model(){return model;}};
+})();
+// END r407 lotus
 // BEGIN r404 roam
 // Orbit the installed model in place. The centre of the hands is in front of
 // the body, so it needs its own pivot. Looking around stays first-person unless
@@ -38602,7 +39114,7 @@ function canopyReview404(T,destinations,deva,button){
   const stand=TONGZI.halls[deva.hall],at=new T.Vector3();
   let preset=null,orbit=false,frame=null;
   function reset(d){
-    preset=destinations.includes(d)||d?.altar?d:null;frame=null;orbit=false;
+    preset=destinations.includes(d)||d?.altar||d?.bloom?d:null;frame=null;orbit=false;
     button.hidden=!preset;
     button.setAttribute('aria-pressed','false');
     button.querySelector('span').textContent='環看';
@@ -38627,7 +39139,7 @@ function canopyReview404(T,destinations,deva,button){
     const d=preset,hall=d.key==='shrine'||d.key==='tile';
     const hand=d.key==='hands'||d.key==='mani';
     const face=d.key==='face';
-    const centre=d.altar?new T.Vector3(...d.altar):hall?stand.p.clone().add(new T.Vector3(0,.452*stand.s,0)):
+    const centre=d.pivot?new T.Vector3(...d.pivot):d.altar?new T.Vector3(...d.altar):hall?stand.p.clone().add(new T.Vector3(0,.452*stand.s,0)):
       hand?deva.mani.clone().add(new T.Vector3(0,d.key==='mani'?.044:-.031,0).multiplyScalar(deva.sz)):
       deva.p.clone().add(new T.Vector3(0,face?.767:.488,0).multiplyScalar(deva.sz));
     // Preserve the authored off-centre composition even for the side views.
@@ -38645,6 +39157,12 @@ function canopyReview404(T,destinations,deva,button){
       hall,hand,face,span:d.altar?d.arc:hand?.856:face?1.186:hall?.926:1.218,
       low:d.altar?d.down:hand?-.846:hall?-.18:face?-.532:-.267,
       high:d.altar?Math.min(d.up,floorLimit):hand?.423:hall?.261:face?.359:.35};
+    // An open pond allows a complete circuit. On the bank the eye must
+    // still clear both the water floor and the height of the rail.
+    if(d.bloom){
+      frame.bearing=d.yaw;frame.span=Infinity;frame.low=-1.49;
+      frame.high=Math.asin(T.MathUtils.clamp((centre.y-EYE-.07)/range,-1,1))-pitchOffset;
+    }
     recenter();orbit=true;
     button.setAttribute('aria-pressed','true');
     button.querySelector('span').textContent='退出環看';
@@ -38672,8 +39190,9 @@ function canopyReview404(T,destinations,deva,button){
     at.set(player.x,player.y,player.z);
     camera.position.copy(at);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
     // Keep the crown, fingers and the setting in focus at close range.
-    const target=altar?preset.focus-moveIn:hall?range-.656*stand.s:hand?range:range-deva.sz*(face?.141:.137);
-    lens404.aim({x:player.x,y:player.feet,z:player.z,yaw:player.yaw,pitch:player.pitch,focus:target});
+    const target=altar||preset.bloom?preset.focus-moveIn:hall?range-.656*stand.s:hand?range:range-deva.sz*(face?.141:.137);
+    lens404.aim({x:player.x,y:player.feet,z:player.z,yaw:player.yaw,pitch:player.pitch,focus:target,
+      aperture:preset.aperture});
   }
   return {reset,tick,recenter,toggle,get active(){return orbit;},get stop(){return preset;},get fit(){return frame?.fit??1;}};
 }
@@ -38808,6 +39327,7 @@ const roam=(()=>{
     detail('tile','翠瓦垂鈴','飛簷下觀華',3.18,-24,.484,1.06,3.02)
   ];
   const waterStops=[
+    lotusLight407.stop,
     {key:'rails',name:'四寶欄楯',desc:'金銀與琉璃',sel:'rails404',x:14.23,z:38.97,yaw:.215,pitch:-.346,focus:2.39},
     {key:'shoreLamp',name:'四隅寶燈',desc:'金縷與珠瓔',sel:'rails404',
       get framing(){return Math.max(1,Math.min(1.78,.64/camera.aspect));},
@@ -38931,6 +39451,7 @@ const roam=(()=>{
   // At first launch the public API does not exist yet. The inspection
   // lens, glass budget and passage must match a later trip via the guide.
   function arrive(d){
+    lotusLight407.arrive(d,simT);
     treeMirror405.arrive(d,simT);
     flowerView(d);fruitCanopy404.arrive(d,simT);ground404.yieldGlass.begin(d);
     shaftStop=['shaftCrown','goldShaft','shaftPanel'].includes(d?.key)?d:null;
@@ -39434,7 +39955,12 @@ async function distance406(T,payload){
     for(const {meshes,base} of active)for(const m of meshes)m.geometry=base;
     active.length=0;
   }
-  return {begin,end,stats};
+  // A small manifestation can reuse a fixed, precomputed level without
+  // touching the sanctuary's own view-dependent draw choices.
+  function reduced(base){
+    return entries.find(m=>m.base===base)?.options[0]?.distant;
+  }
+  return {begin,end,stats,reduced};
 }
 // END r406 distance
 const distant406=await distance406(THREE,
@@ -39515,6 +40041,7 @@ function tick() {
   sanctuary403.update(camera.position);
   treeMirror405.tick(t,dt);
   fruitCanopy404.update(t,camera);
+  lotusLight407.update(t);
   lectureCraft404.update(camera.position);portraits404.update();
   maitreya404.update(camera.position);guanyin404.update(camera.position);
   court.update(camera.position);poolGallery404.update(camera.position);
@@ -39562,7 +40089,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { skyCourt405, version:406, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { lotusLight407, skyCourt405, version:407, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,

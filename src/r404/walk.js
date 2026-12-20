@@ -30,15 +30,13 @@ const walk404=(()=>{
   for(const [x,,z] of gates404.batches.at(-1).where)barrier(x,z,.387,4.1);
   // Use separate circular footprints, never an obstacle around a whole
   // gathering. Above the petals the knee, sleeve and crown recede in turn.
-  for(const [row,r] of [[assembly404.images,.655],[assembly404.slots,.677]]){
-    for(const {x,z,H,kind,seatY=0} of row){
-      const high=kind==='teach',h=seatY+.02;
-      const top=kind==='bodhi'||kind==='shizhi'?1.12:kind==='buddha'||kind==='monk'?1.025:1.055;
-      barrier(x,z,H*(high?.778:r),h+H*(high?.338:.27),0,0,0,0,true);
-      barrier(x,z,.426*H,h+.411*H);
-      barrier(x,z,.345*H,h+.728*H);
-      barrier(x,z,.174*H,h+top*H);
-    }
+  for(const {x,z,H,kind,seatY=0} of assembly404.slots){
+    const high=kind==='teach',h=seatY+.02;
+    const top=kind==='bodhi'?1.12:kind==='monk'?1.025:1.055;
+    barrier(x,z,H*(high?.778:.677),h+H*(high?.338:.27),0,0,0,0,true);
+    barrier(x,z,.426*H,h+.411*H);
+    barrier(x,z,.345*H,h+.728*H);
+    barrier(x,z,.174*H,h+top*H);
   }
   for(const list of realm402.treeSets)for(const [x,y,z,s] of list)barrier(x,z,s*.893,y+s*7.84,0,0,y,s);
   for(const [x,h,z,r] of realm402.basins)barrier(x,z,r*1.104,h+.08);

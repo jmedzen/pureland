@@ -5,7 +5,7 @@ function canopyReview404(T,destinations,deva,button){
   const stand=TONGZI.halls[deva.hall],at=new T.Vector3();
   let preset=null,orbit=false,frame=null;
   function reset(d){
-    preset=destinations.includes(d)||d?.altar?d:null;frame=null;orbit=false;
+    preset=destinations.includes(d)||d?.altar||d?.bloom?d:null;frame=null;orbit=false;
     button.hidden=!preset;
     button.setAttribute('aria-pressed','false');
     button.querySelector('span').textContent='環看';
@@ -30,7 +30,7 @@ function canopyReview404(T,destinations,deva,button){
     const d=preset,hall=d.key==='shrine'||d.key==='tile';
     const hand=d.key==='hands'||d.key==='mani';
     const face=d.key==='face';
-    const centre=d.altar?new T.Vector3(...d.altar):hall?stand.p.clone().add(new T.Vector3(0,.452*stand.s,0)):
+    const centre=d.pivot?new T.Vector3(...d.pivot):d.altar?new T.Vector3(...d.altar):hall?stand.p.clone().add(new T.Vector3(0,.452*stand.s,0)):
       hand?deva.mani.clone().add(new T.Vector3(0,d.key==='mani'?.044:-.031,0).multiplyScalar(deva.sz)):
       deva.p.clone().add(new T.Vector3(0,face?.767:.488,0).multiplyScalar(deva.sz));
     // Preserve the authored off-centre composition even for the side views.
@@ -48,6 +48,12 @@ function canopyReview404(T,destinations,deva,button){
       hall,hand,face,span:d.altar?d.arc:hand?.856:face?1.186:hall?.926:1.218,
       low:d.altar?d.down:hand?-.846:hall?-.18:face?-.532:-.267,
       high:d.altar?Math.min(d.up,floorLimit):hand?.423:hall?.261:face?.359:.35};
+    // An open pond allows a complete circuit. On the bank the eye must
+    // still clear both the water floor and the height of the rail.
+    if(d.bloom){
+      frame.bearing=d.yaw;frame.span=Infinity;frame.low=-1.49;
+      frame.high=Math.asin(T.MathUtils.clamp((centre.y-EYE-.07)/range,-1,1))-pitchOffset;
+    }
     recenter();orbit=true;
     button.setAttribute('aria-pressed','true');
     button.querySelector('span').textContent='退出環看';
@@ -75,8 +81,9 @@ function canopyReview404(T,destinations,deva,button){
     at.set(player.x,player.y,player.z);
     camera.position.copy(at);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
     // Keep the crown, fingers and the setting in focus at close range.
-    const target=altar?preset.focus-moveIn:hall?range-.656*stand.s:hand?range:range-deva.sz*(face?.141:.137);
-    lens404.aim({x:player.x,y:player.feet,z:player.z,yaw:player.yaw,pitch:player.pitch,focus:target});
+    const target=altar||preset.bloom?preset.focus-moveIn:hall?range-.656*stand.s:hand?range:range-deva.sz*(face?.141:.137);
+    lens404.aim({x:player.x,y:player.feet,z:player.z,yaw:player.yaw,pitch:player.pitch,focus:target,
+      aperture:preset.aperture});
   }
   return {reset,tick,recenter,toggle,get active(){return orbit;},get stop(){return preset;},get fit(){return frame?.fit??1;}};
 }
@@ -211,6 +218,7 @@ const roam=(()=>{
     detail('tile','翠瓦垂鈴','飛簷下觀華',3.18,-24,.484,1.06,3.02)
   ];
   const waterStops=[
+    lotusLight407.stop,
     {key:'rails',name:'四寶欄楯',desc:'金銀與琉璃',sel:'rails404',x:14.23,z:38.97,yaw:.215,pitch:-.346,focus:2.39},
     {key:'shoreLamp',name:'四隅寶燈',desc:'金縷與珠瓔',sel:'rails404',
       get framing(){return Math.max(1,Math.min(1.78,.64/camera.aspect));},
@@ -334,6 +342,7 @@ const roam=(()=>{
   // At first launch the public API does not exist yet. The inspection
   // lens, glass budget and passage must match a later trip via the guide.
   function arrive(d){
+    lotusLight407.arrive(d,simT);
     treeMirror405.arrive(d,simT);
     flowerView(d);fruitCanopy404.arrive(d,simT);ground404.yieldGlass.begin(d);
     shaftStop=['shaftCrown','goldShaft','shaftPanel'].includes(d?.key)?d:null;

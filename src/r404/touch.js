@@ -117,6 +117,8 @@ function interactions404(T,ui){
         ell(px,h+1.943*s,pz,.697*s,2.74*s,.697*s,best));
       choose('tree',t,item,s);
     }
+    const cup=lotusLight407.pick(ell,a,Math.min(best,shield,32));
+    if(cup)choose('lotus',cup.t,cup.site);
     if(d.y<-.003){
       const t=(WATER_Y-a.y)/d.y;
       ray.ray.at(t,scratch);
@@ -125,7 +127,7 @@ function interactions404(T,ui){
         const basin=court.floor(x,z);
         if(basin==='water'||houses404.well(x,z)||Math.max(Math.abs(x),Math.abs(z))<P||inGradePool(x,z)){
           const pad=lilies404.at(x,z)||ponds402.some(q=>Math.hypot(x-q.x,z-q.z)<1.87);
-          choose(pad?'lotus':'water',t);
+          choose(pad?'lotus':'water',t,pad?.lake<ponds402.length?pad:null);
         }
       }
     }
@@ -149,6 +151,7 @@ function interactions404(T,ui){
     if(!id||shield+.13<best)return null;
     if(id==='harp')return string;
     const hit=ray.ray.at(best,V());
+    if(id==='lotus'&&anchor)return {type:id,hit,center:V(anchor.x,WATER_Y,anchor.z),scale,site:anchor};
     if(id==='skyBell')return {type:id,hit,center:anchor.base.clone(),site:anchor,scale};
     if(id==='tree'){
       const [x,y,z]=anchor;
@@ -228,6 +231,7 @@ function interactions404(T,ui){
       if(audio.on)audio.echo404?.(type,center.x,center.z,state.count);
     }else{
       kind=4;tint.setRGB(.397,.871,1.);state.power=type==='lotus'?2.953:1.913;
+      if(type==='lotus'&&hit.site)lotusLight407.request(hit.site,simT);
       RUYI.touch(type,center);
       visits402.ripple(center.x,center.z,simT);
       waterSound(center.x,center.z,type==='lotus');
@@ -339,6 +343,7 @@ function interactions404(T,ui){
       lights.uArrival404.value.z=0;
     }
     if(!ready()){
+      lotusLight407.focus(null);
       action.hidden=true;aim.hidden=true;hovering=false;
       if(lastPrompt)lastPrompt='';
       canvas.style.cursor='';
@@ -348,9 +353,13 @@ function interactions404(T,ui){
     refresh=t+.093;
     aim.hidden=!locked();
     target=query();treeMirror405.offer(target);
-    hovered=hovering&&t-previousPointer<3?query(point.x,point.y):null;
+    hovered=hovering&&!locked()&&(lotusLight407.state.site||t-previousPointer<3)?query(point.x,point.y):null;
+    const gaze=hovering&&!locked()?hovered:target;
+    lotusLight407.focus(gaze?.type==='lotus'?gaze.site:null);
     canvas.style.cursor=hovered?'pointer':'';
-    const next=target?.type==='realm'?target.land+' · '+labels.realm:target?labels[target.type]:'';
+    const next=target?.type==='lotus'&&target.site?
+      (lotusLight407.state.site!==target.site?'輕觸寶蓮放光':lotusLight407.canReplay()?'重現寶蓮放光':'觀蓮華光'):
+      target?.type==='realm'?target.land+' · '+labels.realm:target?labels[target.type]:'';
     if(lastPrompt!==next){
       prompt.textContent=next;lastPrompt=next;
     }

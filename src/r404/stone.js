@@ -341,6 +341,7 @@ function stone404(T,daylight){
   const waterFS=optics+waves+`
     uniform vec3 uRipple402[4];
     uniform vec4 uWet404;
+    uniform vec4 uBloomPool407,uBloomLight407;
     uniform float uStillWater404;
     void main(){
       vec3 w=vWPos,V=normalize(cameraPosition-w);
@@ -397,6 +398,24 @@ function stone404(T,daylight){
       vec3 c=energy*volume*(1.-fresnel)+rf*fresnel+sparkle+vec3(.63,1.21,1.26)*foam;
       c+=vec3(.124,.657,1.079)*wake+vec3(.911,.384,.061)*wake*wave;
       c+=poolLight404(w,N,vec3(.529,.849,.865))*.61;
+      // Flower-coloured caustics around the actual pad. The reflected
+      // sculpture itself comes from the ordinary oblique pond camera.
+      vec2 offset407=(p-uBloomPool407.xy)*uBloomPool407.z;
+      if(uBloomPool407.w>.001&&dot(offset407,offset407)<16.){
+        float age407=uBloomLight407.w;
+        float back407=smoothstep(5.41,7.94,age407);
+        vec2 v407=offset407+1.43*slope;
+        float radius407=length(v407);
+        float arc407=atan(v407.x,v407.y+.00001);
+        float caustic407=.5+.5*cos(18.*arc407+.7*sin(3.51*radius407-.532*age407));
+        float spokes407=pow(caustic407,4.)*.51+.31;
+        float crest407=radius407-.94-1.74*max(0.,age407-5.39);
+        float crestLight407=exp(-18.*crest407*crest407);
+        float edge407=1.-smoothstep(1.17,3.09,radius407);
+        float intensity407=(.185+.28*back407)*edge407*spokes407+.41*back407*crestLight407;
+        vec3 glow407=mix(uBloomLight407.rgb,vec3(1.39,.754,.181),.43*back407);
+        c+=glow407*intensity407*(.59+.62*focus)*uBloomPool407.w*(1.-smoothstep(3.,4.,radius407));
+      }
       float a=sat4(fresnel+volume*(1.-fresnel)+foam+sparkle.y*.735);
       gl_FragColor=vec4(c/max(a,.001),a);
       #include <tonemapping_fragment>
@@ -432,7 +451,8 @@ function stone404(T,daylight){
     if(LOW)material.defines.COMPACT403=1;
   }
   apply(MIRROR.ground.material,glass,{...MIRROR.land.uniforms,...yieldGlass.uniforms,...shaftGlow404.uniforms,...wellLight405.uniforms});
-  apply(water.material,waterFS,MIRROR.pond.uniforms);
+  apply(water.material,waterFS,{...MIRROR.pond.uniforms,
+    uBloomPool407:{value:new T.Vector4(0,0,0,0)},uBloomLight407:{value:new T.Vector4()}});
   water.material.forceSinglePass=true;
   for(const mesh of scene.children)if(mesh.material?.uniforms?.uSand402)apply(mesh.material,sand);
   return {sand,yieldGlass};

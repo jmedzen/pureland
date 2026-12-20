@@ -27,6 +27,7 @@ function journeyGuide404(panel){
     国:'國',现:'現',树:'樹',变:'變',发:'發',经:'經',红:'紅',蓝:'藍',双:'雙',两:'兩',并:'並'};
   const normalize=s=>s.toLowerCase().replace(/./gu,c=>variants[c]||c).replace(/\s+/g,'');
   const aliases={
+    lotusLight:'蓮花放光 蓮華現佛 花中現佛 光中出佛 紫金色 佛身 寶池 觀佛',
     lightRise:'琉璃地 寶光 光明臺 台 地光成臺 光化樓閣 變現 天上的樓閣 八種清風 幻化',
     skyMusic:'天樂 箜篌 樂器 天上音樂 琵琶 鼓 笙 簫',
     skyBell:'天樂 音樂 空中樓閣 光明臺 寶鈴 鈴鐺 風鈴 铃铛',
