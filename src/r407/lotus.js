@@ -167,7 +167,7 @@ const lotusLight407=(()=>{
       if(q===state.site)begin(q,'touch',t,state.yaw,state.scale);
       else begin(q,'touch',t);
     }
-    if(!state.site&&t>=next&&roam.ready()&&!roam.review.stop&&!reduceMotion){
+    if(!state.site&&t>=next&&!(typeof greatbody458==='object'&&greatbody458.show)&&roam.ready()&&!roam.review.stop&&!reduceMotion){
       const f=opportunity(a);
       if(f)begin(f.site,'natural',t,undefined,f.scale);
       next=t+.51;
