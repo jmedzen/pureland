@@ -34,7 +34,7 @@ const simulate=require('../r404/simulation.cjs');
     header.push({name,vertices:n,source:index.length,count:out.length,offset,error,layout});
     console.log(name,index.length/3,'→',out.length/3,'object error',error.toPrecision(4));
   }
-  for(const figure of world.holy)add(figure.key,figure.body.geometry,.0009,true);
+  for(const figure of world.statues404.golden)add(figure.key,figure.body.geometry,.0009,true);
   for(const [i,{group}] of world.sanctuary403.orchard.groups.entries()){
     for(const lod of [2,3]){
       const tree=group.find(o=>o.userData.lod404===lod);

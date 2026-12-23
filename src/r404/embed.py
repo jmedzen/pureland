@@ -66,11 +66,17 @@ if '// MAITREYA GLB 408' in result:
     raw=base64.b64encode((here.parent/'r408'/'maitreya-smile.glb').read_bytes()).decode()
     a,b='// MAITREYA GLB 408\n','\n// END MAITREYA GLB 408'
     result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
+for key in ('buddha','guanyin','shizhi'):
+    tag=f'PAINTED {key.upper()} 408'
+    if '// '+tag in result:
+        raw=base64.b64encode((here.parent/'r408'/'triad'/(key+'.glb')).read_bytes()).decode()
+        a,b='// '+tag+'\n','\n// END '+tag
+        result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// DISTANCE 406' in result:
     raw=base64.b64encode((here.parent/'r406'/'distance.bin').read_bytes()).decode()
     a,b='// DISTANCE 406\n','\n// END DISTANCE 406'
     result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
-for name,tag in [('triad','TRIAD PREVIEW 404'),('../r405/jade','JADE PREVIEW 405'),('realms','LANDS 404')]:
+for name,tag in [('triad','TRIAD PREVIEW 404'),('../r405/jade','JADE PREVIEW 405'),('../r408/triad/preview','PAINTED PREVIEW 408'),('realms','LANDS 404')]:
     if '// '+tag in result:
         raw=base64.b64encode((here/(name+'.webp')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag

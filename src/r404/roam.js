@@ -169,7 +169,7 @@ const roam=(()=>{
     {key:'flowerWeave',name:'珠網細觀',desc:'真珠交飾',sel:'throne3',x:34.382,y:55.780,z:-96.162,yaw:-2.98859,pitch:0.06713},
     {key:'panorama',name:'三聖全景',desc:'池上遠觀雙殿',sel:'triad',x:0,y:76-EYE,z:32,yaw:0,pitch:-.0123},
     {key:'approach',name:'池畔瞻禮',desc:'仰觀三聖與寶蓋',sel:'triad',x:0,z:-39,yaw:0,pitch:.336},
-    {key:'thrones',name:'三聖華座',desc:'正觀三臺',sel:'triad',x:0,z:-39,yaw:0,pitch:.237},
+    {key:'thrones',name:'三聖華座',desc:'正觀三臺',sel:'triad',x:0,z:-30,yaw:0,pitch:.215},
     {key:'guanyinBase',name:'觀音華臺',desc:'摩尼珠網',sel:'guanyin',x:SIDE_X,z:-85,yaw:0,pitch:.201},
     {key:'shizhiBase',name:'勢至華臺',desc:'覆蓮金飾',sel:'shizhi',x:-SIDE_X,z:-85,yaw:0,pitch:.201},
     {key:'goldWalk',name:'講堂金道',desc:'兩道繞三聖',sel:'triad',x:144,z:-133,yaw:.083,pitch:.087},

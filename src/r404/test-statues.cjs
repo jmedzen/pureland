@@ -56,13 +56,14 @@ async function check(browser,touch){
     assert.equal(await page.getByRole('button',{name:/念佛/,includeHidden:true}).count(),0);
     await open('#guide404');
     const cards=page.locator('#statueList404 input');
-    assert.equal(await cards.count(),2);assert.equal(await cards.first().inputValue(),'golden');
+    assert.equal(await cards.count(),3);assert.equal(await cards.first().inputValue(),'painted');
+    assert.equal(await page.evaluate(()=>__pureLand.statues404.selected),'painted');
     await page.waitForFunction(()=>document.querySelector('#statueList404 img')?.naturalWidth>0);
-    await click('#statueList404 label:nth-child(2) img');
+    await click('#statueList404 label:nth-child(3) img');
     assert.equal(await page.evaluate(()=>__pureLand.statues404.selected),'jade');
     await visit();await chart();
     await click('#triadButton405');
-    await click('#statueList404 label:first-child img');
+    await click('#statueList404 label:nth-child(2) img');
     await click('#dismiss404');await ready();
     assert.equal(await page.evaluate(()=>__pureLand.statues404.selected),'golden');
     const n=await page.evaluate(()=>__pureLand.S6.count);
@@ -99,7 +100,7 @@ async function check(browser,touch){
       const expected=id==='qa-bad'?'qa-clone':id;
       assert.equal(await page.evaluate(()=>__pureLand.statues404.selected),expected);
       assert.equal(await page.inputValue('#statueList404 :checked'),expected);
-      assert.equal(await page.evaluate(()=>localStorage.getItem('pureland.triad.v1')),expected);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('pureland.triad.v2')),expected);
       if(id==='qa-bad')assert.match(await page.textContent('#statueNote404'),/保留/);
     }
     const after=await state();
@@ -108,6 +109,11 @@ async function check(browser,touch){
     assert.equal(await page.evaluate(()=>__RT.renderer.getContext().getError()),0);
     assert.deepEqual([...new Set(errors)],[]);
     console.log(touch?'320px touch':'desktop','statue picker, visits, map, H and N passed');
+    // Coming back to the supplied figures decodes their colour maps again.
+    await open('#tuneButton404');
+    await click('#statueList404 input[value="painted"]');
+    await page.waitForFunction(()=>__pureLand.statues404.selected==='painted');
+    assert.deepEqual([...new Set(errors)],[]);
   }finally{await page.close();}
 }
 (async()=>{

@@ -39,6 +39,8 @@ function survey(w){
   for(const h of holy){
     cylinder(h.x,h.z,.45*h.H,h.y-.08*h.H,h.y+1.14*h.H);
     cylinder(h.x,h.z,.60*h.H,0,h.y+.15*h.H);
+    // A standing figure reaches above the seated outline.
+    if(h.face)cylinder(h.x,h.z,.30*h.H,h.y,h.y+(h.face.y+1.2*h.face.r)*h.H);
   }
   const veils=banners.at.map(([x,y,z,s])=>({x,y,z,s}));
   assert.equal(veils.length,6);

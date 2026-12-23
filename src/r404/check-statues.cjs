@@ -2,11 +2,38 @@
 // independent of the radio buttons used in test-statues.cjs.
 'use strict';
 const assert=require('node:assert/strict');
+// The three supplied GLB figures: Shizhi to the left and Guanyin to the
+// right of a visitor facing Amitabha, feet on the original dais.
+function painted({holy,scene,statueSource404:source,window:w}){
+  const api=w.__pureLand.statues404,by=k=>holy.find(h=>h.key===k),triangles={buddha:57854,guanyin:49632,shizhi:51693};
+  assert(by('shizhi').x<by('buddha').x&&by('buddha').x<by('guanyin').x);
+  let rings=0;
+  for(const h of holy){
+    const old=api.golden.find(f=>f.key===h.key),g=h.body.geometry,b=g.boundingBox;
+    assert(h.grp.parent===scene&&h.grp.visible&&!old.grp.visible&&h.body!==old.body);
+    assert.equal(g.index.count/3,triangles[h.key]);
+    for(const a of Object.values(g.attributes)){assert.equal(a.count,g.attributes.position.count);assert(a.array.every(Number.isFinite));}
+    assert(g.index.array.every(i=>i<g.attributes.position.count));
+    assert(Math.abs(b.min.y)<1e-6&&Math.abs(b.max.y-1)<1e-4,'Feet on the dais');
+    // Nothing of the figure passes behind its nimbus or over the dais edge.
+    assert(h.body.position.z+h.body.scale.z*b.min.z>h.halo.position.z,'Nimbus cuts '+h.key);
+    assert(h.body.scale.x*b.max.x*h.H<(h.key==='buddha'?18.72:12.6),'Wider than the dais');
+    // The head stays in the middle of the head halo.
+    const centre=.78*h.halo.scale.y+h.halo.position.y;
+    assert(Math.abs(centre-h.face.y)<.06,'Nimbus is off the head of '+h.key);
+    assert(h.halo.material===old.halo.material&&h.halo.geometry===old.halo.geometry);
+    rings+=h.halo.children.find(o=>o.isInstancedMesh).count;
+  }
+  assert.equal(rings,source.minis.count,'Every emanation is kept');
+  api.update(1);
+}
 module.exports=function checkStatues(a){
   const {THREE:T,holy,scene,plinths404,statueSource404:source,minimap404,player,window:w}=a;
   const api=w.__pureLand.statues404,preview=api.choices[0].preview;
-  assert.deepEqual(Array.from(api.choices,c=>c.id),['golden','jade']);
-  assert.equal(api.selected,'golden');assert.match(preview,/^data:image\/webp;base64,/);
+  assert.deepEqual(Array.from(api.choices,c=>c.id),['painted','golden','jade']);
+  assert.equal(api.selected,'painted','The supplied figures are the default');assert.match(preview,/^data:image\/webp;base64,/);
+  painted(a);
+  api.select('golden',false);
   const {minis,points,seats,fixed}=source,attrs=points.geometry.attributes;
   const handles=[...holy],saved=holy.map(h=>({...h})),count=scene.children.length,near=(x,y)=>assert(Math.abs(x-y)<.0001,x+' != '+y);
   const roots=[...plinths404.stands,...seats.meshes];
@@ -53,7 +80,7 @@ module.exports=function checkStatues(a){
       assert.deepEqual(m.instanceMatrix.array,petals[i][0]);assert.deepEqual(m.instanceColor.array,petals[i][1]);
     }
   }
-  assert.notEqual(api.choices[1].preview,preview);
+  assert.equal(new Set(api.choices.map(c=>c.preview)).size,3);
   for(let n=0;n<2;n++){
     api.select('jade',false);preserved(false,'jade');api.update(n);
     assert.equal(holy.reduce((total,f)=>total+f.halo.children[0].count,0),minis.count);

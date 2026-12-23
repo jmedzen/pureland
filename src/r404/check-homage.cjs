@@ -77,7 +77,8 @@ module.exports=function checkHomage(w){
         point.set(d.x,d.y+d.H*.44,d.z).project(cam);
         assert(abs(point.x)<.91&&abs(point.y)<.68,'Unreachable recipient '+d.key);
       }
-      if(images)clearView(d.x,d.y+.781*d.H,d.z+.043*d.H,.15*d.H);
+      const face=d.face||{y:.781,z:.043,r:.157};
+      if(images)clearView(d.x,d.y+face.y*d.H,d.z+face.z*d.H,.955*face.r*d.H);
     }
     let count=0;
     for(const [i,a] of actors.entries()){

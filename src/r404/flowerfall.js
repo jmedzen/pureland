@@ -194,7 +194,10 @@ const flowerfall404=(()=>{
       if(radius<.001||d<=radius||d>max(64,62*radius))return;
       a.radius=radius;a.d=d;axis.multiplyScalar(1/d);nCones++;
     }
-    for(const h of holy)reserve(h.x,h.y+.781*h.H,h.z+.043*h.H,.157*h.H);
+    for(const h of holy){
+      const {y,z,r}=h.face||{y:.781,z:.043,r:.157};
+      reserve(h.x,h.y+y*h.H,h.z+z*h.H,r*h.H);
+    }
     const lecture=hallWind404.state.site;
     if(lecture)reserve(lecture.x,lecture.hall?9.97:4.37,lecture.z,lecture.hall?1.64:.84);
     // The tracking camera flies close to the face and hands. Reserve

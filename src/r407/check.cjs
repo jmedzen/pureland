@@ -5,7 +5,7 @@ const simulate=require('../r404/simulation.cjs');
 function check(a){
   const {window:win,visits402:guide,ponds402:ponds,lilies404:lilies,camera,roam}=a;
   const world=win.__pureLand,light=world.lotusLight407;
-  const {state:s,stop}=light,original=a.holy.find(q=>q.key==='buddha').body;
+  const {state:s,stop}=light,original=world.statues404.golden.find(q=>q.key==='buddha').body;
   const other=original.material,geo=original.geometry;
   const now=()=>world.view404().now;
   const near=(x,y)=>assert(Math.abs(x-y)<.00001,x+' != '+y);

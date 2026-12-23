@@ -5,7 +5,8 @@ async function distance406(T,payload){
   const source=new Map(),entries=[],active=[];
   const world=new T.Matrix4(),instance=new T.Matrix4(),p=new T.Vector3();
   const stats={models:0,last:0,trianglesSaved:0};
-  for(const {grp,body,key} of holy){
+  // The golden set owns these levels, whichever set is on show.
+  for(const {grp,body,key} of statues404.golden){
     const pre=grp.children.find(o=>o!==body&&o.geometry===body.geometry&&o.material?.colorWrite===false);
     if(pre)source.set(key,[body,pre]);
   }
