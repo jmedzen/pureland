@@ -9,6 +9,23 @@ const mind441=(()=>{
   const GLSL=`
     vec3 turn441(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
     float ease441(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}`;
+  /* a petal with light passing through it. u runs from heart to tip, e from edge to edge (-1..1). */
+  const PETAL=`
+    vec4 petal441(vec3 tint,float u,float e,vec3 n,vec3 v){
+      vec3 L=normalize(vec3(.35,1.,.45)),soft=mix(tint,vec3(1.,.985,.96),.2),deep=pow(max(tint,vec3(.02)),vec3(1.35));
+      float nv=abs(dot(n,v)),rim=pow(1.-nv,2.2),wrap=.5+.5*dot(n,L),through=.5+.5*dot(-v,L);
+      // thick and pure low down, a thin lit skin toward the lip
+      float thin=smoothstep(.12,.95,u)*(.72+.28*e*e);
+      vec3 col=mix(deep,mix(soft,vec3(1.),.24),thin)*(.76+.34*wrap);
+      float fine=1.-smoothstep(.25,.9,fwidth(e)*9.),vein=pow(abs(cos(e*(1.2+.5*u)*9.)),14.)*fine*smoothstep(.06,.3,u)*(1.-smoothstep(.72,.98,u));
+      col=mix(col,deep*1.08,vein*.3);
+      col+=mix(tint,vec3(1.,.95,.84),.55)*exp(-e*e*42.)*smoothstep(.03,.2,u)*(1.-smoothstep(.55,.92,u))*.2;
+      col+=soft*(.2+.36*through)*thin*(1.-.6*nv*nv);
+      float lip=max(smoothstep(.8,.98,abs(e))*smoothstep(.1,.4,u),smoothstep(.93,1.,u));
+      col+=mix(tint,vec3(1.,.98,.92),.7)*(.34*lip+.3*rim)+vec3(1.)*.3*pow(max(0.,dot(n,normalize(L+v))),40.);
+      col=mix(col,vec3(1.3,.88,.3),(1.-smoothstep(.03,.17,u))*.8);
+      return vec4(col,clamp(.9-.34*thin+.4*rim+.3*lip,0.,.97));
+    }`;
   /* a lotus of three whorls. Every vertex keeps its petal's own frame, so one
      draw holds flowers at every stage from bud to full bloom. */
   function petals(low,dish=false,tiny=false){
@@ -258,7 +275,7 @@ const mind441=(()=>{
     return {put,tower,done:name=>flat(p,[[name,c]],ix)};
   }
   const list=[];
-  return {T,tones,GLSL,flowerGeo,flowerLow,pool,flowers,glows,motes,chime,smooth,lapis,up,list,flat,pagodas,
+  return {T,tones,GLSL,PETAL,flowerGeo,flowerLow,pool,flowers,glows,motes,chime,smooth,lapis,up,list,flat,pagodas,
     add(x){list.push(x);return x;},
     update(t,dt){for(const x of list)x.update(t,dt);motes.update(t);},
     clear(t){for(const x of list)x.clear?.(t);motes.clear();}};
