@@ -79,7 +79,7 @@ const liuli455=(()=>{
   let due=0;look();
   function update(t){
     if(queue.length){dress(queue.shift());return;}
-    if(t<due&&t>due-2)return;due=t+.8;look();
+    if(t<due&&t>due-2)return;due=t+.3;look();
   }
   return {update,log,glass,versions,get ready(){return !queue.length;}};
 })();

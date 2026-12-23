@@ -19,7 +19,9 @@ function env(low){
     return new Proxy(props,{get:(o,k)=>k in o?o[k]:noop});
   }
   const dummy=new Proxy(function(){return dummy;},{get:(o,k)=>k in o?o[k]:dummy});
-  const stub={domElement:element(),getPixelRatio:()=>1,getSize:v=>v.set(1600,900),renderTarget2:{},setSize:noop,setPixelRatio:noop};
+  const stub={domElement:element(),getPixelRatio:()=>1,getSize:v=>v.set(1600,900),renderTarget2:{},setSize:noop,setPixelRatio:noop,
+    getRenderTarget:()=>null,setRenderTarget:noop,clear:noop,render:noop,getClearColor:noop,setClearColor:noop,getClearAlpha:()=>1,
+    xr:{},shadowMap:{},info:{render:{triangles:0,calls:0}}};
   const document={addEventListener:noop,body:element(),createElement:element,getElementById(id){
     if(!elements.has(id))elements.set(id,element());return elements.get(id);
   }};

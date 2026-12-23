@@ -199,6 +199,14 @@ const flowerfall404=(()=>{
       const a=h.grp.rotation.y;
       reserve(h.x+sin(a)*z*h.H,h.y+y*h.H,h.z+cos(a)*z*h.H,r*h.H);
     }
+    // The land under an opened canopy. Three overlapping cones cover its
+    // width, so that no flower crosses the Buddha or the light round it.
+    const land=fruitCanopy404.apparition;
+    if(land.r){
+      const {x,y,z}=land.at,f=1.05*land.r;
+      reserve(x,y,z,1.42*land.r);
+      for(const s of [-f,f])reserve(x+s*v[0],y+s*v[4],z+s*v[8],1.12*land.r);
+    }
     const lecture=hallWind404.state.site;
     if(lecture)reserve(lecture.x,lecture.hall?9.97:4.37,lecture.z,lecture.hall?1.64:.84);
     // The tracking camera flies close to the face and hands. Reserve

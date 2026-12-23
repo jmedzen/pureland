@@ -85,6 +85,10 @@ if '// DISTANCE 406' in result:
     raw=base64.b64encode((here.parent/'r406'/'distance.bin').read_bytes()).decode()
     a,b='// DISTANCE 406\n','\n// END DISTANCE 406'
     result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
+if '// LANDS LOD 410' in result:
+    raw=base64.b64encode((here.parent/'r410'/'lands.bin').read_bytes()).decode()
+    a,b='// LANDS LOD 410\n','\n// END LANDS LOD 410'
+    result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 for name,tag in [('triad','TRIAD PREVIEW 404'),('../r405/jade','JADE PREVIEW 405'),('../r408/triad/preview','PAINTED PREVIEW 408'),('realms','LANDS 404')]:
     if '// '+tag in result:
         raw=base64.b64encode((here/(name+'.webp')).read_bytes()).decode()

@@ -89,9 +89,58 @@ function fruitSites404(T){
     body.set(x+s*(ca*p.x+sa*p.z),y+s*(p.y+.188*size),z+s*(ca*p.z-sa*p.x));
     lip.copy(body);lip.y+=s*size*.235;
   }
+  // A canopy that holds a land floats further out, into the clear air between
+  // the crown and the visitor, with the whole apparition in open view. The
+  // land hangs below it, so test that body too, not the canopy alone.
+  const heart=V(),side=V(),probe=V();
+  function landSite(q,id,size,d,facing,hand,proj,aspect,active,stand){
+    const {WIDE,TALL,DROP}=landStage410;
+    if(stand){
+      // The guided view has a reserved clearing in front of its tree.
+      const [x,y,z,R]=stand;
+      cap.set(x,y+DROP*R,z);heart.set(x,y,z);
+      const u=x-lip.x,v=z-lip.z;
+      return {q,id,p:lip.clone(),c:cap.clone(),size,yaw:atan2(u,v),push:hypot(u,v),rise:cap.y-lip.y,r:R,face:atan2(eye.x-x,eye.z-z)};
+    }
+    let best=null,score=2.6;
+    for(let k=0;k<48;k++){
+      const step=k%4,row=(k>>2)%4,shrink=1-.16*(k>>4);
+      const R=min(2.25*q.s,2.5,.42*d*min(1,aspect*1.05)/proj)*shrink;
+      if(R<.42)return best;
+      const yaw=facing+hand*[.10,-.22,.46,-.60][step];
+      const push=R*[1.5,2.0,2.6,1.1][row],rise=R*[1.25,.70,1.75,1.0][row];
+      cap.copy(lip);cap.x+=sin(yaw)*push;cap.z+=cos(yaw)*push;cap.y+=rise;
+      heart.copy(cap);heart.y-=DROP*R;
+      const h=eye.distanceTo(heart);
+      if(h<2.35*R)continue;
+      // Nothing hangs over a golden road within a visitor's reach, and the
+      // falling water always ends above the ground.
+      const foot=heart.y-TALL*R*1.12,ground=max(0,q.y-1.2);
+      if(foot<ground+.35)continue;
+      if(onRoad(cap.x,cap.z,WIDE*R)&&foot<4.2)continue;
+      clip.copy(heart).applyMatrix4(vp);
+      const tall=proj*TALL*R/h,wide=proj*WIDE*R/h/aspect;
+      if(clip.z>1||abs(clip.x)+wide*.86>1||clip.y-tall*.92<-1)continue;
+      work.copy(cap);work.y+=.97*R;screen.copy(work).applyMatrix4(vp);
+      if(screen.y>.97)continue;
+      if(blocked(heart,1.3*R)||blocked(cap,.95*R)||blocked(heart,.05,eye))continue;
+      if(shelter.clear(cap.x,cap.y,cap.z)<.9*R)continue;
+      if(active.some(e=>e.c.distanceTo(cap)<(e.r+R)*(e.hasLand?2:1.5)))continue;
+      localize(q,eye,local);side.set(cos(yaw),0,-sin(yaw));
+      let hidden=0;
+      for(const [a,b,w] of [[0,0,2],[0,.62,2],[0,-.7,.6],[.75,0,.7],[-.75,0,.7],[1.35,.1,.4],[-1.35,.1,.4],[0,1.6,1],[.7,1.1,.6],[-.7,1.1,.6]]){
+        probe.copy(heart).addScaledVector(side,a*R);probe.y+=b*R;
+        if(covered(q,local,localize(q,probe,work)))hidden+=w;
+      }
+      hidden+=.04*k;
+      if(hidden<score){score=hidden;best={q,id,p:lip.clone(),c:cap.clone(),size,yaw,push,rise,r:R,face:atan2(eye.x-heart.x,eye.z-heart.z)};}
+      if(hidden<.2+.04*k)break;
+    }
+    return best;
+  }
   // A weighted lottery prefers nearby unobscured vessels, while allowing
   // different whorls and different trees to answer successive visits.
-  function choose(camera,active,rnd,request,t){
+  function choose(camera,active,rnd,request,t,land){
     const proj=abs(camera.projectionMatrix.elements[5]),aspect=camera.aspect;
     vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     eye.copy(camera.position);
@@ -107,7 +156,7 @@ function fruitSites404(T){
       for(let id=0;id<sockets.length;id++){
         mouthAt(q,id);
         const d=eye.distanceTo(lip),size=s*sockets[id].size;
-        if(d<max(.91,.73*size)||d>(request?.framed?4:24))continue;
+        if(d<max(land?1.6:.91,.73*size)||d>(request?.framed?(land?11:4):24))continue;
         const angle=a+sockets[id].a;
         const outward=(eye.x-lip.x)*sin(angle)+(eye.z-lip.z)*cos(angle);
         if(id===sockets.length-1?eye.y<lip.y-.13*s:outward<-.21*s)continue;
@@ -125,7 +174,7 @@ function fruitSites404(T){
           weight*=.011;
         }
         if(focus)weight/=1+.54*focus.distanceToSquared(lip);
-        candidates.push({q,id,angle,size,d,rank:-log(max(1e-8,rnd()))/weight});
+        candidates.push({q,id,angle,size,d,rank:(land&&request?.framed?1:-log(max(1e-8,rnd())))/weight});
       }
     }
     candidates.sort((a,b)=>a.rank-b.rank);
@@ -134,23 +183,31 @@ function fruitSites404(T){
       // on a second tree far beyond the selected subject.
       if(!request&&nearest<4&&d>2.88*nearest)continue;
       mouthAt(q,id);
-      if(blocked(lip,.02,eye))continue;
+      if(!(land&&request?.stand)&&blocked(lip,.02,eye))continue;
       localize(q,eye,local);localize(q,lip,mouth);
-      if(covered(q,local,mouth)&&covered(q,local,localize(q,body,work)))continue;
+      if(!(land&&request?.stand)&&covered(q,local,mouth)&&covered(q,local,localize(q,body,work)))continue;
       const tx=eye.x-lip.x,tz=eye.z-lip.z;
       const side=hypot(tx,tz),mix=.33*min(side,q.s);
       const facing=atan2(tx+mix*sin(angle),tz+mix*cos(angle));
       const hand=(request?.framed||rnd()<.5)?1:-1;
       const close=max(0,min(1,(4.46-d)/2.27));
       const angleStep=request?.framed ? .024 : .349-.262*close;
-      const R=min(1.09*q.s,1.56,(.33-.083*close)*d*min(1,aspect*1.44)/proj);
+      if(land){
+        const site=landSite(q,id,size,d,facing,hand,proj,aspect,active,request?.framed&&request.stand);
+        if(!site)continue;
+        prev.unshift({q,id,until:t+26+3*rnd()});if(prev.length>6)prev.pop();
+        return site;
+      }
+      const R=min(1.72*q.s,2.3,(.41-.10*close)*d*min(1,aspect*1.44)/proj);
       if(R<.145)continue;
       // Search outward into clear air. A bloom close to the eye stays small
       // and leaves room for the lip, the pendant and the topmost pearl.
       let site=null;
-      for(let k=0;k<16;k++){
-        const j=k%4,level=Math.floor(k/4),r=R*(1-.153*level);
-        const yaw=facing+hand*(j%2?-1:1)*(j<2?angleStep:.816-.537*close);
+      for(let k=0;k<32;k++){
+        // The other side of the vessel is tried only when this one is full.
+        if(k===16&&site)break;
+        const j=k%4,level=Math.floor(k/4)%4,r=R*(1-.2*level),side=k<16?hand:-hand;
+        const yaw=facing+side*(j%2?-1:1)*(j<2?angleStep:.816-.537*close);
         const push=r*(1.59-.231*close+.182*level);
         const rise=r*(.688+.238*min(1,d/9)+.151*close-.126*level);
         cap.copy(lip);cap.x+=sin(yaw)*push;cap.z+=cos(yaw)*push;cap.y+=rise;
@@ -191,6 +248,8 @@ function fruitSites404(T){
     }
     return null;
   }
+  // Rests between two bloomings belong to one clock.
+  choose.forget=()=>{prev.length=0;};
   return choose;
 }
 // A single draw for the lotus, scalloped skirts, filigree and hanging pearls.
@@ -268,7 +327,6 @@ function fruitSilk404(T){
       attribute vec4 vessel;
       attribute vec3 jewel;
       attribute float finish;
-      attribute float reveal404;
       uniform float quiet;
       varying vec3 W,N,dye;
       varying vec4 form;
@@ -290,19 +348,7 @@ function fruitSilk404(T){
         p.yz+=arrival.zw*mix(.343+.657*lift,1.,quiet);
         vec4 q=instanceMatrix*vec4(p,1.);
         W=q.xyz;N=normalize(mat3(instanceMatrix)*normal);dye=jewel;
-        // Subdue only the far fringe behind the apparition. Droplets
-        // between the viewer and the city retain full relief and colour.
-        float through=1.;
-        if(reveal404>.001){
-          vec3 centre=(instanceMatrix*vec4(0.,arrival.z-.261,arrival.w,1.)).xyz;
-          vec3 axis=vec3(1.,.815/.447,1.);
-          vec3 dc=axis*(centre-W)/length(instanceMatrix[0].xyz);
-          vec3 view=normalize(axis*(cameraPosition-W));
-          float back=dot(dc,view);
-          float radius=length(dc-view*back);
-          through-=.993*reveal404*smoothstep(-.292,.27,back)*(1.-smoothstep(.46,.87,radius));
-        }
-        form=vec4(finish,light*through*vessel.z,min(1.,(1.-light)*1.61),r);
+        form=vec4(finish,light*vessel.z,min(1.,(1.-light)*1.61),r);
         fold=vec3(uv,vessel.y);
         gl_Position=projectionMatrix*viewMatrix*q;
       }`,
@@ -563,10 +609,11 @@ function fruitFocus404(T,g){
     ray.origin.y-=e.rise/e.r;ray.origin.z-=e.push/e.r;
     if(e.hasLand){
       // Only the luminous body, never the fully transparent outer margin.
-      a.copy(ray.origin);a.y+=.261;
-      a.y*=.815/.447;b.copy(ray.direction);b.y*=.815/.447;
+      const {WIDE,TALL,DROP}=landStage410,squash=WIDE/TALL;
+      a.copy(ray.origin);a.y+=DROP;
+      a.y*=squash;b.copy(ray.direction);b.y*=squash;
       const travel=-a.dot(b)/b.lengthSq();
-      if(travel>0&&a.addScaledVector(b,travel).lengthSq()<.714*.714)return clear();
+      if(travel>0&&a.addScaledVector(b,travel).lengthSq()<(.84*WIDE)**2)return clear();
     }
     if(!ray.intersectsSphere(g.boundingSphere))return false;
     for(let i=0;i<boxes.length;i++)if(ray.intersectsBox(boxes[i])){
@@ -591,9 +638,7 @@ const fruitCanopy404=(()=>{
   daylight403.crown.uniforms.uFruitAnchor404={value:spots};
   daylight403.crown.uniforms.uFruitLight404={value:lights};
   const pair=()=>new T.InstancedBufferAttribute(new Float32Array(8),4).setUsage(T.DynamicDrawUsage);
-  // A plain canopy has no land geometry. The separate dense packet for
-  // lands keeps transforms and the atlas index paired if only #2 has one.
-  const arrival=pair(),vessel=pair(),landArrival=pair(),landVessel=pair();
+  const arrival=pair(),vessel=pair();
   function batch(g,m,name,order,arrival,vessel){
     g.setAttribute('arrival',arrival);g.setAttribute('vessel',vessel);
     const item=new T.InstancedMesh(g,m,2);
@@ -603,14 +648,13 @@ const fruitCanopy404=(()=>{
     item.count=0;item.visible=false;m.forceSinglePass=true;
     scene.add(item);meshes.push(item);
   }
-  const rays=fruitRays404(T),lands=landsVolume404(T),crown=fruitCrown404(T);
+  const rays=fruitRays404(T),lands=landScenes410(T),crown=fruitCrown404(T);
   const focus=fruitFocus404(T,crown);
   const glow=new T.InstancedBufferAttribute(new Float32Array(2),1).setUsage(T.DynamicDrawUsage);
-  rays.g.setAttribute('reveal404',glow);crown.setAttribute('reveal404',glow);
+  rays.g.setAttribute('reveal404',glow);
   batch(crown,fruitSilk404(T),'寶果 · 金縷小華蓋',7,arrival,vessel);
   batch(rays.g,rays.material,'寶果 · 旋光珠焰',8,arrival,vessel);
-  batch(lands.g,lands.material,'寶蓋 · 十方佛國',9,landArrival,landVessel);
-  const realm=meshes[2];
+  const realm=lands.mesh;scene.add(realm);
   // The outer fringe unfolds last and starts to dissolve first. Give the
   // entire open flower 18 seconds *between* these two shader transitions.
   const hold=18,unfold=reduceMotion?2.54:3.27,release=2.52;
@@ -630,8 +674,9 @@ const fruitCanopy404=(()=>{
       deck=(1<<first)|(1<<(first+2+(random()<.5?0:1)));
       left=5;
     }
-    const show=deck&1;deck>>=1;left--;return !!show;
+    return !!(deck&1);
   }
+  function dealt(){deck>>=1;left--;}
   // Arrival by a guide link deliberately replays the nearest real fruit.
   // A previous visit or the neighbouring close-up may still be cooling down.
   function arrive(d,t){
@@ -639,7 +684,7 @@ const fruitCanopy404=(()=>{
     if(request?.framed)request=null;
     for(const e of active)e.guide=null;
     if(d?.key==='fruitLight'||d?.key==='tenLands'){
-      active.length=0;request={t,framed:true,guide:d.key==='tenLands'};
+      active.length=0;request={t,framed:true,guide:d.key==='tenLands',stand:d.stand};
     }
   }
   function open(e,start,direction,hasLand){
@@ -647,7 +692,7 @@ const fruitCanopy404=(()=>{
     e.seed=random()*6.283185;e.serial=++serial;
     e.hasLand=hasLand;e.held=e.watched=e.hidden=false;
     e.previous=e.direction=hasLand?(direction??Math.floor(e.seed*directions404.length/6.283185)):null;
-    e.transition=start-1;e.changeAt=start+unfold+5.5;
+    e.transition=start-1;e.changeAt=start+unfold+9;
   }
   function bless(t,origin,point){
     const valid=p=>p==null||p.isVector3&&Number.isFinite(p.x+p.y+p.z);
@@ -657,6 +702,7 @@ const fruitCanopy404=(()=>{
   }
   function update(t,camera){
     const eye=camera.position,limit=LOW||budget404.quick||reduceMotion?1:2;
+    if(t<last)choose.forget();
     if(t<last||prev.distanceToSquared(eye)>36){
       active.length=0;next=t+.297;
     }
@@ -673,11 +719,11 @@ const fruitCanopy404=(()=>{
     }
     for(let i=active.length-1;i>=0;i--){
       const e=active[i],d=eye.distanceTo(e.c);
-      sphere.center.lerpVectors(e.c,e.p,.5);sphere.radius=e.r+e.c.distanceTo(e.p)*.5;
+      sphere.center.lerpVectors(e.c,e.p,.5);sphere.radius=e.r*(e.hasLand?2.6:1)+e.c.distanceTo(e.p)*.5;
       if(e.guide&&eye.distanceToSquared(e.guide)>.26)e.guide=null;
       // A brief turn away must not destroy the flower under observation.
       // Keep its deadline, without drawing or targeting it offscreen.
-      e.hidden=(!e.watched&&treeMirror405.matches(e.q.x,e.q.z))||d<e.r*.93||e.q.last[e.q.j]<0||!frustum.intersectsSphere(sphere);
+      e.hidden=(!e.watched&&treeMirror405.matches(e.q.x,e.q.z))||d<e.r*(e.hasLand?.5:.93)||e.q.last[e.q.j]<0||!frustum.intersectsSphere(sphere);
       if(d>31||e.hidden&&!e.watched){
         active.splice(i,1);next=min(next,t+.307);
         continue;
@@ -706,10 +752,17 @@ const fruitCanopy404=(()=>{
     // The guide remains open over a live preview. Movement and input are
     // locked there, but the selected flower still has to arrive on cue.
     if(!settling&&(t>=next||request)&&active.length<limit&&(request?.framed||roam.ready())){
-      const e=choose(camera,active,random,request,t);
+      // One land is alive at a time. If the air here has no room for one, a
+      // plain canopy opens now and the land waits for the next place.
+      const due=request?.framed?request.guide:reveal();
+      const alone=!active.some(e=>e.hasLand);
+      let land=due&&alone;
+      let e=choose(camera,active,random,request,t,land);
+      if(!e&&land&&!request?.framed){land=false;e=choose(camera,active,random,request,t,false);}
       if(e){
+        if(!request?.framed&&land===due)dealt();
         const framed=request?.framed;
-        open(e,framed?request.t:t,framed?0:null,framed?request.guide:reveal());
+        open(e,framed?request.t:t,framed?0:null,land);
         e.age=t-e.start;e.idle=!request;e.lens=new T.Vector3();
         e.guide=framed?eye.clone():null;
         active.push(e);
@@ -718,13 +771,14 @@ const fruitCanopy404=(()=>{
       }else{next=t+.477;request=null;}
     }
     for(const m of meshes){m.count=0;m.visible=false;}
+    realm.visible=false;
     for(const p of lights)p.w=0;
     let used=0;aperture=1;
     const pointing=focus.sample(camera,active.length);
     for(const e of active){
       const {q,age,r,p}=e,colour=tones[q.stone];
       const d=eye.distanceTo(e.c),near=eye.distanceTo(p);
-      const presence=e.hidden?0:smooth((d-r*.97)/max(.423,r*.71))*smooth((31-d)/4.5)*smooth((near/e.size-.26)/.4);
+      const presence=e.hidden?0:smooth((d-r*(e.hasLand?.5:.97))/max(.423,r*.71))*smooth((31-d)/4.5)*smooth((near/e.size-.26)/.4);
       e.presence=presence;e.held=false;
       if(presence<.001||age<0)continue;
       pose.position.copy(p);
@@ -749,35 +803,33 @@ const fruitCanopy404=(()=>{
       const pulse=reduceMotion?0:smooth((t-e.struck)/.451)*smooth((1.57-t+e.struck)/1.11);
       // The vessel and the forward edge of the canopy lie on different
       // focal planes. Stop down smoothly while both share the macro frame.
-      aperture=min(aperture,1-(e.hasLand?.991:.763)*a*smooth((3.7-near)/1.28));
+      aperture=min(aperture,1-(e.hasLand?.97*a:.763*a*smooth((3.7-near)/1.28)));
       const light=a*(reduceMotion?.69:.913+.32*pulse+.515*exp(-2.62*(age-1.291)**2));
       spots[used].copy(pose.position);spots[used].y-=.112*e.size;spots[used].w=1/e.size;
       lights[used].set(colour.r,colour.g,colour.b,light);
-      e.lens.copy(e.c).add(pose.position).sub(e.p);e.lens.y-=.261*e.r;
+      e.lens.copy(e.c).add(pose.position).sub(e.p);e.lens.y-=landStage410.DROP*e.r;
       const shown=e.hasLand&&age>1.87&&age<life-.91;
       glow.setX(used,shown?smooth((age-1.87)/(unfold-1.87))*smooth((life-age-.91)/(release-.91)):0);
-      if(shown){
-        lands.paint(e,t,realm.count);
-        landArrival.setXYZW(realm.count,age,life,e.rise/r,e.push/r);
-        landVessel.setXYZW(realm.count,e.size/r,e.seed,presence,pulse);
-      }
+      if(shown)lands.paint(e,t,camera,presence*smooth((life-age-.91)/(release-.91)),smooth((age-1.87)/(unfold-1.87+.9)));
       arrival.setXYZW(used,age,life,e.rise/r,e.push/r);
       vessel.setXYZW(used,e.size/r,e.seed,presence,pulse);
       for(const m of meshes){
-        if(m===realm&&!shown)continue;
         m.setMatrixAt(m.count,pose.matrix);m.setColorAt(m.count,colour);m.count++;
       }
       used++;
     }
+    apparition.r=0;
+    for(const e of active)if(e.hasLand&&realm.visible){apparition.at.copy(e.lens);apparition.r=e.r;}
     if(used){
       arrival.needsUpdate=true;vessel.needsUpdate=true;glow.needsUpdate=true;
-      if(realm.count)landArrival.needsUpdate=landVessel.needsUpdate=true;
       for(const m of meshes)if(m.count){
         if(m===meshes[0]&&!active.some(e=>e.age>.68&&e.age<e.life-.42))continue;
         m.visible=true;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;
       }
     }
   }
+  // Where a land shines now. Falling flowers leave the view of it clear.
+  const apparition={at:new T.Vector3(),r:0};
   function state(){
     return active.map(e=>({serial:e.serial,slot:e.id,site:[e.q.i,e.q.j],at:e.p.clone(),crown:e.c.clone(),
       radius:e.r,colour:e.q.stone,age:e.age,life:e.life,unfold,hold,release,idle:e.idle,
@@ -788,8 +840,8 @@ const fruitCanopy404=(()=>{
     let target=null;
     for(const e of active){
       if(!e.hasLand||e.presence<.16||e.age<unfold||e.age>=e.life-release)continue;
-      const {x,y,z}=e.lens,r=e.r;
-      const hit=ell(x,y,z,.714*r,.392*r,.714*r,limit);
+      const {x,y,z}=e.lens,r=e.r,{WIDE,TALL}=landStage410;
+      const hit=ell(x,y,z,.80*WIDE*r,.80*TALL*r,.80*WIDE*r,limit);
       if(hit>=limit)continue;
       limit=hit;target={type:'realm',center:e.lens.clone(),scale:r,serial:e.serial,t:hit,land:directions404[e.direction]};
     }
@@ -803,5 +855,5 @@ const fruitCanopy404=(()=>{
     if(audio.on)audio.echo404?.('chime',e.lens.x,e.lens.z,e.direction%7);
     return true;
   }
-  return {arrive,bless,update,state,meshes,pick,advance,iris:()=>aperture};
+  return {arrive,bless,update,state,meshes,realm,apparition,pick,advance,iris:()=>aperture};
 })();

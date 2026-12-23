@@ -101,9 +101,8 @@ const roam=(()=>{
     {key:'crown',name:'妙華寶果',desc:'飛入花間',sel:'crown404',x:248.351,y:6.246,z:-56.139,yaw:.172,pitch:-.304},
     {key:'treeMirror',name:'寶樹映國',desc:'隨願觀十方',sel:'treeMirror405',x:248,y:6.81-EYE,z:-49.64,yaw:0,pitch:.247},
     {key:'fruitLight',name:'寶果化蓋',desc:'樹間觀放光',sel:'treesI',x:248.285,y:7.89-EYE,z:-55.39,yaw:.1072,pitch:-.128},
-    {key:'tenLands',name:'蓋映十方',desc:'輕觸蓋中佛土換景',sel:'tenLands404',x:248.285,y:7.89-EYE,z:-55.39,yaw:.106,
-      // In portrait the bud opens closer to the lip of the vessel.
-      get pitch(){return .068-.198*(1-Math.min(1,camera.aspect*1.44));},focus:1.812},
+    {key:'tenLands',name:'蓋映十方',desc:'輕觸蓋中佛土換景',sel:'tenLands404',x:248.62,y:6.5-EYE,z:-49.2,yaw:0,
+      get pitch(){return .20-.05*(1-Math.min(1,camera.aspect*1.44));},focus:6.3,stand:[248.62,7.75,-55.5,1.9]},
     {key:'bank',name:'寶池映樹',desc:'階前聽水',sel:'tree404',x:242.43,z:-50.883,yaw:-.385,pitch:.227},
     {key:'window',name:'蓮華圓窗',desc:'西廊光影',sel:'openHall',x:229.423,z:-70.574,yaw:1.083,pitch:.171},
     {key:'spire',name:'重簷觀樹',desc:'飛覽全庭',sel:'order404',x:277.513,y:19.667,z:-32.36,yaw:.756,pitch:-.342},
@@ -499,7 +498,7 @@ const roam=(()=>{
       else{
         // Establish the real vessel and its world-space radius before
         // narrowing the lens. Leave the swimmer's own zoom controls free.
-        const a=camera.aspect,fit=Math.max(.265,.258*Math.min(1,a*1.44)/a);
+        const a=camera.aspect,fit=Math.max(.575,.64/a);
         const time=reduceMotion?Number(t-start>.53):THREE.MathUtils.smoothstep(t-start,1.82,4.32);
         lens=64+(2*Math.atan(fit)*180/Math.PI-64)*time*(1-THREE.MathUtils.smoothstep(delta,.51,1.22));
       }
