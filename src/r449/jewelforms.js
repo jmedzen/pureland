@@ -7,24 +7,30 @@ const forms449=wish442.add((()=>{
   const {T,motes,chime,smooth,tones}=mind441,N=LOW?420:960,uni={...shared,uAge:{value:0},uOut:{value:0},uForm:{value:new T.Vector4()},uFrom:{value:new T.Vector3()},uNet:{value:0},uFrom2:{value:new T.Vector4()}},TIER=[[12.5,0],[9.6,2.1],[6.9,4.2]];
   const root=new T.Group();root.name='珠光變現';root.visible=false;scene.add(root);
   const rnd=(i,k)=>{const s=Math.sin(i*127.1+k*311.7)*43758.5453;return s-Math.floor(s);};
-  // One body with three shapes: a cut octahedron, a pearl, and a flower of six petals.
+  // One body with three shapes: a cut octahedron, a pearl, and a lotus of twelve petals. It is
+  // twelve leaves from the start: closed edge to edge they are the sphere, opened they are petals.
   function body(){
-    const s=new T.IcosahedronGeometry(1,LOW?2:3),g=mergeVertices404(s),p=g.attributes.position,A=[],C=[],v=new T.Vector3();
-    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();
-      const o=1/(Math.abs(v.x)+Math.abs(v.y)*.72+Math.abs(v.z)),c=Math.min(o,.86/Math.max(Math.abs(v.x)+Math.abs(v.z),.001)*.92);A.push(v.x*c,v.y*c*1.12,v.z*c);
-      const a=Math.atan2(v.x,v.z),r=Math.hypot(v.x,v.z),k=.56+.62*Math.pow(Math.abs(Math.cos(a*3)),.8),q=r*k*1.25;C.push(Math.sin(a)*q,v.y*.17*(1-r*.7)+.5*q*q*.62-.1,Math.cos(a)*q);}
-    g.setAttribute('cut449',new T.Float32BufferAttribute(A,3));g.setAttribute('bloom449',new T.Float32BufferAttribute(C,3));return g;
+    const U=LOW?4:6,V=LOW?2:4,ball=[],A=[],C=[],leaf=[],ix=[],v=new T.Vector3();
+    for(let k=0;k<12;k++){const up=k<6?1:-1,az=(k%6+(up<0?.5:0))/6*6.28319,b=ball.length/3;
+      for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){const u=i/U,e=j/V*2-1,th=u*Math.PI/2,a=az+e*Math.PI/6;
+        v.set(Math.sin(a)*Math.sin(th),up*Math.cos(th),Math.cos(a)*Math.sin(th));ball.push(v.x,v.y,v.z);
+        const o=1/(Math.abs(v.x)+Math.abs(v.y)*.72+Math.abs(v.z)),c=Math.min(o,.86/Math.max(Math.abs(v.x)+Math.abs(v.z),.001)*.92);A.push(v.x*c,v.y*c*1.12,v.z*c);
+        // the inner six stand, the outer six spread
+        const L=up>0?.86:1.22,W=(up>0?.33:.45)*(.3+.7*Math.min(1,u*2.6)),r=.05+u*L*(1-.12*u),h=(up>0?.92:.42)*Math.pow(u,1.5)+(up>0?.02:-.06)+.16*e*e*W*u,x=e*W;
+        C.push(Math.sin(az)*r+Math.cos(az)*x,h-.12,Math.cos(az)*r-Math.sin(az)*x);leaf.push(u,e);}
+      for(let i=0;i<U;i++)for(let j=0;j<V;j++){const q=b+i*(V+1)+j,t=q+V+1;ix.push(q,q+1,t,q+1,t+1,t);}}
+    const open=new T.BufferGeometry();open.setAttribute('position',new T.Float32BufferAttribute(C,3));open.setIndex(ix);open.computeVertexNormals();
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(ball,3));g.setAttribute('cut449',new T.Float32BufferAttribute(A,3));
+    g.setAttribute('bloom449',new T.Float32BufferAttribute(C,3));g.setAttribute('face449',open.attributes.normal);g.setAttribute('leaf449',new T.Float32BufferAttribute(leaf,2));g.setIndex(ix);return g;
   }
-  function mergeVertices404(g){const p=g.attributes.position,m=new Map(),pos=[],ix=[];for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>x.toFixed(4)).join();let j=m.get(k);if(j==null){j=pos.length/3;pos.push(p.getX(i),p.getY(i),p.getZ(i));m.set(k,j);}ix.push(j);}
-    const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(pos,3));o.setIndex(ix);return o;}
   let ready=false,show=null,strings=null,adamant=null;
   function build(){
     ready=true;
     const fields=[['a449',4],['b449',4],['c449',4],['hue449',4]],lights=mind441.pool(N,body(),new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,
-      vertexShader:mind441.GLSL+`uniform float uAge,uOut,uTime;uniform vec4 uForm;uniform vec3 uFrom;attribute vec3 cut449,bloom449;attribute vec4 a449,b449,c449,hue449;
-        varying vec3 w,nn,o;varying vec4 hue;varying vec3 form;varying float born;
+      vertexShader:mind441.GLSL+`uniform float uAge,uOut,uTime;uniform vec4 uForm;uniform vec3 uFrom;attribute vec3 cut449,bloom449,face449;attribute vec2 leaf449;attribute vec4 a449,b449,c449,hue449;
+        varying vec3 w,nn,o,pn;varying vec2 leaf;varying vec4 hue;varying vec3 form;varying float born;
         void main(){
-          hue=hue449;float d=hue449.w;
+          hue=hue449;leaf=leaf449;float d=hue449.w;
           // each light sets out in its own time
           float ab=ease441(uForm.x*1.5-.5*d),bc=ease441(uForm.y*1.5-.5*d),in0=ease441(uAge*.34-.7*d),out0=ease441(uOut*1.5-.5*d);
           form=vec3((1.-ab),ab*(1.-bc),bc);born=in0*(1.-out0);
@@ -36,9 +42,10 @@ const forms449=wish442.add((()=>{
           float size=mix(mix(a449.w,b449.w,ab),c449.w,bc)*(.25+.75*in0)*(1.-.8*out0);
           vec3 q=cut449*form.x+position*form.y+bloom449*form.z;float t=d*40.+uTime*.12*(form.z+.2*form.x),c=cos(t),s=sin(t);
           // flowers of the cloud lean to every side; diamonds stand upright
-          float tilt=form.z*(sin(d*91.)*1.1),ct=cos(tilt),st=sin(tilt);q=vec3(q.x*c+q.z*s,q.y,-q.x*s+q.z*c);q=vec3(q.x,q.y*ct-q.z*st,q.y*st+q.z*ct);
+          float tilt=form.z*(sin(d*91.)*1.1),ct=cos(tilt),st=sin(tilt);
+          mat3 turn=mat3(1.,0.,0.,0.,ct,st,0.,-st,ct)*mat3(c,0.,-s,0.,1.,0.,s,0.,c);q=turn*q;pn=turn*face449;
           o=q;nn=normalize(position);p+=q*size;vec4 g=modelMatrix*vec4(p,1.);w=g.xyz;gl_Position=projectionMatrix*viewMatrix*g;}`,
-      fragmentShader:aurum411+`uniform float uTime;varying vec3 w,nn,o;varying vec4 hue;varying vec3 form;varying float born;
+      fragmentShader:aurum411+mind441.PETAL+`uniform float uTime;varying vec3 w,nn,o,pn;varying vec2 leaf;varying vec4 hue;varying vec3 form;varying float born;
         vec3 sky(vec3 d){return mix(vec3(.75,1.12,1.5),vec3(.08,.36,1.),smoothstep(-.1,.8,d.y))+vec3(1.5,1.2,.8)*pow(max(0.,dot(d,normalize(vec3(.35,.8,.5)))),16.);}
         void main(){if(born<.01)discard;
           vec3 v=normalize(cameraPosition-w),f=normalize(cross(dFdx(w),dFdy(w))),n=normalize(mix(f,normalize(nn),form.y*.96));if(dot(n,v)<0.)n=-n;
@@ -47,12 +54,14 @@ const forms449=wish442.add((()=>{
           // adamant: white fire with a breath of the spectrum
           vec3 fire=.5+.5*cos(6.2832*(dot(r,vec3(.9,.7,.5))*1.2+vec3(0.,.33,.67)));
           vec3 gem=mix(vec3(.5,.78,1.08),gold,.28)*(.42+.5*key)+sky(r)*(.22+.6*rim)+fire*.36*pow(max(0.,1.-abs(dot(r,L)-.6)),4.)+vec3(1.4)*pow(max(0.,dot(r,L)),60.);
-          vec3 pearl=vec3(1.,.95,.93)*(.68+.34*key)+.3*rim*(.6+.4*cos(6.28*(rim+vec3(0.,.33,.67))))+vec3(1.)*pow(max(0.,dot(r,L)),50.);
-          float l=length(o.xz);vec3 tint=hue.rgb,deep=pow(max(tint,vec3(.01)),vec3(1.5));
-          tint=mix(tint,vec3(1.),.14);vec3 petal=mix(deep*1.05,tint*1.16,key)*(.84+.2*l)+mix(tint,vec3(1.,.95,.85),.5)*(.28*rim+.25*smoothstep(.75,1.2,l));petal=mix(petal,vec3(1.25,.82,.22),1.-smoothstep(.12,.26,l));
-          vec3 col=gem*form.x+pearl*form.y+petal*form.z;
+          vec3 pearl=mix(vec3(1.05,.86,.94),vec3(1.06,1.04,.98),key)*(.86+.26*key)+.42*rim*(.6+.4*cos(6.28*(rim+vec3(0.,.33,.67))))+vec3(1.)*pow(max(0.,dot(r,L)),50.);
+          // the leaf's outline draws in as it opens, and light goes through it
+          float u=clamp(leaf.x,.02,1.),wide=mix(1.2,pow(max(0.,1.-pow(abs(u-.6)/(u<.6?.72:.405),2.3)),.6),smoothstep(.25,.9,form.z)),e=leaf.y/max(wide,.02);
+          float aa=max(fwidth(leaf.y)/max(wide,.05),.01),keep=1.-smoothstep(1.-aa,1.+aa*.5,abs(e));if(keep<.02)discard;
+          vec3 m=normalize(pn);if(dot(m,v)<0.)m=-m;vec4 petal=petal441(hue.rgb,u,clamp(e,-1.,1.),m,v);
+          vec3 col=gem*form.x+pearl*form.y+petal.rgb*form.z;
           float glow=1.-smoothstep(.0,1.,born)+2.2*(form.x*form.y+form.y*form.z);col=mix(col,vec3(1.6,1.15,.5),clamp(glow,0.,.82));
-          gl_FragColor=vec4(col,smoothstep(0.,.3,born)*mix(mix(.9,.98,form.y),.94,form.z));
+          gl_FragColor=vec4(col,smoothstep(0.,.3,born)*mix(mix(.9,.98,form.y),petal.a,form.z)*keep);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`}),fields,6.6,'珠光變現 · 諸光');
