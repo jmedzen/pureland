@@ -152,22 +152,25 @@ const hallGlass405=`
 `;
 
 function galleryFinish405(T,day,low,plan,batches){
-  const {x,z,deck,floors,storey}=plan;
+  const {x,z,deck,floors,storey,local}=plan;
   const level={value:-1},mat=new T.Matrix4();
   const maps={uHallLevel405:level,uHallMatrix405:{value:mat},uHallView405:{value:null}};
   function finish(deckMode){
     const local=deckMode?lotusRoundel405+hallGlass405:'';
     const inside=deckMode?`
       if(near405>.01&&abs(at405.y)<.0017&&N.y>.983&&teal>.5){
-        c=mix(c,hallGlass405(c,at405.xz,R,nv,story405,grain,flake),near405);
+        c=mix(c,hallGlass405(c,at405.xz,R405,nv,story405,grain,flake),near405);
       }`:'';
     const fragment=atelierFragment404
       .replace('  void main(){',galleryLighting405+local+'  void main(){')
       .replace('c+=poolLight404(vW,N,base);',`
         float story405=clamp(floor((vW.y-${deck}+.0001)/${storey}),.0,2.);
-        vec3 at405=vW-vec3(${x},${deck}+story405*${storey},${z.toFixed(1)});
+        // Fold the two banks onto one drawing: +x along the hall, +z to its back.
+        vec3 at405=vec3(${z.toFixed(1)}-vW.z,vW.y-${deck}-story405*${storey},abs(vW.x)-${x.toFixed(1)});
+        float bank405=vW.x<0.?-1.:1.;
+        vec3 N405=vec3(-N.z,N.y,bank405*N.x),R405=vec3(-R.z,R.y,bank405*R.x);
         float near405=1.-smoothstep(32.,69.,d);
-        c=mix(c,room405(c,base,N,R,at405,metal,light,glass,shell,nv,grain,flake,rough),near405);
+        c=mix(c,room405(c,base,N405,R405,at405,metal,light,glass,shell,nv,grain,flake,rough),near405);
         ${inside}
         c+=poolLight404(vW,N,base);`);
     const material=new T.ShaderMaterial({uniforms:deckMode?{...day.material.uniforms,...maps}:day.material.uniforms,
@@ -194,8 +197,10 @@ function galleryFinish405(T,day,low,plan,batches){
   function reflect(renderer,camera){
     if(low||!renderer.isWebGLRenderer)return;
     const p=camera.position,room=Math.floor((p.y-deck)/storey);
+    // One mirror for both halls. It belongs to the one the visitor is in.
+    const [u,v]=local(p.x,p.z);
     if(!budget404.land||budget404.quick||room<0||room>=floors.length||
-        Math.abs(p.x-x)>19.7||Math.abs(p.z-z)>16.9||p.y-floors[room]<.051){
+        Math.abs(u)>19.7||Math.abs(v)>16.9||p.y-floors[room]<.051){
       if(rt){rt.dispose();rt=null;maps.uHallView405.value=null;}
       level.value=-1;return;
     }
@@ -236,10 +241,14 @@ function galleryFinish405(T,day,low,plan,batches){
     e[2]=clip.x;e[6]=clip.y;e[10]=clip.z+1;e[14]=clip.w;
     const back=scene.background,prev=renderer.getRenderTarget(),alpha=renderer.getClearAlpha();
     renderer.getClearColor(clear);
+    // The hall across the way stays out of this floor's reflection.
+    const across=batches.filter(b=>b.mesh.count>b.n);
+    for(const b of across)b.mesh.count=b.n;
     try{
       scene.background=null;renderer.setRenderTarget(rt);renderer.setClearColor(0,0);
       renderer.clear();renderer.render(scene,eye);level.value=room;
     }finally{
+      for(const b of across)b.mesh.count=2*b.n;
       renderer.setRenderTarget(prev);renderer.setClearColor(clear,alpha);scene.background=back;
     }
   }

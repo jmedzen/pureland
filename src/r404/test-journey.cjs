@@ -52,7 +52,7 @@ async function run(browser,width,height,touch,drag=false){
     };
     const before=await state();
     await choose('gallery');
-    assert(Math.abs((await state()).x-3.8)<.05);await screenshot('loft');
+    assert(Math.abs((await state()).x-(width<height?-3:0))<.05);await screenshot('loft');
     await choose('balcony');assert((await state()).y>14);
     await choose('panorama');assert(Math.abs((await state()).z-32)<.1);
     await screenshot('survey');

@@ -28,7 +28,7 @@ function survey(w){
   for(const {x,z,s} of w.houses404.sites)cylinder(x,z,17*s,0,22*s);
   for(const [x,y,z,s] of realm402.extras)cylinder(x,z,6.5*s,y,y+10.6*s);
   for(const {x,y,z,s,width} of w.classic404.ground)cylinder(x,z,1.94*width*s,y,y+22*s);
-  if(w.poolTower404)cylinder(w.poolTower404.x,w.poolTower404.z,23,0,26);
+  for(const q of w.poolTower404.sites)cylinder(q.x,q.z,23,0,26);
   // The terrace survey includes the flower standards at both edges and the
   // spire above each central palace. Their positions differ on compact.
   const decks=realm402.top.getObjectByName('光明臺 · 華光垂瓔').userData.placements;

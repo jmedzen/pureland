@@ -64,7 +64,8 @@ module.exports=function checkBirdFlight(a){
         assert(!busy.has(slot));busy.add(slot);
       }
       if(tower){
-        const dx=Math.max(0,Math.abs(x-tower.x)-18.6),dz=Math.max(0,Math.abs(z-tower.z)-16.3);
+        const [u,v]=tower.local(x,z);
+        const dx=Math.max(0,Math.abs(u)-18.6),dz=Math.max(0,Math.abs(v)-16.3);
         assert(dx*dx+dz*dz>b.spread**2,'wing inside gallery');
       }
       const nearby=bins.get(key(x,z));

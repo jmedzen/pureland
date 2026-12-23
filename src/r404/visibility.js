@@ -150,6 +150,8 @@ function visibility404(T,plants){
   for(const {mesh} of court.batches)if(mesh.instanceMatrix.count>1)single(mesh);
   for(const {o} of gates404.batches)single(o);
   for(const {m} of houses404.batches)single(m);
+  // The pair of galleries shares its draws. Leave out the one not in view.
+  for(const {mesh} of poolGallery404.batches)single(mesh);
   for(const {mesh} of canals404.batches)single(mesh);
   // The shell still shares its draw calls across the two halls. Even small
   // batches span both sides of the court. Preserve the full sort sphere.

@@ -16,7 +16,7 @@ function blossomShelter404(){
       }
   }
   const {x,z}=court.centre;
-  if(typeof poolTower404!=='undefined')shell(poolTower404.x,poolTower404.z,18.6,14.2,26);
+  if(typeof poolTower404!=='undefined')for(const q of poolTower404.sites)shell(q.x,q.z,14.2,18.6,26);
   shell(x,z+20.4,21.46,5.688,9.63);
   shell(x,z-20.4,21.68,6.457,15.86);
   for(const sign of [-1,1]){

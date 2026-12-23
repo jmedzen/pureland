@@ -1,4 +1,4 @@
-// The eight seated musicians borrow the lit figure mesh, excluding the
+// Eight seated musicians in each gallery borrow the lit figure mesh, excluding the
 // travelling lotus offering and the nimbus. Index subsets share all the
 // vertex buffers, including the light transport baked on the original body.
 // The three instrument frames below are in the local coordinates of the lap.
@@ -59,7 +59,7 @@ function galleryEnsemble405(T,day,low,plan,finishes){
   const models=players.map((p,i)=>{
     anchor.position.set(p.x,seatY,p.z);anchor.rotation.y=p.yaw;anchor.scale.setScalar(scale);
     anchor.updateMatrix();
-    return {p,i,k:frame.findIndex(f=>f.key===p.ins),matrix:anchor.matrix.clone()};
+    return {p,i:i%plan.band.length,k:frame.findIndex(f=>f.key===p.ins),matrix:anchor.matrix.clone()};
   });
   function batch(g,m,title){
     const mesh=new T.InstancedMesh(g,m,models.length);

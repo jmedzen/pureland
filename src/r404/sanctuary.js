@@ -26,13 +26,12 @@ const sanctuarySite404=(()=>{
     }
   }
   function instruments(places){
-    const offsets=[0,0];
-    let music=0;
+    const offsets=[0,0],music=[0,0];
     for(const p of places){
       if(poolTower404.clear(p.x,p.z,5.1)&&p.y<30){
-        const a=-Math.PI*.5+(music++%4)*Math.PI/3;
-        p.x=poolTower404.x+Math.sin(a)*5.2;
-        p.z=poolTower404.z+Math.cos(a)*3.72;
+        const roof=poolTower404.nearest(p.x);
+        const a=-Math.PI*.5+(music[Number(roof.side>0)]++%4)*Math.PI/3;
+        [p.x,p.z]=roof.point(Math.sin(a)*5.2,Math.cos(a)*3.72);
         p.y=32.8+Math.sin(2*a);continue;
       }
       if(!reserved(p.x,p.z,3))continue;

@@ -17,7 +17,7 @@ const minimap404=(()=>{
   const {centre}=court;
   map.innerHTML=`<path d="${roads}" fill="none" stroke="#e2bf82" stroke-opacity=".62" stroke-width="3.4"/>
     <path d="M-288 ${front}H288" stroke="#f1d098" stroke-width="5.4"/>
-    ${water}${houses}${halls}${mark('Hall',poolTower404.x,poolTower404.z,1.21)}
+    ${water}${houses}${halls}${poolTower404.sites.map(q=>mark('Hall',q.x,q.z,1.21)).join('')}
     ${lake(centre.x,centre.z,15)}${mark('Tree',centre.x,centre.z)}${mark('Tree',tx,bodhiZ,1.55)}`;
   let x,z,yaw;
   function tick(){

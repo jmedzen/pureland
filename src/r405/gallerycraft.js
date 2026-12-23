@@ -181,5 +181,5 @@ function gallerySeat405(A,low,plan,emit){
     grid(low?3:5,low?4:7,(u,t)=>[p(u,t),mix(mint,ivory,.42*t+.38*sin(PI*u)),nacre]);
     bead(P(a,.446,.093),.028,.039,bright,au);
   }
-  emit('天樂蓮座金剛承盤',plan.players.map(p=>site(p.x-plan.x,plan.deck,p.z-plan.z,1,p.yaw)),71,false,false);
+  emit('天樂蓮座金剛承盤',plan.band.map(p=>site(p.u,plan.deck,p.v,1,p.turn)),71,false,false);
 }

@@ -15,7 +15,7 @@ const archived=/^(?:guanyin(?:face|crown|body|hands|robe|jewels|model)|padma(?:f
 for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.js'))){
   assert.equal(page.includes(read(f).trimEnd()),!archived.test(f),(archived.test(f)?'Remove ':'Re-embed ')+f);
 }
-for(const rev of ['r405','r406','r407','r408'])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
+for(const rev of ['r405','r406','r407','r408','r409'])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read('../'+rev+'/'+f).trimEnd()),'Re-embed '+f);
 }
 assert.equal(page,read('../../docs/index.html'),'Pages build differs from the offline game');

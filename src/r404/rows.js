@@ -31,6 +31,10 @@
   for(const side of [-1,1])for(const [i,[x,z,row]] of rear.entries()){
     trees.push({x:x*side,z,row,side:2,lvl:row<DETAIL?0:LOW?2:1,s:1.22,j:(i+3+(side>0?0:1))%6});
   }
+  // The west gallery takes the place of four more. They keep their rows and
+  // palaces, and add one even row to the pair of groves behind the halls.
+  for(const side of [-1,1])for(const [x,z,row] of [[164,-400,0],[188,-400,1]])
+    trees.push({x:x*side,z,row,side:2,lvl:0,s:1.22,j:side>0?1:4});
   // 道場樹 (《無量壽經》): behind the Buddha's seat one great tree of all the jewels, its crown spreading over Him like a canopy of light,
   // hung with jewel-garlands and covered with nets; it stands well behind the throne so nothing comes between the pools and the Buddha
   trees.push({ x: 0, z: sanctuarySite404.bodhiZ, row: 99, side: 2, lvl: 0, s: 7.25, j: 2, bodhi: true });

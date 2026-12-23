@@ -124,6 +124,10 @@ const roam=(()=>{
     const h=court.floor(d.x,d.z);
     if(typeof h==='number')d.floor=h;
   }
+  // A spot in the east gallery, in its own drawing. See pooltower.js.
+  const hall=(u,v,a=0)=>{
+    const q=poolTower404.sites[0],[x,z]=q.point(u,v);return {x,z,yaw:q.yaw(a)};
+  };
   const palaceStops=[
     {key:'rotunda',name:'明月圓殿',desc:'羅馬柱廊',sel:'palace404',x:231.91,z:-125.6,yaw:-.581,pitch:.258},
     {key:'oculus',name:'穹頂天光',desc:'仰觀藻井',sel:'vista404',x:248,z:-142.04,yaw:0,pitch:.893},
@@ -134,15 +138,19 @@ const roam=(()=>{
     {key:'petal',name:'水精華館',desc:'八瓣彩璃',sel:'palace404',x:248,z:-204.976,yaw:0,pitch:.239},
     {key:'harp',name:'懸空箜篌',desc:'撥弦聽音',sel:'music',x:247.958,z:-224.647,yaw:-.011,pitch:.232},
     {key:'vault',name:'孔雀金穹',desc:'仰望珠網',sel:'pearl404',x:248,z:-223.142,yaw:0,pitch:.955},
-    {key:'gallery',name:'觀池寶樓',desc:'三重琉璃簷',sel:'tower',x:3.8,y:5.52,z:32.8,yaw:Math.atan2(-19.7,-39.2),pitch:.111},
-    {key:'gallerySteps',name:'樓前五階',desc:'由池畔入樓',sel:'tower',x:23.5,z:51.48,yaw:Math.PI,pitch:.23},
-    {key:'ensemble',name:'天人奏樂',desc:'一樓聽樂',sel:'tower',x:23.5,
-      get z(){return 65.28-4.31*THREE.MathUtils.smoothstep(1.12-camera.aspect,0,.64);},
-      floor:poolTower404.deck,yaw:Math.PI,pitch:.024},
-    {key:'galleryInlay',name:'金鈿蓮紋',desc:'琉璃聽樂中庭',sel:'tower',x:22.96,z:68.15,y:2.23,yaw:Math.PI+.12,pitch:-.618,focus:5.7},
-    {key:'galleryStairs',name:'折梯登樓',desc:'沿右廊登閣',sel:'tower',x:12.1,z:63.2,floor:poolTower404.deck,yaw:Math.PI,pitch:.311},
-    {key:'galleryLamp',name:'寶樓懸燈',desc:'輕叩明珠',sel:'tower',x:23.5,z:76.7,floor:poolTower404.floors[1],yaw:0,pitch:.374},
-    {key:'balcony',name:'高閣望池',desc:'三樓遠眺三聖',sel:'tower',x:21.63,z:63.31,floor:poolTower404.floors[2],yaw:.098,pitch:.122}
+    // A wide screen takes in both halls and the open way. A narrow one turns
+    // to the east hall, seen across its front corner.
+    {key:'gallery',name:'觀池寶樓',desc:'東西兩樓相對',sel:'tower',y:5.52,
+      get x(){return camera.aspect<1.2?-3:0;},get z(){return camera.aspect<1.2?25:9;},
+      get yaw(){return camera.aspect<1.2?Math.PI+.57:Math.PI;},pitch:.111},
+    {...hall(0,-20.52,Math.PI),key:'gallerySteps',name:'樓前五階',desc:'由中道入樓',sel:'tower',pitch:.23},
+    {key:'ensemble',name:'天人奏樂',desc:'一樓聽樂',sel:'tower',
+      get x(){return hall(0,-6.72-4.31*THREE.MathUtils.smoothstep(1.12-camera.aspect,0,.64)).x;},
+      z:hall(0,0).z,floor:poolTower404.deck,yaw:hall(0,0,Math.PI).yaw,pitch:.024},
+    {...hall(-.54,-3.85,Math.PI+.12),key:'galleryInlay',name:'金鈿蓮紋',desc:'琉璃聽樂中庭',sel:'tower',y:2.23,pitch:-.618,focus:5.7},
+    {...hall(-11.4,-8.8,Math.PI),key:'galleryStairs',name:'折梯登樓',desc:'沿右廊登閣',sel:'tower',floor:poolTower404.deck,pitch:.311},
+    {...hall(0,4.7,0),key:'galleryLamp',name:'寶樓懸燈',desc:'輕叩明珠',sel:'tower',floor:poolTower404.floors[1],pitch:.374},
+    {...hall(10.6,-.4),key:'balcony',name:'高閣望池',desc:'三樓遠眺三聖',sel:'tower',floor:poolTower404.floors[2],yaw:.092,pitch:.122}
   ];
   // Locate the visitor on the installed deck before aiming the view.
   for(const d of palaceStops){

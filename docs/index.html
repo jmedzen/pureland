@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r408</title>
+<title>極樂世界 · 寶樹光庭 r409</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -822,7 +822,7 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R408</span>
+    <span class="release406" data-release>R409</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -894,7 +894,7 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R408</span>
+  <span class="release406" data-release>R409</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -975,7 +975,7 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R408</span>
+      <span class="release406" data-release>R409</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -5618,13 +5618,12 @@ const sanctuarySite404=(()=>{
     }
   }
   function instruments(places){
-    const offsets=[0,0];
-    let music=0;
+    const offsets=[0,0],music=[0,0];
     for(const p of places){
       if(poolTower404.clear(p.x,p.z,5.1)&&p.y<30){
-        const a=-Math.PI*.5+(music++%4)*Math.PI/3;
-        p.x=poolTower404.x+Math.sin(a)*5.2;
-        p.z=poolTower404.z+Math.cos(a)*3.72;
+        const roof=poolTower404.nearest(p.x);
+        const a=-Math.PI*.5+(music[Number(roof.side>0)]++%4)*Math.PI/3;
+        [p.x,p.z]=roof.point(Math.sin(a)*5.2,Math.cos(a)*3.72);
         p.y=32.8+Math.sin(2*a);continue;
       }
       if(!reserved(p.x,p.z,3))continue;
@@ -5849,21 +5848,31 @@ sky.renderOrder = -10;
 scene.add(sky);
 
 // BEGIN r404 pooltower
-// T0366, T1758 II and X0424 II. A single, inhabited multi-storey gallery
-// overlooks the main pool. Metres, +Z south, north facade facing the water.
+// T0366, T1758 II and X0424 II. Two inhabited multi-storey galleries stand
+// behind the main pool, mirror images across the central way to the Buddha.
+// They are drawn once in metres, (u,v) from the centre, front steps at -v.
+// Each front faces the way between them, so the doors lie east and west.
 // The footprints, landings and musician seats are shared by all the builders.
 const poolTower404=(()=>{
-  const x=23.5,z=72,deck=1.05,storey=6.4,steps=32,rise=storey/steps;
+  const x=27,z=72,deck=1.05,storey=6.4,steps=32,rise=storey/steps;
   const width=1.28,flight=6.08,run=2*flight/steps,half=16.54,depth=13.12;
   const entrance=5.28,tread=.574,apron=depth+5*tread;
+  // The east bank turns a quarter to the left and the west to the right.
+  // Mirrored in u as well, one (u,v) names the same spot in both of them.
+  const sites=[1,-1].map(side=>({side,x:side*x,z,a:side*Math.PI/2,
+    point:(u,v)=>[side*(x+v),z-u],yaw:a=>side*(a+Math.PI/2)}));
+  const local=(X,Z)=>[z-Z,Math.abs(X)-x];
+  const nearest=X=>sites[X<0?1:0];
   const floors=[deck,deck+storey,deck+storey*2];
   const levels=[
     {w:half,d:depth,bays:[-14.6,-9.6,-5.6,5.6,9.6,14.6],face:10.4},
     {w:14.95,d:10.93,bays:[-13.34,-9.6,-5.6,5.6,9.6,13.34],face:8.32},
     {w:13.52,d:9.73,bays:[-11.2,-5.6,5.6,11.2],face:7.58}
   ];
-  const flights=[],walls=[],columns=[],railings=[],chimes=[],players=[];
-  function wall(u,v,r,h,dx=0,dz=0,base=0){walls.push([x+u,z+v,r,h,dx,dz,base]);}
+  const flights=[],walls=[],columns=[],railings=[],chimes=[],players=[],band=[];
+  function wall(u,v,r,h,dx=0,dz=0,base=0){
+    for(const q of sites)walls.push([...q.point(u,v),r,h,q.side*dz,-dx,base]);
+  }
   function rail(u,v,du,dv,y){
     railings.push({u,v,du,dv,y});
     wall(u,v,.058,y+1.04,du,dv,y-.12);
@@ -5912,11 +5921,16 @@ const poolTower404=(()=>{
   for(let i=0;i<4;i++)for(const s of [-1,1]){
     const u=s*4.48,v=3.57-i*2.38;
     const ins=(i%2?['konghou','yaogu']:['pipa','konghou'])[s>0?1:0];
-    players.push({x:x+u,z:z+v,yaw:Math.atan2(-s,-v*.099-.23),ins,hue:(2*i+(s>0?1:0))/12});
+    band.push({u,v,turn:Math.atan2(-s,-v*.099-.23),ins,hue:(2*i+(s>0?1:0))/12});
     wall(u,v,.79,deck+1.86,0,0,deck-.1);
   }
+  // The eastern eight first, then the same eight across the way.
+  for(const q of sites)for(const p of band){
+    const [px,pz]=q.point(p.u,p.v);
+    players.push({x:px,z:pz,yaw:q.yaw(p.turn),ins:p.ins,hue:p.hue});
+  }
   function floor(X,Z,h=0){
-    const u=Math.abs(X-x),v=Z-z;
+    const [s,v]=local(X,Z),u=Math.abs(s);
     if(u>half||v>depth||v< -apron)return;
     if(v< -depth){
       if(u>entrance)return;
@@ -5935,10 +5949,15 @@ const poolTower404=(()=>{
     }
   }
   function clear(X,Z,margin=0){
-    return Math.abs(X-x)<18.6+margin&&Math.abs(Z-z)<16.3+margin;
+    const [u,v]=local(X,Z);
+    return Math.abs(u)<18.6+margin&&Math.abs(v)<16.3+margin;
   }
-  return {x,z,deck,storey,steps,rise,run,tread,half,depth,entrance,apron,width,flight,
-    levels,floors,flights,columns,railings,walls,chimes,players,floor,clear};
+  // The whole court, with the open way between the two galleries.
+  function lot(X,Z,margin=0){
+    return Math.abs(Z-z)<18.6+margin&&Math.abs(X)<x+16.3+margin;
+  }
+  return {x,z,sites,local,nearest,band,deck,storey,steps,rise,run,tread,half,depth,entrance,apron,width,flight,
+    levels,floors,flights,columns,railings,walls,chimes,players,floor,clear,lot};
 })();
 // END r404 pooltower
 // BEGIN r404 plots
@@ -8942,6 +8961,10 @@ function treeForm404(T,lod,sandal=false) {
   for(const side of [-1,1])for(const [i,[x,z,row]] of rear.entries()){
     trees.push({x:x*side,z,row,side:2,lvl:row<DETAIL?0:LOW?2:1,s:1.22,j:(i+3+(side>0?0:1))%6});
   }
+  // The west gallery takes the place of four more. They keep their rows and
+  // palaces, and add one even row to the pair of groves behind the halls.
+  for(const side of [-1,1])for(const [x,z,row] of [[164,-400,0],[188,-400,1]])
+    trees.push({x:x*side,z,row,side:2,lvl:0,s:1.22,j:side>0?1:4});
   // 道場樹 (《無量壽經》): behind the Buddha's seat one great tree of all the jewels, its crown spreading over Him like a canopy of light,
   // hung with jewel-garlands and covered with nets; it stands well behind the throne so nothing comes between the pools and the Buddha
   trees.push({ x: 0, z: sanctuarySite404.bodhiZ, row: 99, side: 2, lvl: 0, s: 7.25, j: 2, bodhi: true });
@@ -8987,7 +9010,7 @@ const birds = [], RAIL_PERCH = [], HALL_PERCH = [];
       for (let t = -R; t < R - 0.01; t += 5) {
         if (Math.abs(t) < 3.5 || nearThrone(dx * R + tx * t, dz * R + tz * t) || (Math.abs(dx * R + tx * t) < 58 && dz * R + tz * t < -27 && dz * R + tz * t > sanctuarySite404.z) || inFrame(dx * R + tx * t, dz * R + tz * t, 0.6) || onRoad(dx * R + tx * t, dz * R + tz * t, 0.8) || toBuddha(dx * R + tx * t, dz * R + tz * t, 6)) { prev = null; continue; }
         const pt = { x: dx * R + tx * t, z: dz * R + tz * t, ri, j: (ri + Math.round(t / 5)) & 3 };
-        if (poolTower404.clear(pt.x,pt.z,3.1) || lecture404.reserved(pt.x, pt.z) || (pt.z<-132&&onRoad(pt.x,pt.z,2.85))) { prev = null; continue; }
+        if (poolTower404.lot(pt.x,pt.z,3.1) || lecture404.reserved(pt.x, pt.z) || (pt.z<-132&&onRoad(pt.x,pt.z,2.85))) { prev = null; continue; }
         posts.push(pt);
         if (prev) rails.push({ a: prev, b: pt, ri });
         prev = pt;
@@ -9475,7 +9498,8 @@ const birdFlight404=(()=>{
   const cells=new Map(),occupied=new Set(),cell=x=>floor(x/20),key=(x,z)=>x*512+z;
   const clear=new THREE.Vector3(),step=new THREE.Vector3();
   const slope=.32,run=25;
-  let gallery=null;
+  // Two galleries and the way between them, as a row of three discs.
+  let gallery=null,discs=[];
   const turn=(from,to)=>atan2(sin(to-from),cos(to-from));
   // The crest of the net is 9.945 tree units high. The slope is shallower
   // than the climb available at 7 m/s, so no sudden lift is needed in flight.
@@ -9495,18 +9519,20 @@ const birdFlight404=(()=>{
     const a=u-d*dx,b=v-d*dz;
     return sqrt(a*a+b*b)-p.r;
   }
+  // Closest point on the line that joins the two halls.
+  const beside=x=>max(-gallery.reach,min(gallery.reach,x));
   function outside(p,spread){
     if(!gallery)return;
-    const dx=p.x-gallery.x,dz=p.z-gallery.z;
+    const x=beside(p.x),dx=p.x-x,dz=p.z-gallery.z;
     const d=sqrt(dx*dx+dz*dz),r=gallery.r+spread+13;
     if(d<r){
-      p.x=gallery.x+(d?dx/d:1)*r;
-      p.z=gallery.z+(d?dz/d:0)*r;
+      p.x=x+(d?dx/d*r:0);
+      p.z=gallery.z+(d?dz/d:1)*r;
     }
   }
   function steer(b,rate){
     if(!gallery)return rate;
-    const dx=gallery.x-b.pos.x,dz=gallery.z-b.pos.z;
+    const dx=beside(b.pos.x)-b.pos.x,dz=gallery.z-b.pos.z;
     const range=gallery.r+b.spread+12;
     if(dx*dx+dz*dz>range*range)return rate;
     const s=sin(b.heading),c=cos(b.heading);
@@ -9518,7 +9544,9 @@ const birdFlight404=(()=>{
     const sites=[];
     if(typeof poolTower404!=='undefined'){
       // A circle through the four outer eaves, with space for the finials.
-      gallery={x:poolTower404.x,z:poolTower404.z,r:Math.hypot(18.6,16.3)+.46};
+      const {x,z}=poolTower404,r=Math.hypot(18.6,16.3)+.46;
+      gallery={reach:x,z,r};
+      discs=[-x,0,x].map(x=>({x,z,r}));
     }
     for(const list of sets)for(const [x,y,z,s] of list){
       const p={x,z,top:y+10.08*s,crest:2.5*s,r:5.98*s};
@@ -9537,11 +9565,11 @@ const birdFlight404=(()=>{
     }
     // Check both the approach and departure along each radial line. A
     // finial under branches can remain visible without being a safe roost.
-    if(gallery)sites.push(gallery);
+    sites.push(...discs);
     for(const c of perches){
       const {x,z}=c.p;
       if(c.kind==='tree'){
-        if(gallery)c.lines[0].room=Math.hypot(x-gallery.x,z-gallery.z)-gallery.r-12;
+        if(gallery)c.lines[0].room=Math.hypot(x-beside(x),z-gallery.z)-gallery.r-12;
         continue;
       }
       const near=sites.filter(p=>Math.abs(p.x-x)<run+p.r+4&&Math.abs(p.z-z)<run+p.r+4);
@@ -9586,7 +9614,7 @@ const birdFlight404=(()=>{
           const ahead=c.crown?3.6:min(17,d*.54);
           const x=c.p.x+l.dx*ahead-b.pos.x,z=c.p.z+l.dz*ahead-b.pos.z;
           const len=sqrt(x*x+z*z)||1;
-          if(clearance(gallery,b.pos.x,b.pos.z,x/len,z/len,len)<b.spread+.3)continue;
+          if(discs.some(p=>clearance(p,b.pos.x,b.pos.z,x/len,z/len,len)<b.spread+.3))continue;
         }
         score=facing;best=c;line=l;nearest=d;
       }
@@ -17295,6 +17323,295 @@ const wellLight405=(()=>{
   return {register,move,uniforms,shader};
 })();
 // END r405 skyfloor
+// BEGIN r409 tiles
+// 花塼. T0365 gives the gold cords and the seven jewels their clear bounds,
+// but no outline. Yuanzhao (T1754, scroll 2) reads them as 金繩七寶互相間錯，
+// 如世花塼, like the flower tiles of this world. One square holds one lotus of
+// eight petals, and a quarter of the flower that joins four squares.
+// Every length is in metres. The pattern is analytic, so nothing is sampled.
+const flowerTiles409=(()=>{
+  // 金、銀、琉璃、頗梨、車𤦲、赤珠、馬瑙, the order of T0366.
+  const jewels=[[1.,.565,.055],[.74,.87,1.],[.025,.22,1.],[.10,.80,.86],[1.,.70,.56],[1.,.085,.20],[.47,.13,.95]];
+  const blocks=BLOCKS.length,{front,half,axis,branch}=avenues404;
+  const f=v=>v.toFixed(3);
+  const shader=`
+    vec3 gem409(float k){
+      k=mod(floor(k+.5),7.);
+      return ${jewels.map((c,i)=>(i<6?'k<'+(i+.5)+'?':'')+'vec3('+c.map(f).join(',')+')').join(':')};
+    }
+    // The clear rectangle between the roads that holds p, then whole squares
+    // set out from its middle. What is left over is the jewelled border.
+    // at: metres from the middle of the square. size: its half extents.
+    // id: squares counted from the middle. rim: metres inside the border.
+    void field409(vec2 p,out vec2 at,out vec2 size,out vec2 id,out vec2 rim,out float tone){
+      vec2 k=floor(p/48.),lo=k*48.+mix(vec2(1.4),vec2(3.2),mod(k,2.)),hi=(k+1.)*48.-mix(vec2(3.2),vec2(1.4),mod(k,2.));
+      tone=dot(k,vec2(3.,5.));
+      vec2 pool=vec2(0.);float lake=0.;
+      for(int i=0;i<${blocks};i++){
+        vec2 c=uFrames[i].xy,q=abs(p-c);
+        if(max(q.x,q.y)<48.){lo=c-44.8;hi=c+44.8;pool=c;lake=i==${blocks-1}?0.:1.;tone=dot(floor(c/48.+.5),vec2(3.,5.));}
+      }
+      if(p.x>${f(231.4)}&&p.x<264.42&&p.y>-248.&&p.y<144.||p.x>192.&&p.x<288.&&p.y>-144.&&p.y<144.&&lake<.5){
+        if(p.x<248.)hi.x=244.8;else lo.x=251.2;
+        if(p.x<248.)lo.x=193.4;else hi.x=286.6;
+      }
+      if(lake>.5){
+        // The bank is 8.8 m wide, too narrow for a square of twelve. A smaller
+        // course lines it with whole flowers, nine to a side, one at a corner.
+        vec2 q=p-pool,a=abs(q),s=sign(q);
+        id=mix(floor(q/8.+.5),s*5.,step(36.,a));
+        at=mix(q-8.*floor(q/8.+.5),s*(a-40.4),step(36.,a));
+        size=vec2(4.);
+        rim=4.-abs(at);
+        return;
+      }
+      if(lo.y<${f(front)}+6.&&p.y>${f(front)})lo.y=${f(front+half)};
+      if(p.y<${f(front)}){
+        // The precinct is one field, set out from the central seat.
+        float side=sign(p.x+.0001),x=abs(p.x);
+        size=vec2(6.);
+        float z=${f(front-half-2)}-p.y;
+        id.y=floor(z/12.)-4.;at.y=-(z-12.*floor(z/12.)-6.);
+        if(x<${f(axis)}){
+          id.x=floor(p.x/12.+.5);at.x=p.x-12.*id.x;rim.x=138.-x;
+        }else{
+          // The eastern walk lies between two sets of squares.
+          bool beyond=p.x>248.;
+          float u=beyond?p.x-252.:x-${f(axis+branch+.8)};
+          id.x=side*(floor(u/12.)+(beyond?21.:12.));at.x=side*(u-12.*floor(u/12.)-6.);
+          rim.x=u;if(p.x>200.&&!beyond)rim.x=min(u,244.-p.x);
+        }
+        rim.y=z;tone=0.;
+        return;
+      }
+      vec2 L=hi-lo,n=floor((L-2.6)/12.2+.5),s=min((L-2.6)/n,vec2(12.8)),q=p-.5*(lo+hi);
+      vec2 g=q/s+.5*n,j=clamp(floor(g),vec2(0.),n-1.);
+      at=(g-j-.5)*s;size=.5*s;id=j-.5*(n-1.);
+      rim=.5*n*s-abs(q);
+    }
+    // A round shoulder that narrows to the heart, exact distance.
+    float drop409(vec2 q,float h,float r0,float r1){
+      q.y=abs(q.y);
+      float b=(r0-r1)/h,a=sqrt(1.-b*b),k=dot(q,vec2(a,-b));
+      return k<0.?length(q)-r0:k>a*h?length(q-vec2(h,0.))-r1:dot(q,vec2(b,a))-r0;
+    }
+    // A pointed lens along x, exact distance.
+    float lens409(vec2 q,float a,float b){
+      q=abs(q);float d=.5*(a*a/b-b),r=d+b;
+      return a*(q.y+d)<d*q.x?length(q-vec2(a,0.)):length(q+vec2(0.,d))-r;
+    }
+    // The broad lobe runs smoothly into a drawn-out tip, like a lotus petal.
+    float leaf409(vec2 q,float r0,float r1,float w){
+      float L=r1-r0,x=r1-.105*L-w;
+      float body=drop409(q-vec2(r0+.05*L,0.),x-r0-.05*L,.05*L,w);
+      float a=.27*L,tip=lens409(q-vec2(r1-a,0.),a,.46*w);
+      float k=.15*L,m=max(k-abs(body-tip),0.)/k;
+      return min(body,tip)-m*m*k*.25;
+    }
+    // Turn q into the wedge of the nearest of eight petals. o moves the seam.
+    vec2 fold409(vec2 q,float o,out float index){
+      float a=atan(q.y,q.x+.000001)*1.27323954+o;
+      index=floor(a+.5);
+      float t=(a-index)*.78539816;
+      return length(q)*vec2(cos(t),sin(t));
+    }
+    float over409(float d,float aa){return 1.-smoothstep(-aa,aa,d);}
+    // A line keeps its true share of the pixel however far away it is, so it
+    // thins out instead of growing bright or breaking into dots.
+    float line409(float d,float w,float aa){return over409(abs(d)-w,aa)*min(1.,2.*w/max(.0001,aa));}
+    // Half the width of a cord is 9 cm. Its edge is as sharp as the pixel.
+    // A blue lotus on the blue beryl is cut from a paler stone.
+    vec3 bloom409(float k){return abs(mod(floor(k+.5),7.)-2.)<.5?vec3(.17,.60,1.):gem409(k);}
+    float rope409(float d,float aa){return line409(d,.09,aa);}
+    // Polished gold: warm dark and pale bands from the reflected direction,
+    // the same light for every bevel, so that the edges flash as one walks.
+    vec3 gilt409(vec3 relief,vec3 V,vec3 lit,float laid){
+      vec3 n=normalize(vec3(relief.x,1.,relief.z)*vec3(laid,1.,laid)),r=reflect(-V,n);
+      float sky=.5+.5*r.y,warm=.5+.5*dot(r,normalize(uSun403+vec3(0.,.25,0.)));
+      float band=smoothstep(.18,.92,.45*sky+.55*warm*warm);
+      vec3 c=mix(vec3(.74,.36,.045),vec3(1.12,.76,.24),band);
+      c=mix(c,vec3(1.42,1.20,.72),pow(warm,9.)*.75);
+      c*=(.62+.42*dot(lit,vec3(.24,.6,.16)))*(1.+.45*relief.y*laid);
+      return c+vec3(1.5,1.32,.92)*(pow(max(dot(r,uSun403),0.),90.)*.8+pow(sat4(1.-abs(r.y-.62)*5.),6.)*.16)*laid;
+    }
+    // Nacre: a soft body, colour that turns along the limb, and one clear light.
+    vec3 nacre409(vec2 q,vec3 V,vec3 lit,float laid){
+      q*=min(1.,.985/max(.001,length(q)));
+      vec3 n=normalize(vec3(q.x,sqrt(max(.02,1.-dot(q,q))),q.y)),r=reflect(-V,n);
+      float limb=1.-sat4(dot(n,V)),day=.5+.5*dot(n,uSun403);
+      vec3 body=mix(vec3(.80,.66,.58),vec3(1.02,.95,.85),day*day);
+      body+=(.5+.5*cos(vec3(0.,2.2,4.2)+6.*limb+2.*q.x))*.16*limb;
+      body=mix(body,vault404(vec3(r.x,abs(r.y)+.02,r.z)),.05+.22*limb*limb);
+      body*=.70+.34*dot(lit,vec3(.24,.6,.16));
+      return mix(vec3(.90,.84,.80),body,laid)+laid*vec3(1.3,1.22,1.1)*(pow(max(dot(r,uSun403),0.),70.)+.35*pow(max(dot(n,normalize(V+vec3(.3,1.1,-.2))),0.),42.));
+    }
+    struct Tile409{vec3 jewel;float cut;float gold;float fine;float pearl;float glow;vec2 axis;vec2 ball;vec3 relief;float laid;};
+    float px409,lines409,side409;vec3 ink409;vec2 axis409;
+    #define AA(d) min(max(fwidth(d)*1.05,.0009),px409*1.4)
+    // Set one cut stone over the earlier ones. Its gold hides what it covers.
+    void set409(float d,vec3 stone,vec2 toward){
+      ink409=mix(ink409,stone,over409(d,AA(d)));
+      float behind=max(lines409,-d);
+      if(abs(d)<behind)side409=d;
+      lines409=min(behind,abs(d));
+      if(d<0.)axis409=toward;
+    }
+    // 退暈: deep at the heart, pale along the edge, and a ridge down the middle.
+    vec3 cut409(vec3 c,float d,vec2 q,float w){
+      float ridge=q.y/w;
+      return c*(mix(1.16,.84,smoothstep(0.,.9*w,-d))+.10*clamp(ridge*9.,-1.,1.))+(.05+.10*c)*exp(-ridge*ridge*46.);
+    }
+    // Close up a petal is a cut stone. Gold veins run with it and meet at the
+    // tip; each strip between them is ground to its own angle.
+    vec3 vein409(float d,vec2 q,vec2 at){
+      float w=max(abs(q.y)-d,.05),u=abs(q.y)/w,n=floor(u*3.),v=u*3.-n;
+      float line=min(min(v,1.-v)*w/3.,-d);
+      if(n<.5)line=min((1.-v)*w/3.,-d);
+      line=min(line,abs(q.y));
+      vec2 along=normalize(at+.0001),across=sign(q.y)*vec2(-along.y,along.x);
+      float chip=mod(n,2.)<.5?1.:-1.;
+      return vec3(line,(across*(.07-.05*n)+along*.035*chip)*smoothstep(0.,.05,line));
+    }
+    Tile409 tile409(vec2 p,float near,vec2 look){
+      vec2 at,size,id,rim;float tone;
+      field409(p,at,size,id,rim,tone);
+      vec2 fw=fwidth(p);
+      float wide=max(fw.x,fw.y),px=clamp(wide*.62,.0009,2.6);
+      px409=px;
+      Tile409 o;
+      vec2 ring=abs(id);
+      // The middle flower, then eight around it: a field is a flower of
+      // flowers. Around the central seat the courses spread as lozenges.
+      float key=tone+(p.y<${f(front)}?ring.x+ring.y:2.*max(ring.x,ring.y)+(max(ring.x,ring.y)>1.5&&mod(ring.x+ring.y,2.)>.5?1.:0.));
+      float h=min(size.x,size.y),r=length(at),R=.94*h,i0;
+      vec3 ground=gem409(2.),flower=bloom409(key),milk=vec3(1.,.95,.90),azure=vec3(.055,.50,1.),gilt=gem409(0.);
+      vec2 a=fold409(at,.5,i0),b=fold409(at,0.,i0);
+      vec2 c=abs(at)-size,cc=-c,e=fold409(cc,.5,i0);
+      float rc=length(c),Q=.47*h,cord=min(cc.x,cc.y);
+      vec2 cw=(c-.0001)*sign(at);
+      // From the air only the lotus and the cord of each square are drawn. The
+      // small flowers and the petals behind sink back into the beryl.
+      float calm=smoothstep(.07,.30,wide);
+      ink409=ground*(.88+.16*smoothstep(0.,1.4,cord));lines409=9.;side409=9.;axis409=vec2(0.);
+      float main,d;
+      vec3 cutting=vec3(9.,0.,0.);
+      // --- the flower where four squares meet
+      d=leaf409(e,.2*Q,Q,.245*Q);set409(d,cut409(mix(azure,ground*1.12,.62*calm),d,e,.245*Q),vec2(0.));
+      if(d<0.)cutting=vein409(d,e,cw);
+      d=rc-.27*Q;set409(d,gem409(5.),vec2(0.));if(d<0.)cutting=vec3(9.,0.,0.);
+      float faint=lines409;
+      // --- the lotus: eight petals behind, eight in front, eight at the heart
+      d=leaf409(b,.40*R,R,.19*R);set409(d,cut409(mix(gem409(1.),azure,.45),d,b,.19*R),vec2(0.));
+      if(d<0.)cutting=vein409(d,b,at);
+      faint=min(max(faint,-d),abs(d));
+      main=leaf409(a,.19*R,.93*R,.232*R);set409(main,cut409(flower,main,a,.232*R),vec2(0.));
+      if(main<0.)cutting=vein409(main,a,at);
+      d=leaf409(b,.12*R,.56*R,.128*R);set409(d,cut409(mix(flower,milk,.45),d,b,.128*R),vec2(0.));
+      if(d<0.)cutting=vein409(d,b,at);
+      // The seed pod: eight pearls around one.
+      d=r-.19*R;set409(d,gilt*1.1,vec2(0.));if(d<0.)cutting=vec3(9.,0.,0.);
+      float turnS=floor(atan(at.y,at.x+.000001)*1.27323954+.5)*.78539816;
+      vec2 seat=at-.125*R*vec2(cos(turnS),sin(turnS));
+      float inner=step(r,.079*R),grown=mix(.030,.050,inner)*R;
+      if(inner>.5)seat=at;
+      o.ball=seat/grown;
+      float pearls=length(seat)-grown;
+      vec3 ink=ink409;float lines=lines409;
+      axis409=cutting.yz;
+      faint=max(faint,-main);
+      float ak=AA(cord),gold=line409(lines,.030,AA(lines))*mix(1.,.55,calm);
+      if(faint<=lines+.0001)gold*=1.-calm;
+      gold=max(gold,rope409(cord,ak));
+      // Fine work, in the order it appears as one walks up: veins, a string
+      // of pearls beside the cord, then a second thread inside each outline.
+      float mid=near*(1.-smoothstep(.035,.09,px)),close=near*(1.-smoothstep(.008,.022,px));
+      // A string of pearls finer than the pixel would break into dashes.
+      float strung=near*(1.-smoothstep(.016,.040,px));
+      bool first=cc.x<cc.y;
+      vec2 string=vec2((first?at.x:at.y),mod((first?at.y:at.x)+.125,.25)-.125);
+      string.x-=sign(string.x)*((first?size.x:size.y)-.165);
+      float beads=length(string)-.040;
+      if(rc<1.06*Q)beads=9.;
+      if(beads<.04)o.ball=(first?string:string.yx)/.040;
+      // Each pearl sits in a gold ring, so none of them floats on the glass.
+      float cup=min(pearls-.011*(1.+inner),9.),collar=beads-.007;
+      gold=max(gold,max(line409(cup,.018+.012*inner,px),strung*line409(collar,.008,px)));
+      if(abs(cup)<.05)side409=cup;
+      float hem=cutting.x>8.?9.:lines-.085;
+      o.fine=max(mid*.5*line409(cutting.x,.0050,px),.85*close*line409(hem,.0055,px));
+      // On the open beryl, a net of threads with a floret at each knot.
+      if(cutting.x>8.&&cord>.42&&d>0.&&rc>.27*Q){
+        vec2 k=vec2(at.x+at.y,at.x-at.y)*.70710678/.62,g=abs(fract(k)-.5)*.62;
+        float net=min(g.x,g.y),knot=length(g);
+        float t=atan(g.y,g.x);
+        float floret=abs(knot-.052-.018*cos(8.*t));
+        net=knot<.07?9.:net;
+        o.fine=max(o.fine,close*max(.62*line409(net,.0036,px),line409(floret,.0062,px))*smoothstep(.12,.3,lines));
+      }
+      o.pearl=max(strung*(1.-smoothstep(-px,px,beads)),1.-smoothstep(-px,px,pearls));
+      // Light held inside the stone: the same outline seen a hand below the
+      // surface, sliding under the gold as the eye moves.
+      o.glow=0.;
+      if(near>.01&&main<0.&&cutting.x<8.){
+        vec2 deep=fold409(at-look*.34,.5,i0);
+        float dd=leaf409(deep,.19*R,.93*R,.232*R);
+        o.glow=mid*(exp(-abs(dd+.30)*9.)*.30+.16*exp(-abs(deep.y)*5.)*smoothstep(0.,1.,-dd));
+      }
+      vec3 mean=flower*.42+ground*.30+azure*.14+mix(flower,milk,.5)*.08+gilt*.06;
+      mean=mix(mean,vec3(.34,.40,.76),smoothstep(4.,11.,wide));
+      float far=smoothstep(1.,3.2,wide);
+      ink=mix(ink,mean,far);
+      gold*=1.-.7*far;o.pearl*=1.-far;
+      o.cut=min(lines,cord);
+      // Relief of the gold. An outline is a bar with chamfered shoulders, and
+      // 金繩 is two strands laid together, round across and turning along.
+      o.laid=1.-smoothstep(.008,.032,px);
+      vec2 dx=dFdx(p),dy=dFdy(p),slant=vec2(dFdx(side409),dFdy(side409));
+      float area=dx.x*dy.y-dx.y*dy.x;
+      vec2 grade=vec2(slant.x*dy.y-slant.y*dx.y,slant.y*dx.x-slant.x*dy.x)/(abs(area)<1e-9?1e-9:area);
+      grade/=max(1.,length(grade));
+      float bar=clamp(side409/.030,-1.,1.);
+      o.relief=vec3(grade*sign(bar)*smoothstep(.30,.95,abs(bar))*1.15,0.).xzy;
+      if(cord<.105){
+        float s1=first?sign(at.x):sign(at.y),lift=clamp((first?abs(at.x)-size.x:abs(at.y)-size.y)/.09,-1.,1.)*s1;
+        // Signed across the whole cord, so both neighbours draw one rope.
+        float run=(first?at.y:at.x)*4.6+lift*s1*0.+lift*.52,ply=fract(run)-.5;
+        vec2 over=vec2(lift*.95+ply*1.25,ply*1.1);
+        o.relief=vec3(first?over:over.yx,1.-.55*smoothstep(.34,.5,abs(ply))).xzy;
+        o.relief.y-=1.;
+      }
+      // --- the border: seven jewels to the length of one square
+      float edge=min(rim.x,rim.y);
+      if(edge<0.){
+        bool alongY=rim.x<rim.y;
+        float u=alongY?at.y:at.x,sz=alongY?size.y:size.x,run=alongY?id.y:id.x;
+        float w=2.*sz/7.,v=(u+sz)/w,n=floor(v),x=(v-n-.5)*w;
+        // The width of the border follows from where the road begins.
+        float ab=clamp(wide*.5,.0009,1.2),rad=min(.40*w,.42);
+        float bead=length(vec2(x,edge+.62))-rad;
+        if(max(rim.x,rim.y)<0.){n=3.;bead=length(rim+.62)-rad;}
+        vec3 stone=gem409(run<-.1?6.-n:n);
+        ink=mix(ground,stone*mix(1.15,.85,smoothstep(0.,rad,-bead)),over409(bead,ab));
+        ink=mix(ink,mean,smoothstep(.5,1.4,ab));
+        // The setting of each jewel is a round bezel.
+        vec2 out2=max(rim.x,rim.y)<0.?sign(at)*(rim+.62)*-1.:alongY?vec2(-sign(at.x)*(edge+.62),x):vec2(x,-sign(at.y)*(edge+.62));
+        o.relief=vec3(normalize(out2+.0001)*clamp(bead/.03,-1.,1.),0.).xzy;
+        o.laid=1.-smoothstep(.012,.06,ab);
+        o.cut=min(abs(bead),-edge);
+        gold=max(line409(bead,.026,ab),max(rope409(edge,ab),line409(edge+1.24,.035,ab)*(1.-calm)));
+        o.fine=0.;o.pearl=0.;o.glow=0.;
+        axis409=vec2(0.);
+      }else{
+        gold=max(gold,rope409(edge,ak));
+      }
+      o.axis=.5*axis409;
+      o.jewel=ink;o.gold=gold;
+      return o;
+    }
+  `;
+  return {shader,jewels};
+})();
+// END r409 tiles
 // BEGIN r404 stone
 // Floor, jewel sands, and the pool share the same sun, contact shadows and
 // photometric scale. All distances including wavelengths of the ripples are metres.
@@ -17334,30 +17651,10 @@ function stone404(T,daylight){
     uniform vec4 uShaftGlow404,uShaftSource404;
     uniform sampler2D uUnder;uniform float uUnderOn;uniform vec2 uScr;
     uniform vec4 uFrames[${BLOCKS.length}];
-      vec2 hash2(vec2 p){ return vec2(hash4(p),hash4(p+vec2(81.6,34.1))); }
-      // cells of the seven jewels; returns (distance to the golden cord, cell id)
-      vec2 voro(vec2 x){
-        vec2 n = floor(x), f = fract(x), mg = vec2(0.0), mr = vec2(0.0); float md = 8.0;
-        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-          vec2 g = vec2(float(i), float(j)), r = g + 0.15 + 0.7 * hash2(n + g) - f; float d = dot(r, r);
-          if (d < md) { md = d; mr = r; mg = g; }
-        }
-        md = 8.0;
-        for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
-          vec2 g = mg + vec2(float(i), float(j)), r = g + 0.15 + 0.7 * hash2(n + g) - f;
-          if (dot(mr - r, mr - r) > 1e-5) md = min(md, dot(0.5 * (mr + r), normalize(r - mr)));
-        }
-        return vec2(md, hash4(n + mg));
-      }
-      vec3 jewelOf(float h){
-        // 琉璃、頗梨、珊瑚、馬腦、琥珀、綠玉、硨磲: clear jewels, vivid and soft
-        return h<.143?vec3(.029,.274,1.):h<.286?vec3(.219,.764,1.):h<.429?vec3(1.,.126,.247)
-             :h<.571?vec3(.432,.148,.961):h<.714?vec3(1.,.521,.054):h<.857?vec3(.022,.792,.619):vec3(.933,.872,.747);
-      }
-
     float stripe4(float pos,float width,float aa){
       return (1.-smoothstep(width*.52,width+aa,abs(pos)))*min(1.,width*2./max(.001,aa));
     }
+    ${flowerTiles409.shader}
     ${shaftColour404}
     ${wellLight405.shader}
     uniform vec2 uShaftFlux404;
@@ -17499,29 +17796,30 @@ function stone404(T,daylight){
       float flower=length(m)-.105-.04*cos(phi*8.);
       float tracery=stripe4(flower,.0075,aa)+stripe4(abs(m.x)-.106*sin(m.y*5.82),.008,aa)*step(.13,abs(m.y));
       float cord=max(stripe4(braid,.018,aa),tracery*inset);
-      // The clear field is one continuous skin with embedded gold cords.
-      // No paving seams, mineral grain or opaque stone layer.
-      vec2 stone=voro(p/8.8);
-      float cut=stone.x*8.8,seed=stone.y;
+      // The clear field is one continuous skin. The gold cords and the lotus
+      // of each square (r409 tiles) are set in it, without seams or grain.
       // During flight keep the supports visible through the plate directly
       // beneath the viewer. Fade at the outer edge of the moving array.
       float planar=length(cameraPosition.xz-p);
       float closeRange=1.-smoothstep(32.,88.,min(d,planar+8.));
       closeRange*=1.-smoothstep(109.,218.,cameraPosition.y);
-      float facet=1.-smoothstep(.008,.157,cut);
-      float frame=stripe4(cut,.013,aa)*closeRange;
+      Tile409 tile=tile409(p,closeRange,-V.xz/max(.22,V.y));
+      float cut=tile.cut;
+      float facet=(1.-smoothstep(.008,.157,cut))*(1.-smoothstep(.1,.5,aa));
+      // A salon keeps its own floor drawing.
+      float frame=max(tile.gold,.62*tile.fine)*(1.-salon);
       float nv=sat4(V.y);
-      vec2 axis=hash2(vec2(seed*11.,seed*71.))-.5;
+      vec2 axis=tile.axis;
       vec2 slope=axis*(.009+.072*facet)*closeRange+contact.xy;
       vec3 N=normalize(vec3(slope.x,1.,slope.y));
       vec3 refl=mirror4(w,V,N,slope*.197,.12+.35*nv,nearField);
       float f=schlick4(nv),sun=1.-shade403(w,up404);
-      vec3 hue=vec3(.5)+.5*cos(vec3(.0,2.0944,4.18879)+p.x*.074+p.y*.048+seed*.991);
-      vec3 jewel=mix(jewelOf(seed),vec3(.017,.367,.987),.062+.039*nearField);
+      vec3 hue=vec3(.5)+.5*cos(vec3(.0,2.0944,4.18879)+p.x*.074+p.y*.048);
+      vec3 jewel=mix(tile.jewel,vec3(.017,.367,.987),.062+.039*nearField);
       jewel*=.82+.29*hue;
       if(salon>0.){
         vec3 pure=roomKind404==1?vec3(.012,.588,.554):roomKind404==0?vec3(.021,.35,.849):vec3(.026,.592,.688);
-        vec3 tone=mix(pure,vec3(.051,.653,.91),.21+.168*cos(seed*6.28));
+        vec3 tone=mix(pure,vec3(.051,.653,.91),.21+.168*cos(p.x*.21+p.y*.13));
         jewel=mix(jewel,tone,salon*.769);
         cord=max(cord,max(stripe4(abs(band404+.124)-.143,.03,aa),stripe4(band404+.549,.013,aa)));
       }
@@ -17536,7 +17834,7 @@ function stone404(T,daylight){
       if(see>.001){
         vec2 suv=gl_FragCoord.xy*uScr;
         vec3 refracted=refract(-V,N,.646);
-        vec2 bend=(contact.xy*.144+axis*.017+normalize(axis+.00001)*.008*facet+refracted.xz*.009)*vec2(uScr.y/uScr.x,1.);
+        vec2 bend=(contact.xy*.144+axis*.017+normalize(axis+.00001)*.004*facet+refracted.xz*.009)*vec2(uScr.y/uScr.x,1.);
         float dispersion=.034+.162*facet;
         // At a screen edge there is no refracted sample from outside
         // the frame. Ease the bend to zero before any channel can clamp.
@@ -17545,14 +17843,14 @@ function stone404(T,daylight){
         vec3 bg=vec3(texture2D(uUnder,suv+bend*(1.+dispersion)).r,
                      texture2D(uUnder,suv+bend).g,
                      texture2D(uUnder,suv+bend*(1.-dispersion)).b);
-        vec3 absorb=exp(-(.376+.364*(1.-nv))*(1.-min(vec3(1.),jewel)));
+        vec3 absorb=exp(-(.376+.364*(1.-nv))*(1.-mix(min(vec3(1.),jewel),vec3(.86,.80,.70),.34)));
         // Clear beryl absorbs at depth. The colour reflected *within*
         // the plate depends on what the stone catches from the shafts,
         // so deep gold recesses retain their contrast behind blue glass.
         vec3 rays=min(bg,vec3(5.));
         inner*=mix(vec3(1.),.064+.179*sqrt(min(rays,vec3(1.))),.928*see);
         rays*=mix(vec3(1.),.243+.764*pow(min(rays,vec3(1.36)),vec3(.49)),see);
-        inner=mix(inner,rays*absorb*(.791+.37*sun)+jewel*.014,see*.974*.70);
+        inner=mix(inner,rays*absorb*(.791+.37*sun)+jewel*(.018+.30*tile.glow),see*.974*.70);
         if(d<32.&&salon<.999){
           float spread=see*(1.-smoothstep(15.,32.,d))*(1.-salon);
           vec3 fire=shaftLight404(p,refracted.xz,V,aa,facet);
@@ -17581,7 +17879,8 @@ function stone404(T,daylight){
       }
       path=mix(path,vec3(.016,.41,.39)*(.58+.71*diffuse)+.14*refl,inset);
       col=mix(col,path,rd);
-      col=mix(col,gold+vec3(.417,.208,.062),sat4(max(cord,frame*(1.-rd))));
+      col=mix(col,mix(gilt409(tile.relief,V,diffuse,tile.laid),gold+vec3(.417,.208,.062),max(rd,sat4(cord))),sat4(max(cord,frame*(1.-rd))));
+      if(tile.pearl>.001)col=mix(col,nacre409(tile.ball,V,diffuse,tile.laid),tile.pearl*(1.-rd)*(1.-salon));
       if(salon>0.){
         float well=roomKind404==1?2.54:roomKind404==0?3.28:0.;
         float a=atan(loc.y,loc.x+.00002);
@@ -18267,22 +18566,25 @@ const hallGlass405=`
 `;
 
 function galleryFinish405(T,day,low,plan,batches){
-  const {x,z,deck,floors,storey}=plan;
+  const {x,z,deck,floors,storey,local}=plan;
   const level={value:-1},mat=new T.Matrix4();
   const maps={uHallLevel405:level,uHallMatrix405:{value:mat},uHallView405:{value:null}};
   function finish(deckMode){
     const local=deckMode?lotusRoundel405+hallGlass405:'';
     const inside=deckMode?`
       if(near405>.01&&abs(at405.y)<.0017&&N.y>.983&&teal>.5){
-        c=mix(c,hallGlass405(c,at405.xz,R,nv,story405,grain,flake),near405);
+        c=mix(c,hallGlass405(c,at405.xz,R405,nv,story405,grain,flake),near405);
       }`:'';
     const fragment=atelierFragment404
       .replace('  void main(){',galleryLighting405+local+'  void main(){')
       .replace('c+=poolLight404(vW,N,base);',`
         float story405=clamp(floor((vW.y-${deck}+.0001)/${storey}),.0,2.);
-        vec3 at405=vW-vec3(${x},${deck}+story405*${storey},${z.toFixed(1)});
+        // Fold the two banks onto one drawing: +x along the hall, +z to its back.
+        vec3 at405=vec3(${z.toFixed(1)}-vW.z,vW.y-${deck}-story405*${storey},abs(vW.x)-${x.toFixed(1)});
+        float bank405=vW.x<0.?-1.:1.;
+        vec3 N405=vec3(-N.z,N.y,bank405*N.x),R405=vec3(-R.z,R.y,bank405*R.x);
         float near405=1.-smoothstep(32.,69.,d);
-        c=mix(c,room405(c,base,N,R,at405,metal,light,glass,shell,nv,grain,flake,rough),near405);
+        c=mix(c,room405(c,base,N405,R405,at405,metal,light,glass,shell,nv,grain,flake,rough),near405);
         ${inside}
         c+=poolLight404(vW,N,base);`);
     const material=new T.ShaderMaterial({uniforms:deckMode?{...day.material.uniforms,...maps}:day.material.uniforms,
@@ -18309,8 +18611,10 @@ function galleryFinish405(T,day,low,plan,batches){
   function reflect(renderer,camera){
     if(low||!renderer.isWebGLRenderer)return;
     const p=camera.position,room=Math.floor((p.y-deck)/storey);
+    // One mirror for both halls. It belongs to the one the visitor is in.
+    const [u,v]=local(p.x,p.z);
     if(!budget404.land||budget404.quick||room<0||room>=floors.length||
-        Math.abs(p.x-x)>19.7||Math.abs(p.z-z)>16.9||p.y-floors[room]<.051){
+        Math.abs(u)>19.7||Math.abs(v)>16.9||p.y-floors[room]<.051){
       if(rt){rt.dispose();rt=null;maps.uHallView405.value=null;}
       level.value=-1;return;
     }
@@ -18351,10 +18655,14 @@ function galleryFinish405(T,day,low,plan,batches){
     e[2]=clip.x;e[6]=clip.y;e[10]=clip.z+1;e[14]=clip.w;
     const back=scene.background,prev=renderer.getRenderTarget(),alpha=renderer.getClearAlpha();
     renderer.getClearColor(clear);
+    // The hall across the way stays out of this floor's reflection.
+    const across=batches.filter(b=>b.mesh.count>b.n);
+    for(const b of across)b.mesh.count=b.n;
     try{
       scene.background=null;renderer.setRenderTarget(rt);renderer.setClearColor(0,0);
       renderer.clear();renderer.render(scene,eye);level.value=room;
     }finally{
+      for(const b of across)b.mesh.count=2*b.n;
       renderer.setRenderTarget(prev);renderer.setClearColor(clear,alpha);scene.background=back;
     }
   }
@@ -30528,11 +30836,11 @@ function gallerySeat405(A,low,plan,emit){
     grid(low?3:5,low?4:7,(u,t)=>[p(u,t),mix(mint,ivory,.42*t+.38*sin(PI*u)),nacre]);
     bead(P(a,.446,.093),.028,.039,bright,au);
   }
-  emit('天樂蓮座金剛承盤',plan.players.map(p=>site(p.x-plan.x,plan.deck,p.z-plan.z,1,p.yaw)),71,false,false);
+  emit('天樂蓮座金剛承盤',plan.band.map(p=>site(p.u,plan.deck,p.v,1,p.turn)),71,false,false);
 }
 // END r405 gallerycraft
 // BEGIN r405 ensemble
-// The eight seated musicians borrow the lit figure mesh, excluding the
+// Eight seated musicians in each gallery borrow the lit figure mesh, excluding the
 // travelling lotus offering and the nimbus. Index subsets share all the
 // vertex buffers, including the light transport baked on the original body.
 // The three instrument frames below are in the local coordinates of the lap.
@@ -30593,7 +30901,7 @@ function galleryEnsemble405(T,day,low,plan,finishes){
   const models=players.map((p,i)=>{
     anchor.position.set(p.x,seatY,p.z);anchor.rotation.y=p.yaw;anchor.scale.setScalar(scale);
     anchor.updateMatrix();
-    return {p,i,k:frame.findIndex(f=>f.key===p.ins),matrix:anchor.matrix.clone()};
+    return {p,i:i%plan.band.length,k:frame.findIndex(f=>f.key===p.ins),matrix:anchor.matrix.clone()};
   });
   function batch(g,m,title){
     const mesh=new T.InstancedMesh(g,m,models.length);
@@ -30654,7 +30962,8 @@ function galleryEnsemble405(T,day,low,plan,finishes){
 }
 // END r405 ensemble
 // BEGIN r404 loft
-// 觀池寶樓. The large gallery looks north from behind the south pool walk.
+// 觀池寶樓. A pair of large galleries behind the south pool walk, facing each
+// other across the central way. One set of masters, two sites per placement.
 // All three floors, two pairs of stairs and the apertures above them are
 // built from the same section as the visitor's floor and handrail contacts.
 function overheadGallery404(T,day,low,plan){
@@ -30662,7 +30971,7 @@ function overheadGallery404(T,day,low,plan){
   const {V,P,PI,tau,cos,sin,mix,grid,box,lathe,ring,rod,sweep,ellipsoid,geometry,
     site,au,jade,nacre,silver,crystal,lamp,cinnabar,bright,snow,garland,drop}=A;
   const {abs,min,max}=Math;
-  const {x:X,z:Z,levels,floors,deck,storey,entrance,depth,tread,flights,flight,
+  const {sites,levels,floors,deck,storey,entrance,depth,tread,flights,flight,
     width,rise,steps,run,columns,railings,chimes}=plan;
   const seg=(n,m)=>low?m:n;
   const gold='eda336',light='ffda84',pale='fff4d3',teal='047e7e',river='077aa4',
@@ -30670,11 +30979,14 @@ function overheadGallery404(T,day,low,plan){
     red='b23040',coral='e64f46',plum='882444',amber='dc7929',honey='ffc377';
   const batches=[],node=new T.Object3D();
   const emit=(name,where=[site()],range=520,transparent=false,shadow=true)=>{
-    const g=geometry(),m=new T.InstancedMesh(g,transparent?day.enamel:day.material,where.length);
+    const g=geometry(),m=new T.InstancedMesh(g,transparent?day.enamel:day.material,where.length*sites.length);
     const at=[];
-    for(const [x,y,z,s,a] of where){
-      node.position.set(x+X,y,z+Z);node.rotation.y=a;node.scale.setScalar(s);node.updateMatrix();
-      m.setMatrixAt(at.length,node.matrix);at.push([x+X,y,z+Z,s,a]);
+    for(const q of sites)for(const [x,y,z,s,a] of where){
+      // Turned, not reflected: a mirrored matrix would invert every face.
+      // Each drawing is symmetric in x, so the pair still matches exactly.
+      const X=q.x+q.side*z,Z=q.z-q.side*x;
+      node.position.set(X,y,Z);node.rotation.y=a+q.a;node.scale.setScalar(s);node.updateMatrix();
+      m.setMatrixAt(at.length,node.matrix);at.push([X,y,Z,s,a+q.a]);
     }
     m.name='觀池寶樓 · '+name;m.userData.placements=at;
     if(transparent)m.layers.set(1);
@@ -30682,7 +30994,8 @@ function overheadGallery404(T,day,low,plan){
     scene.add(m);
     if(shadow)day.cast(m);
     if(range<90)MIRROR.detail.push(m);
-    batches.push({mesh:m,at,range});
+    batches.push({mesh:m,at,range,n:where.length,all:m.instanceMatrix.array.slice(),shown:3});
+    m.instanceMatrix.setUsage(T.DynamicDrawUsage);
   };
   const panel=(x0,x1,z0,z1,y,h,c,k,e=0)=>box(V((x0+x1)/2,y-h/2,(z0+z1)/2),x1-x0,h,z1-z0,c,k,0,e);
   // A sculpted stone skirt under a single, unbroken upper surface. Rise
@@ -31050,7 +31363,8 @@ function overheadGallery404(T,day,low,plan){
   for(const [y,r] of [[-1.69,.099],[-1.214,.165],[-1.437,.274]])ring(V(0,y),r,.015,light,au,18,5);
   drop(V(0,-1.736),1.1,turq);
   emit('飛簷垂鈴',bells,153);
-  for(const [x,y,z] of bells)chimes.push([V(X+x,y-1.457,Z+z),.347]);
+  const hang=(x,y,z,r)=>{for(const q of sites)chimes.push([V(q.x+q.side*z,y,q.z-q.side*x),r]);};
+  for(const [x,y,z] of bells)hang(x,y-1.457,z,.347);
   // Lotus ridge boss, seven cloud fillets and a cut, glowing heart.
   lathe(V(),[[.126,.032],[.789,.052],[.828,.163],[.547,.244],[.486,.36],[.273,.56],[.161,.647]],
     au,32,light,.074,12);
@@ -31088,7 +31402,7 @@ function overheadGallery404(T,day,low,plan){
   // The upper lanterns are also sound sources in the actual game.
   const lights=floors.map(y=>site(0,y+4.19,0,1.025));
   galleryLantern405(A,low,lights,emit);
-  for(const [,y,,s] of lights)chimes.push([V(X,y-.715*s,Z),.664*s]);
+  for(const [,y,,s] of lights)hang(0,y-.715*s,0,.664*s);
   const roseSites=floors.map(y=>site(0,y+5.903,0));
   lathe(V(),[[.009,-.011],[1.826,-.018],[2.01,-.09],[2.677,-.079],[2.826,.034],[3.335,.043],[3.387,.117],[.01,.117]],jade,64,teal);
   for(const [r,h,w] of [[.886,-.028,.045],[1.899,-.053,.09],[2.01,-.096,.042],[2.687,-.067,.072],[3.331,.044,.058]])
@@ -31125,8 +31439,21 @@ function overheadGallery404(T,day,low,plan){
   const ensemble=galleryEnsemble405(T,day,low,plan,finishes);
   function update(eye){
     ensemble.update(eye);
-    const d2=(eye.x-X)**2+(eye.z-Z)**2+max(0,eye.y-25)**2;
-    for(const {mesh,range} of batches)mesh.visible=d2<(range*(low&&range<200?.76:1))**2;
+    const d2=sites.map(q=>(eye.x-q.x)**2+(eye.z-q.z)**2+max(0,eye.y-25)**2);
+    // The nearer gallery always comes first in the list, so its fine work can
+    // show while the other rests, and the floor mirror can stop halfway.
+    const order=d2[1]<d2[0]?[1,0]:[0,1];
+    for(const b of batches){
+      const {mesh,range,all,n}=b,reach=(range*(low&&range<200?.76:1))**2;
+      const count=order.filter(i=>d2[i]<reach).length;
+      const shown=count?count+4*order[0]:0;
+      if(shown===b.shown)continue;
+      b.shown=shown;mesh.visible=count>0;
+      if(!count)continue;
+      for(let i=0;i<count;i++)
+        mesh.instanceMatrix.array.set(all.subarray(order[i]*n*16,(order[i]+1)*n*16),i*n*16);
+      mesh.count=n*count;mesh.instanceMatrix.needsUpdate=true;
+    }
   }
   return {batches,update,roofs,ensemble,...finishes};
 }
@@ -31285,6 +31612,8 @@ function visibility404(T,plants){
   for(const {mesh} of court.batches)if(mesh.instanceMatrix.count>1)single(mesh);
   for(const {o} of gates404.batches)single(o);
   for(const {m} of houses404.batches)single(m);
+  // The pair of galleries shares its draws. Leave out the one not in view.
+  for(const {mesh} of poolGallery404.batches)single(mesh);
   for(const {mesh} of canals404.batches)single(mesh);
   // The shell still shares its draw calls across the two halls. Even small
   // batches span both sides of the court. Preserve the full sort sphere.
@@ -35401,7 +35730,7 @@ function blossomShelter404(){
       }
   }
   const {x,z}=court.centre;
-  if(typeof poolTower404!=='undefined')shell(poolTower404.x,poolTower404.z,18.6,14.2,26);
+  if(typeof poolTower404!=='undefined')for(const q of poolTower404.sites)shell(q.x,q.z,14.2,18.6,26);
   shell(x,z+20.4,21.46,5.688,9.63);
   shell(x,z-20.4,21.68,6.457,15.86);
   for(const sign of [-1,1]){
@@ -37071,6 +37400,10 @@ const roam=(()=>{
     const h=court.floor(d.x,d.z);
     if(typeof h==='number')d.floor=h;
   }
+  // A spot in the east gallery, in its own drawing. See pooltower.js.
+  const hall=(u,v,a=0)=>{
+    const q=poolTower404.sites[0],[x,z]=q.point(u,v);return {x,z,yaw:q.yaw(a)};
+  };
   const palaceStops=[
     {key:'rotunda',name:'明月圓殿',desc:'羅馬柱廊',sel:'palace404',x:231.91,z:-125.6,yaw:-.581,pitch:.258},
     {key:'oculus',name:'穹頂天光',desc:'仰觀藻井',sel:'vista404',x:248,z:-142.04,yaw:0,pitch:.893},
@@ -37081,15 +37414,19 @@ const roam=(()=>{
     {key:'petal',name:'水精華館',desc:'八瓣彩璃',sel:'palace404',x:248,z:-204.976,yaw:0,pitch:.239},
     {key:'harp',name:'懸空箜篌',desc:'撥弦聽音',sel:'music',x:247.958,z:-224.647,yaw:-.011,pitch:.232},
     {key:'vault',name:'孔雀金穹',desc:'仰望珠網',sel:'pearl404',x:248,z:-223.142,yaw:0,pitch:.955},
-    {key:'gallery',name:'觀池寶樓',desc:'三重琉璃簷',sel:'tower',x:3.8,y:5.52,z:32.8,yaw:Math.atan2(-19.7,-39.2),pitch:.111},
-    {key:'gallerySteps',name:'樓前五階',desc:'由池畔入樓',sel:'tower',x:23.5,z:51.48,yaw:Math.PI,pitch:.23},
-    {key:'ensemble',name:'天人奏樂',desc:'一樓聽樂',sel:'tower',x:23.5,
-      get z(){return 65.28-4.31*THREE.MathUtils.smoothstep(1.12-camera.aspect,0,.64);},
-      floor:poolTower404.deck,yaw:Math.PI,pitch:.024},
-    {key:'galleryInlay',name:'金鈿蓮紋',desc:'琉璃聽樂中庭',sel:'tower',x:22.96,z:68.15,y:2.23,yaw:Math.PI+.12,pitch:-.618,focus:5.7},
-    {key:'galleryStairs',name:'折梯登樓',desc:'沿右廊登閣',sel:'tower',x:12.1,z:63.2,floor:poolTower404.deck,yaw:Math.PI,pitch:.311},
-    {key:'galleryLamp',name:'寶樓懸燈',desc:'輕叩明珠',sel:'tower',x:23.5,z:76.7,floor:poolTower404.floors[1],yaw:0,pitch:.374},
-    {key:'balcony',name:'高閣望池',desc:'三樓遠眺三聖',sel:'tower',x:21.63,z:63.31,floor:poolTower404.floors[2],yaw:.098,pitch:.122}
+    // A wide screen takes in both halls and the open way. A narrow one turns
+    // to the east hall, seen across its front corner.
+    {key:'gallery',name:'觀池寶樓',desc:'東西兩樓相對',sel:'tower',y:5.52,
+      get x(){return camera.aspect<1.2?-3:0;},get z(){return camera.aspect<1.2?25:9;},
+      get yaw(){return camera.aspect<1.2?Math.PI+.57:Math.PI;},pitch:.111},
+    {...hall(0,-20.52,Math.PI),key:'gallerySteps',name:'樓前五階',desc:'由中道入樓',sel:'tower',pitch:.23},
+    {key:'ensemble',name:'天人奏樂',desc:'一樓聽樂',sel:'tower',
+      get x(){return hall(0,-6.72-4.31*THREE.MathUtils.smoothstep(1.12-camera.aspect,0,.64)).x;},
+      z:hall(0,0).z,floor:poolTower404.deck,yaw:hall(0,0,Math.PI).yaw,pitch:.024},
+    {...hall(-.54,-3.85,Math.PI+.12),key:'galleryInlay',name:'金鈿蓮紋',desc:'琉璃聽樂中庭',sel:'tower',y:2.23,pitch:-.618,focus:5.7},
+    {...hall(-11.4,-8.8,Math.PI),key:'galleryStairs',name:'折梯登樓',desc:'沿右廊登閣',sel:'tower',floor:poolTower404.deck,pitch:.311},
+    {...hall(0,4.7,0),key:'galleryLamp',name:'寶樓懸燈',desc:'輕叩明珠',sel:'tower',floor:poolTower404.floors[1],pitch:.374},
+    {...hall(10.6,-.4),key:'balcony',name:'高閣望池',desc:'三樓遠眺三聖',sel:'tower',floor:poolTower404.floors[2],yaw:.092,pitch:.122}
   ];
   // Locate the visitor on the installed deck before aiming the view.
   for(const d of palaceStops){
@@ -37489,7 +37826,7 @@ const minimap404=(()=>{
   const {centre}=court;
   map.innerHTML=`<path d="${roads}" fill="none" stroke="#e2bf82" stroke-opacity=".62" stroke-width="3.4"/>
     <path d="M-288 ${front}H288" stroke="#f1d098" stroke-width="5.4"/>
-    ${water}${houses}${halls}${mark('Hall',poolTower404.x,poolTower404.z,1.21)}
+    ${water}${houses}${halls}${poolTower404.sites.map(q=>mark('Hall',q.x,q.z,1.21)).join('')}
     ${lake(centre.x,centre.z,15)}${mark('Tree',centre.x,centre.z)}${mark('Tree',tx,bodhiZ,1.55)}`;
   let x,z,yaw;
   function tick(){
@@ -38194,7 +38531,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { lotusLight407, skyCourt405, version:408, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { lotusLight407, skyCourt405, version:409, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,

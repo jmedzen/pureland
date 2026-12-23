@@ -57,16 +57,23 @@ function checkClassic404(a){
       n++;
     }
   }
-  // Verify the eight players, their lotus seats and the three classes of
+  // Verify eight players in each gallery, their lotus seats and the three classes of
   // instruments against their own placement records rather than mesh IDs.
   const musicians=a.window.__MUSIC.players;
-  assert.equal(musicians.length,8);
+  assert.equal(musicians.length,16);
+  for(let i=0;i<8;i++){
+    const p=musicians[i],q=musicians[i+8];
+    near(p.x,-q.x,'paired seat');near(p.z,q.z,'paired seat');near(p.yaw,-q.yaw,'paired bearing');
+    assert.equal(p.ins,q.ins);
+  }
   const hall=a.poolGallery404,ensemble=hall.ensemble;
   const sockets=hall.batches.find(b=>b.mesh.name.endsWith('天樂蓮座金剛承盤')).mesh;
-  const {x,z,deck}=a.poolTower404;
+  const {sites,deck}=a.poolTower404;
   assert.deepEqual(Array.from(ensemble.frame,f=>f.key).sort(),['konghou','pipa','yaogu']);
-  assert.equal(sockets.count,8);
-  for(const eye of [V(x,deck+1.6,z-7),V(x,deck+1.6,z),V(x+4,deck+1.64,z-3.44)]){
+  hall.update(V(0,deck,sites[0].z));
+  assert.equal(sockets.count,16);
+  const seen=(q,u,h,v)=>{const [x,z]=q.point(u,v);return V(x,deck+h,z);};
+  for(const eye of sites.flatMap(q=>[seen(q,0,1.6,-7),seen(q,0,1.6,0),seen(q,4,1.64,-3.44)])){
     ensemble.update(eye);
     for(const player of musicians){
       near(a.poolTower404.floor(player.x,player.z),deck,'musician seat support');
@@ -79,6 +86,7 @@ function checkClassic404(a){
           if(Math.hypot(e[12]-player.x,e[14]-player.z)>.0001)continue;
           near(e[13],kind==='seat'?deck:ensemble.seatY,'dais, figure or instrument height');
           near(e[8]/e[5],Math.sin(player.yaw),'aisle bearing');
+          near(e[10]/e[5],Math.cos(player.yaw),'aisle bearing');
           if(kind==='figure')figures++;
           else if(kind==='seat')seats++;
           else{instruments++;assert.equal(name,player.ins);}
@@ -90,7 +98,10 @@ function checkClassic404(a){
         for(const [j,instrument] of level.instruments.entries())
           inspect(instrument,'instrument',ensemble.frame[j].key);
       }
-      assert.deepEqual([figures,seats,instruments],[1,1,1]);
+      // From a phone's draw distance the band across the way may rest. The
+      // one around the visitor is always complete.
+      const drawn=Math.sign(player.x)===Math.sign(eye.x)||figures?1:0;
+      assert.deepEqual([figures,seats,instruments],[drawn,1,drawn]);
     }
   }
   for(const [i,level] of ensemble.levels.entries())if(level){
@@ -119,7 +130,7 @@ function checkClassic404(a){
       near(body.x,p.x,'path obstructed X');near(body.z,p.z,'path obstructed Z');
     }
   }
-  console.log(compact?'touch':'desktop',c.ground.length,'ground sites,',n,'physical stair levels, 8 musicians, 5 walking lanes');
+  console.log(compact?'touch':'desktop',c.ground.length,'ground sites,',n,'physical stair levels, 16 musicians, 5 walking lanes');
 }
 module.exports=checkClassic404;
 if(require.main===module)(async()=>{

@@ -36,30 +36,10 @@ function stone404(T,daylight){
     uniform vec4 uShaftGlow404,uShaftSource404;
     uniform sampler2D uUnder;uniform float uUnderOn;uniform vec2 uScr;
     uniform vec4 uFrames[${BLOCKS.length}];
-      vec2 hash2(vec2 p){ return vec2(hash4(p),hash4(p+vec2(81.6,34.1))); }
-      // cells of the seven jewels; returns (distance to the golden cord, cell id)
-      vec2 voro(vec2 x){
-        vec2 n = floor(x), f = fract(x), mg = vec2(0.0), mr = vec2(0.0); float md = 8.0;
-        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-          vec2 g = vec2(float(i), float(j)), r = g + 0.15 + 0.7 * hash2(n + g) - f; float d = dot(r, r);
-          if (d < md) { md = d; mr = r; mg = g; }
-        }
-        md = 8.0;
-        for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
-          vec2 g = mg + vec2(float(i), float(j)), r = g + 0.15 + 0.7 * hash2(n + g) - f;
-          if (dot(mr - r, mr - r) > 1e-5) md = min(md, dot(0.5 * (mr + r), normalize(r - mr)));
-        }
-        return vec2(md, hash4(n + mg));
-      }
-      vec3 jewelOf(float h){
-        // 琉璃、頗梨、珊瑚、馬腦、琥珀、綠玉、硨磲: clear jewels, vivid and soft
-        return h<.143?vec3(.029,.274,1.):h<.286?vec3(.219,.764,1.):h<.429?vec3(1.,.126,.247)
-             :h<.571?vec3(.432,.148,.961):h<.714?vec3(1.,.521,.054):h<.857?vec3(.022,.792,.619):vec3(.933,.872,.747);
-      }
-
     float stripe4(float pos,float width,float aa){
       return (1.-smoothstep(width*.52,width+aa,abs(pos)))*min(1.,width*2./max(.001,aa));
     }
+    ${flowerTiles409.shader}
     ${shaftColour404}
     ${wellLight405.shader}
     uniform vec2 uShaftFlux404;
@@ -201,29 +181,30 @@ function stone404(T,daylight){
       float flower=length(m)-.105-.04*cos(phi*8.);
       float tracery=stripe4(flower,.0075,aa)+stripe4(abs(m.x)-.106*sin(m.y*5.82),.008,aa)*step(.13,abs(m.y));
       float cord=max(stripe4(braid,.018,aa),tracery*inset);
-      // The clear field is one continuous skin with embedded gold cords.
-      // No paving seams, mineral grain or opaque stone layer.
-      vec2 stone=voro(p/8.8);
-      float cut=stone.x*8.8,seed=stone.y;
+      // The clear field is one continuous skin. The gold cords and the lotus
+      // of each square (r409 tiles) are set in it, without seams or grain.
       // During flight keep the supports visible through the plate directly
       // beneath the viewer. Fade at the outer edge of the moving array.
       float planar=length(cameraPosition.xz-p);
       float closeRange=1.-smoothstep(32.,88.,min(d,planar+8.));
       closeRange*=1.-smoothstep(109.,218.,cameraPosition.y);
-      float facet=1.-smoothstep(.008,.157,cut);
-      float frame=stripe4(cut,.013,aa)*closeRange;
+      Tile409 tile=tile409(p,closeRange,-V.xz/max(.22,V.y));
+      float cut=tile.cut;
+      float facet=(1.-smoothstep(.008,.157,cut))*(1.-smoothstep(.1,.5,aa));
+      // A salon keeps its own floor drawing.
+      float frame=max(tile.gold,.62*tile.fine)*(1.-salon);
       float nv=sat4(V.y);
-      vec2 axis=hash2(vec2(seed*11.,seed*71.))-.5;
+      vec2 axis=tile.axis;
       vec2 slope=axis*(.009+.072*facet)*closeRange+contact.xy;
       vec3 N=normalize(vec3(slope.x,1.,slope.y));
       vec3 refl=mirror4(w,V,N,slope*.197,.12+.35*nv,nearField);
       float f=schlick4(nv),sun=1.-shade403(w,up404);
-      vec3 hue=vec3(.5)+.5*cos(vec3(.0,2.0944,4.18879)+p.x*.074+p.y*.048+seed*.991);
-      vec3 jewel=mix(jewelOf(seed),vec3(.017,.367,.987),.062+.039*nearField);
+      vec3 hue=vec3(.5)+.5*cos(vec3(.0,2.0944,4.18879)+p.x*.074+p.y*.048);
+      vec3 jewel=mix(tile.jewel,vec3(.017,.367,.987),.062+.039*nearField);
       jewel*=.82+.29*hue;
       if(salon>0.){
         vec3 pure=roomKind404==1?vec3(.012,.588,.554):roomKind404==0?vec3(.021,.35,.849):vec3(.026,.592,.688);
-        vec3 tone=mix(pure,vec3(.051,.653,.91),.21+.168*cos(seed*6.28));
+        vec3 tone=mix(pure,vec3(.051,.653,.91),.21+.168*cos(p.x*.21+p.y*.13));
         jewel=mix(jewel,tone,salon*.769);
         cord=max(cord,max(stripe4(abs(band404+.124)-.143,.03,aa),stripe4(band404+.549,.013,aa)));
       }
@@ -238,7 +219,7 @@ function stone404(T,daylight){
       if(see>.001){
         vec2 suv=gl_FragCoord.xy*uScr;
         vec3 refracted=refract(-V,N,.646);
-        vec2 bend=(contact.xy*.144+axis*.017+normalize(axis+.00001)*.008*facet+refracted.xz*.009)*vec2(uScr.y/uScr.x,1.);
+        vec2 bend=(contact.xy*.144+axis*.017+normalize(axis+.00001)*.004*facet+refracted.xz*.009)*vec2(uScr.y/uScr.x,1.);
         float dispersion=.034+.162*facet;
         // At a screen edge there is no refracted sample from outside
         // the frame. Ease the bend to zero before any channel can clamp.
@@ -247,14 +228,14 @@ function stone404(T,daylight){
         vec3 bg=vec3(texture2D(uUnder,suv+bend*(1.+dispersion)).r,
                      texture2D(uUnder,suv+bend).g,
                      texture2D(uUnder,suv+bend*(1.-dispersion)).b);
-        vec3 absorb=exp(-(.376+.364*(1.-nv))*(1.-min(vec3(1.),jewel)));
+        vec3 absorb=exp(-(.376+.364*(1.-nv))*(1.-mix(min(vec3(1.),jewel),vec3(.86,.80,.70),.34)));
         // Clear beryl absorbs at depth. The colour reflected *within*
         // the plate depends on what the stone catches from the shafts,
         // so deep gold recesses retain their contrast behind blue glass.
         vec3 rays=min(bg,vec3(5.));
         inner*=mix(vec3(1.),.064+.179*sqrt(min(rays,vec3(1.))),.928*see);
         rays*=mix(vec3(1.),.243+.764*pow(min(rays,vec3(1.36)),vec3(.49)),see);
-        inner=mix(inner,rays*absorb*(.791+.37*sun)+jewel*.014,see*.974*.70);
+        inner=mix(inner,rays*absorb*(.791+.37*sun)+jewel*(.018+.30*tile.glow),see*.974*.70);
         if(d<32.&&salon<.999){
           float spread=see*(1.-smoothstep(15.,32.,d))*(1.-salon);
           vec3 fire=shaftLight404(p,refracted.xz,V,aa,facet);
@@ -283,7 +264,8 @@ function stone404(T,daylight){
       }
       path=mix(path,vec3(.016,.41,.39)*(.58+.71*diffuse)+.14*refl,inset);
       col=mix(col,path,rd);
-      col=mix(col,gold+vec3(.417,.208,.062),sat4(max(cord,frame*(1.-rd))));
+      col=mix(col,mix(gilt409(tile.relief,V,diffuse,tile.laid),gold+vec3(.417,.208,.062),max(rd,sat4(cord))),sat4(max(cord,frame*(1.-rd))));
+      if(tile.pearl>.001)col=mix(col,nacre409(tile.ball,V,diffuse,tile.laid),tile.pearl*(1.-rd)*(1.-salon));
       if(salon>0.){
         float well=roomKind404==1?2.54:roomKind404==0?3.28:0.;
         float a=atan(loc.y,loc.x+.00002);

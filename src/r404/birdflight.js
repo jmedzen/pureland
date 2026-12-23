@@ -5,7 +5,8 @@ const birdFlight404=(()=>{
   const cells=new Map(),occupied=new Set(),cell=x=>floor(x/20),key=(x,z)=>x*512+z;
   const clear=new THREE.Vector3(),step=new THREE.Vector3();
   const slope=.32,run=25;
-  let gallery=null;
+  // Two galleries and the way between them, as a row of three discs.
+  let gallery=null,discs=[];
   const turn=(from,to)=>atan2(sin(to-from),cos(to-from));
   // The crest of the net is 9.945 tree units high. The slope is shallower
   // than the climb available at 7 m/s, so no sudden lift is needed in flight.
@@ -25,18 +26,20 @@ const birdFlight404=(()=>{
     const a=u-d*dx,b=v-d*dz;
     return sqrt(a*a+b*b)-p.r;
   }
+  // Closest point on the line that joins the two halls.
+  const beside=x=>max(-gallery.reach,min(gallery.reach,x));
   function outside(p,spread){
     if(!gallery)return;
-    const dx=p.x-gallery.x,dz=p.z-gallery.z;
+    const x=beside(p.x),dx=p.x-x,dz=p.z-gallery.z;
     const d=sqrt(dx*dx+dz*dz),r=gallery.r+spread+13;
     if(d<r){
-      p.x=gallery.x+(d?dx/d:1)*r;
-      p.z=gallery.z+(d?dz/d:0)*r;
+      p.x=x+(d?dx/d*r:0);
+      p.z=gallery.z+(d?dz/d:1)*r;
     }
   }
   function steer(b,rate){
     if(!gallery)return rate;
-    const dx=gallery.x-b.pos.x,dz=gallery.z-b.pos.z;
+    const dx=beside(b.pos.x)-b.pos.x,dz=gallery.z-b.pos.z;
     const range=gallery.r+b.spread+12;
     if(dx*dx+dz*dz>range*range)return rate;
     const s=sin(b.heading),c=cos(b.heading);
@@ -48,7 +51,9 @@ const birdFlight404=(()=>{
     const sites=[];
     if(typeof poolTower404!=='undefined'){
       // A circle through the four outer eaves, with space for the finials.
-      gallery={x:poolTower404.x,z:poolTower404.z,r:Math.hypot(18.6,16.3)+.46};
+      const {x,z}=poolTower404,r=Math.hypot(18.6,16.3)+.46;
+      gallery={reach:x,z,r};
+      discs=[-x,0,x].map(x=>({x,z,r}));
     }
     for(const list of sets)for(const [x,y,z,s] of list){
       const p={x,z,top:y+10.08*s,crest:2.5*s,r:5.98*s};
@@ -67,11 +72,11 @@ const birdFlight404=(()=>{
     }
     // Check both the approach and departure along each radial line. A
     // finial under branches can remain visible without being a safe roost.
-    if(gallery)sites.push(gallery);
+    sites.push(...discs);
     for(const c of perches){
       const {x,z}=c.p;
       if(c.kind==='tree'){
-        if(gallery)c.lines[0].room=Math.hypot(x-gallery.x,z-gallery.z)-gallery.r-12;
+        if(gallery)c.lines[0].room=Math.hypot(x-beside(x),z-gallery.z)-gallery.r-12;
         continue;
       }
       const near=sites.filter(p=>Math.abs(p.x-x)<run+p.r+4&&Math.abs(p.z-z)<run+p.r+4);
@@ -116,7 +121,7 @@ const birdFlight404=(()=>{
           const ahead=c.crown?3.6:min(17,d*.54);
           const x=c.p.x+l.dx*ahead-b.pos.x,z=c.p.z+l.dz*ahead-b.pos.z;
           const len=sqrt(x*x+z*z)||1;
-          if(clearance(gallery,b.pos.x,b.pos.z,x/len,z/len,len)<b.spread+.3)continue;
+          if(discs.some(p=>clearance(p,b.pos.x,b.pos.z,x/len,z/len,len)<b.spread+.3))continue;
         }
         score=facing;best=c;line=l;nearest=d;
       }

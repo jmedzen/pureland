@@ -1,18 +1,28 @@
-// T0366, T1758 II and X0424 II. A single, inhabited multi-storey gallery
-// overlooks the main pool. Metres, +Z south, north facade facing the water.
+// T0366, T1758 II and X0424 II. Two inhabited multi-storey galleries stand
+// behind the main pool, mirror images across the central way to the Buddha.
+// They are drawn once in metres, (u,v) from the centre, front steps at -v.
+// Each front faces the way between them, so the doors lie east and west.
 // The footprints, landings and musician seats are shared by all the builders.
 const poolTower404=(()=>{
-  const x=23.5,z=72,deck=1.05,storey=6.4,steps=32,rise=storey/steps;
+  const x=27,z=72,deck=1.05,storey=6.4,steps=32,rise=storey/steps;
   const width=1.28,flight=6.08,run=2*flight/steps,half=16.54,depth=13.12;
   const entrance=5.28,tread=.574,apron=depth+5*tread;
+  // The east bank turns a quarter to the left and the west to the right.
+  // Mirrored in u as well, one (u,v) names the same spot in both of them.
+  const sites=[1,-1].map(side=>({side,x:side*x,z,a:side*Math.PI/2,
+    point:(u,v)=>[side*(x+v),z-u],yaw:a=>side*(a+Math.PI/2)}));
+  const local=(X,Z)=>[z-Z,Math.abs(X)-x];
+  const nearest=X=>sites[X<0?1:0];
   const floors=[deck,deck+storey,deck+storey*2];
   const levels=[
     {w:half,d:depth,bays:[-14.6,-9.6,-5.6,5.6,9.6,14.6],face:10.4},
     {w:14.95,d:10.93,bays:[-13.34,-9.6,-5.6,5.6,9.6,13.34],face:8.32},
     {w:13.52,d:9.73,bays:[-11.2,-5.6,5.6,11.2],face:7.58}
   ];
-  const flights=[],walls=[],columns=[],railings=[],chimes=[],players=[];
-  function wall(u,v,r,h,dx=0,dz=0,base=0){walls.push([x+u,z+v,r,h,dx,dz,base]);}
+  const flights=[],walls=[],columns=[],railings=[],chimes=[],players=[],band=[];
+  function wall(u,v,r,h,dx=0,dz=0,base=0){
+    for(const q of sites)walls.push([...q.point(u,v),r,h,q.side*dz,-dx,base]);
+  }
   function rail(u,v,du,dv,y){
     railings.push({u,v,du,dv,y});
     wall(u,v,.058,y+1.04,du,dv,y-.12);
@@ -61,11 +71,16 @@ const poolTower404=(()=>{
   for(let i=0;i<4;i++)for(const s of [-1,1]){
     const u=s*4.48,v=3.57-i*2.38;
     const ins=(i%2?['konghou','yaogu']:['pipa','konghou'])[s>0?1:0];
-    players.push({x:x+u,z:z+v,yaw:Math.atan2(-s,-v*.099-.23),ins,hue:(2*i+(s>0?1:0))/12});
+    band.push({u,v,turn:Math.atan2(-s,-v*.099-.23),ins,hue:(2*i+(s>0?1:0))/12});
     wall(u,v,.79,deck+1.86,0,0,deck-.1);
   }
+  // The eastern eight first, then the same eight across the way.
+  for(const q of sites)for(const p of band){
+    const [px,pz]=q.point(p.u,p.v);
+    players.push({x:px,z:pz,yaw:q.yaw(p.turn),ins:p.ins,hue:p.hue});
+  }
   function floor(X,Z,h=0){
-    const u=Math.abs(X-x),v=Z-z;
+    const [s,v]=local(X,Z),u=Math.abs(s);
     if(u>half||v>depth||v< -apron)return;
     if(v< -depth){
       if(u>entrance)return;
@@ -84,8 +99,13 @@ const poolTower404=(()=>{
     }
   }
   function clear(X,Z,margin=0){
-    return Math.abs(X-x)<18.6+margin&&Math.abs(Z-z)<16.3+margin;
+    const [u,v]=local(X,Z);
+    return Math.abs(u)<18.6+margin&&Math.abs(v)<16.3+margin;
   }
-  return {x,z,deck,storey,steps,rise,run,tread,half,depth,entrance,apron,width,flight,
-    levels,floors,flights,columns,railings,walls,chimes,players,floor,clear};
+  // The whole court, with the open way between the two galleries.
+  function lot(X,Z,margin=0){
+    return Math.abs(Z-z)<18.6+margin&&Math.abs(X)<x+16.3+margin;
+  }
+  return {x,z,sites,local,nearest,band,deck,storey,steps,rise,run,tread,half,depth,entrance,apron,width,flight,
+    levels,floors,flights,columns,railings,walls,chimes,players,floor,clear,lot};
 })();

@@ -71,7 +71,8 @@ module.exports=function checkAssembly(a){
     }
   }
   for(const side of [-1,1]){
-    for(const z of [63.5,80.5])open(-24+side*9.8,z,5.3,0);
+    // The west gallery has since been built over the four plinths there.
+    for(const z of [63.5,80.5])assert(a.poolTower404.clear(-24+side*9.8,z));
     for(const u of [59.35,72.28]){
       open(side*u,79,-4.81,-side*2.125);
       open(side*79,u,2.125,side*4.81);

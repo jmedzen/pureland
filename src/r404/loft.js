@@ -1,4 +1,5 @@
-// 觀池寶樓. The large gallery looks north from behind the south pool walk.
+// 觀池寶樓. A pair of large galleries behind the south pool walk, facing each
+// other across the central way. One set of masters, two sites per placement.
 // All three floors, two pairs of stairs and the apertures above them are
 // built from the same section as the visitor's floor and handrail contacts.
 function overheadGallery404(T,day,low,plan){
@@ -6,7 +7,7 @@ function overheadGallery404(T,day,low,plan){
   const {V,P,PI,tau,cos,sin,mix,grid,box,lathe,ring,rod,sweep,ellipsoid,geometry,
     site,au,jade,nacre,silver,crystal,lamp,cinnabar,bright,snow,garland,drop}=A;
   const {abs,min,max}=Math;
-  const {x:X,z:Z,levels,floors,deck,storey,entrance,depth,tread,flights,flight,
+  const {sites,levels,floors,deck,storey,entrance,depth,tread,flights,flight,
     width,rise,steps,run,columns,railings,chimes}=plan;
   const seg=(n,m)=>low?m:n;
   const gold='eda336',light='ffda84',pale='fff4d3',teal='047e7e',river='077aa4',
@@ -14,11 +15,14 @@ function overheadGallery404(T,day,low,plan){
     red='b23040',coral='e64f46',plum='882444',amber='dc7929',honey='ffc377';
   const batches=[],node=new T.Object3D();
   const emit=(name,where=[site()],range=520,transparent=false,shadow=true)=>{
-    const g=geometry(),m=new T.InstancedMesh(g,transparent?day.enamel:day.material,where.length);
+    const g=geometry(),m=new T.InstancedMesh(g,transparent?day.enamel:day.material,where.length*sites.length);
     const at=[];
-    for(const [x,y,z,s,a] of where){
-      node.position.set(x+X,y,z+Z);node.rotation.y=a;node.scale.setScalar(s);node.updateMatrix();
-      m.setMatrixAt(at.length,node.matrix);at.push([x+X,y,z+Z,s,a]);
+    for(const q of sites)for(const [x,y,z,s,a] of where){
+      // Turned, not reflected: a mirrored matrix would invert every face.
+      // Each drawing is symmetric in x, so the pair still matches exactly.
+      const X=q.x+q.side*z,Z=q.z-q.side*x;
+      node.position.set(X,y,Z);node.rotation.y=a+q.a;node.scale.setScalar(s);node.updateMatrix();
+      m.setMatrixAt(at.length,node.matrix);at.push([X,y,Z,s,a+q.a]);
     }
     m.name='觀池寶樓 · '+name;m.userData.placements=at;
     if(transparent)m.layers.set(1);
@@ -26,7 +30,8 @@ function overheadGallery404(T,day,low,plan){
     scene.add(m);
     if(shadow)day.cast(m);
     if(range<90)MIRROR.detail.push(m);
-    batches.push({mesh:m,at,range});
+    batches.push({mesh:m,at,range,n:where.length,all:m.instanceMatrix.array.slice(),shown:3});
+    m.instanceMatrix.setUsage(T.DynamicDrawUsage);
   };
   const panel=(x0,x1,z0,z1,y,h,c,k,e=0)=>box(V((x0+x1)/2,y-h/2,(z0+z1)/2),x1-x0,h,z1-z0,c,k,0,e);
   // A sculpted stone skirt under a single, unbroken upper surface. Rise
@@ -394,7 +399,8 @@ function overheadGallery404(T,day,low,plan){
   for(const [y,r] of [[-1.69,.099],[-1.214,.165],[-1.437,.274]])ring(V(0,y),r,.015,light,au,18,5);
   drop(V(0,-1.736),1.1,turq);
   emit('飛簷垂鈴',bells,153);
-  for(const [x,y,z] of bells)chimes.push([V(X+x,y-1.457,Z+z),.347]);
+  const hang=(x,y,z,r)=>{for(const q of sites)chimes.push([V(q.x+q.side*z,y,q.z-q.side*x),r]);};
+  for(const [x,y,z] of bells)hang(x,y-1.457,z,.347);
   // Lotus ridge boss, seven cloud fillets and a cut, glowing heart.
   lathe(V(),[[.126,.032],[.789,.052],[.828,.163],[.547,.244],[.486,.36],[.273,.56],[.161,.647]],
     au,32,light,.074,12);
@@ -432,7 +438,7 @@ function overheadGallery404(T,day,low,plan){
   // The upper lanterns are also sound sources in the actual game.
   const lights=floors.map(y=>site(0,y+4.19,0,1.025));
   galleryLantern405(A,low,lights,emit);
-  for(const [,y,,s] of lights)chimes.push([V(X,y-.715*s,Z),.664*s]);
+  for(const [,y,,s] of lights)hang(0,y-.715*s,0,.664*s);
   const roseSites=floors.map(y=>site(0,y+5.903,0));
   lathe(V(),[[.009,-.011],[1.826,-.018],[2.01,-.09],[2.677,-.079],[2.826,.034],[3.335,.043],[3.387,.117],[.01,.117]],jade,64,teal);
   for(const [r,h,w] of [[.886,-.028,.045],[1.899,-.053,.09],[2.01,-.096,.042],[2.687,-.067,.072],[3.331,.044,.058]])
@@ -469,8 +475,21 @@ function overheadGallery404(T,day,low,plan){
   const ensemble=galleryEnsemble405(T,day,low,plan,finishes);
   function update(eye){
     ensemble.update(eye);
-    const d2=(eye.x-X)**2+(eye.z-Z)**2+max(0,eye.y-25)**2;
-    for(const {mesh,range} of batches)mesh.visible=d2<(range*(low&&range<200?.76:1))**2;
+    const d2=sites.map(q=>(eye.x-q.x)**2+(eye.z-q.z)**2+max(0,eye.y-25)**2);
+    // The nearer gallery always comes first in the list, so its fine work can
+    // show while the other rests, and the floor mirror can stop halfway.
+    const order=d2[1]<d2[0]?[1,0]:[0,1];
+    for(const b of batches){
+      const {mesh,range,all,n}=b,reach=(range*(low&&range<200?.76:1))**2;
+      const count=order.filter(i=>d2[i]<reach).length;
+      const shown=count?count+4*order[0]:0;
+      if(shown===b.shown)continue;
+      b.shown=shown;mesh.visible=count>0;
+      if(!count)continue;
+      for(let i=0;i<count;i++)
+        mesh.instanceMatrix.array.set(all.subarray(order[i]*n*16,(order[i]+1)*n*16),i*n*16);
+      mesh.count=n*count;mesh.instanceMatrix.needsUpdate=true;
+    }
   }
   return {batches,update,roofs,ensemble,...finishes};
 }
