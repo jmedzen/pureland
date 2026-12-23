@@ -10,11 +10,10 @@ const make=Function('THREE','LOW','budget404','navigator','document','window','U
   '"use strict";\n'+block('portraits')+'\nreturn portraits404;');
 const source=inline.slice(inline.indexOf('/*! three.js'),inline.indexOf('// BEGIN r404 field'));
 const models=['forms','arbor','devakit','devaface','devavestments','devahands','skyface','skyrobe','skyseat','skymodel',
-  'maitreyaface','maitreyacrown','maitreyahands','maitreyarobe','maitreyabody','maitreyamodel',
   'guanyinface','guanyincrown','guanyinbody','guanyinhands','guanyinrobe','guanyinjewels','guanyinmodel'];
 const walking=['padmaface','padmacrown','padmarobe','padmahands','padmamodel'];
-const {THREE,maitreya,pilgrim,guanyin,padma,padmablue}=Function('"use strict";\n'+source+[...models,...walking].map(block).join('\n')+
-  '\nreturn {THREE,maitreya:maitreyaModel404,pilgrim:pilgrimModel404,guanyin:guanyinModel404,padma:padmaModel404,padmablue:padmablueModel404}')();
+const {THREE,pilgrim,guanyin,padma,padmablue}=Function('"use strict";\n'+source+[...models,...walking].map(block).join('\n')+
+  '\nreturn {THREE,pilgrim:pilgrimModel404,guanyin:guanyinModel404,padma:padmaModel404,padmablue:padmablueModel404}')();
 function harness(test='normal'){
   const q={jobs:[],instances:[],created:0,closed:0,opened:0,revoked:0},window=new EventTarget(),document=new EventTarget();
   const budget=q.budget={full:test!=='eco'},navigator={hardwareConcurrency:test==='smaller'?6:12,connection:{saveData:test==='saveData'}};
@@ -52,27 +51,26 @@ function checkFallbacks(){
     assert.equal(q.cache.take('guanyin',0),undefined);
   }
   for(const test of ['error','messageerror','malformed','timeout','pagehide','hide','reduce']){
-    const q=harness();q.start();assert.deepEqual(q.jobs,['maitreya1']);
+    const q=harness();q.start();assert.deepEqual(q.jobs,['pilgrim0']);
     if(test==='error'||test==='messageerror')q.instance['on'+test](new Event(test));
-    else if(test==='malformed')q.instance.onmessage({data:{key:'maitreya1'}});
+    else if(test==='malformed')q.instance.onmessage({data:{key:'pilgrim0'}});
     else if(test==='reduce'){q.budget.full=false;q.cache.update();}
     else q[test]();
     assert.equal(q.closed,1,test);assert.equal(q.revoked,1,test);
-    assert.equal(q.cache.take('maitreya',1),undefined);
+    assert.equal(q.cache.take('pilgrim',0),undefined);
   }
   const direct=harness('timer');
-  assert.equal(direct.cache.take('pilgrim',0),undefined);
   assert.equal(direct.cache.take('maitreya',0),undefined);
   assert.equal(direct.cache.take('guanyin',0),undefined);
   assert.equal(direct.cache.take('guanyin',1),undefined);
-  direct.start();assert.deepEqual(direct.jobs,['maitreya1']);
-  assert.equal(direct.cache.take('maitreya',1),undefined);
+  direct.start();assert.deepEqual(direct.jobs,['pilgrim0']);
+  assert.equal(direct.cache.take('pilgrim',0),undefined);
   assert.equal(direct.closed,1);
   const race=harness();race.start();
-  assert.equal(race.cache.take('maitreya',1),undefined);
-  race.instance.onmessage({data:{key:'maitreya1'}});
-  assert.deepEqual(race.jobs,['maitreya1','maitreya0']);
-  assert.equal(race.cache.take('maitreya',1),undefined);
+  assert.equal(race.cache.take('pilgrim',0),undefined);
+  race.instance.onmessage({data:{key:'pilgrim0'}});
+  assert.deepEqual(race.jobs,['pilgrim0','guanyin1']);
+  assert.equal(race.cache.take('pilgrim',0),undefined);
   race.pagehide();assert.equal(race.closed,1);
   const left=harness();left.west();left.start();
   assert.deepEqual(left.jobs,['guanyin1']);
@@ -81,29 +79,29 @@ function checkFallbacks(){
   assert.deepEqual(left.jobs,['guanyin1','guanyin0']);
   left.pagehide();assert.equal(left.closed,1);
 }
-// Replay actual worker packets without running five large builders for
+// Replay actual worker packets without running all the builders for
 // every routing, cancellation and memory-pressure case.
 function checkScheduling(packets){
   function run(q,transform=p=>p){
     q.start();
     for(const k of q.jobs){
-      assert(q.jobs.length<=5,'Duplicate post');
+      assert(q.jobs.length<=3,'Duplicate post');
       q.instance.onmessage({data:transform(packets[k])});
     }
     assert.equal(q.closed,1);assert.equal(q.revoked,1);
     return q.jobs;
   }
-  const west=['guanyin1','guanyin0','pilgrim0','maitreya1','maitreya0'];
+  const west=['guanyin1','guanyin0','pilgrim0'];
   const left=harness();left.west();
   assert.deepEqual(run(left),west);
   assert.equal(left.cache.take('guanyin',0,new Uint8Array(16)),undefined,'Wrong light field');
   left.pagehide();assert.equal(left.cache.take('guanyin',1),undefined);
   const jump=harness();
-  assert.deepEqual(run(jump,p=>{jump.west();return p;}),['maitreya1','guanyin1','guanyin0','pilgrim0','maitreya0']);
+  assert.deepEqual(run(jump,p=>{jump.west();return p;}),['pilgrim0','guanyin1','guanyin0']);
   const direct=harness();direct.west();direct.cache.take('guanyin',0);
   assert.deepEqual(run(direct),west.filter(k=>k!=='guanyin0'));
   const small=harness('smaller');small.focus('westHall');
-  assert.deepEqual(run(small),west.slice(0,4));
+  assert.deepEqual(run(small),west);
   assert.equal(small.cache.take('maitreya',0),undefined);
   assert.equal(small.cache.take('guanyin',0).userData.guanyin404.lod,0);
   const free=harness('smaller');free.focus('songFace');
@@ -113,14 +111,14 @@ function checkScheduling(packets){
     return p;
   }),west);
   const over=harness('smaller');
-  // Simulate a larger future attribute with a view into an oversized store.
+  // Exceed the 92 MiB budget even when no other portraits are pending.
   run(over,p=>{
     if(p.key!=='guanyin1')return p;
-    const a=p.attributes.flex,array=new Float32Array(new ArrayBuffer(13*1024*1024),0,a.array.length);
+    const a=p.attributes.flex,array=new Float32Array(new ArrayBuffer(93*1024*1024),0,a.array.length);
     return {...p,attributes:{...p.attributes,flex:{...a,array}}};
   });
-  assert.equal(over.cache.take('guanyin',1),undefined);
-  assert(over.cache.take('maitreya',0));
+  assert(!over.cache.take('guanyin',1),'Oversized portrait was admitted');
+  assert(over.cache.take('pilgrim',0));
   const reduced=harness();run(reduced);reduced.budget.full=false;reduced.cache.update();
   assert.equal(reduced.cache.take('guanyin',0),undefined);
 }
@@ -173,16 +171,16 @@ function checkWalkers(packets){
   // Simultaneous, completed, and never-started work must all be cancelled.
   for(const action of ['pagehide','hide','reduce']){
     const q=harness();queueWalkers(q);q.start();assert.equal(q.opened,2);
-    answer(q.instances[0],medium);answer(q.instances[1],'maitreya1');
+    answer(q.instances[0],medium);answer(q.instances[1],'pilgrim0');
     if(action==='reduce'){q.budget.full=false;q.cache.update();}
     else q[action]();
     for(const w of q.instances)answer(w,w.jobs.at(-1));
     queueWalkers(q);q.idle();q.cache.update();
     assert.equal(q.opened,2);assert.equal(q.closed,2);assert.equal(q.revoked,2);
-    assert.equal(q.cache.take('padma',2),undefined);assert.equal(q.cache.take('maitreya',1),undefined);
+    assert.equal(q.cache.take('padma',2),undefined);assert.equal(q.cache.take('pilgrim',0),undefined);
   }
   // Resuming the visible page, or choosing high again, allows a new
-  // request but never replays five speculative jobs or replaces a mesh.
+  // request but never replays speculative jobs or replaces a mesh.
   for(const action of ['hide','reduce']){
     const q=harness();q.start();q.cache.take('padma',0);queueWalkers(q);
     if(action==='hide'){q.hide();q.show();}
@@ -204,8 +202,8 @@ function checkWalkers(packets){
     queueWalkers(q);
     assert.equal(q.opened,2);assert.equal(q.closed,1);assert.equal(q.revoked,1);
     assert.equal(q.cache.take('padma',1),undefined);
-    flush(hall);assert.equal(hall.jobs.length,5);
-    assert(q.cache.take('maitreya',1));
+    flush(hall);assert.equal(hall.jobs.length,3);
+    assert(q.cache.take('pilgrim',0));
   }
   // Walking first, a concurrent first visit, and pressure after the initial
   // cache fills are subject to the same backing-store limit on both desktops.
@@ -240,6 +238,7 @@ async function checkBytes(walk,packets){
   else q.start();
   const src=await q.blob.text();
   assert(!/\/\/ (?:LIGHTFIELD|PILGRIM|MAITREYA|GUANYIN|VOTIVE) 404/.test(src));
+  assert(!src.includes('MAITREYA GLB')&&!src.includes('maitreyaModel404'));
   assert(q.blob.size<1200000);
   const expected=walk?[...models.slice(0,3),...walking]:models;
   assert.deepEqual([...src.matchAll(/^\/\/ BEGIN r404 (\w+)$/gm)].map(m=>m[1]),expected);
@@ -253,7 +252,7 @@ async function checkBytes(walk,packets){
     for(const b of transfer)assert.equal(b.byteLength,0,'Transferred buffer must detach');
   }};
   Function('self',src)(self);
-  const jobs=walk?walkingJobs:[['maitreya',1,maitreya],['maitreya',0,maitreya],['pilgrim',0,pilgrim],['guanyin',1,guanyin],['guanyin',0,guanyin]];
+  const jobs=walk?walkingJobs:[['pilgrim',0,pilgrim],['guanyin',1,guanyin],['guanyin',0,guanyin]];
   for(const [i,[name,lod]] of jobs.entries()){
     const key=name+lod;
     assert.equal(q.jobs[i],key);self.onmessage({data:key});assert.equal(packet.key,key);
@@ -287,6 +286,6 @@ async function run(){
   await checkBytes(false,packets);
   await checkBytes(true,packets);
   checkWalkers(packets);
-  console.log('Five desktop jobs and six on-demand walking tiers verified');
+  console.log('Three desktop jobs and six on-demand walking tiers verified');
 }
 run().catch(e=>{console.error(e.stack.slice(0,1300));process.exitCode=1;});

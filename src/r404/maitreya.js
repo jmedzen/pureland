@@ -1,10 +1,12 @@
-// Both figures look into the central court. The head, hands and drapery
-// of each figure share its own light field and a single draw at any distance.
+// Both figures look into the central court. The same seat frame is used
+// for the cameras, the lotus and the wind in each lecture hall.
 TEXT.maitreya404={t:'於蓮華上結加趺坐，身如閻浮檀金色。',s:'《佛說觀彌勒菩薩上生兜率天經》',place:'右講堂 · 彌勒菩薩'};
-async function installSeated404(T,day,blob,id,title,side,sculpt,makeSeat){
+function seatedModel404(side){
   const [hx,z]=lecture404.site;
-  const model={x:side*(hx+2.16*lecture404.scale),y:lecture404.platform+2.4,z,yaw:-side*Math.PI/2,H:8.4};
-  const {x,y,H,yaw}=model,seat=makeSeat(T,day,model);
+  return {x:side*(hx+2.16*lecture404.scale),y:lecture404.platform+2.4,z,yaw:-side*Math.PI/2,H:8.4};
+}
+async function installSeated404(T,day,blob,id,title,side,sculpt,makeSeat){
+  const model=seatedModel404(side),{x,y,z,H,yaw}=model,seat=makeSeat(T,day,model);
   const material=devaLight404(T,day,true),pose=new T.Object3D();
   material.defines.MAITREYA404=1;
   if(id==='guanyin')material.defines.GUANYIN404=1;
@@ -27,10 +29,8 @@ async function installSeated404(T,day,blob,id,title,side,sculpt,makeSeat){
     return tiers[lod]=mesh;
   }
   load(3);load(2);
-  const song=id==='guanyin';
-  const heart=song?glowSprite('#ffdf97',.71,.82,.34):glowSprite('#ffe194',1.17,2.08,.47);
-  if(song)heart.position.set(-.0064,.441,.146);
-  else heart.position.set(0,.506,.110);
+  const heart=glowSprite('#ffdf97',.71,.82,.34);
+  heart.position.set(-.0064,.441,.146);
   heart.position.applyMatrix4(pose.matrix);
   scene.add(heart);
   let selected=-1;
@@ -50,5 +50,4 @@ async function installSeated404(T,day,blob,id,title,side,sculpt,makeSeat){
   }
   return {model,tiers,load,update,seat,heart,get lod(){return selected;}};
 }
-const maitreya404=await installSeated404(THREE,daylight403,maitreyaBlob404,
-  'maitreya','彌勒菩薩',1,maitreyaModel404,maitreyaSeat404);
+const maitreya404=await installSmilingMaitreya408(THREE,daylight403,maitreyaGLB408,seatedModel404(1));

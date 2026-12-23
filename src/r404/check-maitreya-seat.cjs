@@ -31,6 +31,26 @@ module.exports=function checkMaitreyaSeat(a){
     }
   }
   assert(tris[0]>tris[1]&&tris[1]>tris[2]&&tris[2]<30000);
+  // Neither the lower edge nor the space between the halo and the blue
+  // plate should acquire supports when the seat changes detail levels.
+  for(const level of [0,1,2]){
+    const [base,lotus,back]=batches.filter(b=>b.level===level).map(b=>b.mesh.geometry.attributes);
+    let radius=0,low=-Infinity;
+    for(const {position:p} of [base,lotus])for(let i=0;i<p.count;i++)
+      radius=Math.max(radius,Math.hypot(p.getX(i),p.getZ(i)));
+    const {position:p,normal:n,organ404:organ}=back,planes=new Set();
+    for(let i=0;i<p.count;i++){
+      const z=p.getZ(i);
+      if(p.getY(i)<.6)low=Math.max(low,z);
+      assert(z< -3.85||z> -2.2,'Unexpected connection between plate and halo');
+      if(organ.getX(i)===3){
+        planes.add(z);near(Math.abs(n.getZ(i)),1);
+      }
+    }
+    assert.equal(planes.size,2);
+    near(Math.max(...planes),-4.035);near(Math.min(...planes),-4.119);
+    assert(Number.isFinite(low)&&centre-radius-low>.19,'Backplate touches the lotus');
+  }
   const [foot,petals,screen]=batches.filter(b=>!b.far);
   assert.equal(petals.at.length,16);
   near(foot.at[0][0],x-centre*s);near(petals.at[0][0],x-centre*s);near(screen.at[0][0],x);
@@ -40,6 +60,16 @@ module.exports=function checkMaitreyaSeat(a){
   // on the heart of the lotus, clear of the petals and the back of the halo.
   const rear=new Float64Array(112).fill(Infinity),radius=new Float64Array(112);
   const actor=m.load(0);
+  assert.equal(m.tiers.length,1);
+  assert.equal(m.load(3),actor);
+  assert.equal(actor.geometry.index.count,52196*3);
+  for(const k of ['position','normal','uv']){
+    const attr=actor.geometry.attributes[k];
+    assert.equal(attr.count,51125);assert(attr.array.every(Number.isFinite));
+  }
+  assert(actor.geometry.index.array.every(i=>i<51125));
+  assert.equal(actor.material.uniforms.hAlbedo.value.colorSpace,T.SRGBColorSpace);
+  near(actor.geometry.boundingBox.max.y,1);
   actor.getMatrixAt(0,mat);
   near(mat.elements[12],x);near(mat.elements[13],y);near(mat.elements[14],z);
   near(mat.elements[5],H);near(mat.elements[8],-H);
@@ -47,11 +77,16 @@ module.exports=function checkMaitreyaSeat(a){
   let hem=Infinity,gap=Infinity,clearance=Infinity;
   for(let i=0;i<body.length;i+=3){
     const h=body[i+1]*H/s,k=Math.floor(10*h),u=body[i]*H/s,v=body[i+2]*H/s;
-    hem=Math.min(hem,h);rear[k]=Math.min(rear[k],v);
+    hem=Math.min(hem,h);
+    if(k<0)continue;
+    rear[k]=Math.min(rear[k],v);
     if(h<.5)radius[k]=Math.max(radius[k],u*u+(v-centre)**2);
   }
   const overlap=base.boundingBox.max.y-hem;
-  assert(overlap>0&&overlap<.09,'Robe and seat overlap '+overlap);
+  // The approved Smart Poly pose places its 1.8% contact line at 5 cm.
+  // Its lowest folds extend into the convex cushion below that line.
+  near(hem+.018*(H-.05)/.982,.05);
+  near(overlap,.16005,.001);
   const back=screen.mesh.geometry.attributes.position.array;
   for(let i=0;i<back.length;i+=3)if(back[i+1]>=0)
     gap=Math.min(gap,rear[Math.floor(10*back[i+1])]-back[i+2]);

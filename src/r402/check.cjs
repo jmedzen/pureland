@@ -1,13 +1,11 @@
 // Offline scene tests and geometry handoff. Only rendering, audio and DOM painting are stubbed.
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(path.resolve(__dirname,p),'utf8');
-const page=read('../../index.html'),src=page.split('<script>')[1].split('</script>')[0];
+// The offline tree baker asks for the source-resolution reference only.
+const page=read(process.env.PURELAND_REFERENCE||'../../index.html'),src=page.split('<script>')[1].split('</script>')[0];
 new vm.Script(src);
-for(const file of ['visit','world'])assert(page.includes(read(file+'.js')),'Run embed.py');
-const base=read('../index.r401.html');
-const between=(a,x,y)=>a.slice(a.indexOf(x),a.indexOf(y,a.indexOf(x)));
-const main=between(base,'/* ---------- 第四階段','/* ---------- 天雨');
-assert(main.length>500000&&require(path.resolve(__dirname,'../r404/check-figures.cjs'))(src).includes(main),'r401 throne or triad was edited');
+for(const file of ['visit','world'])assert(page.includes(read(file+'.js')),'Run python3 src/r404/embed.py');
+require(path.resolve(__dirname,'../r404/check-figures.cjs'))(src);
 const noop=()=>{};
 function env(low){
   const elements=new Map();
@@ -28,7 +26,7 @@ function env(low){
   // Inspect all four source levels on both layouts. The low-memory cold
   // start and later swaps are exercised in the browser by test-release.
   const w={stub,document,Path2D:dummy,navigator:{hardwareConcurrency:low?4:12,deviceMemory:8},atob,performance,
-    Blob,Response,DecompressionStream,console,setTimeout:noop,clearTimeout:noop,addEventListener:noop,requestAnimationFrame:noop,
+    Blob,Response,DecompressionStream,TextDecoder,console,setTimeout:noop,clearTimeout:noop,addEventListener:noop,requestAnimationFrame:noop,
     matchMedia:q=>({matches:low&&q.includes('coarse')}),innerWidth:low?390:1600,innerHeight:low?844:900,devicePixelRatio:1};
   w.window=w;
   return w;

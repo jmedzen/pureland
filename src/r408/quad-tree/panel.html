@@ -1,0 +1,37 @@
+<style>
+#treeStudy408{position:fixed;top:calc(max(67px,env(safe-area-inset-top,0px) + 67px));left:2vw;z-index:6;box-sizing:border-box;width:268px;padding:11px 14px 12px;border:1px solid #f1d8a16b;color:#fffaed;background:linear-gradient(120deg,#063d40f2,#102e39ef);border-radius:6px;box-shadow:0 6px 28px #152c451e;font:13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;user-select:none;pointer-events:auto;letter-spacing:.03em}
+#treeStudy408 *{box-sizing:border-box}#treeStudy408 button,#treeStudy408 select{all:unset;font:inherit;color:inherit;cursor:pointer;text-align:center;display:block;white-space:nowrap;outline-offset:3px}
+#treeStudy408 button:focus-visible,#treeStudy408 select:focus-visible{outline:1px solid #ffd599}
+#treeStudy408 [data-fold]{display:flex;align-items:center;justify-content:space-between;letter-spacing:.07em;width:100%;text-align:left;font-family:var(--font-sutra);font-size:15px}
+#treeStudy408 [data-fold]::after{content:'−';font-size:17px;line-height:18px;color:#ebd198}
+#treeStudy408 [data-fold] span{color:#e9cd95;font:11px/1.45 -apple-system,sans-serif;letter-spacing:.04em}
+#treeStudy408.folded [data-fold]::after,#treeStudy408.aiming [data-fold]::after{content:'+'}
+#treeStudy408:is(.folded,.aiming) .panel-content,.silent404 #treeStudy408,body:has(dialog[open]) #treeStudy408{display:none!important}
+#treeStudy408 .switches{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:11px 0 9px}
+#treeStudy408 .switches>*{box-sizing:border-box;min-width:0;border:1px solid #f8e6c639;border-radius:3px;line-height:32px;font-size:13px;color:#fcf8eb}
+#treeStudy408 select{background:#19494a;text-align-last:center;text-align:center}
+#treeStudy408 select option{background:#123636}
+#treeStudy408 .switches [aria-pressed=true]{background:#f5dfb1;color:#063238;border-color:#efd599;font-weight:600}
+#treeStudy408 .switches>*:hover{border-color:#e9cf98}
+#treeStudy408 output{display:block;font-size:12px;color:#e1efea}
+#treeStudy408 .remind{font-size:11px;color:#d9e6e1b0;margin-top:5px}
+@media(max-width:870px){#treeStudy408{top:calc(env(safe-area-inset-top,0px) + 68px);left:12px;padding:9px 12px;width:min(262px,93vw)}#treeStudy408 .switches{margin:8px 0}#treeStudy408 .remind{display:none}#treeStudy408 [data-fold]{font-size:14px}#treeStudy408.folded{width:212px}}
+@media(max-height:540px){#treeStudy408{top:58px;width:240px}#treeStudy408 .switches{margin:6px 0}#treeStudy408 .switches>*{line-height:27px}}
+#treeStudy408 .dest{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;color:#c4ddd7;font-size:12px}
+#treeStudy408 .dest select{text-align-last:left;background:transparent;box-sizing:border-box;padding:3px 9px;font-size:13px;flex:1;color:#f5dfb1;border:1px solid #f8e6c64f;border-radius:3px}
+@media(max-width:870px){body:has(#treeStudy408:not([hidden])) #tip{display:none}#treeStudy408:not(.folded) .dest{margin-bottom:6px}#treeStudy408{top:calc(env(safe-area-inset-top,0px) + 49px);width:240px;padding:7px 10px}#treeStudy408 .switches>*{line-height:27px;font-size:12px}#treeStudy408 output{font-size:11px}}
+@media(max-height:530px){#treeStudy408{top:54px}#treeStudy408 .remind{display:none}}
+</style>
+<aside id="treeStudy408" hidden aria-label="七寶樹曲面比較">
+<button type="button" data-fold aria-expanded="true">R408　七寶樹<span data-qname>琉璃精修</span></button>
+<div class="panel-content">
+<div class="switches">
+<button type="button" data-qmode="base">原版</button>
+<button type="button" data-qmode="raw">初始布線</button>
+<button type="button" data-qmode="ctrl">曲面貼合</button>
+<button type="button" data-qmode="polish">琉璃精修</button>
+<button type="button" data-qmode="lens">晶體追跡</button>
+<button type="button" data-qmode="high">細分曲面</button>
+</div><div class="dest"><span>移動到</span><select aria-label="快速移動"><option value="tree">庭中 ▾</option><option value="branch">分枝 ▾</option><option value="crystal">寶葉 ▾</option><option value="crown">花果 ▾</option><option value="fruitLight">寶果化蓋 ▾</option><option value="tenLands">蓋映十方 ▾</option><option value="spire">樓頂 ▾</option><option value="panorama">全景 ▾</option></select>
+</div><output aria-live="polite"></output><div class="remind">點畫面漫遊，按 Esc 叫回滑鼠</div></div>
+</aside>

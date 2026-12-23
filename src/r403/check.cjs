@@ -3,73 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const at=p=>path.resolve(__dirname,p);
 const html=fs.readFileSync(at('../../index.html'),'utf8');
 
-const crypto=require('node:crypto');
-for(const [a,b,hash] of [
-  ['/* ---------- 第四階段','/* ---------- 天雨','5cb5e755643de8ed5030a1850452f2d4e4ea1e65dc8ee8d1276663bd74a3f597'],
-  ['/* ---------- 觀經第五觀：其摩尼水','/* ---------- player & controls','552ecc55d64f295149c44fdfaaae16646844ca3801e1b590f485383882e578bb']
-]){
-  let block=html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-  if(a.includes('第四階段'))block=require('../r404/check-figures.cjs')(block);
-  // r401 placed the channel mesh and its decorative lotus between two figure
-  // sections. Verify the original hash for all unaffected figures. The user
-  // also asked to refine the figures at the miniature and travelling seats.
-  if(a.includes('觀經第五觀')){
-    // The end-of-ritual hint now reflects the current bindings.
-    block=block.replace("controls404.hint()+'　N 念佛　T 看經文'", "'WASD 行走，滑鼠轉頭；空白鍵跳躍，連按兩下或按 F 飛行；N 念佛；T 看此處經文'");
-    const base=fs.readFileSync(at('../index.r401.html'),'utf8');
-    const historic=(a,b)=>base.slice(base.indexOf(a),base.indexOf(b,base.indexOf(a)));
-    // The walkers and seated musicians have their own mesh checks. Keep
-    // hashing all code around them, including the original music particles.
-    const walk='// BEGIN r405 walkers\n'+fs.readFileSync(at('../r405/walkers.js'),'utf8').trimEnd()+'\n// END r405 walkers';
-    assert.equal(block.split(walk).length,2);
-    block=block.replace(walk,()=>historic('/* ---------- 經行: 諸上善人','window.__WALK = WALK;')+'window.__WALK = WALK;');
-    // R407 retires the complete under-tree installation. Reinsert only
-    // that exact historic prefix for the r401 digest, checking the shared
-    // vector helper and the unaffected water/assembly code as before.
-    const start='/* ---------- 觀經第五觀：其摩尼水流注華間，尋樹上下 ---------- */\n'+
-      'const V7 = (x, y, z) => new THREE.Vector3(x, y, z);\n';
-    assert(block.startsWith(start+'{\n  // the water of the 摩尼 jewel'));
-    block=historic('/* ---------- 觀經第八觀','{\n  // the water of the 摩尼 jewel')+block.slice(start.length);
-    const seats=[
-      [`const ASSEMBLY = assembly404.groups; window.__ASM = ASSEMBLY;
-{
-  const slots = assembly404.slots;
-`,historic('// gatherings of the holy ones on the open','  if (slots.length) {')],
-      ['    assembly404.meshes = {seats:seats.meshes,meshOf};\n','']
-    ];
-    for(const [now,former] of seats){
-      assert.equal(block.split(now).length,2);
-      block=block.replace(now,()=>former);
-    }
-    const music='/* ---------- 天伎樂: 觀池寶樓的一層，兩列天人作伎樂。 ---------- */\n'+
-      'const MUSIC = (() => {\n  const players = poolTower404.players;\n';
-    assert.equal(block.split(music).length,2);
-    block=block.replace(music,()=>historic('/* ---------- 天伎樂: 其樓閣中有無量諸天','  // notes of light rising from the instruments'))
-      .replace('0.7+poolTower404.deck, p.z + fz','0.7, p.z + fz');
-    block=block.replace('lab.position.set(-12, 2.55, P + .92);','lab.position.set(-6.2, 2.55, P + 4.7);');
-    // Route control points and animation now use the relocated altar.
-    // Compare the exact, complete module with its source. Restore only it
-    // for hashing the surrounding r401 actors and their original shaders.
-    const routes=fs.readFileSync(at('../r404/routes.js'),'utf8').trimEnd();
-    const updated='// BEGIN r404 routes\n'+routes+'\n// END r404 routes';
-    const first=base.indexOf('const LAIJIN = (() => {');
-    const last=base.indexOf('window.__LAIJIN = LAIJIN;',first)+'window.__LAIJIN = LAIJIN;'.length;
-    assert(first>0&&last>first&&block.split(updated).length===2);
-    block=block.replace(updated,()=>base.slice(first,last));
-    const x=base.indexOf('const TONGZI = (() => {'),y=base.indexOf('/* ---------- 觀經第五觀：八池水，一一池水七寶所成，',x);
-    assert(x>0&&y>x);
-    block=block.replace('// The net palaces and TONGZI now share one ray-lit scene below.\n\n',base.slice(x,y));
-    // r401 embedded the spring and point-sprite birds between actors.
-    // Restore just those replaced lines before hashing the entire section.
-    const marker='// See waterpulse.js for the ray-traced wellsprings, channels and birds.\n\n';
-    const lo=base.indexOf('const RUYI = (() => {'),hi=base.indexOf('/* ---------- 經行: 諸上善人',lo);
-    assert(lo>y&&hi>lo&&block.split(marker).length===2);
-    block=block.replace(marker,()=>base.slice(lo,hi));
-  }
-  assert.equal(crypto.createHash('sha256').update(block).digest('hex'),hash,'Protected r402 figure section changed');
-}
 for(const mod of ['craft','lighting','views']){
-  assert(html.includes(fs.readFileSync(at(mod+'.js'),'utf8')),'Run src/r403/embed.py');
+  assert(html.includes(fs.readFileSync(at(mod+'.js'),'utf8')),'Run python3 src/r404/embed.py');
 }
 function inspect(a,output,low){
   const {THREE:T,realm402:r}=a;

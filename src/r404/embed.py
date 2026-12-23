@@ -1,9 +1,16 @@
 """Rebuild the editable blocks in the offline game. No server or bundler required."""
 from pathlib import Path
-import re,base64,argparse,os
+import re,base64,argparse,os,json,subprocess
 here = Path(__file__).resolve().parent
 root = here.parents[1]
 page = root / 'index.html'
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output', type=Path, help="Preview the rebuilt document at another path")
+parser.add_argument('--tree-reference', action='store_true', help="Build the dense source for the R408 quad tools")
+args=parser.parse_args()
+dest=args.output or page
+if args.tree_reference and dest.resolve() in (page,root/'docs/index.html'):
+    parser.error('Tree reference builds require a separate --output')
 source = page.read_text()
 release = (here.parent / 'release.txt').read_text().strip()
 assert re.fullmatch(r'[1-9][0-9]{2,}',release), 'Expected a numeric release'
@@ -28,16 +35,37 @@ for ext, tag in [('css','style'),('html','intro')]:
     value=(here/f'{tag}.{ext}').read_text().replace('{{release}}',release)
     result=result[:result.index(start)+len(start)]+'\n'+value+result[result.index(end):]
 assert '{{release}}' not in result
+trees=here.parent/'r408'/'quad-tree'
+bundle=None
+if not args.tree_reference:
+    bundle=json.loads(subprocess.check_output(['node',str(trees/'bundle.cjs')]))
+def insert_scene(name,anchor,body):
+    global result
+    start,end=f'// {name} 408\n',f'\n// END {name} 408'
+    assert result.count(anchor)==1
+    if start in result:
+        assert result.count(start)==result.count(end)==1
+        result=result[:result.index(start)]+result[result.index(end)+len(end)+1:]
+    result=result.replace(anchor,start+body.rstrip() + end+'\n'+anchor)
+inspection='const inspection408='+(trees/'views.json').read_text().strip()+';\n'
+insert_scene('GROVE','// BEGIN r403 views',inspection+(bundle['source'] if bundle else 'const grove408=null;'))
+insert_scene('JEWELS',"await arrival404.stage(96,'繪製光影');",
+             'if(grove408)await mountGrove408(grove408);' if bundle else '')
 if '// LIGHTFIELD 404' in result:
-    raw=base64.b64encode((here/'lightfield.bin').read_bytes()).decode()
+    raw=bundle['compact'] if bundle else base64.b64encode((here/'lightfield.bin').read_bytes()).decode()
     a,b='// LIGHTFIELD 404\n','\n// END LIGHTFIELD 404'
     result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
-for field in ('votive','pilgrim','maitreya','guanyin','padma','padmablue'):
+for field in ('votive','pilgrim','guanyin','padma','padmablue'):
     tag=field.upper()+' 404'
     if '// '+tag in result:
         raw=base64.b64encode((here/(field+'.bin')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
+if '// MAITREYA GLB 408' in result:
+    # Keep the selected Smart Poly mesh and its embedded PNG byte-for-byte.
+    raw=base64.b64encode((here.parent/'r408'/'maitreya-smile.glb').read_bytes()).decode()
+    a,b='// MAITREYA GLB 408\n','\n// END MAITREYA GLB 408'
+    result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// DISTANCE 406' in result:
     raw=base64.b64encode((here.parent/'r406'/'distance.bin').read_bytes()).decode()
     a,b='// DISTANCE 406\n','\n// END DISTANCE 406'
@@ -47,9 +75,6 @@ for name,tag in [('triad','TRIAD PREVIEW 404'),('../r405/jade','JADE PREVIEW 405
         raw=base64.b64encode((here/(name+'.webp')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
-parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--output', type=Path, help="Preview the rebuilt document at another path")
-dest=parser.parse_args().output or page
 # Keep the public site restricted to the same offline document. Scratch
 # previews must never update the public copy or the working game.
 for target in (page,root/'docs/index.html') if dest.resolve()==page else (dest,):

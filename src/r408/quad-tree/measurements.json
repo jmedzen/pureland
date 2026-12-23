@@ -1,0 +1,1554 @@
+{
+  "scope": "Local R408 jewel tree study only",
+  "baselineSha256": "3133d37fca8247bd0df0564c81d3e9277076c6407661a091129d28a9bbdeb4df",
+  "leanSha256": "b26f6a4d74e284a59bda7b330556ba8a61178836646ea82fcc7db19196524e06",
+  "trialSha256": "4fe6031ee61d1cbb9a280e4044c62d5c4a9683744f4eabdd194083f8c9f6a9da",
+  "topology": {
+    "vertices": 37954,
+    "quadFaces": 25000,
+    "parts": {
+      "stem": {
+        "vertices": 5890,
+        "quads": 5888,
+        "edges": 11776,
+        "open": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.00016269912790171424,
+        "euler": 2
+      },
+      "gem": {
+        "vertices": 13874,
+        "quads": 10458,
+        "edges": 20916,
+        "open": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.010228853263922264,
+        "euler": 3416
+      },
+      "spray": {
+        "vertices": 2928,
+        "quads": 1952,
+        "edges": 4880,
+        "open": 1952,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.0037094042690736084,
+        "euler": 0
+      },
+      "stalk": {
+        "vertices": 5856,
+        "quads": 1464,
+        "edges": 5856,
+        "open": 5856,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.0005864658439693341,
+        "euler": 1464
+      },
+      "petal": {
+        "vertices": 3960,
+        "quads": 1320,
+        "edges": 4620,
+        "open": 3960,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.016203682704523433,
+        "euler": 660
+      },
+      "fruit": {
+        "vertices": 1584,
+        "quads": 1386,
+        "edges": 2970,
+        "open": 396,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.0027194437722131556,
+        "euler": 0
+      },
+      "swag": {
+        "vertices": 1008,
+        "quads": 672,
+        "edges": 1680,
+        "open": 672,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.00459944802061711,
+        "euler": 0
+      },
+      "chain": {
+        "vertices": 1088,
+        "quads": 544,
+        "edges": 1632,
+        "open": 1088,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.009113680542628573,
+        "euler": 0
+      },
+      "pearl": {
+        "vertices": 1536,
+        "quads": 1152,
+        "edges": 2304,
+        "open": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.001887019200000012,
+        "euler": 384
+      },
+      "drop": {
+        "vertices": 192,
+        "quads": 128,
+        "edges": 320,
+        "open": 128,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.009282816074504593,
+        "euler": 0
+      },
+      "peak": {
+        "vertices": 38,
+        "quads": 36,
+        "edges": 72,
+        "open": 0,
+        "nonmanifold": 0,
+        "degenerate": 0,
+        "folded": 0,
+        "twist": 0,
+        "dup": 0,
+        "opposed": 0,
+        "areaMin": 0.0005879658115429825,
+        "euler": 2
+      }
+    },
+    "refinedQuads": 100000
+  },
+  "surfaceError": {
+    "reference": {
+      "file": "Stem-Original-203904Q.fbx",
+      "vertices": 203906,
+      "polygons": 203904,
+      "quads": 203904,
+      "triangles": 0,
+      "other": 0,
+      "all_quads": true,
+      "budget_match": false,
+      "boundary_edges": 0,
+      "oversubscribed_edges": 0,
+      "winding_conflicts": 0,
+      "bounds_m": [
+        [
+          -4.320773,
+          -4.320772,
+          -0.08963
+        ],
+        [
+          4.320773,
+          4.320774,
+          9.350527
+        ]
+      ]
+    },
+    "candidate": {
+      "file": "Stem-Local-5888Q.fbx",
+      "vertices": 5890,
+      "polygons": 5888,
+      "quads": 5888,
+      "triangles": 0,
+      "other": 0,
+      "all_quads": true,
+      "budget_match": true,
+      "boundary_edges": 0,
+      "oversubscribed_edges": 0,
+      "winding_conflicts": 0,
+      "bounds_m": [
+        [
+          -4.326466,
+          -4.324648,
+          -0.094318
+        ],
+        [
+          4.322192,
+          4.324686,
+          9.355073
+        ]
+      ]
+    },
+    "transform": {
+      "scale": 1,
+      "translation_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "samples_per_side": 80000,
+    "from_reference": {
+      "median_mm": 5.3583,
+      "p95_mm": 21.786,
+      "p99_mm": 38.3591,
+      "sample_max_mm": 72.258
+    },
+    "from_low": {
+      "median_mm": 4.8241,
+      "p95_mm": 21.8311,
+      "p99_mm": 46.4635,
+      "sample_max_mm": 94.9362
+    }
+  },
+  "startup": {
+    "runs": [
+      {
+        "n": 0,
+        "tag": "base",
+        "fileBytes": 41790646,
+        "ms": 3377,
+        "bytes": 59348967,
+        "triangles": [
+          1016336,
+          244264
+        ],
+        "location": [
+          248,
+          -42
+        ],
+        "rt": true,
+        "gl": "1600x998"
+      },
+      {
+        "n": 0,
+        "tag": "lean",
+        "fileBytes": 41433826,
+        "ms": 3225,
+        "bytes": 2691102,
+        "triangles": [
+          50000,
+          50000
+        ],
+        "location": [
+          248,
+          -42
+        ],
+        "rt": true,
+        "gl": "1600x998"
+      },
+      {
+        "n": 1,
+        "tag": "lean",
+        "fileBytes": 41433826,
+        "ms": 3266,
+        "bytes": 2691102,
+        "triangles": [
+          50000,
+          50000
+        ],
+        "location": [
+          248,
+          -42
+        ],
+        "rt": true,
+        "gl": "1600x998"
+      },
+      {
+        "n": 1,
+        "tag": "base",
+        "fileBytes": 41790646,
+        "ms": 3301,
+        "bytes": 59348967,
+        "triangles": [
+          1016336,
+          244264
+        ],
+        "location": [
+          248,
+          -42
+        ],
+        "rt": true,
+        "gl": "1600x998"
+      },
+      {
+        "n": 2,
+        "tag": "base",
+        "fileBytes": 41790646,
+        "ms": 3360,
+        "bytes": 59348967,
+        "triangles": [
+          1016336,
+          244264
+        ],
+        "location": [
+          248,
+          -42
+        ],
+        "rt": true,
+        "gl": "1600x998"
+      },
+      {
+        "n": 2,
+        "tag": "lean",
+        "fileBytes": 41433826,
+        "ms": 3180,
+        "bytes": 2691102,
+        "triangles": [
+          50000,
+          50000
+        ],
+        "location": [
+          248,
+          -42
+        ],
+        "rt": true,
+        "gl": "1600x998"
+      },
+      {
+        "n": 3,
+        "tag": "lean",
+        "fileBytes": 41433826,
+        "ms": 3234,
+        "bytes": 2691102,
+        "triangles": [
+          50000,
+          50000
+        ],
+        "location": [
+          248,
+          -42
+        ],
+        "rt": true,
+        "gl": "1600x998"
+      },
+      {
+        "n": 3,
+        "tag": "base",
+        "fileBytes": 41790646,
+        "ms": 3267,
+        "bytes": 59348967,
+        "triangles": [
+          1016336,
+          244264
+        ],
+        "location": [
+          248,
+          -42
+        ],
+        "rt": true,
+        "gl": "1600x998"
+      }
+    ],
+    "summary": {
+      "base": {
+        "ms": 3330.5,
+        "geometryBytes": 59348967,
+        "fileBytes": 41790646
+      },
+      "lean": {
+        "ms": 3229.5,
+        "geometryBytes": 2691102,
+        "fileBytes": 41433826
+      }
+    }
+  },
+  "desktop": {
+    "info": {
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "v": 408,
+      "gl": "1600x998",
+      "eco": false,
+      "rt": true,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+    },
+    "rounds": 8,
+    "samplesPerBlock": 20,
+    "modes": [
+      "base",
+      "lens",
+      "polish",
+      "high"
+    ],
+    "summary": {
+      "tree": {
+        "base": {
+          "ms": 23.275,
+          "all": 23.3,
+          "p90": 31.6,
+          "tri": 8685211,
+          "calls": 225,
+          "blocks": [
+            20.85,
+            23.15,
+            23.9,
+            23.4,
+            23.7,
+            23.45,
+            22.95,
+            22.75
+          ]
+        },
+        "lens": {
+          "ms": 21.975,
+          "all": 22.45,
+          "p90": 38.3,
+          "tri": 7567995,
+          "calls": 227,
+          "blocks": [
+            31.4,
+            22.05,
+            21.3,
+            23.6,
+            35.15,
+            21.9,
+            21.4,
+            20.75
+          ]
+        },
+        "polish": {
+          "ms": 20.775,
+          "all": 20.8,
+          "p90": 29,
+          "tri": 7567995,
+          "calls": 225,
+          "blocks": [
+            21.95,
+            21.25,
+            20.85,
+            17.95,
+            18.4,
+            20.7,
+            21.2,
+            20.65
+          ]
+        },
+        "high": {
+          "ms": 21.65,
+          "all": 21.65,
+          "p90": 29,
+          "tri": 7717995,
+          "calls": 225,
+          "blocks": [
+            22.05,
+            21.7,
+            21.75,
+            21.25,
+            18.55,
+            21.5,
+            21.6,
+            22.45
+          ]
+        }
+      },
+      "branch": {
+        "base": {
+          "ms": 14.325,
+          "all": 14.1,
+          "p90": 15.4,
+          "tri": 4485069,
+          "calls": 111,
+          "blocks": [
+            12.2,
+            14.5,
+            14.35,
+            14.45,
+            14.7,
+            13.95,
+            14.3,
+            14.1
+          ]
+        },
+        "lens": {
+          "ms": 12.3,
+          "all": 12.2,
+          "p90": 13.5,
+          "tri": 2647565,
+          "calls": 107,
+          "blocks": [
+            11.5,
+            11.6,
+            12.6,
+            12.45,
+            12.65,
+            12.15,
+            12.45,
+            12
+          ]
+        },
+        "polish": {
+          "ms": 11.975,
+          "all": 11.9,
+          "p90": 14.1,
+          "tri": 2647565,
+          "calls": 105,
+          "blocks": [
+            11.2,
+            12.05,
+            11.95,
+            11.8,
+            11.95,
+            12,
+            12.1,
+            12.25
+          ]
+        },
+        "high": {
+          "ms": 12.4,
+          "all": 12.4,
+          "p90": 20.9,
+          "tri": 2766333,
+          "calls": 108,
+          "blocks": [
+            11.5,
+            21.45,
+            12.4,
+            12.4,
+            12.45,
+            12.5,
+            12.3,
+            12.15
+          ]
+        }
+      },
+      "crystal": {
+        "base": {
+          "ms": 19.95,
+          "all": 19.8,
+          "p90": 30.3,
+          "tri": 8055081,
+          "calls": 235,
+          "blocks": [
+            18.05,
+            20.2,
+            19.9,
+            19.75,
+            20.55,
+            17.9,
+            20,
+            20.1
+          ]
+        },
+        "lens": {
+          "ms": 19.8,
+          "all": 19.9,
+          "p90": 29.5,
+          "tri": 6911905,
+          "calls": 237,
+          "blocks": [
+            17.8,
+            19.85,
+            20.2,
+            19.85,
+            19.75,
+            28,
+            19.5,
+            19.4
+          ]
+        },
+        "polish": {
+          "ms": 17.225,
+          "all": 17.1,
+          "p90": 26.5,
+          "tri": 6911905,
+          "calls": 235,
+          "blocks": [
+            15.8,
+            17.3,
+            17.3,
+            17.35,
+            17.25,
+            15.8,
+            17.2,
+            17.05
+          ]
+        },
+        "high": {
+          "ms": 18.475,
+          "all": 18.6,
+          "p90": 28.3,
+          "tri": 7059345,
+          "calls": 235,
+          "blocks": [
+            27.65,
+            18.7,
+            18.7,
+            18.5,
+            18.45,
+            16.7,
+            18.4,
+            17.8
+          ]
+        }
+      },
+      "crown": {
+        "base": {
+          "ms": 18.775,
+          "all": 18.7,
+          "p90": 30.3,
+          "tri": 7957725,
+          "calls": 234,
+          "blocks": [
+            18.65,
+            19.25,
+            16.8,
+            18.6,
+            18.9,
+            18.9,
+            19.1,
+            17.1
+          ]
+        },
+        "lens": {
+          "ms": 17.725,
+          "all": 17.9,
+          "p90": 29.1,
+          "tri": 7003989,
+          "calls": 230,
+          "blocks": [
+            17.5,
+            17.45,
+            25.5,
+            17.95,
+            17.75,
+            17.8,
+            17.7,
+            15.85
+          ]
+        },
+        "polish": {
+          "ms": 17,
+          "all": 16.95,
+          "p90": 28.9,
+          "tri": 7003989,
+          "calls": 228,
+          "blocks": [
+            17.1,
+            16.8,
+            15.15,
+            17,
+            16.6,
+            17.35,
+            17,
+            17.65
+          ]
+        },
+        "high": {
+          "ms": 17.8,
+          "all": 17.65,
+          "p90": 28.9,
+          "tri": 7136581,
+          "calls": 229,
+          "blocks": [
+            17.9,
+            18.05,
+            15.95,
+            21.25,
+            17.7,
+            18.15,
+            17.65,
+            16.2
+          ]
+        }
+      },
+      "spire": {
+        "base": {
+          "ms": 21.6,
+          "all": 21.6,
+          "p90": 33.3,
+          "tri": 12381927,
+          "calls": 285,
+          "blocks": [
+            28.35,
+            21.7,
+            21.4,
+            18.5,
+            21.8,
+            21.1,
+            22.05,
+            21.5
+          ]
+        },
+        "lens": {
+          "ms": 21.425,
+          "all": 21.2,
+          "p90": 30.7,
+          "tri": 11604871,
+          "calls": 285,
+          "blocks": [
+            20.45,
+            21.5,
+            21.5,
+            18.5,
+            21.75,
+            20.95,
+            21.75,
+            21.35
+          ]
+        },
+        "polish": {
+          "ms": 21.425,
+          "all": 21.4,
+          "p90": 29.9,
+          "tri": 11604871,
+          "calls": 285,
+          "blocks": [
+            22.15,
+            21.4,
+            21,
+            18.55,
+            21.55,
+            21.7,
+            21.45,
+            21.15
+          ]
+        },
+        "high": {
+          "ms": 21.225,
+          "all": 21.55,
+          "p90": 33.4,
+          "tri": 11604871,
+          "calls": 285,
+          "blocks": [
+            21.2,
+            21.2,
+            21.75,
+            22.95,
+            33.35,
+            21.25,
+            20.7,
+            18.3
+          ]
+        }
+      },
+      "panorama": {
+        "base": {
+          "ms": 13.225,
+          "all": 13,
+          "p90": 19.1,
+          "tri": 6510719,
+          "calls": 227,
+          "blocks": [
+            11.6,
+            13.4,
+            13.1,
+            13.55,
+            13.15,
+            13.65,
+            11.45,
+            13.3
+          ]
+        },
+        "lens": {
+          "ms": 13.05,
+          "all": 12.7,
+          "p90": 18.7,
+          "tri": 6510719,
+          "calls": 227,
+          "blocks": [
+            11.65,
+            13.2,
+            12.95,
+            13.35,
+            13.3,
+            11.4,
+            11.5,
+            13.15
+          ]
+        },
+        "polish": {
+          "ms": 12.9,
+          "all": 13.3,
+          "p90": 21,
+          "tri": 6510719,
+          "calls": 227,
+          "blocks": [
+            20.95,
+            12.85,
+            12.9,
+            12.9,
+            13.15,
+            11.2,
+            19.15,
+            12.7
+          ]
+        },
+        "high": {
+          "ms": 13.25,
+          "all": 13.3,
+          "p90": 20.4,
+          "tri": 6510719,
+          "calls": 227,
+          "blocks": [
+            13.9,
+            13.45,
+            12.4,
+            13.2,
+            13.3,
+            11,
+            20.2,
+            13.2
+          ]
+        }
+      }
+    }
+  },
+  "simulatedPhone": {
+    "info": {
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+      "v": 408,
+      "gl": "347x751",
+      "eco": true,
+      "rt": false,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+    },
+    "rounds": 8,
+    "samplesPerBlock": 20,
+    "modes": [
+      "base",
+      "polish"
+    ],
+    "summary": {
+      "tree": {
+        "base": {
+          "ms": 2.9,
+          "all": 2.9,
+          "p90": 3,
+          "tri": 1887875,
+          "calls": 138,
+          "blocks": [
+            3,
+            2.95,
+            2.9,
+            2.9,
+            2.9,
+            2.9,
+            2.9,
+            2.85
+          ]
+        },
+        "polish": {
+          "ms": 2.9,
+          "all": 2.9,
+          "p90": 3,
+          "tri": 1887875,
+          "calls": 138,
+          "blocks": [
+            3,
+            2.9,
+            2.9,
+            2.9,
+            2.8,
+            2.9,
+            2.8,
+            2.9
+          ]
+        }
+      },
+      "branch": {
+        "base": {
+          "ms": 2.6,
+          "all": 2.6,
+          "p90": 3,
+          "tri": 1141385,
+          "calls": 95,
+          "blocks": [
+            4.4,
+            2.6,
+            2.6,
+            2.55,
+            2.55,
+            2.6,
+            2.6,
+            2.6
+          ]
+        },
+        "polish": {
+          "ms": 2.525,
+          "all": 2.6,
+          "p90": 4.4,
+          "tri": 947121,
+          "calls": 95,
+          "blocks": [
+            4.4,
+            3.15,
+            2.4,
+            2.5,
+            2.6,
+            2.5,
+            2.5,
+            2.55
+          ]
+        }
+      },
+      "crystal": {
+        "base": {
+          "ms": 3,
+          "all": 3,
+          "p90": 3.3,
+          "tri": 1659092,
+          "calls": 139,
+          "blocks": [
+            3.1,
+            2.9,
+            3.1,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "polish": {
+          "ms": 3,
+          "all": 3,
+          "p90": 3.3,
+          "tri": 1464828,
+          "calls": 139,
+          "blocks": [
+            3,
+            2.95,
+            3,
+            3.1,
+            3,
+            3,
+            2.95,
+            3
+          ]
+        }
+      },
+      "crown": {
+        "base": {
+          "ms": 3.175,
+          "all": 3.2,
+          "p90": 3.4,
+          "tri": 1679012,
+          "calls": 141,
+          "blocks": [
+            3.3,
+            3.25,
+            3.2,
+            3.25,
+            3.1,
+            3.15,
+            3.1,
+            3.05
+          ]
+        },
+        "polish": {
+          "ms": 3.125,
+          "all": 3.1,
+          "p90": 3.4,
+          "tri": 1484788,
+          "calls": 141,
+          "blocks": [
+            3.2,
+            3.1,
+            3.15,
+            3.1,
+            3.1,
+            3.2,
+            3.05,
+            3.2
+          ]
+        }
+      }
+    }
+  },
+  "captures": {
+    "tree": {
+      "base": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 65.55792,
+        "satB": 65.55792,
+        "satDelta": 0,
+        "tri": 8658277,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      },
+      "lens": {
+        "mad": 1.79861,
+        "changed": 5.87938,
+        "ssim": 0.96834,
+        "satA": 65.55792,
+        "satB": 65.68063,
+        "satDelta": 0.12271,
+        "tri": 7541061,
+        "v": 37954,
+        "size": 2691102,
+        "model": 50000,
+        "mid": 50000
+      },
+      "polish": {
+        "mad": 2.6834,
+        "changed": 7.42986,
+        "ssim": 0.94497,
+        "satA": 65.55792,
+        "satB": 65.30223,
+        "satDelta": -0.25569,
+        "tri": 7541061,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "high": {
+        "mad": 1.89841,
+        "changed": 6.05987,
+        "ssim": 0.96338,
+        "satA": 65.55792,
+        "satB": 65.36777,
+        "satDelta": -0.19015,
+        "tri": 7691061,
+        "v": 119980,
+        "size": 9718780,
+        "model": 200000,
+        "mid": 50000
+      },
+      "ctrl": {
+        "mad": 2.90259,
+        "changed": 7.76816,
+        "ssim": 0.93679,
+        "satA": 65.55792,
+        "satB": 65.52014,
+        "satDelta": -0.03778,
+        "tri": 7541061,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "raw": {
+        "mad": 2.81249,
+        "changed": 7.81732,
+        "ssim": 0.93813,
+        "satA": 65.55792,
+        "satB": 65.57974,
+        "satDelta": 0.02182,
+        "tri": 7541061,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "base-repeat": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 65.55792,
+        "satB": 65.55792,
+        "satDelta": 0,
+        "tri": 8658277,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      }
+    },
+    "branch": {
+      "base": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 60.26947,
+        "satB": 60.26947,
+        "satDelta": 0,
+        "tri": 4501505,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      },
+      "lens": {
+        "mad": 10.81939,
+        "changed": 35.61661,
+        "ssim": 0.73802,
+        "satA": 60.26947,
+        "satB": 59.20788,
+        "satDelta": -1.06159,
+        "tri": 2664001,
+        "v": 37954,
+        "size": 2691102,
+        "model": 50000,
+        "mid": 50000
+      },
+      "polish": {
+        "mad": 11.84078,
+        "changed": 38.46324,
+        "ssim": 0.70035,
+        "satA": 60.26947,
+        "satB": 59.30686,
+        "satDelta": -0.96261,
+        "tri": 2664001,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "high": {
+        "mad": 9.19747,
+        "changed": 29.43024,
+        "ssim": 0.75838,
+        "satA": 60.26947,
+        "satB": 59.96939,
+        "satDelta": -0.30008,
+        "tri": 2782769,
+        "v": 119980,
+        "size": 9718780,
+        "model": 200000,
+        "mid": 50000
+      },
+      "ctrl": {
+        "mad": 13.19308,
+        "changed": 42.55949,
+        "ssim": 0.65651,
+        "satA": 60.26947,
+        "satB": 59.68042,
+        "satDelta": -0.58905,
+        "tri": 2664001,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "raw": {
+        "mad": 14.21915,
+        "changed": 46.39385,
+        "ssim": 0.64613,
+        "satA": 60.26947,
+        "satB": 60.08428,
+        "satDelta": -0.18519,
+        "tri": 2664001,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "base-repeat": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 60.26947,
+        "satB": 60.26947,
+        "satDelta": 0,
+        "tri": 4501505,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      }
+    },
+    "crystal": {
+      "base": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 62.1708,
+        "satB": 62.1708,
+        "satDelta": 0,
+        "tri": 8056101,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      },
+      "lens": {
+        "mad": 10.44513,
+        "changed": 32.05223,
+        "ssim": 0.80222,
+        "satA": 62.1708,
+        "satB": 63.17338,
+        "satDelta": 1.00258,
+        "tri": 6912925,
+        "v": 37954,
+        "size": 2691102,
+        "model": 50000,
+        "mid": 50000
+      },
+      "polish": {
+        "mad": 22.90985,
+        "changed": 65.03357,
+        "ssim": 0.54343,
+        "satA": 62.1708,
+        "satB": 58.6594,
+        "satDelta": -3.51139,
+        "tri": 6912925,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "high": {
+        "mad": 15.25681,
+        "changed": 50.05016,
+        "ssim": 0.66822,
+        "satA": 62.1708,
+        "satB": 61.37959,
+        "satDelta": -0.79121,
+        "tri": 7060365,
+        "v": 119980,
+        "size": 9718780,
+        "model": 200000,
+        "mid": 50000
+      },
+      "ctrl": {
+        "mad": 26.72226,
+        "changed": 74.00733,
+        "ssim": 0.50301,
+        "satA": 62.1708,
+        "satB": 61.74467,
+        "satDelta": -0.42613,
+        "tri": 6912925,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "raw": {
+        "mad": 25.58586,
+        "changed": 73.21875,
+        "ssim": 0.51868,
+        "satA": 62.1708,
+        "satB": 62.73393,
+        "satDelta": 0.56313,
+        "tri": 6912925,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "base-repeat": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 62.1708,
+        "satB": 62.1708,
+        "satDelta": 0,
+        "tri": 8056101,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      }
+    },
+    "crown": {
+      "base": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 56.49927,
+        "satB": 56.49927,
+        "satDelta": 0,
+        "tri": 7977289,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      },
+      "lens": {
+        "mad": 12.8301,
+        "changed": 34.89892,
+        "ssim": 0.73127,
+        "satA": 56.49927,
+        "satB": 57.40972,
+        "satDelta": 0.91045,
+        "tri": 7023553,
+        "v": 37954,
+        "size": 2691102,
+        "model": 50000,
+        "mid": 50000
+      },
+      "polish": {
+        "mad": 22.50826,
+        "changed": 56.14855,
+        "ssim": 0.51808,
+        "satA": 56.49927,
+        "satB": 55.52043,
+        "satDelta": -0.97884,
+        "tri": 7023553,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "high": {
+        "mad": 15.67955,
+        "changed": 44.56388,
+        "ssim": 0.61712,
+        "satA": 56.49927,
+        "satB": 56.16242,
+        "satDelta": -0.33685,
+        "tri": 7156145,
+        "v": 119980,
+        "size": 9718780,
+        "model": 200000,
+        "mid": 50000
+      },
+      "ctrl": {
+        "mad": 26.97638,
+        "changed": 66.51885,
+        "ssim": 0.48923,
+        "satA": 56.49927,
+        "satB": 56.24327,
+        "satDelta": -0.256,
+        "tri": 7023553,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "raw": {
+        "mad": 26.12243,
+        "changed": 66.42015,
+        "ssim": 0.49158,
+        "satA": 56.49927,
+        "satB": 56.84572,
+        "satDelta": 0.34645,
+        "tri": 7023553,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "base-repeat": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 56.49927,
+        "satB": 56.49927,
+        "satDelta": 0,
+        "tri": 7977289,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      }
+    },
+    "spire": {
+      "base": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 63.94112,
+        "satB": 63.94112,
+        "satDelta": 0,
+        "tri": 12384601,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      },
+      "lens": {
+        "mad": 1.80721,
+        "changed": 5.03238,
+        "ssim": 0.96266,
+        "satA": 63.94112,
+        "satB": 63.79164,
+        "satDelta": -0.14948,
+        "tri": 11607545,
+        "v": 37954,
+        "size": 2691102,
+        "model": 50000,
+        "mid": 50000
+      },
+      "polish": {
+        "mad": 1.80721,
+        "changed": 5.03238,
+        "ssim": 0.96266,
+        "satA": 63.94112,
+        "satB": 63.79164,
+        "satDelta": -0.14948,
+        "tri": 11607545,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "high": {
+        "mad": 1.80721,
+        "changed": 5.03238,
+        "ssim": 0.96266,
+        "satA": 63.94112,
+        "satB": 63.79164,
+        "satDelta": -0.14948,
+        "tri": 11607545,
+        "v": 119980,
+        "size": 9718780,
+        "model": 200000,
+        "mid": 50000
+      },
+      "ctrl": {
+        "mad": 1.80894,
+        "changed": 4.97038,
+        "ssim": 0.96081,
+        "satA": 63.94112,
+        "satB": 63.88971,
+        "satDelta": -0.05141,
+        "tri": 11607545,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "raw": {
+        "mad": 1.80267,
+        "changed": 5.01678,
+        "ssim": 0.96068,
+        "satA": 63.94112,
+        "satB": 63.9182,
+        "satDelta": -0.02292,
+        "tri": 11607545,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "base-repeat": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 63.94112,
+        "satB": 63.94112,
+        "satDelta": 0,
+        "tri": 12384601,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      }
+    },
+    "panorama": {
+      "base": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 61.29693,
+        "satB": 61.29693,
+        "satDelta": 0,
+        "tri": 6509749,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      },
+      "lens": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 61.29693,
+        "satB": 61.29693,
+        "satDelta": 0,
+        "tri": 6509749,
+        "v": 37954,
+        "size": 2691102,
+        "model": 50000,
+        "mid": 50000
+      },
+      "polish": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 61.29693,
+        "satB": 61.29693,
+        "satDelta": 0,
+        "tri": 6509749,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "high": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 61.29693,
+        "satB": 61.29693,
+        "satDelta": 0,
+        "tri": 6509749,
+        "v": 119980,
+        "size": 9718780,
+        "model": 200000,
+        "mid": 50000
+      },
+      "ctrl": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 61.29693,
+        "satB": 61.29693,
+        "satDelta": 0,
+        "tri": 6509749,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "raw": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 61.29693,
+        "satB": 61.29693,
+        "satDelta": 0,
+        "tri": 6509749,
+        "v": 37954,
+        "size": 2615194,
+        "model": 50000,
+        "mid": 50000
+      },
+      "base-repeat": {
+        "mad": 0,
+        "changed": 0,
+        "ssim": 1,
+        "satA": 61.29693,
+        "satB": 61.29693,
+        "satDelta": 0,
+        "tri": 6509749,
+        "v": 590837,
+        "size": 48237089,
+        "model": 1016336,
+        "mid": 244264
+      }
+    }
+  }
+}

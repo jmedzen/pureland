@@ -1,6 +1,6 @@
 # Reference lotus (from the user's 無為web channel; user says it looks very good)
 
-Image: lotus-hero.png (Blender Cycles render, transparent background).
+[Original transparent render from Blender Cycles](https://github.com/jmedzen/pureland/blob/a96792d66b23e7956da0025645d046746acb8ed4/ref-lotus/lotus-hero.png)
 Source scripts live in the other channel (mahabodhi-site/tools/lotus9.py geometry + blight.py render). Key facts copied here so the three.js version can match the look.
 
 ## Geometry (lotus9.surface)

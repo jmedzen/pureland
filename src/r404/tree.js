@@ -50,6 +50,9 @@ function courtRows404(){
   return rows;
 }
 function treeForm404(T,lod,sandal=false) {
+  // Low-detail trees and the offline high-resolution source use the
+  // original generator. Only the two close levels have quad equivalents.
+  if(!sandal&&lod<2&&typeof grove408!=='undefined'&&grove408)return grove408.form(lod);
   const f=atelier404(T);
   const {V,P,PI,tau,cos,sin,mix,part,cubic,lathe,grid,brilliant,ellipsoid,bead,ring,sweep,geometry,
     au,crystal,silk,nacre,twig,gold,bright,snow}=f;

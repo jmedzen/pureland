@@ -7,7 +7,7 @@ const screen404=(()=>{
   const effects=['occlusion','reflection','bounce'];
   const description={
     auto:'以穩定 30 FPS 為目標，依裝置及實際幀率調整畫質與解析度。',
-    high:'保留完整近景和清晰倒影，適合效能較高的裝置。',
+    high:'近看寶樹時使用晶體追跡與枝幹、花瓣細分，保留清晰倒影。',
     balanced:'保留近景細節，降低遠景、陰影與倒影的負載。',
     fast:'減少遠景細節，關閉景深。適合邊走邊看。',
     eco:'減少模型與陰影細節，省去景深和泛光。適合較弱的裝置。'
@@ -110,6 +110,7 @@ const screen404=(()=>{
     lens404.enabled=b.lens;bloom.enabled=b.bloom;
     if(!b.on||b.quick||b.balanced)rayLight.release();
     RT.on=b.on;RT.live=b.when!=='still';RT.checked=b.when!=='auto';
+    grove408?.refresh?.();
     RT.fpsN=RT.fpsT=0;RT.frames=0;
     rayLight.enabled=b.on&&(RT.live||RT.still);
     pixelRatio=graphics404.ratio();resize();

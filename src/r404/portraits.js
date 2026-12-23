@@ -28,11 +28,11 @@ const portraits404=(()=>{
       return text.slice(a,b);
     }
     const code=['"use strict";\n',section('/*! three.js','const {THREE,EffectComposer')];
-    const family=walking?['padma','padmablue']:['maitreya','guanyin','pilgrim'];
+    const family=walking?['padma','padmablue']:['guanyin','pilgrim'];
     const modules=walking?['padmaface','padmacrown','padmarobe','padmahands','padmamodel']:
       ['devaface','devavestments','devahands',
-      'skyface','skyrobe','skyseat','skymodel','maitreyaface','maitreyacrown','maitreyahands',
-      'maitreyarobe','maitreyabody','maitreyamodel','guanyinface','guanyincrown','guanyinbody',
+      'skyface','skyrobe','skyseat','skymodel',
+      'guanyinface','guanyincrown','guanyinbody',
       'guanyinhands','guanyinrobe','guanyinjewels','guanyinmodel'];
     for(const name of ['forms','arbor','devakit',...modules]){
       const marker=tag=>'\n// '+tag+' r404 '+name+'\n';
@@ -66,8 +66,9 @@ const portraits404=(()=>{
   }
   // Re-evaluate the route between jobs. Travel moves the player before the
   // camera catches up, and keyboard focus can point to a hall even earlier.
-  const east=['maitreya1','maitreya0','pilgrim0','guanyin1','guanyin0'];
-  const west=['guanyin1','guanyin0','pilgrim0','maitreya1','maitreya0'];
+  // The right hall uses a single embedded mesh at all viewing distances.
+  const east=['pilgrim0','guanyin1','guanyin0'];
+  const west=['guanyin1','guanyin0','pilgrim0'];
   const pending=new Map(east.map(k=>[k,null])),MiB=1024*1024;
   // An absent walking key has never been requested. A null value is a
   // queued build. Once take() runs, even a synchronous miss belongs to
@@ -187,7 +188,7 @@ const portraits404=(()=>{
   const portraits=lane(pending,false),walkers=lane(requests,true);
   function cancel(temporary){
     // A visible high-quality frame may rearm on-demand work only. Clearing
-    // the static list prevents a tab switch from replaying the five jobs.
+    // the static list prevents a tab switch from replaying the portrait jobs.
     resume=temporary===true;
     portraits.clear();walkers.clear();
     if(enabled){
@@ -197,7 +198,7 @@ const portraits404=(()=>{
     }
   }
   function visibility(){if(document.hidden)cancel(true);}
-  // Keep the five desktop jobs on their original first-idle schedule.
+  // Keep the desktop jobs on their original first-idle schedule.
   // The separate, much smaller walking script is built only on approach.
   function update(){
     if(started){

@@ -6,7 +6,8 @@
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..');
-const output=path.resolve(process.argv[2]||path.join(root,'shots-r404'));
+const release=fs.readFileSync(path.join(root,'src/release.txt'),'utf8').trim();
+const output=path.resolve(process.argv[2]||path.join(root,'shots-r'+release));
 const webp=process.argv.includes('--webp');
 const keys=(process.argv[3]||[
   'goldShaft,shaftCrown,shaftPanel,beryl,panorama,approach,precinct,goldWalk,thrones,guanyinBase,shizhiBase',

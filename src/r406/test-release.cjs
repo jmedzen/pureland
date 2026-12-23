@@ -58,7 +58,9 @@ async function check(browser,touch){
     assert(load.stages.filter(([n])=>n>0&&n<100).every(([,v,w])=>v==='R'+expected&&w>0));
     const start=await scene();
     assert.equal(start.q.quality,'auto');assert.equal(start.q.mode,touch?'eco':'auto');
-    assert.equal(start.perf.reserved,touch?3:0);assert.equal(start.perf.loaded,0);
+    // The R408 tree reuses the middle mesh on compact devices, leaving
+    // just the two separate celestial detail buffers to defer.
+    assert.equal(start.perf.reserved,touch?2:0);assert.equal(start.perf.loaded,0);
     assert.equal(start.perf.models,15);assert(start.perf.bytesSaved>50000000);
     await snap('intro');
     await click('#guide404');
@@ -127,7 +129,7 @@ async function check(browser,touch){
       });
       assert(road.r.low&&road.r.started&&road.link&&!road.guided);
       assert.equal(road.q.mode,'eco');assert(!road.q.trace&&!road.q.mirror);
-      assert.equal(road.perf.reserved,3);assert.equal(road.perf.loaded,0);
+      assert.equal(road.perf.reserved,2);assert.equal(road.perf.loaded,0);
       assert.equal(road.decks,4);assert.equal(road.east,152);
       assert.equal(await getPref(),saved);
       console.log('Compact cold start, autonomous eastern court and saved quality OK');

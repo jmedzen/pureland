@@ -5,21 +5,20 @@
 function maitreyaBack404(f,{add,level,close,far,seg,dot,colours}){
   const {V,PI,tau,cos,sin,grid,part,sweep,rod,geometry,mix,au,jade,crystal,nacre}=f;
   const {gold,light,ivory,pearl,moon,ruby,coral,teal,aquamarine,blue,lapis}=colours;
-  const {abs,min,max}=Math;
-  const cy=4.184,sz=-2.866,hy=7.49,hz=-1.93;
+  // The lotus extends to about -3.68. Leave an air gap to the filigree.
+  const cy=4.184,sz=-4.055,hy=7.49,hz=-1.93;
   const arch=(a,w=0,d=0)=>V((3.373+w)*sin(a),cy+(4.674+w)*cos(a),sz+d);
   const halo=(a,r,d=0)=>V(sin(a)*r,hy+cos(a)*r,hz+d);
   const tube=(fn,w,c,n=seg(128,76,44),m=seg(7,5,4))=>sweep(fn,w,c,au,n,m);
   const orbit=(r,d,w,c=gold)=>tube(t=>halo(t*tau,r,d),w,c);
   const rim=(r,d,w,c=gold)=>tube(t=>arch(t*tau,r,d),w,c);
   const reverse=rows=>rows.map(([x,z,c])=>[x,-z-.044,c]).reverse();
-  // A shallow fluted, blue crystal shell gives the robe and hands a quiet
-  // field of colour even against the open lattice at the back of the hall.
+  // Parallel blue-glass faces. The rim and the pearl work retain their relief.
   const plate=[
-    [.001,.081,'64d5d1'],[.31,.077,'38bfcc'],[.58,.064,'118fae'],
-    [.741,.047,'137ea5'],[.84,.039,'076597'],[.867,.025,'0b8fa4'],
-    [.882,.046,'75e2d7'],[.898,.077,'14819a'],[.961,.021,lapis],[1,.014,blue]
-  ];
+    [.001,'64d5d1'],[.31,'38bfcc'],[.58,'118fae'],[.741,'137ea5'],
+    [.84,'076597'],[.867,'0b8fa4'],[.882,'75e2d7'],[.898,'14819a'],
+    [.961,lapis],[1,blue]
+  ].map(([r,c])=>[r,.020,c]);
   part(3);
   for(const rows of [plate,reverse(plate)]){
     grid(seg(144,84,40),rows.length-1,(u,t,i,j)=>{
@@ -65,19 +64,6 @@ function maitreyaBack404(f,{add,level,close,far,seg,dot,colours}){
       const p=arch(mid,.009,.093);
       dot(p,.044,.044,j%4?aquamarine:ruby,crystal);
       for(const side of [-1,1])dot(arch(mid+side*.036,.003,.089),.026,.026,ivory);
-    }
-  }
-  // Gold brackets connect the screen to the actual support, behind the
-  // shoulders and below the pedestal rim. The narrow middle is open.
-  for(const side of [-1,1]){
-    const stem=t=>V(side*(.951+.547*t+.073*sin(t*PI)),-1.441+1.783*t,-2.786-.009*t);
-    tube(stem,t=>.083+.157*(1-t)**5+.031*t**6,gold,seg(32,14,6),seg(14,8,5));
-    if(!far)for(const k of [-1,1]){
-      tube(t=>stem(t).add(V(side*k*(.081+.139*sin(PI*t)),0,.059)),.023,light,seg(22,13,5),5);
-    }
-    for(let j=0;j<2;j++){
-      const brace=t=>V(side*(1.33+.209*t),6.136+j*.341+.171*t,sz+(hz-sz-.09)*t);
-      tube(brace,.031,gold,seg(12,5,2),seg(8,5,4));
     }
   }
   // The open pearl lattice is attached behind the silhouette at both
@@ -179,22 +165,5 @@ function maitreyaBack404(f,{add,level,close,far,seg,dot,colours}){
       if(k%2===0)dot(foil(.5,.995),.029,.029,pearl);
     }
   }
-  // Turn the bottom of the setting inwards into the seat mortise. The
-  // top row of petals wraps behind it, clear of the gilt frame. Transform
-  // the normal by the inverse transpose of this bend as well.
-  const g=geometry(),{position,normal}=g.attributes;
-  for(let i=0;i<position.count;i++){
-    const y=position.getY(i);
-    if(y>=2.28)continue;
-    const t=max(0,(y+.08)/2.36),ease=1.-t*t*(3.-2.*t);
-    const width=1.-.076*ease,old=position.getX(i);
-    position.setX(i,width*old);position.setZ(i,position.getZ(i)+.988*ease);
-    const slope=-6.*t*(1.-t)/2.36;
-    const x=normal.getX(i)/width,z=normal.getZ(i);
-    const h=normal.getY(i)-slope*(.988*z-.076*old*x);
-    const weight=1/Math.max(.000001,Math.sqrt(x*x+h*h+z*z));
-    normal.setXYZ(i,x*weight,h*weight,z*weight);
-  }
-  g.computeBoundingSphere();
-  add(g,'明月摩尼 · 百寶圓光與真珠網',level);
+  add(geometry(),'明月摩尼 · 百寶圓光與真珠網',level);
 }

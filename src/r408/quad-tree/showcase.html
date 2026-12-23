@@ -1,0 +1,129 @@
+<div id="labMenu" role="group" aria-label="七寶樹試作">
+  <div id="destinations">
+    <!-- IF:review --><a href="__PATH_review__">精修前後</a><!-- ENDIF -->
+    <!-- IF:compare --><a href="__PATH_compare__">原版對照</a><!-- ENDIF -->
+    <a href="__PATH_switcher__">切換試玩</a>
+    <button data-open="timings">效能實測</button>
+    <button data-open="files408">模型下載</button>
+  </div>
+  <button id="more408" data-open="links408" aria-haspopup="dialog">選單</button>
+  <a class="play408" href="__PATH_play__"><svg width="12" height="13" viewBox="0 0 12 13" fill="currentColor" aria-hidden="true"><path d="M2 1.5Q2 .5 3 1L11 6Q11.7 6.5 11 7L3 12Q2 12.5 2 11.5Z"/></svg>輕量試玩</a>
+</div>
+<!-- DIALOGS -->
+<style>
+#labMenu,#destinations{display:flex;align-items:center;gap:4px}
+#labMenu a,.hub a{color:inherit;text-decoration:none}
+#labMenu a,#labMenu button{letter-spacing:.07em;font-size:14px;padding:8px 13px;border-radius:5px}
+#labMenu a:hover{color:var(--gold);background:#f0d7a519}
+#labMenu a:focus-visible,.hub a:focus-visible,.hub button:focus-visible{outline:2px solid #deae54;outline-offset:2px}
+#labMenu .play408{background:#eed39b;color:#122f37;display:flex;align-items:center;gap:7px;margin-left:12px;padding:9px 17px;font-weight:600;white-space:nowrap;text-shadow:none}
+#labMenu .play408:hover{background:#f9e4bd;color:#0b242c}
+#more408{display:none}
+.hub{width:min(484px,93vw);max-height:90svh;padding:26px 28px;border:1px solid #dbc79c;box-shadow:0 12px 54px #011d2466}
+.hub .eyebrow{font:12px Georgia,serif;letter-spacing:.18em;color:#826737;margin:0 0 9px}
+.hub .leave{font:normal 23px/1.4 system-ui;line-height:36px;padding:0;position:absolute;right:15px;top:13px;background:none;color:#264f4d;width:38px}
+.hub .leave:hover{background:#065c5710}
+.hub p{margin:13px 0 0;line-height:1.65;color:#365859}
+.hub .list408{margin-top:17px}
+.hub .list408>*{display:flex;align-items:center;text-align:left;justify-content:space-between;border-top:1px solid #becdc6;padding:14px 5px;gap:12px;color:inherit;width:100%;font-size:15px;background:none;border-radius:0;letter-spacing:.04em}
+.hub .list408>*:hover{background:#f1e8d6}
+.hub .list408 small{display:block;font-size:12px;color:#51706d;margin-top:3px;letter-spacing:.03em}
+.hub .list408 em{font:13px Georgia,serif;white-space:nowrap;color:#426961;letter-spacing:.03em}
+#timings{width:min(580px,95vw)}
+#timings .options{display:flex;align-items:center;gap:6px;margin:17px 0 13px}
+#timings .options button{color:#25504c;background:transparent;border:1px solid #b6c7c0;font-size:13px;transition:none}
+#timings .options button[aria-pressed=true]{background:#17464a;color:white;border-color:#17464a}
+#timings table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+#timings :is(td,th){padding:7px 6px;border-bottom:1px solid #19343720}
+#timings th{font-weight:500;color:#4c645f}
+#timings th:first-child{text-align:left}
+#timings td.best{font-weight:600;background:#23736011;color:#185a50}
+#timings .context{font-size:12px;line-height:1.7;color:#466763;margin-top:12px}
+#timings .reading{margin-top:13px;padding-left:12px;border-left:2px solid #c59a4a;font-size:14px}
+@media(max-width:985px){#labMenu a,#labMenu button{padding:7px 8px;font-size:13px}#labMenu .play408{margin-left:6px;padding:8px 12px}}
+@media(max-width:985px){#more408{display:block}#destinations{display:none}}
+@media(max-width:550px){
+ .hub{padding:20px 17px}.hub .leave{top:6px;right:7px}.hub h2{font-size:22px;margin:0 0 10px}
+ .hub p,#timings .reading{font-size:13px}.hub .list408>*{font-size:14px}
+ #timings table{font-size:13px}#timings :is(td,th){padding:8px 3px}
+ #timings .options button{padding:7px 11px}
+}
+@media(max-width:365px){#labMenu .play408{padding:7px 9px;gap:4px;margin-left:1px}#labMenu a,#labMenu button{font-size:12px}#timings table{font-size:12px}}
+</style>
+<dialog class="hub" id="links408" aria-labelledby="linksTitle">
+  <button class="leave" aria-label="關閉">×</button>
+  <div class="eyebrow">R408　/　七寶樹</div>
+  <h2 id="linksTitle">試玩與檢視</h2>
+  <div class="list408">
+    <!-- IF:review --><a href="__PATH_review__"><span>精修前後<small>近看七個角度的枝幹與寶花</small></span><em>→</em></a><!-- ENDIF -->
+    <!-- IF:compare --><a href="__PATH_compare__"><span>原版對照<small>拖曳分隔線，比較六個視角</small></span><em>→</em></a><!-- ENDIF -->
+    <a href="__PATH_switcher__"><span>切換試玩<small>在遊戲中切換原版與曲面版</small></span><em>→</em></a>
+    <button data-open="timings">效能實測 <em>›</em></button>
+    <button data-open="files408">模型下載 <em>›</em></button>
+  </div>
+</dialog>
+<dialog class="hub" id="files408" aria-labelledby="filesTitle">
+  <button class="leave" aria-label="關閉">×</button>
+  <div class="eyebrow">R408　/　七寶樹</div>
+  <h2 id="filesTitle">模型下載</h2>
+  <p>控制網格共 25,000 個四邊形。可用 Blender 選取個別部件檢查布線。試玩的局部細分與光線追跡由遊戲處理。</p>
+  <div class="list408">
+    <a download href="__PATH_blend__"><span>Blender 原檔<small>11 個部件、材質及細分修改器</small></span><em>__SIZE_blend__ ↓</em></a>
+    <a download href="__PATH_fbx__"><span>FBX<small>保留四邊形，供其他軟體編輯</small></span><em>__SIZE_fbx__ ↓</em></a>
+    <a download href="__PATH_obj__"><span>OBJ<small>純幾何，方便檢查頂點與面</small></span><em>__SIZE_obj__ ↓</em></a>
+    <!-- IF:kit --><a download href="__PATH_kit__"><span>幹枝對照包<small>原模、本機版與離線量測工具</small></span><em>__SIZE_kit__ ↓</em></a><!-- ENDIF -->
+  </div>
+</dialog>
+<dialog class="hub" id="timings" aria-labelledby="timingTitle">
+  <button class="leave" aria-label="關閉">×</button>
+  <div class="eyebrow">R408　/　七寶樹</div>
+  <h2 id="timingTitle">遊戲整幀耗時</h2>
+  <p>單位為毫秒，數字越小越快。底色標示各視角最快的模式。</p>
+  <div class="options" role="group" aria-label="量測指標">
+    <button data-metric="ms" aria-pressed="true">中位數</button>
+    <button data-metric="p90" aria-pressed="false">較慢幀 P90</button>
+  </div>
+  <table aria-labelledby="timingTitle">
+    <thead><tr><th scope="col">視角</th><th scope="col">原版</th><th scope="col">晶體追跡</th><th scope="col">琉璃精修</th><th scope="col">細分</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="reading" aria-live="polite"></p>
+  <p class="context">Apple M4 Max　·　Chrome 159　·　<span style="white-space:nowrap">1,600 × 998</span><br>R408 測試紀錄。高畫質，開啟光線追蹤。每個固定視角測試八輪，每輪二十幀。結果包含同步讀回畫面的時間。</p>
+</dialog>
+<script>
+(()=>{
+  const results=__BENCH__;
+  const places={tree:'庭中',branch:'分枝',crystal:'寶葉',crown:'花果',spire:'樓頂',panorama:'全景'};
+  const timings=document.getElementById('timings');
+  function metric(key){
+    const p90=key==='p90';
+    for(const button of timings.querySelectorAll('button[data-metric]'))button.setAttribute('aria-pressed',String(key===button.dataset.metric));
+    const body=timings.querySelector('tbody');
+    body.replaceChildren();
+    for(const [place,title] of Object.entries(places)){
+      const row=body.insertRow();
+      const header=document.createElement('th');
+      header.scope='row';header.textContent=title;row.append(header);
+      const values=['base','lens','polish','high'].map(mode=>results[place][mode][key]);
+      for(const n of values){
+        const cell=row.insertCell();
+        cell.textContent=p90?n.toFixed(1):(Math.round(n*100)/100).toFixed(2);
+        if(n===Math.min(...values))cell.className='best';
+      }
+    }
+    const ms=(place,k)=>results[place][k][key].toFixed(p90?1:2);
+    timings.querySelector('.reading').textContent=p90
+      ?'P90 表示九成畫面在這段時間內完成。庭中原版為 '+ms('tree','base')+' 毫秒，晶體追跡為 '+ms('tree','lens')+' 毫秒。'
+      :'晶體追跡在分枝處為 '+ms('branch','lens')+' 毫秒，花果處為 '+ms('crown','lens')+' 毫秒。想減輕近景負擔，可試用琉璃精修。';
+  }
+  metric('ms');
+  for(const el of timings.querySelectorAll('[data-metric]'))el.addEventListener('click',()=>metric(el.dataset.metric));
+  for(const el of document.querySelectorAll('#labMenu [data-open],.hub [data-open]')){
+    el.addEventListener('click',()=>{
+      el.closest('dialog')?.close();
+      document.getElementById(el.dataset.open).showModal();
+    });
+  }
+  for(const el of document.querySelectorAll('.hub .leave'))el.addEventListener('click',()=>el.closest('dialog').close());
+})();
+</script>

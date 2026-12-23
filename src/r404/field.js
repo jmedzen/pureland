@@ -53,6 +53,7 @@ async function readField404(T,payload) {
     for(const [i,{group}] of orchard.groups.entries())for(const o of group){
       const lod=o.userData.lod404;
       if(lod>=3)continue;
+      if(i===1&&lod<2&&grove408)continue; // Stored per quad vertex.
       const data=trees[(1-i)*3+lod];
       buffers406.light(o.geometry,g=>{
         if(g.attributes.position.count!==data.length/4)throw Error('寶樹模型已更新，請重算光照');

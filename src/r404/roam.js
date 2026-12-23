@@ -108,6 +108,7 @@ const roam=(()=>{
     {key:'window',name:'蓮華圓窗',desc:'西廊光影',sel:'openHall',x:229.423,z:-70.574,yaw:1.083,pitch:.171},
     {key:'spire',name:'重簷觀樹',desc:'飛覽全庭',sel:'order404',x:277.513,y:19.667,z:-32.36,yaw:.756,pitch:-.342},
     {key:'branch',name:'寶樹枝幹',desc:'硨磲與紫金',sel:'tree404',x:244.978,z:-64.537,yaw:-1.747,pitch:.489},
+    ...inspection408,
     {key:'crystal',name:'琉璃寶葉',desc:'葉葉相向',sel:'treesG',x:248.172,y:6.956,z:-56.233,yaw:.143,pitch:.017},
     {key:'softness',name:'七寶柔軟',desc:'輕觸或步行',sel:'softness404',x:-18.91,z:43.52,yaw:Math.PI/2,pitch:-1.179},
     {key:'beryl',name:'琉璃地',desc:'地下金幢',sel:'lapis',x:-13.8,z:39.55,yaw:.066,pitch:-.747},

@@ -12,12 +12,17 @@ const eps=(x,y,t=1.e-5)=>assert(Math.abs(x-y)<t,x+' != '+y);
 for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read(f).trimEnd()),'Re-embed '+f);
 }
-for(const rev of ['r405','r406','r407'])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
+for(const rev of ['r405','r406','r407','r408'])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read('../'+rev+'/'+f).trimEnd()),'Re-embed '+f);
 }
 assert.equal(page,read('../../docs/index.html'),'Pages build differs from the offline game');
 for(const f of ['intro.html','style.css'])assert(page.includes(read(f).replaceAll('{{release}}',release)),'Re-embed '+f);
-for(const f of ['realms.webp','triad.webp','votive.bin','lightfield.bin','pilgrim.bin','maitreya.bin','guanyin.bin','padma.bin','padmablue.bin'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
+for(const f of ['realms.webp','triad.webp','votive.bin','pilgrim.bin','../r408/maitreya-smile.glb','guanyin.bin','padma.bin','padmablue.bin'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
+{
+  const {source,compact}=require('../r408/quad-tree/bundle.cjs').bundle();
+  assert(page.includes(source.trimEnd()),'Re-embed R408 jewel tree');
+  assert(page.includes(compact),'Tree light field has changed');
+}
 assert(!/softgrass|功德草|左右旋草|const CARPET/.test(page));
 assert(!/\b(?:src|href)=["']https?:\/\//i.test(page),'Remote resource required');
 function surface(n,ix){
@@ -37,8 +42,8 @@ function surface(n,ix){
   }
   assert.equal(edges.size,0);
 }
-// The player loads the four tiers independently. Validate all of them even
-// on hosts without a native DecompressionStream or a GPU for light baking.
+// Validate the procedural Guanyin and the archived r404 Maitreya bake.
+// check-maitreya-seat.cjs checks the installed Smart Poly mesh and screen.
 function checkSitters(T){
   for(const id of ['guanyin','maitreya']){
     const song=id==='guanyin';
@@ -154,7 +159,12 @@ function bells(a){
 function visibility(a){
   const {TONGZI,roam,visits402,visibility:v,daylight403:day,camera}=a;
   const directory=[...visits402.destinations,...a.closeups403,...roam.stops];
-  assert.equal(directory.length,130);
+  assert.equal(directory.length,134);
+  for(const pose of require('../r408/quad-tree/views.json')){
+    const d=directory.find(item=>item.key===pose.key);
+    assert(d,'Missing tree camera '+pose.key);
+    for(const field of ['x','y','z','yaw','pitch'])eps(d[field],pose[field]);
+  }
   assert(directory.some(d=>d.key==='lotusLight'&&d.bloom),'Missing lotus light');
   for(const key of ['skyWell','skyInner','skyMusic','skyBell','lights','lightRise','galleryInlay','treeMirror','shoreLamp','fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','songQuarter','songSide','songHand','songLotus'])
     assert(directory.some(d=>d.key===key),'Missing destination '+key);

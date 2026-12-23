@@ -1,0 +1,120 @@
+// The selected Smart Poly GLB has a single, untransformed primitive.
+// Keep the original normals, UV seams, indices and sRGB base colour.
+async function readMaitreya408(T,payload){
+  const data=bytes406(payload),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  const u32=i=>view.getUint32(i,true),bin=28+u32(12);
+  if(u32(0)!==0x46546c67||u32(4)!==2||u32(8)!==data.length||u32(16)!==0x4e4f534a||
+     u32(bin-4)!==0x004e4942||bin+u32(bin-8)!==data.length)throw Error('彌勒 GLB 檔案格式錯誤');
+  const doc=JSON.parse(await new Blob([data.subarray(20,bin-8)]).text());
+  const p=doc.meshes[0].primitives[0],pbr=doc.materials[p.material].pbrMetallicRoughness;
+  if(doc.meshes.length!==1||doc.meshes[0].primitives.length!==1||p.mode!==4)throw Error('彌勒模型結構已變更');
+  const g=new T.BufferGeometry();
+  function attribute(index,size){
+    const a=doc.accessors[index],v=doc.bufferViews[a.bufferView];
+    if(v.byteStride||a.sparse||a.componentType!==(size===1?5125:5126)||
+       a.type!==(size===1?'SCALAR':'VEC'+size))throw Error('彌勒頂點格式已變更');
+    const Type=size===1?Uint32Array:Float32Array;
+    const offset=data.byteOffset+bin+(v.byteOffset||0)+(a.byteOffset||0);
+    const values=new Type(data.buffer,offset,a.count*size);
+    // Detach the retained position and index streams from the large PNG.
+    // buffers406 replaces the float normals and UVs with compact arrays.
+    return new T.BufferAttribute(index===p.indices||index===p.attributes.POSITION?values.slice():values,size);
+  }
+  g.setIndex(attribute(p.indices,1));
+  g.setAttribute('position',attribute(p.attributes.POSITION,3));
+  g.setAttribute('normal',attribute(p.attributes.NORMAL,3));
+  g.setAttribute('uv',attribute(p.attributes.TEXCOORD_0,2));
+  buffers406.pack(g);
+  const image=doc.images[doc.textures[pbr.baseColorTexture.index].source];
+  const v=doc.bufferViews[image.bufferView],start=bin+(v.byteOffset||0);
+  const base=new T.Texture();
+  base.flipY=false;base.wrapS=base.wrapT=T.RepeatWrapping;
+  base.colorSpace=T.SRGBColorSpace;
+  if(document.defaultView){
+    const blob=new Blob([data.subarray(start,start+v.byteLength)],{type:image.mimeType});
+    if(typeof createImageBitmap==='function'){
+      base.image=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
+    }else{
+      const url=URL.createObjectURL(blob);
+      try{
+        const img=new Image();img.src=url;await img.decode();base.image=img;
+      }finally{URL.revokeObjectURL(url);}
+    }
+    base.needsUpdate=true;
+  }
+  return {g,base,rough:pbr.roughnessFactor??1,metal:pbr.metallicFactor??1};
+}
+function maitreyaMaterial408(T,day,asset){
+  // The R407 day atlas, warm side window, cool sky return and floor light
+  // remain in world space. Use the new glTF surface maps instead of the
+  // per-vertex light field baked specifically for the old topology.
+  return new T.ShaderMaterial({
+    defines:LOW?{COMPACT403:1}:{},
+    uniforms:{...day.uniforms,hAlbedo:{value:asset.base},
+      hFactors:{value:new T.Vector2(asset.rough,asset.metal)}},
+    vertexShader:`
+      varying vec2 stHall;
+      varying vec3 pHall,nHall;
+      void main(){
+        mat4 world=modelMatrix*instanceMatrix;
+        vec4 wp=world*vec4(position,1.);
+        pHall=wp.xyz;nHall=normalize(mat3(world)*normal);stHall=uv;
+        gl_Position=projectionMatrix*viewMatrix*wp;
+      }`,
+    fragmentShader:sunlight404+`
+      varying vec2 stHall;
+      varying vec3 pHall,nHall;
+      uniform sampler2D hAlbedo;
+      uniform vec2 hFactors;
+      float specHall(vec3 n,vec3 v,vec3 l,float r){
+        float k=mix(184.,5.,sqrt(r));
+        return pow(max(0.,dot(n,normalize(l+v))),k)*(1.-.76*r);
+      }
+      void main(){
+        vec3 albedo=texture2D(hAlbedo,stHall).rgb;
+        float rough=clamp(hFactors.x,.055,1.),metal=hFactors.y;
+        vec3 n=normalize(nHall),v=normalize(cameraPosition-pHall);
+        vec3 l=normalize(vec3(-.608,.743,-.836)),back=normalize(vec3(.638,.374,1.));
+        float shade=shade403(pHall,n);
+        float nl=clamp((dot(n,l)+.23)/1.23,0.,1.);
+        float rim=pow(max(0.,1.-max(0.,dot(n,v))),4.);
+        vec3 sky=mix(vec3(.36,.253,.191),vec3(.42,.546,.735),.5+.5*n.y);
+        vec3 key=vec3(1.11,1.012,.91)*nl*(1.-.41*shade);
+        vec3 kick=vec3(.39,.49,.63)*pow(max(0.,dot(n,back)),1.4);
+        vec3 diffuse=sky*(.54+.24*uGI404)+key+kick+.09;
+        vec3 f0=mix(vec3(.039),albedo,metal);
+        vec3 spec=vec3(1.,.92,.78)*specHall(n,v,l,rough)*(1.-.45*shade)+
+                  vec3(.72,.85,1.)*specHall(n,v,back,rough);
+        vec3 env=mix(vec3(.53,.282,.147),vec3(.72,.922,1.18),reflect(-v,n).y*.5+.5);
+        vec3 c=albedo*diffuse*(1.-metal)+f0*(spec*1.65+env*(.38+.56*metal));
+        c+=rim*env*(.085+.071*metal)+poolLight404(pHall,n,albedo);
+        gl_FragColor=vec4(c,1.);
+      }`
+  });
+}
+async function installSmilingMaitreya408(T,day,payload,model){
+  const {x,y,z,H,yaw}=model,seat=maitreyaSeat404(T,day,model);
+  const asset=await readMaitreya408(T,payload);
+  // Reproduce the trial's fitting in the existing seat frame. The crown
+  // reaches y+H, the robe at 1.8% rests 5 cm above y and the body is
+  // 55 cm forward of the backplate's axis. Use the same fit for the glow.
+  const contact=.018,scale=(H-.05)/(1-contact);
+  const fit=new T.Matrix4().makeScale(scale/H,scale/H,scale/H);
+  fit.setPosition(0,(.05-contact*scale)/H,.55/H);
+  asset.g.attributes.position.applyMatrix4(fit);
+  asset.g.computeBoundingBox();asset.g.computeBoundingSphere();
+  const m=new T.InstancedMesh(asset.g,maitreyaMaterial408(T,day,asset),1);
+  const pose=new T.Object3D();
+  pose.rotation.y=yaw;pose.position.set(x,y,z);pose.scale.setScalar(H);pose.updateMatrix();
+  m.name='彌勒菩薩 · 微笑';m.setMatrixAt(0,pose.matrix);m.computeBoundingSphere();
+  scene.add(m);day.cast(m);
+  const heart=glowSprite('#ffe194',1.17,2.08,.47);
+  heart.position.set(0,.506,.11).applyMatrix4(fit).applyMatrix4(pose.matrix);
+  scene.add(heart);
+  function update(eye){
+    seat.update(eye);
+    const r=Math.hypot(eye.x-x,eye.z-z,Math.max(0,y-eye.y,eye.y-y-H));
+    m.visible=r<=285;heart.visible=r<55;
+  }
+  return {model,seat,heart,tiers:[m],load:()=>m,update,get lod(){return m.visible?0:4;}};
+}

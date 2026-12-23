@@ -1,4 +1,4 @@
-// Offline execution shares the desktop and touch stubs and r401 figure check.
+// Offline execution shares the desktop and touch stubs and figure checks.
 // Only the environment and callbacks are exported, never a second copy of Three.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const base=path.resolve(__dirname,'../r402');

@@ -1,0 +1,26 @@
+{
+  "name": "pureland-r408-quad-tree",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local quad-cage and optical comparison for the R408 jewel tree",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node generate.cjs",
+    "test": "node check-viewer.cjs && node check-trial.cjs && node check-lean.cjs && node check-showcase.cjs",
+    "compare": "node shots.cjs && node delta.cjs && node measure.cjs && node compare.cjs && node check-compare.cjs && node showcase.cjs",
+    "review": "node review.cjs && node check-review.cjs && node showcase.cjs",
+    "record": "node record.cjs && node showcase.cjs",
+    "stage": "node stage.cjs",
+    "package": "node showcase.cjs && python3 package_study.py",
+    "eco": "node measure.cjs mobile",
+    "startup": "node startup.cjs"
+  },
+  "devDependencies": {
+    "three": "0.170.0",
+    "esbuild": "0.25.12",
+    "sharp": "0.35.6",
+    "playwright-core": "1.65.2"
+  }
+}

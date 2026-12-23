@@ -11,7 +11,8 @@ function orchard404(T,realm,batches,top,material,low){
     // inspecting the fruit at arm's length. Keep the rest of the grove light.
     if(low&&i){
       const engrave=()=>treeForm404(T,0,false).g;
-      const geo=budget404.quick?buffers406.reserve(near.geometry,engrave):engrave();
+      // The packed control cage shares its storage with the middle tier.
+      const geo=budget404.quick&&!grove408?buffers406.reserve(near.geometry,engrave):engrave();
       group.unshift(new T.InstancedMesh(geo,material,1));
     }
     for(const [level,o] of group.entries()){

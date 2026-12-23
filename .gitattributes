@@ -2,5 +2,3 @@
 # files in Git. LFS is only needed for the offline art and full-size media.
 blender/r*/**/*.blend filter=lfs diff=lfs merge=lfs -text
 blender/r*/**/*.png filter=lfs diff=lfs merge=lfs -text
-shots-r404/*.mp4 filter=lfs diff=lfs merge=lfs -text
-shots-r404/*.png filter=lfs diff=lfs merge=lfs -text

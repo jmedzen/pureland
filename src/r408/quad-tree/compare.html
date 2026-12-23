@@ -1,0 +1,136 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>極樂世界 · 七寶樹四邊形實測</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3eb;color:#173e42;font:15px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+body>header{border-bottom:1px solid #c2b39678;padding:16px 4.5vw;display:flex;align-items:center;justify-content:space-between}
+.mark,.modes,nav,.top,.legend,.numbers{display:flex;align-items:center}.mark{gap:13px}.mark span,h1{font-family:"Songti TC","Noto Serif TC",serif;font-weight:600;letter-spacing:.14em}.mark span{font-size:21px}.mark svg{width:37px;height:37px;color:#ab7f3e}.mark small,header>small{color:#5c7777;letter-spacing:.12em;font-size:12px}.mark small{border-left:1px solid #cabfa8;padding-left:17px}
+button{font:inherit;border:0;color:inherit;background:none;cursor:pointer;padding:8px 14px;white-space:nowrap}button:focus-visible{outline:2px solid #b49566;outline-offset:3px}button:hover{color:#956227}
+main{max-width:1660px;margin:0 auto;padding:clamp(18px,2.2vw,40px) 4.5vw 30px}.top{justify-content:space-between;margin-bottom:24px;gap:16px}h1{font-size:clamp(25px,2.2vw,42px);line-height:1.2;margin:0}nav{gap:20px}nav button{position:relative;letter-spacing:.06em;padding:6px 3px;color:#546b69;font-size:15px}nav button[aria-pressed=true]{color:#123436;font-weight:600;border-bottom:2px solid #bd9659}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,23.5vw,365px);gap:clamp(26px,3.4vw,64px)}section{min-width:0}
+#shot{position:relative;aspect-ratio:1600/998;width:100%;background:#1d4b54;overflow:hidden;isolation:isolate;--at:50%;--scale:1;--x:50%;--y:50%;border-radius:4px}
+#cut,#handle,#split{position:absolute;inset:0;width:100%;height:100%;display:block;margin:0;padding:0}#cut{clip-path:inset(0 0 0 var(--at))}#handle{left:var(--at);width:2px;background:#fffdf3;box-shadow:0 0 4px #002a3c88}#handle i{position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;color:#164142;background:#fffef4;box-shadow:0 3px 10px #08273944;width:39px;height:39px;font:600 22px/1 Arial}
+#split{opacity:0;cursor:ew-resize;z-index:5;touch-action:none}#shot:focus-within{outline:2px solid #bc975e;outline-offset:3px}
+.badge{position:absolute;top:16px;padding:5px 12px;letter-spacing:.08em;background:#062d38de;color:white;font-size:12px;border-radius:3px;pointer-events:none}.before{left:16px}.after{right:16px}.legend{justify-content:space-between;color:#526f70;margin-top:12px;font-size:13px;gap:5px}.legend button{padding:5px 10px;font-size:13px;border:1px solid #c6c4b5;border-radius:4px}.legend button[aria-pressed=true]{background:#204c4d;color:white}.modes{gap:7px;margin:0 0 18px}.modes button{flex:1;font-size:14px;padding:9px 5px;border-radius:4px;border:1px solid #bfc6bd}.modes button[aria-pressed=true]{background:#184c4b;color:#fffcf5;border-color:#184c4b}
+h2{font-weight:500;font-size:12px;letter-spacing:.15em;color:#805b28;margin:2px 0 11px}
+h3{margin:23px 0 0;font-size:14px;font-weight:500;letter-spacing:.05em;color:#466260}
+strong{font:400 clamp(44px,4.4vw,70px)/1.28 Georgia,serif;letter-spacing:-.04em;display:block;color:#125b58;white-space:nowrap}p{line-height:1.8;color:#485f5e;font-size:14px;margin:12px 0 18px}
+.numbers{justify-content:space-between;gap:4px;font-size:13px;font-variant-numeric:tabular-nums;color:#294d50;margin-top:5px}.numbers em{font:normal 17px Georgia,serif}.rule{border-top:1px solid #bfb39b80;margin:20px 0 18px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}td,th{text-align:right;padding:4px 0}td:first-child,th:first-child{text-align:left}th{font-weight:400;color:#6a7775;font-size:12px}td:last-child{color:#00685b;font-weight:500}.note{margin-top:16px;color:#637975;font-size:12px;line-height:1.75}.hide{visibility:hidden}
+@media(max-width:980px){main{padding-left:3%;padding-right:3%}.strip{gap:24px;grid-template-columns:minmax(0,1fr) 265px}.legend span{font-size:12px}.legend button{padding:5px 7px}nav{gap:13px}}
+@media(max-width:850px){body>header{padding:12px 4%}.mark svg{width:29px;height:29px}.mark span{font-size:17px}.mark small{display:none}main{padding:20px 4% 16px}.top{display:block;margin-bottom:14px}nav{margin-top:14px;justify-content:space-between;gap:5px}nav button{font-size:14px;padding:5px 1px}.strip{display:block}.badge{font-size:10px;top:8px;padding:4px 7px}.before{left:8px}.after{right:8px}#handle i{width:30px;height:30px;font-size:17px}.legend{margin:9px 0 15px}.legend button{padding:4px 7px;font-size:12px}.modes{margin-bottom:10px}h3{margin-top:8px}strong{font-size:40px}p{margin:9px 0 13px}.rule{margin:10px 0}h2{margin:0 0 7px}aside{max-width:680px;margin:0 auto}td,th{padding:3px 0}.note{margin-bottom:16px}}
+#shot canvas{position:absolute;inset:0;width:100%;height:100%;transform:scale(var(--scale));transform-origin:var(--x) var(--y);pointer-events:none}
+#shot.waiting{cursor:progress}#shot.waiting #split{cursor:progress}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:15px}.modes button{padding:7px 1px;font-size:14px}
+aside h3{margin:12px 0 0}.rule{margin:15px 0}.legend>div{white-space:nowrap}
+#finding{border-left:2px solid #b28a52;padding-left:14px;margin-top:18px;max-width:59em}
+#method{color:#375653;min-height:3.6em;font-size:14px}
+#gain{font-family:Georgia,serif;font-size:clamp(42px,4.2vw,65px)}
+details{border-top:1px solid #c9c1ae;margin-top:23px;padding:14px 0;color:#486461;font-size:14px}
+summary{cursor:pointer;color:#234849;letter-spacing:.09em}details a{color:#236562;text-underline-offset:4px}details p{max-width:67em}
+#stat{margin-top:12px;font-size:13px;color:#6b7061;line-height:1.7}
+@media(max-width:850px){#method{min-height:auto}#finding{margin:13px 0 22px}#gain{font-size:38px}nav button{font-size:13px}.modes{margin-bottom:12px}.rule{margin:13px 0}#shot{border-radius:3px}.legend{flex-wrap:wrap}}
+@media(max-width:365px){nav{gap:0}nav button{font-size:12px}.mark{gap:6px}.mark span{font-size:15px}header>small{font-size:10px}.legend>span{font-size:11px}.legend button{padding:4px}.modes button{font-size:13px}}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.modes button{grid-column:span 2}
+.modes button:nth-child(n+4){grid-column:span 3}
+#count{display:flex;align-items:baseline;gap:14px}
+#count span{font-size:14px;color:#426666}
+.numbers{font-size:13px;justify-content:flex-start;color:#51726e}
+#stat b{color:#225854;font-weight:500}
+button{touch-action:manipulation}
+@media(min-width:851px) and (max-width:1020px){h1{letter-spacing:.08em}nav{gap:9px}}
+@media(max-width:850px){.modes button{padding:6px 1px}}
+</style></head>
+<body>
+<header>__MARK__<small>R408　/　本機試驗</small></header>
+<main><div class="top"><h1>七寶樹四邊形實測</h1>
+<nav aria-label="遊戲機位"><button data-view="tree">庭中</button><button data-view="branch">分枝</button><button data-view="crystal">寶葉</button><button data-view="crown">花果</button><button data-view="spire">樓頂</button><button data-view="panorama">全景</button></nav></div>
+<div class="strip"><section>
+<div id="shot">
+<canvas id="a" width="1600" height="998" aria-label="原版遊戲畫面"></canvas>
+<div id="cut"><canvas id="b" width="1600" height="998" aria-label="測試版遊戲畫面"></canvas></div>
+<div id="handle"><i>↔</i></div><div class="badge before">原版</div><div class="badge after" id="trial">晶體追跡</div>
+<input type="range" min="0" max="100" value="50" step=".1" id="split" aria-label="左側原版顯示比例"></div>
+<div class="legend"><span>拖曳分界線比較細節</span><div><button id="reset">置中</button> <button id="zoom" aria-pressed="false">放大 2 倍</button> <button id="toggle">全幅切換</button></div></div>
+<p id="finding"></p>
+</section>
+<aside>
+<h2>右側模型</h2>
+<div class="modes" aria-label="選擇右側模型">
+ <button data-mode="lens">晶體追跡</button><button data-mode="polish">琉璃精修</button><button data-mode="high">細分曲面</button>
+ <button data-mode="ctrl">曲面貼合</button><button data-mode="raw">初始布線</button>
+</div>
+<p id="method"></p>
+<div aria-live="polite"><h3>整棵近景寶樹</h3>
+<div id="count"><strong id="gain"></strong><span>個四邊形</span></div>
+<div class="numbers" id="reduction"></div></div>
+<div class="rule"></div>
+<h2 id="stats">模型與整體畫面</h2>
+<table aria-labelledby="stats"><thead><tr><th></th><th>原版</th><th id="col">晶體追跡</th></tr></thead><tbody id="levels"></tbody></table>
+<div id="stat"></div>
+</aside></div>
+<details><summary>如何看這組數據</summary>
+<p>這是 R408 本機獨立測試。庭中、分枝、寶葉與花果四處適合比較近景。樓頂和全景可以查看同一組調整對中遠景有多大影響。拖曳分界線或使用方向鍵，雙擊畫面可指定放大中心。</p>
+<p>整棵樹的控制網格有 25,000 個四邊形。幹枝 5,888 面，細枝與葉柄 3,416 面，晶葉 10,458 面，花果 2,706 面，瓔珞與垂珠 2,532 面。晶體追跡只在近景加密幹枝和花瓣，整樹共 80,272 個四邊形。33 朵花各有內外兩層，每層 10 瓣。花蕊、瓶身和細珠由光線計算。送入 WebGL 繪製時，每個四邊形拆成兩個三角形。幾何容量計入近景頂點屬性及索引，未計中景、貼圖、試玩版快取與場景其餘物件。</p>
+<p>取原版幹枝和 5,888 面控制網格各 80,000 個表面點，雙向量測時，95% 到另一模型最近表面的距離在 2.2 公分內。此數據只衡量幹枝控制網格。晶體追跡會校正寶瓶的深度，寶葉沿用簡化模型的深度，局部交疊處可能看到偏差。</p>
+<p>每個視角在同一個場景內固定動畫時間與曝光，換模型時重設反射與光線取樣順序。Chrome 高畫質、光追選項開啟，解析度 1,600 × 998。原版重拍後逐像素一致。整幀三角形取截圖測試期間的中位數，包含反射等額外繪製。平均飽和度取整張畫面的 HSV 色彩空間 S 分量。</p>
+<p id="benchNote"></p>
+<p>本次使用本機重建的四邊形網格與曲面取樣，沒有上傳模型或使用 Tripo 服務。可查閱 <a href="https://opensubdiv.org/docs/subdivision_surfaces.html">OpenSubdiv 細分曲面</a>、<a href="https://www.tripo3d.ai/zh/product-doc/studio/ai-3d-models/p-series-smart-mesh">Tripo Smart Mesh</a> 及 <a href="https://developers.tripo3d.ai/en/docs/mesh-decimate">Tripo 既有模型重拓撲</a>。</p>
+</details>
+</main>
+<script id="payload" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('payload').textContent);$('payload').remove()
+const notes={
+ tree:'沿樹冠拖曳，看枝梢輪廓和透光感。切到「寶葉」可以近看水晶反光，在「花果」能看出簡化的取捨。',
+ branch:'沿著中央幹身的金色高光往上看，留意枝叉內側的弧度與接合處的輪廓。',
+ crystal:'看中央偏下兩片深藍色寶葉，再切換「琉璃精修」。這兩種模式共用寶葉網格，以不同方式計算反光。',
+ crown:'放大看內外兩層花瓣與金蕊。晶體追跡近景以 40 個四邊形塑出每瓣的弧度，另計算瓶身、頂珠與花蕊的相交深度。',
+ spire:'從樓頂比較成片樹冠的層次。中景沿用 25,000 面版本，遠景維持原來的分級。',
+ panorama:'全景用來檢查遠方輪廓與整體成本。當寶樹只占很小一部分畫面，減面對整幀耗時的幫助也小。'}
+const how={
+ lens:'近看時加密枝幹和花瓣曲面，並追跡寶葉的折射與反光。中景使用 25,000 個四邊形和預先烘焙的切面。',
+ polish:'共用晶體的法線與高度貼圖，減輕近景著色負擔。寶葉高光和交疊處的細節較簡化。',
+ high:'從同一組 25,000 個控制面做一次 Catmull–Clark 細分，再貼合原有輪廓。寶葉使用烘焙切面。',
+ ctrl:'沿原版曲面修正頂點與法線，保留四邊形布線。畫面呈現未補上晶體切面與細珠的效果。',
+ raw:'初始四邊形網格。切到「曲面貼合」可比較重新取樣前後的枝幹輪廓與光澤。'}
+$('benchNote').textContent='另以 '+data.info.renderer+' 交錯輪測，每個視角和版本各 '+data.rounds+' 輪，每輪暖機後取 '+data.N+' 幀，列出每輪中位數的中位數。整幀毫秒包含同步讀回一個像素的耗時，適合在同一台機器上比較。這是固定場景測試，無法直接換算成遊戲幀率或其他裝置的速度。未另行量測的版本以「—」表示。'
+let key='tree',mode='lens',zoom=false,pending=0,current='',base
+const num=n=>n.toLocaleString('en-US'),pct=(a,b)=>(a===b?'':a>b?'−':'+')+Math.abs((1-b/a)*100).toFixed(1)+'%'
+function move(){const v=$('split').value;$('shot').style.setProperty('--at',v+'%');document.querySelector('.before').classList.toggle('hide',v<18);$('trial').classList.toggle('hide',v>82)}
+const left=$('a').getContext('2d',{willReadFrequently:true}),right=$('b').getContext('2d',{willReadFrequently:true}),buf=document.createElement('canvas')
+buf.width=1600;buf.height=998;const temp=buf.getContext('2d',{willReadFrequently:true})
+async function decode(src){
+ const im=new Image();im.src='data:image/webp;base64,'+src; await im.decode()
+ temp.drawImage(im,0,0);return temp.getImageData(0,0,1600,998)
+}
+async function show(){
+ const k=key,m=mode,seq=++pending
+ const t=document.querySelector('[data-mode="'+m+'"]').textContent
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===k)
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===m)
+ $('shot').classList.add('waiting')
+ const [A,B]=await Promise.all([current===k?base:decode(data.shots[k].base),data.shots[k][m]?decode(data.shots[k][m]):null])
+ if(seq!==pending)return
+ if(B){const d=B.data,a=A.data;for(let i=0;i<d.length;i+=4){d[i]=(d[i]+a[i])&255;d[i+1]=(d[i+1]+a[i+1])&255;d[i+2]=(d[i+2]+a[i+2])&255}}
+ if(current!==k){left.putImageData(A,0,0);base=A;current=k}
+ right.putImageData(B||A,0,0)
+ $('trial').textContent=t;$('col').textContent=t;$('finding').textContent=notes[k];$('method').textContent=how[m]
+ const a=data.metrics[k].base,b=data.metrics[k][m]
+ $('gain').textContent=num(b.model/2)
+ $('reduction').textContent='近景單棵繪製三角形減少 '+pct(a.model,b.model).slice(1)
+ const ref=data.bench[k].base,run=data.bench[k][m]
+ const rows=[['單棵三角形',num(a.model),num(b.model)],['幾何容量 MiB',(a.size/1048576).toFixed(2),(b.size/1048576).toFixed(2)],['整幀三角形',num(a.tri),num(b.tri)],['平均飽和度',a.satA.toFixed(2)+'%',b.satB.toFixed(2)+'%'],['整幀毫秒',ref.ms.toFixed(2),run?run.ms.toFixed(2):'—']]
+ $('levels').innerHTML=rows.map(([h,u,v])=>'<tr><td>'+h+'</td><td>'+u+'</td><td>'+v+'</td></tr>').join('')
+ $('stat').textContent=run?'此視角的整幀耗時'+(Math.abs(1-run.ms/ref.ms)<.02?'與原版相近。':((ref.ms>run.ms?'減少 ':'增加 ')+pct(ref.ms,run.ms).slice(1)+'。'))+'取自本機固定視角測試。':'此模式僅供觀察布線和光澤，未獨立量測幀時間。'
+ $('shot').classList.remove('waiting');$('shot').dataset.ready=k+'-'+m;move()
+}
+function center(x=50,y=50){$('shot').style.setProperty('--x',x+'%');$('shot').style.setProperty('--y',y+'%')}
+function enlarge(val){zoom=val;$('shot').style.setProperty('--scale',zoom?2:1);$('zoom').textContent=zoom?'原比例':'放大 2 倍';$('zoom').setAttribute('aria-pressed',zoom)}
+$('split').oninput=move;$('reset').onclick=()=>{$('split').value='50';center();move()}
+$('zoom').onclick=()=>{center();enlarge(!zoom)}
+$('toggle').onclick=()=>{$('split').value=Number($('split').value)<=49?100:0;move()}
+$('split').ondblclick=e=>{let r=$('shot').getBoundingClientRect();center((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);enlarge(true);$('split').value=50;move()}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{key=b.dataset.view;center();show()}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;show()}
+show().catch(e=>{$("finding").textContent="無法載入對照畫面，請使用支援 WebP 的瀏覽器重新開啟。";console.error(e)})
+</script></body></html>
