@@ -12,6 +12,8 @@ const visits402=(()=>{
   const [bx,,bz]=realm402.banks[0];
   const depths=[.09,.45,.86,1.34],choices=['至足','至膝','至腰','至頸'];
   let level=0,guide=null;
+  // The tour of a sight registers here, to give way to any other journey.
+  const tour={leave(){},begin(){}};
   const depthButtons=choices.map((name,i)=>{
     const b=document.createElement('button');
     b.type='button';b.textContent=name;b.style.setProperty('--stone','#589d9d');
@@ -52,35 +54,33 @@ const visits402=(()=>{
   function reset(){
     keys.clear();looks.clear();joy.x=joy.y=touchVert=0;joyId=null;knob.style.transform='';
   }
-  function travel(i){
+  // The tour passes 'cut' after a dissolve and 'glide' when the camera has
+  // already flown to the stop. A glide keeps the picture that is on screen.
+  function travel(i,by=''){
     if(!started||ritualOn||S6.pg?.lock)return;
     const d=typeof i==='object'?i:destinations[i];
     if(!d)return;
+    if(!by)tour.leave();
     if(panel.open)guide?.mark(d);
     skyCourt405.reveal(d);
-    reset();window.__pureLand?.roam?.reset(d);if(player.flying!==!!d.y)setFlying(!!d.y);
+    reset();window.__pureLand?.roam?.reset(d,by==='glide');if(player.flying!==!!d.y)setFlying(!!d.y);
     Object.assign(player,{x:d.x,z:d.z,yaw:d.yaw,pitch:d.pitch,feet:d.y||d.floor||0,y:(d.y||d.floor||0)+EYE,onGround:!d.y,vy:0});
-    RT.reset=true;S6.override=null;lens404.aim(d);
+    if(by!=='glide')RT.reset=true;
+    S6.override=null;lens404.aim(d);
     card.classList.remove('show','full');currentKey=null;
     for(const ripple of ripples402.value)ripple.z=-100;
     lastX=d.x;lastZ=d.z;passageTimer=0;dwellUntil=simT+3.8;arrived=d;
-    showPassage([d.sel,d.name+' · '+d.desc]);tip(d.name+'　'+d.desc,2400);
+    showPassage([d.sel,d.name+' · '+d.desc]);if(!by)tip(d.name+'　'+d.desc,2400);
     trigger.blur();
   }
-  destinations.forEach((d,i)=>{
-    const b=document.createElement('button');b.type='button';
-    const item=document.createElement('span'),desc=document.createElement('small');
-    item.textContent=d.name;desc.textContent=d.desc;b.append(item,desc);
-    b.style.setProperty('--stone',i<9?stones402[i][1]:['#c5854a','#408863','#d8a557','#578fab','#538e95','#ab79a4'][i-9]);
-    b.setAttribute('data-view',d.key);b.addEventListener('click',()=>travel(i));
-    document.getElementById(i<9?'lotusStops':'gardenStops').appendChild(b);
-  });
   function toggle(){
     if(panel.open){panel.close();return;}
     if(!started||ritualOn)return;
     if(S6.pg?.lock){tip('請待觀想結束後再遊境',2000);return;}
-    reset();window.__pureLand?.roam?.release();
-    if(!guide)guide=journeyGuide404(panel);
+    tour.leave();reset();window.__pureLand?.roam?.release();
+    if(!guide)guide=journeyGuide404(panel,roam.directory,(sight,key)=>{
+      panel.close();trigger.blur();tour.begin(sight,key);
+    });
     panel.showModal();guide.open(arrived);
   }
   trigger.addEventListener('click',toggle);
@@ -168,5 +168,5 @@ const visits402=(()=>{
     }
     return null;
   }
-  return {travel,destinations,update,passage,setDepth,waterFloor,ripple};
+  return {travel,tour,destinations,update,passage,setDepth,waterFloor,ripple};
 })();

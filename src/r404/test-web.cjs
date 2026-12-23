@@ -22,13 +22,9 @@ async function test(browser,mobile){
   const id=mobile?'touch':'desktop';
   const state=()=>page.evaluate(()=>__pureLand.view404());
   const hit=selector=>mobile?page.locator(selector).tap():page.locator(selector).click();
-  const click=async selector=>{
-    await hit(selector);
-    if(selector.includes('Stops button')){
-      assert(await page.locator('#journey').isVisible());
-      await hit('#journeyClose404');
-    }
-  };
+  const click=selector=>hit(selector);
+  // One stop at a time, as a direct link does. test-journey plays the tours.
+  const visit=key=>page.evaluate(k=>__pureLand.visits402.travel(__pureLand.roam.directory.find(d=>d.key===k)),key);
   const key=code=>page.keyboard.press(code);
   const wait=ms=>page.waitForTimeout(ms);
   const shot=async name=>{
@@ -79,15 +75,15 @@ async function test(browser,mobile){
   await tap('tree');await shot('ring');
   if(!mobile)await tap('lamp');
   await tap('water');
-  await click('#journeyBtn');await shot('map');
-  await click('#treeStops button[data-view="window"]');await wait(490);
+  await click('#journeyBtn');await shot('map');await click('#journeyClose404');
+  await visit('window');await wait(490);
   await tap('window');
-  await click('#journeyBtn');await click('#treeStops button[data-view="crown"]');
+  await visit('crown');
   await wait(1350);await shot('crown');
   assert.equal((await state()).target,'tree');
   const geo=await page.evaluate(()=>__pureLand.sanctuary403.orchard.groups[1].group[0].count);
   assert(geo>0);
-  await click('#journeyBtn');await click('#treeStops button[data-view="tree"]');await wait(470);
+  await visit('tree');await wait(470);
   if(!mobile){
     const before=await state();await key('e');await wait(200);assert.equal((await state()).interactions,before.interactions+1);
     await page.mouse.move(700,442);await page.mouse.down();await page.mouse.move(820,447,{steps:8});await page.mouse.up();
@@ -101,7 +97,7 @@ async function test(browser,mobile){
     await key('Escape');assert(await page.locator('#settings404').isVisible());
     await page.locator('#exposure404').focus();await key('ArrowRight');assert.equal((await state()).exposure,.1);
     await key('Escape');assert(await page.locator('#settings404').isHidden());
-    await key('m');await click('#treeStops button[data-view="bridge"]');await wait(540);
+    await visit('bridge');await wait(540);
     await page.keyboard.down('w');await wait(899);await page.keyboard.up('w');
     const bridge=await state();assert(bridge.x>240&&bridge.y>2.02);
     await key('f');await page.keyboard.down('Space');await wait(510);await page.keyboard.up('Space');
@@ -120,8 +116,7 @@ async function test(browser,mobile){
     await wait(460);await t('touchEnd',[]);assert((await state()).fov<65);
   }
   async function stop(group,view,ms=540){
-    await click('#journeyBtn');
-    await click('#'+group+'Stops button[data-view="'+view+'"]');await wait(ms);
+    await visit(view);await wait(ms);
     const live=await state();
     assert(Number.isFinite(live.y)&&!live.locked&&live.started);
     return live;
@@ -207,7 +202,7 @@ async function test(browser,mobile){
   await stop('water','rails');await shot('rails');
   await stop('water','channels');await shot('channels');
   await stop('water','plan');await shot('plan');
-  await click('#journeyBtn');await click('#lotusStops button[data-view="pool1"]');await wait(500);
+  await visit('pool1');await wait(500);
   await page.evaluate(()=>__pureLand.shower());
   await wait(1660);await shot('shower');
   await page.goto(url+'?check=route#view=tree');await page.waitForFunction(()=>window.__pureLand?.view404().started);

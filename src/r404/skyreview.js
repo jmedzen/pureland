@@ -64,16 +64,34 @@ function processionReview404(T,canopy,button){
     player.pitch=preset.pitch;
     lens404.reset();MIRROR.invalidate();RT.reset=true;
   }
-  function reset(d){
+  const rider=d=>d===pair?padma404.centre:d.walker?padma404.leaders[d.walker==='blue'?0:1]:
+    d.key==='contemplation'?flight404.pensive:flight404.hero;
+  // Turn round one moving figure, from the framing of one stop to the next.
+  // Interpolate the orbit itself, so the camera never crosses the body.
+  const turning={turn:{from:'',to:'',u:0}};
+  function canTurn(a,b){
+    if(!tracking||preset!==a||!stops.includes(b)||rider(a)!==rider(b))return false;
+    return !!a.walker||hero.u<.86;
+  }
+  function turn(a,b,u){
+    const d=turning,mix=k=>T.MathUtils.lerp(a[k]??1,b[k]??1,u);
+    Object.assign(d,{key:'turn',name:b.name,desc:b.desc,sel:b.sel,walker:a.walker&&b.walker});
+    for(const k of ['angle','radius','level','cy','cz','lens','plane'])d[k]=mix(k);
+    Object.assign(d.turn,{from:a.key,to:b.key,u});
+    d.near=T.MathUtils.lerp(+(a.radius<1),+(b.radius<1),u);
+    preset=d;heading=hero.a;
+    player.yaw=hero.a+d.angle;player.pitch=Math.atan2(d.cy-d.level,d.radius);
+  }
+  function reset(d,soft=false){
     leave();canopy.reset(d);
     if(!stops.includes(d))return;
     if(d.walker){
-      hero=d===pair?padma404.centre:padma404.leaders[d.walker==='blue'?0:1];
+      hero=rider(d);
       place(d,hero);
     }else{
       const side=d.key==='contemplation';
       hero=side?flight404.pensive:flight404.hero;
-      flight404.seek(simT,side?flight404.arrival:0);
+      if(!soft)flight404.seek(simT,side?flight404.arrival:0);
     }
     preset=d;tracking=true;heading=hero.a;
     at.set(d.x,d.y+EYE,d.z);
@@ -94,13 +112,13 @@ function processionReview404(T,canopy,button){
       const d=preset,{p,s,a,gait}=hero;
       const q=player.yaw+=a-heading;heading=a;
       const phi=player.pitch=T.MathUtils.clamp(player.pitch,-.71,.54);
-      const near=d.radius<1;
+      const near=d.near??+(d.radius<1);
       const range=Math.hypot(d.radius,d.cy-d.level);
       const r=range*Math.cos(phi);
       // A close inspection uses a stabilised pivot just behind the eyes.
       // The free-flight collision body stays above the glass even when
       // the optical centre is at the figure's eye level.
-      const dx=near?.9*gait.z:0,dy=near?.9*gait.w:0;
+      const dx=near*.9*gait.z,dy=near*.9*gait.w;
       player.x=p.x+s*(d.cz*Math.sin(a)+dx*Math.cos(a)+r*Math.sin(q));
       player.z=p.z+s*(d.cz*Math.cos(a)-dx*Math.sin(a)+r*Math.cos(q));
       const y=Math.max(.12,p.y+s*(d.cy+dy-range*Math.sin(phi)));
@@ -126,6 +144,6 @@ function processionReview404(T,canopy,button){
     camera.position.copy(at);camera.rotation.set(phi,q,0,'YXZ');
     lens404.aim({x:at.x,y:player.feet,z:at.z,yaw:q,pitch:phi,focus:s*d.plane});
   }
-  return {stops,reset,tick,recenter,get active(){return tracking||canopy.active;},get stop(){return preset||canopy.stop;},
+  return {stops,reset,tick,recenter,canTurn,turn,leave,get active(){return tracking||canopy.active;},get stop(){return preset||canopy.stop;},
     get fit(){return canopy.fit;},get tracking(){return tracking;}};
 }

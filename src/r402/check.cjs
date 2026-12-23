@@ -49,8 +49,6 @@ async function run(low){
   const {realm402:r,visits402:n,player:p,keys}=a;
   assert.equal(a.LOW,low);
   assert.equal(n.destinations.length,15);
-  assert.equal(w.document.getElementById('lotusStops').children.length,9);
-  assert.equal(w.document.getElementById('gardenStops').children.length,6);
   const out={objects:[],stones:a.stones402,pools:a.ponds402,stops:n.destinations,basins:r.basins};
   assert.equal(r.basins.length,2*r.extras.length);
   assert.equal(a.scene.getObjectByName('外園盂池 · 水面').geometry.index.count,r.basins.length*32*3);
@@ -93,7 +91,7 @@ async function run(low){
   el('depthStops').children[2].click();
   assert.equal(el('depthStops').children[2]['aria-pressed'],'true');
   el('depthStops').children[0].click();
-  el('gardenStops').children[4].click();
+  n.travel(13);
   assert.equal(p.z,n.destinations[13].z);
   assert.equal(el('journey').open,true);
   el('journeyBtn').click();assert.equal(el('journey').open,false);

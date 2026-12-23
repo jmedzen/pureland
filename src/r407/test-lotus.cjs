@@ -105,14 +105,13 @@ async function exercise(browser,mode){
     s=await step(10);assert(!s.held);
     s=await step(54);assert(s.lit>0&&s.lit<1);
     s=await step(23);assert(!s.mode&&!s.visible);
-    // Type the simplified name, visit from the persistent guide, then go
+    // Type the simplified name, start the tour at that flower, then go
     // to a normal bank without a bloom flag. The scene must trigger itself.
     await click('#journeyBtn');
     await p.fill('#journeyFind404','光中现佛');
-    await click('#journey [data-view="lotusLight"]');
-    s=await step(8);assert(s.guide&&s.hero&&s.age<1.5);
+    await click('#journey [data-sight="pond"]');
+    s=await step(8);assert(!s.guide&&s.hero&&s.age<1.5);
     await shot('guide');
-    await click('#journeyClose404');
     await p.evaluate(()=>__pureLand.visits402.travel({key:'bank',x:-13.85,z:39,yaw:0,pitch:-.09,sel:'lotus',name:'池畔',desc:''}));
     s=await step(21);assert(s.mode==='natural'&&s.pond===0&&s.label>0);
     s=await step(87);assert(s.formed===1&&s.returned===1);

@@ -107,24 +107,14 @@
           <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
             <circle cx="8" cy="8" r="5.85"/><path d="M12.5 12.5L18 18" stroke-linecap="round"/>
           </svg>
-          <input type="search" id="journeyFind404" aria-label="搜尋景點" placeholder="搜尋景點" autocomplete="off" spellcheck="false"/>
+          <input type="search" id="journeyFind404" aria-label="搜尋景點" placeholder="搜尋景點或細節" autocomplete="off" spellcheck="false"/>
         </label>
         <select id="journeyGroup404" aria-label="選擇區域"><option value="">全部區域</option></select>
       </div>
       <p id="journeyHelp404"></p>
     </header>
     <div class="stops404">
-      <h3>應念變現</h3><section id="mindStops"></section>
-      <h3>寶樹光庭</h3><section id="treeStops"></section>
-      <h3>妙華宮殿</h3><section id="canopyStops"></section>
-      <h3>蓮池經行</h3><section id="padmaStops"></section>
-      <h3>十方菩薩</h3><section id="skyStops"></section>
-      <h3>七寶居舍</h3><section id="palaceStops"></section>
-      <h3>蓮華寶臺</h3><section id="shrineStops"></section>
-      <h3>七寶池岸</h3><section id="waterStops"></section>
-      <h3>九品蓮池</h3><section id="lotusStops"></section>
-      <h3>寶林與樓閣</h3><section id="gardenStops"></section>
-      <h3>近觀 · 飛行視角</h3><section id="detailStops"></section>
+      <div id="sights404"></div>
       <h3 id="depthLabel">入池水深</h3><section id="depthStops" role="group" aria-labelledby="depthLabel"></section>
       <p id="journeyDetail404">步行入池時，池水會依所選深度及身。九池對應九品是遊戲的導覽設計。</p>
       <p id="journeyEmpty404" hidden>找不到相符的景點。<button type="button" id="journeyAll404">顯示全部</button></p>
@@ -169,6 +159,13 @@
   <div id="compass405" role="group" aria-label="選擇方位"></div>
 </section>
 <div id="aim404" hidden aria-hidden="true"></div>
+<canvas id="tourVeil404" hidden aria-hidden="true"></canvas>
+<div id="tour404" role="group" aria-label="自動巡看" hidden>
+  <button type="button" id="tourBack404" aria-label="上一個角度" title="上一個角度"><svg aria-hidden="true" viewBox="0 0 12 20"><path d="M9 3L3 10L9 17"/></svg></button>
+  <p aria-live="polite"><span id="tourName404"></span> <small id="tourCount404"></small></p>
+  <button type="button" id="tourNext404" aria-label="下一個角度" title="下一個角度"><svg aria-hidden="true" viewBox="0 0 12 20"><path d="M3 3L9 10L3 17"/></svg></button>
+  <button type="button" id="tourStop404">停下</button>
+</div>
 <button id="restore404" type="button" hidden>顯示介面</button>
 <div id="map404" hidden role="img" aria-label="小地圖。中央箭頭指向你面對的方向，青色為寶池，金色蓮花指向阿彌陀佛。">
   <svg viewBox="-136 -136 272 272" aria-hidden="true" focusable="false">
@@ -296,6 +293,7 @@
         <dt id="closeKey404">滾輪　／　長按 Q</dt><dd>調整視野　／　近看</dd>
         <dt>環看　／　0</dt><dd>隨行觀音、繞看講堂與童子　／　回正</dd>
         <dt>M　／　V</dt><dd>遊境　／　水深</dd>
+        <dt>巡看時任一移動鍵　／　Esc</dt><dd>停下，從原處漫遊</dd>
         <dt>T　／　N</dt><dd>讀經　／　念佛</dd>
         <dt>G　／　L</dt><dd>烘焙間接光　／　即時光線追蹤</dd>
         <dt>X　／　R</dt><dd>應念變現　／　散花</dd>
@@ -306,8 +304,8 @@
       <div class="mobile404">
       <h3>漫遊</h3>
       <p>左下圓盤行走，右半邊滑動轉頭。邊走邊點「跳躍」可以越過寶欄，點「飛行」即可起飛。輕觸寶樹、珠燈或池水，滑過箜篌就能撥弦。雙指開合可調整視野。</p>
-      <p>從「遊境」到八稜幢首，輕點寶珠看彩光映回地面。在講堂造像或妙華宮殿選「環看」後，在右側拖曳轉動視角，移動便回到自由飛行。</p>
-      <p>點左上地名可讀經文，「遊境」可選水深和近觀位置。隱藏介面後，輕點兩下畫面即可恢復。</p>
+      <p>從「遊境」到琉璃地與金幢，輕點寶珠看彩光映回地面。在講堂造像或妙華宮殿選「環看」後，在右側拖曳轉動視角，移動便回到自由飛行。</p>
+      <p>點左上地名可讀經文。從「遊境」選一處主景，畫面會自動巡看各個角度，輕觸畫面就能停下漫遊。水深也在「遊境」調整。隱藏介面後，輕點兩下畫面即可恢復。</p>
       </div>
     </section>
     </div>

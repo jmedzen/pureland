@@ -77,7 +77,7 @@ async function test(browser,mobile){
   await page.waitForFunction(()=>window.__pureLand?.roam.ready()&&__pureLand.flowerfall404.state().local>0);
   await page.waitForTimeout(925);await shot('preview');
   const route=await page.evaluate(()=>__pureLand.view404());assert.equal(route.z,-56);
-  await click('#journeyBtn');await click('#treeStops button:first-child');await click('#journeyClose404');
+  await page.evaluate(k=>__pureLand.visits402.travel(__pureLand.roam.directory.find(d=>d.key===k)),'tree');
   await page.waitForFunction(()=>__pureLand.view404().x===248);
   await page.waitForTimeout(460);await shot('entry');
   const entry=await page.evaluate(()=>__pureLand.flowerfall404.state());
@@ -91,10 +91,9 @@ async function test(browser,mobile){
     return n;
   },0));
   assert(altitude>0);
+  // The guide finds the shower inside its sight and starts from there.
   if(mobile)await click('#journeyBtn');else await page.keyboard.press('m');
-  const button=page.locator('#shrineStops button').filter({hasText:'天雨寶華'});
-  if(mobile)await button.tap();else await button.click();
-  await click('#journeyClose404');
+  await page.fill('#journeyFind404','天雨寶華');await click('[data-sight="triad"]');
   await page.waitForFunction(()=>__pureLand.view404().z===-56&&__pureLand.view404().y<3&&__pureLand.flowerfall404.state().local>0);
   await page.waitForTimeout(730);
   const r=await page.evaluate(examine);

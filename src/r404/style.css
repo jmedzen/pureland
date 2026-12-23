@@ -111,7 +111,7 @@ dialog header button{font:24px/1 var(--font-ui);padding:0;width:36px;height:36px
 dialog button:hover,dialog button:focus-visible,#journey section button:hover{background:#edf4d71a;border-color:var(--gold);color:#ffecb8}
 #journey section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #journey #depthStops{grid-template-columns:repeat(4,minmax(0,1fr))}
-#journey #lotusStops button,#journey #gardenStops button{border-left:2px solid var(--stone)}
+#journey #sights404 button{border-left:2px solid var(--stone)}
 #journey section button[aria-pressed=true],.quality404 button[aria-pressed=true]{color:#1a302a;background:#ead4a3;border-color:#ead4a3}
 dialog p,dialog footer{margin:.93rem 0 0;font:13px/1.63 var(--font-ui);color:#b2c5bb}
 dialog p+p{margin-top:.46em}
@@ -647,3 +647,30 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
   #compass405{gap:3px}
   #compass405 button{min-height:30px;padding:.24em .065em;letter-spacing:0}
 }
+
+/* Few enough sights for two columns, with room for a line on each. */
+#journey #sights404 section{grid-template-columns:repeat(2,minmax(0,1fr))}
+#journey #sights404 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* The tour of one sight. A single low line, so the view stays open. */
+#tour404{position:fixed;z-index:4;left:0;right:0;margin:0 auto;width:fit-content;
+  bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 8px));max-width:calc(100vw - 20px);
+  display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:22px;
+  border:1px solid #e3ce9d4d;background:#12332e9e;color:var(--cream);font-family:var(--font-sutra)}
+#tour404[hidden]{display:none}
+#tour404 p{margin:0;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;line-height:1.4;letter-spacing:.08em}
+#tour404 small{font:12px var(--font-ui);letter-spacing:.03em;color:#e4cf9f;margin-left:.35em}
+#tour404 button{flex:none;min-width:36px;height:36px;padding:0;border:0;background:none;color:#f3dba6;display:grid;place-items:center;font:14px var(--font-sutra);letter-spacing:.08em;border-radius:18px}
+#tour404 button:disabled{opacity:.3}
+#tour404 button:not(:disabled):hover{color:#fff3cf;background:#ffffff14}
+#tour404 button:focus-visible{outline:2px solid var(--cream);outline-offset:-3px}
+#tour404 svg{width:9px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#tour404 #tourStop404{padding:0 11px 0 13px;border-left:1px solid #e3ce9d3d;border-radius:0 18px 18px 0}
+#tourVeil404{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity .95s ease}
+#tourVeil404.held404{opacity:1;transition:none}
+#tourVeil404[hidden]{display:none}
+body.touring404 :is(#tip,#sutra,#place,#pray,#joy,#acts,#action404,#map404,#aim404,#btnSutra,#triadButton405,#mindBtn442,#mind442){display:none!important}
+.silent404 #tour404,.dedication404 #tour404,body:has(dialog[open]) #tour404{display:none}
+body.touch #tour404 button{min-width:42px;height:40px}
+@media(max-width:400px){#tour404 p{font-size:14px;letter-spacing:.03em}}
+@media(prefers-reduced-motion:reduce){#tourVeil404{transition-duration:.3s}}

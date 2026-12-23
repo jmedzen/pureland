@@ -50,7 +50,7 @@ function inspect(a,output,low){
     const d=new T.Vector3(Math.sin(i*Math.PI/2),0,Math.cos(i*Math.PI/2));
     assert.equal(new T.Raycaster(new T.Vector3(0,y,0),d,0,5.75).intersectObject(arch).length,0,'entrance obstructed');
   }
-  assert.equal(a.closeups403.length,6);assert.equal(a.buttons.length,6);
+  assert.equal(a.closeups403.length,6);
   const entry=new T.Mesh(c.batches[4].item.geometry,c.batches[4].item.material);
   entry.updateMatrixWorld();
   for(const x of [-1.1,0,1.1])for(const y of [3.75,4.6,5.25]){
@@ -58,7 +58,7 @@ function inspect(a,output,low){
     assert.equal(new T.Raycaster(eye,new T.Vector3(0,0,-1),0,13).intersectObject(entry).length,0,'hall entrance');
   }
   for(const d of a.closeups403){
-    a.buttons[a.closeups403.indexOf(d)].click();a.tick();
+    a.visits402.travel(d);a.tick();
     assert(a.player.flying&&a.passage()[0]===d.sel&&Number.isFinite(a.player.yaw)&&a.TEXT[d.sel]);
     assert(Math.abs(a.player.y-d.y-1.6)<.001,'view constrained by floor: '+d.key);
     if(d.key==='lotus')assert(c.batches[0].item.count>0);
@@ -83,7 +83,7 @@ function inspect(a,output,low){
 const harness=fs.readFileSync(at('../r402/check.cjs'),'utf8')
   .replace('w.window=w;', "w.location={hash:low?'#view=lotus':''};w.window=w;")
   .replace('assert.equal(a.LOW,low);', "assert.equal(a.LOW,low);if(low)assert(a.player.flying&&a.passage()[0]==='lotus');")
-  .replace('THREE,LOW,realm402,','THREE,LOW,daylight403,camera,closeups403,buttons:document.getElementById("detailStops").children,sanctuary:sanctuary403,realm402,')
+  .replace('THREE,LOW,realm402,','THREE,LOW,daylight403,camera,closeups403,sanctuary:sanctuary403,realm402,')
   .replace('if(!low && process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(out));','inspect(a,out,low);')
   .replace("console.log('r402 offline checks passed')","console.log('r403 offline checks passed')");
 const harnessFn=vm.compileFunction(harness,['require','__dirname','inspect'],{filename:'r403-harness.cjs'});

@@ -245,11 +245,6 @@ const roam=(()=>{
   const orbitButton=el('orbit404');
   const review=processionReview404(THREE,canopyReview404(THREE,canopyStops,deva,orbitButton),orbitButton);
   stops.push(...palaceStops,...shrineStops,...canopyStops,...review.stops,...waterStops,...wish442.stops);
-  stops.forEach(d=>{
-    const b=document.createElement('button'),h=document.createElement('span'),s=document.createElement('small');
-    h.textContent=d.name;s.textContent=d.desc;b.type='button';b.setAttribute('data-view',d.key);b.append(h,s);
-    b.addEventListener('click',()=>visits402.travel(d));el(d.mind?'mindStops':d.walker?'padmaStops':palaceStops.includes(d)?'palaceStops':shrineStops.includes(d)?'shrineStops':canopyStops.includes(d)?'canopyStops':waterStops.includes(d)?'waterStops':review.stops.includes(d)?'skyStops':'treeStops').appendChild(b);
-  });
   let silent=false,view=64,shaftStop=null,landStop=null;
   const pressed=(btn,flag)=>btn.setAttribute('aria-pressed',String(flag));
   const ready=()=>started&&!ceremony404.active&&!ritualOn&&!S6.pg?.lock&&!prefs.open&&!map.open;
@@ -350,14 +345,14 @@ const roam=(()=>{
   }
   // At first launch the public API does not exist yet. The inspection
   // lens, glass budget and passage must match a later trip via the guide.
-  function arrive(d){
+  function arrive(d,soft){
     lotusLight407.arrive(d,simT);
     treeMirror405.arrive(d,simT);
     flowerView(d);fruitCanopy404.arrive(d,simT);ground404.yieldGlass.begin(d);
     shaftStop=['shaftCrown','goldShaft','shaftPanel'].includes(d?.key)?d:null;
     landStop=d?.key==='tenLands'?{d,start:simT}:null;
     shaftGlow404.clear(shaftStop);
-    ceremony404.select(d);review.reset(d);wish442.arrive(d);
+    ceremony404.select(d);review.reset(d,soft);wish442.arrive(d);
   }
   function openView(list){
     const compare=window.location?.hash==='#view=statues';
@@ -402,6 +397,7 @@ const roam=(()=>{
     if(e.metaKey||e.ctrlKey||e.altKey)return;
     if(prefs.open){e.stopImmediatePropagation();return;}
     if(map.open)return;
+    if(e.code==='Escape'&&tour404.leave()){e.preventDefault();e.stopImmediatePropagation();return;}
     if(e.code==='Escape'&&(locked()||pending||performance.now()-unlockAt<90)){
       // Some browsers reserve Escape. Others dispatch it while still locked.
       if(locked()||pending)release();
@@ -472,6 +468,7 @@ const roam=(()=>{
     if(compareTriad())return;
     if(!started){opening(t);return;}
     if(ceremony404.tick(t,dt))return;
+    tour404.tick(dt);
     review.tick();
     const nearTree=Math.abs(player.x-248)<24&&Math.abs(player.z+64)<27;
     const portrait=camera.aspect<.98&&view===64;
@@ -511,21 +508,25 @@ const roam=(()=>{
     const walker=review.stop?.walker;
     if(walker)lens=view;
     const padmaFit=walker?Math.max(1,(walker==='pair'?1.16:review.stop.radius<1?.721:.432)/camera.aspect):1;
-    const portraitLens=walker?review.stop.lens*padmaFit:review.stop?.altar?review.stop.lens:frame==='tiara'?.318:frame==='contemplation'?.269:frame==='posture'?.716:1;
+    const rider=key=>key==='tiara'?.318:key==='contemplation'?.269:key==='posture'?.716:1;
+    const turn=review.stop?.turn;
+    const portraitLens=walker?review.stop.lens*padmaFit:review.stop?.altar?review.stop.lens:
+      turn?THREE.MathUtils.lerp(rider(turn.from),rider(turn.to),turn.u):rider(frame);
     const fit=portraitLens*review.fit;
     const framed=fit!==1?2*Math.atan(fit*Math.tan(lens*Math.PI/360))*180/Math.PI:lens;
     const f=keys.has('KeyQ')&&ready()?Math.min(framed,29*portraitLens):framed;
     if(Math.abs(f-camera.fov)>.003){
-      camera.fov+=reduceMotion?f-camera.fov:(f-camera.fov)*(1-Math.exp(-14*dt));
+      camera.fov+=reduceMotion?f-camera.fov:(f-camera.fov)*(1-Math.exp(-tour404.zoomRate*dt));
       camera.updateProjectionMatrix();
     }
   }
-  function reset(d){
-    arrive(d);view=64;lens404.reset();MIRROR.invalidate();release();
+  function reset(d,soft=false){
+    arrive(d,soft);view=64;release();
+    if(!soft){lens404.reset();MIRROR.invalidate();}
   }
   const touch=interactions404(THREE,{ready,locked,clickCapture,hide,zoom,action,aim,prompt,review,silent:()=>silent});
   openView(directory);
   addEventListener('hashchange',()=>openView(directory));
   if(started)document.body.classList.remove('welcome404');
-  return {tick,reset,stops,touch,review,release,ready,scale,trace,start,enterFromJourney,get silent(){return silent;},get quality(){return graphics404.pref.mode;}};
+  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,get silent(){return silent;},get quality(){return graphics404.pref.mode;}};
 })();

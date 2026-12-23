@@ -15,9 +15,9 @@ function holdPreview404(panel,peek){
   peek.addEventListener('keyup',restorePanel);
   addEventListener('blur',restorePanel);panel.addEventListener('close',restorePanel);
 }
-// Register the catalogue on first opening, after all districts and both
-// sets of close-ups have supplied their buttons. The live scene is the preview.
-function journeyGuide404(panel){
+// Build the list on first opening, once every district has supplied its
+// stops. One button stands for one main sight. Choosing it starts the tour.
+function journeyGuide404(panel,directory,begin){
   if(!document.defaultView)return {open(){},mark(){}};
   const id=k=>document.getElementById('journey'+k+'404');
   const field=id('Find'),region=id('Group'),header=id('Current'),help=id('Help');
@@ -54,34 +54,58 @@ function journeyGuide404(panel){
       (blue?'白衣 藍髮 蓝发 青髮 花苞':'紅衣 紅髮 红衣 红发 珊瑚')+
       ({Side:' 侧脸 側臉 侧面 90度',Quarter:' 45度 側顏 侧颜',Back:' 背影',Face:' 五官 臉 脸'}[suffix]||'');
   }
-  const groups=Array.from(scroller.querySelectorAll('section'),list=>{
-    const title=list.previousElementSibling;
-    const choice=document.createElement('option');
+  const sights=gatherSights404(directory),home=new Map(),shelf=document.getElementById('sights404');
+  const groups=areas404.map(([area,label])=>{
+    const members=sights.filter(s=>s.area===area);
+    if(!members.length)return null;
+    const title=document.createElement('h3'),list=document.createElement('section'),choice=document.createElement('option');
+    title.textContent=choice.textContent=label;list.id=area+'Sights';choice.value=list.id;
+    region.append(choice);shelf.append(title,list);
+    const entries=members.map(sight=>{
+      const b=document.createElement('button'),name=document.createElement('span'),small=document.createElement('small');
+      const n=sight.stops.length,about=n>1?n+' 景　'+sight.desc:sight.desc;
+      b.type='button';b.dataset.sight=sight.key;b.style.setProperty('--stone',sight.tint);
+      name.textContent=sight.name;small.textContent=about;b.append(name,small);list.append(b);
+      const entry={b,small,about,sight,from:null,own:normalize(sight.name+sight.desc+'|'+label),
+        stops:sight.stops.map(d=>({d,match:normalize(d.name+d.desc+'|'+(aliases[d.key]||''))}))};
+      for(const d of sight.stops)home.set(d,entry);
+      b.addEventListener('click',()=>begin(sight,entry.from?.key));
+      return entry;
+    });
+    return {list,title,entries};
+  }).filter(Boolean);
+  {
+    // The depth of the pools stays below the sights, as a setting.
+    const list=document.getElementById('depthStops'),title=list.previousElementSibling,choice=document.createElement('option');
     choice.textContent=title.textContent;choice.value=list.id;region.append(choice);
-    const labels=Array.from(list.children,b=>({b,match:normalize(b.textContent+title.textContent+'|'+(aliases[b.dataset.view]||''))}));
-    return {list,title,labels};
-  });
-  const items=new Map(Array.from(scroller.querySelectorAll('button[data-view]'),b=>[b.dataset.view,b]));
+    groups.push({list,title,entries:Array.from(list.children,b=>({b,own:normalize(b.textContent+title.textContent),stops:[]}))});
+  }
   let current=null;
   function mark(d){
-    const next=items.get(d?.key);
+    const next=home.get(d);
     if(current!==next){
-      current?.removeAttribute('aria-current');
-      next?.setAttribute('aria-current','location');
+      current?.b.removeAttribute('aria-current');
+      next?.b.setAttribute('aria-current','location');
       current=next;
     }
-    header.textContent=next?d.name:'';
-    help.textContent=d?.key==='homage'?'點畫面進入供養，也可繼續選景。':
-      isTouch?'點地名預覽，輕觸場景開始漫遊。':'點地名預覽，點回畫面開始漫遊。';
+    header.textContent=next?next.sight.name:'';
+    help.textContent=isTouch?'點一處主景，自動巡看各個角度。輕觸畫面就能停下。':
+      '點一處主景，自動巡看各個角度與細節。點畫面或按移動鍵就能停下。';
   }
   function filter(){
     const key=normalize(field.value);
     let count=0;
-    for(const {list,title,labels} of groups){
+    for(const {list,title,entries} of groups){
       const included=!region.value||region.value===list.id;
       let n=0;
-      for(const {b,match} of labels){
-        b.hidden=!included||!match.includes(key);if(!b.hidden)n++;
+      for(const e of entries){
+        // A search for a detail finds its sight and starts from that detail.
+        const inside=key&&included?e.stops.find(s=>s.match.includes(key)):null;
+        const own=e.own.includes(key);
+        e.b.hidden=!included||!(own||inside);if(!e.b.hidden)n++;
+        if(!e.small)continue;
+        e.from=inside&&!(own&&normalize(e.sight.name).includes(key))?inside.d:null;
+        e.small.textContent=e.from&&e.stops.length>1?'從「'+e.from.name+'」看起':e.about;
       }
       title.hidden=list.hidden=n===0;
       if(list.id==='depthStops')id('Detail').hidden=list.hidden;
@@ -94,15 +118,12 @@ function journeyGuide404(panel){
   region.addEventListener('change',()=>{field.value='';filter();});
   id('All').addEventListener('click',()=>{field.value=region.value='';filter();});
   function open(d){
-    mark(d);
-    if(!current||current.hidden||current.parentElement.hidden){
-      region.value=field.value='';filter();
-    }
+    region.value=field.value='';filter();mark(d);
     if(current){
-      const item=current.getBoundingClientRect(),area=scroller.getBoundingClientRect();
+      const item=current.b.getBoundingClientRect(),area=scroller.getBoundingClientRect();
       if(item.top<area.top||item.bottom>area.bottom)
         scroller.scrollTop+=item.top-area.top-area.height*.32;
     }
   }
-  return {mark,open};
+  return {mark,open,sights};
 }

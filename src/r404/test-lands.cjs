@@ -121,19 +121,13 @@ async function run(browser,name,width,height,touch,quiet){
       await send('touchEnd',[]);await cdp.detach();
       const up=await sample(2);assert(!up.held&&Math.abs(up.remaining-18)<.001,JSON.stringify(up));
     }
-    // Selecting the macro view while the open journey panel holds focus
-    // must also show the correct scene behind the non-blurred backdrop.
+    // Both views of the canopy, visited one at a time as a direct link does.
     const go=sel=>page.locator(sel)[touch?'tap':'click']();
-    await go('#journeyBtn');
     for(const key of ['fruitLight','tenLands']){
-      await go('#journey [data-view="'+key+'"]');
-      const preview=await sample(50);
+      await page.evaluate(k=>__pureLand.visits402.travel(__pureLand.roam.directory.find(d=>d.key===k)),key);
       const land=key==='tenLands';
-      assert(preview.menu&&!preview.held,JSON.stringify(preview));
-      assert.deepEqual(preview.visible,[true,true,land]);assert.equal(preview.hasLand,land);
-      assert.equal(preview.slot,0);assert.equal(preview.dir,land?0:null);
       if(!land){
-        await page.keyboard.press('m');const pure=await sample(3);
+        const pure=await sample(3);
         assert(!pure.menu&&!pure.held);assert.notEqual(pure.hit,'realm');
         await capture('-pure');
         if(!touch){
@@ -147,9 +141,15 @@ async function run(browser,name,width,height,touch,quiet){
           held(await sample(1),pure.key);
           const lift=await sample(2);assert(!lift.held&&lift.remaining>17.8);
         }
-        await go('#journeyBtn');
       }
-      assert.equal(preview.passage,key==='tenLands'?'tenLands404':'treesI');
+      // The open guide holds the focus and the scene behind it goes on.
+      await go('#journeyBtn');
+      const preview=await sample(50);
+      assert(preview.menu&&!preview.held,JSON.stringify(preview));
+      assert.deepEqual(preview.visible,[true,true,land]);assert.equal(preview.hasLand,land);
+      assert.equal(preview.slot,0);assert.equal(preview.dir,land?0:null);
+      assert.equal(preview.passage,land?'tenLands404':'treesI');
+      if(!land)await page.keyboard.press('m');
     }
     await page.keyboard.press('m');
     const back=await sample(4);
