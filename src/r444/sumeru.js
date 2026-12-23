@@ -3,46 +3,63 @@
 // jewels, one to a side, inside its seven golden ranges, and leaves the plain level again.
 TEXT.sumeru444={t:'又其國土無須彌山及金剛圍一切諸山，亦無大海、小海、溪渠、井谷。佛神力故，欲見則見。',s:'《佛說無量壽經》卷上',place:'欲見須彌'};
 const sumeru444=wish442.add((()=>{
-  const {T,motes,chime,smooth,flat}=mind441,STAY=38,PEAK=132,HIGH=390;
+  const {T,motes,chime,smooth,flat}=mind441,STAY=38,PEAK=140,HIGH=345;
   const uni={...shared,uRise:{value:0},uShow:{value:0},uSun:{value:new T.Vector3(.35,.72,.6).normalize()}};
   const root=new T.Group();root.name='須彌山 · 欲見則見';root.visible=false;scene.add(root);
-  const hash=(a,b,c=0)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s);};
-  const plan=a=>{const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));return 1/Math.pow(c**5+s**5,1/5);};
-  // Pointed prisms, wide as towers, stand in ranks on one another. Together they spread far
-  // at the foot, draw in at the middle and open again under the summit.
-  const profile=y=>y<.46?.47+1.2*Math.pow(1-y/.46,2.1):.47+.25*smooth(y,.46,.93);
-  function prisms(){
-    const p=[],body=[],ix=[],ranks=LOW?7:11;let id=1;
-    function prism(a,y,r,len,w,lean,twist,side=a){
-      const S=6,base=p.length/3,O=[Math.sin(a)*r,y,Math.cos(a)*r],out=[Math.sin(a),Math.cos(a)],along=[-Math.cos(a),Math.sin(a)];
-      const at=(u,h,v,k)=>{const x=lean*h/len+u;p.push(O[0]+out[0]*x+along[0]*v,O[1]+h,O[2]+out[1]*x+along[1]*v);body.push(side,k,id);};
-      for(const [h,k] of [[0,.8],[.56,1],[.64,.94]])for(let i=0;i<S;i++){const b=twist+i/S*6.2832,q=w*k*(.84+.32*hash(id,i));at(Math.sin(b)*q,h*len,Math.cos(b)*q,h);}
-      const tip=.3*(hash(id,8)-.5)*w;at(tip,len,tip,1);
-      for(let k=0;k<2;k++)for(let i=0;i<S;i++){const j=(i+1)%S,A=base+k*S+i,B=base+k*S+j;ix.push(A,B,A+S,B,B+S,A+S);}
-      for(let i=0;i<S;i++)ix.push(base+2*S+i,base+2*S+(i+1)%S,base+3*S);id++;
+  const plan=a=>{const c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));return 1/Math.pow(c**6+s**6,1/6);};
+  // R452. T1558, 57b14: 妙高山王四寶為體，謂如次四面北、東、南、西，金、銀、吠琉璃、頗胝迦寶。
+  // 59b26: 蘇迷盧山有四層級…此四層級從妙高山傍出圍繞盡其下半; 59c21: 山頂四角各有一峯。
+  // Four terraces about the foot, each narrower than the one beneath; four corner peaks above.
+  // The drawn-in waist between is ours.
+  // Everything is set out in eights to a face, so the outline is one clear form.
+  const LEDGE=[[1.7,0,.05],[1.42,.05,.097],[1.26,.097,.142],[1.15,.142,.185]];
+  const waist=y=>.44+.6*Math.pow(Math.max(0,1-(y-.17)/.46),1.9)+.34*Math.pow(smooth(y,.56,.97),1.15);
+  function peak(){
+    const p=[],body=[],edge=[],ix=[],M=32;let id=1; // edge: 0 and 1 on alternate ridges, so the shader can draw them
+    const at=(a,r,y,k,side=a)=>{p.push(Math.sin(a)*r,y*HIGH,Math.cos(a)*r);body.push(side,k,id);edge.push(p.length/3%2,0,0);return p.length/3-1;};
+    const strip=(A,B)=>{for(let i=0;i<A.length;i++){const j=(i+1)%A.length;ix.push(A[i],A[j],B[i],A[j],B[j],B[i]);}};
+    const ring=(R,y,k,amp,half=0,n=M*2)=>Array.from({length:n},(_,i)=>{const a=(i+half)/n*6.28319;return at(a,PEAK*R*Math.pow(plan(a),.82)*(1+(i%2?-amp:amp)),y,k);});
+    // terraces with folded walls
+    for(const [R,y0,y1] of LEDGE){const h=y1-y0;const a=ring(R*1.035,y0-.02,.1,.012),b=ring(R*1.0,y0+h*.4,.55,.014),c=ring(R*.985,y0+h*.86,.95,.01),d=ring(R*1.02,y0+h*.9,1,.004),e=ring(R*1.02,y1,1,.004),f=ring(R*.8,y1,.8,0);
+      strip(a,b);strip(b,c);strip(c,d);strip(d,e);strip(e,f);id++;}
+    // the heart of the mountain, seen only between the columns
+    let last=null;const ROWS=LOW?6:10;
+    for(let i=0;i<=ROWS;i++){const f=i/ROWS,y=.17+.775*f,row=ring(waist(y)*.93,y,.12+.6*f,.02,i%2);if(last)strip(last,row);last=row;}
+    const lip=ring(.79,.965,1,.05),flat0=ring(.77,.985,1,.05),mid=ring(.2,.985,.7,0);strip(last,lip);strip(lip,flat0);strip(flat0,mid);id++;
+    // columns of crystal in answering pairs, tallest at the middle of every face
+    function column(a,r,y,len,w,lean){
+      const S=6,O=[Math.sin(a)*r,y*HIGH,Math.cos(a)*r],o=[Math.sin(a),Math.cos(a)],base=p.length/3;
+      const put=(u,h,v,k)=>{const x=lean*h/len+u;p.push(O[0]+o[0]*x-o[1]*v,O[1]+h,O[2]+o[1]*x+o[0]*v);body.push(a,k,id);edge.push(e,1,Math.sin(id*2.4));};let e=0;
+      for(const [h,q] of [[0,1],[.8,.86]])for(let i=0;i<S;i++){const b=(i+.5)/S*6.28319;e=i%2;put(Math.sin(b)*q*w,h*len,Math.cos(b)*q*w,.1+h*.75);}
+      e=.5;put(0,len,0,1);for(let i=0;i<S;i++){const j=(i+1)%S;ix.push(base+i,base+j,base+S+i,base+j,base+S+j,base+S+i,base+S+i,base+S+j,base+2*S);}id++;
     }
-    for(let k=0;k<ranks;k++){
-      const f=k/(ranks-1),y=HIGH*.82*f-16,q=profile(f*.88),n=Math.round((LOW?20:30)*Math.sqrt(q/.6));
-      for(let i=0;i<n;i++){
-        const h=hash(id,1),a=(i+.5*(k%2)+.4*(h-.5))/n*6.2832,r=PEAK*q*(.8+.16*hash(id,2))*Math.pow(plan(a),.8);
-        prism(a,y+HIGH*.04*(hash(id,5)-.5),r,HIGH*(.15+.17*hash(id,4))*(f>.95?.55:1),PEAK*(.1+.09*hash(id,3))*(f<.3?1.35:1),(f<.45?-46*(.5-f):22*(f-.45))*(1+.5*hash(id,7)),h*6.28);
-      }
-    }
-    // Seven golden ranges about it, each lower than the one inside.
-    for(let k=0;k<7;k++){
-      const R=258+k*22,H=58*Math.pow(.82,k),n=(LOW?36:64)+k*4;
-      for(let i=0;i<n;i++){const h=hash(id,1),a=(i+.7*(h-.5))/n*6.2832;prism(a,-6,R*Math.pow(plan(a),.8)+9*(hash(id,2)-.5),H*(.5+.7*hash(id,4)),H*(.19+.14*hash(id,3)),4*(hash(id,6)-.5),h*6.28,4.712);}
-    }
-    return flat(p,[['body444',body]],ix);
+    const ranks=LOW?6:9;
+    for(let k=0;k<ranks;k++){const f=k/(ranks-1),y=.165+.645*f,n=32,r0=waist(y);
+      for(let i=0;i<n;i++){const a=(i+(k%2?0:.5))/n*6.28319,mid=.5+.5*Math.cos(4*a),high=(.15+.105*mid)*(1-.25*f)*(LOW?1.35:1)*(i%2?.93:1),square=Math.pow(plan(a),.82);
+        column(a,PEAK*r0*square*(1+.03*mid),y,HIGH*high,PEAK*r0*square*6.28319/n*(.6+.07*mid),PEAK*(waist(Math.min(.97,y+high))-r0)*square+5+7*f);}}
+    // a crown of points about the summit, and the four corner peaks
+    for(let i=0;i<M*2;i++){const a=(i+.5)/(M*2)*6.28319,c=Math.pow(Math.abs(Math.sin(2*a)),18);column(a,PEAK*.735*Math.pow(plan(a),.82),.93,HIGH*(.07+.025*(i%2)+.13*c),PEAK*(.038+.02*c),5+5*c);}
+    return flat(p,[['body444',body],['edge444',edge]],ix);
+  }
+  // The seven golden ranges: one unbroken crest each, rising and falling in even measure.
+  function ranges(){
+    const p=[],part=[],ix=[];
+    for(let k=0;k<7;k++){const R=292+k*19,H=56*Math.pow(.83,k),big=16+4*(k%2),n=big*(LOW?8:16),base=p.length/3;
+      const rows=[[13,-6,0],[8.5,.2,.35],[4.4,.55,.8],[0,1,0],[-4.4,.5,.8],[-9,-6,0]];
+      for(const [off,h,fold] of rows)for(let i=0;i<n;i++){const a=i/n*6.28319,u=i/n*big,x=Math.abs(((u%1)+1)%1-.5)*2,y=Math.abs((((u*2+.5)%1)+1)%1-.5)*2,z=Math.abs((((u*4)%1)+1)%1-.5)*2;
+        const crest=.34+.5*Math.pow(x,1.5)+.2*Math.pow(y,1.3)*(1-x)+.07*z,f=fold*(i%2?1:-1)*1.5,r=(R+off*(.55+.6*crest)+f)*Math.pow(plan(a),.8);
+        p.push(Math.sin(a)*r,h<0?h:H*h*crest,Math.cos(a)*r);part.push(k,crest*Math.max(0,h),a);}
+      for(let r=0;r<rows.length-1;r++)for(let i=0;i<n;i++){const j=(i+1)%n,a=base+r*n;ix.push(a+i,a+j,a+n+i,a+j,a+n+j,a+n+i);}}
+    return flat(p,[['body444',part]],ix);
   }
   const jewel=new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.FrontSide,
-    vertexShader:`attribute vec3 body444;uniform float uRise;varying vec3 w,o,b,nn;varying float cut;
-      void main(){b=body444;nn=normalize(mat3(modelMatrix)*normal);o=position/vec3(${PEAK}.,${HIGH}.,${PEAK}.);
+    vertexShader:`attribute vec3 body444,edge444;uniform float uRise;varying vec3 w,o,b,nn,g;varying float cut;
+      void main(){b=body444;g=edge444;nn=normalize(mat3(modelMatrix)*normal);o=position/vec3(${PEAK}.,${HIGH}.,${PEAK}.);
         // Each prism grows out of the one below it, the outer ranges after the foot has formed.
-        float mine=clamp(uRise*2.35-1.35*max(0.,o.y-b.y*.2)-.3*fract(floor(b.z+.5)*.618)-.5*step(1.86,length(o.xz)),0.,1.);mine=mine*mine*(3.-2.*mine);
-        vec3 p=position;p.y-=b.y*${HIGH}.*.26*(1.-mine);cut=mine;
+        float mine=clamp(uRise*2.2-1.3*max(0.,o.y-b.y*.06),0.,1.);mine=mine*mine*(3.-2.*mine);
+        vec3 p=position;p.y-=${HIGH}.*.16*(1.-mine);p.xz*=.86+.14*mine;cut=mine;
         vec4 q=modelMatrix*vec4(p,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
-    fragmentShader:`uniform float uShow,uTime;uniform vec3 uSun;varying vec3 w,o,b,nn;varying float cut;
+    fragmentShader:`uniform float uShow,uTime;uniform vec3 uSun;varying vec3 w,o,b,nn,g;varying float cut;
       float h(float n){return fract(sin(n*12.71)*4375.85);}
       vec3 sky(vec3 d){return mix(vec3(.7,1.12,1.55),vec3(.08,.34,1.),smoothstep(-.1,.75,d.y))+vec3(1.5,1.15,.7)*pow(max(0.,dot(d,uSun)),10.);}
       void main(){
@@ -50,21 +67,27 @@ const sumeru444=wish442.add((()=>{
         vec3 n=normalize(nn),v=normalize(cameraPosition-w);if(dot(n,v)<0.)n=-n;
         // North gold, east silver, south beryl, west crystal.
         float a=b.x;vec4 k=pow(max(vec4(cos(a),sin(a),-cos(a),-sin(a)),0.),vec4(3.2));k/=dot(k,vec4(1.));
-        float id=h(floor(b.z+.5));
+        float id=.5+.35*sin(b.z*2.4);
         vec3 tint=k.x*mix(vec3(.74,.76,.98),vec3(.6,.74,1.05),id)+k.y*mix(vec3(.04,.16,1.),vec3(.02,.44,1.1),id)+k.z*mix(vec3(.03,.62,.82),vec3(.16,.84,.98),id)+k.w*mix(vec3(1.,.54,.03),vec3(1.12,.76,.1),id);
         float nv=max(0.,dot(n,v)),rim=pow(1.-nv,3.),key=.5+.5*dot(n,uSun);
         vec3 deep=pow(max(tint,vec3(.02)),vec3(1.5)),r=reflect(-v,n);
         // Light enters at the point and pools toward the foot of each prism.
-        vec3 col=mix(deep*.9,tint*1.25,smoothstep(.2,.95,key))*(.56+.66*b.y);
+        vec3 col=mix(deep*1.02,tint*1.22,smoothstep(.15,.95,key))*mix(1.,.5+.72*b.y+.13*g.z,g.y);
+        // the shaded sides stay bright and turn purer
+        col=mix(col,deep*1.25+vec3(.02,.03,.12),(1.-key)*.55);
         // Planes inside the stone, seen by parallax through the face.
         vec3 t=refract(-v,n,.66),q=w*.036+t*1.5+id*9.;
         float veil=.5+.5*sin(q.y*2.1+q.x*3.1+3.*sin(q.z*1.7)),flash=pow(.5+.5*sin(q.y*5.3-q.z*4.1+q.x*3.7),9.);
-        col+=tint*(.22*veil+.5*flash)*(.5+.5*b.y);
+        col+=tint*(.22*veil+.42*flash)*(.5+.5*b.y);
         col+=sky(r)*(.07+.8*rim)*mix(vec3(1.),vec3(1.,.8,.4),k.w)+vec3(1.5,1.3,1.)*pow(max(0.,dot(r,uSun)),38.);
-        float e=(b.y-.6)*20.;col+=mix(tint,vec3(1.,.95,.8),.6)*exp(-e*e)*.42;
+        col+=mix(tint,vec3(1.,.95,.8),.6)*smoothstep(.86,1.,b.y)*.45*g.y;
+        float ew=fwidth(g.x),ridge=(1.-smoothstep(.03,.05+ew,min(g.x,1.-g.x)))*(1.-smoothstep(.3,.9,ew))*step(b.y,.72);
+        col+=mix(tint,vec3(1.,.98,.92),.7)*ridge*.5;
+        // light wells up from within, where each rank springs from the one below
+        col+=mix(tint,vec3(1.1,.9,.55),.35)*(1.-smoothstep(.1,.34,b.y))*g.y*.5;
         col+=(tint+vec3(1.,.8,.5))*pow(1.-cut,2.)*1.6;
         col+=tint*pow(max(0.,sin(o.y*9.-uTime*.55)),14.)*.45;
-        gl_FragColor=vec4(col,(.86+.14*rim)*uShow*smoothstep(.02,.2,cut));
+        gl_FragColor=vec4(col,(.84+.16*rim)*uShow*smoothstep(.02,.2,cut));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
@@ -83,26 +106,53 @@ const sumeru444=wish442.add((()=>{
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
+  const range=new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.FrontSide,
+    vertexShader:`attribute vec3 body444;uniform float uRise;varying vec3 w,b,nn,o;
+      void main(){b=body444;o=position;nn=normalize(mat3(modelMatrix)*normal);float k=clamp(uRise*3.2-1.1-b.x*.17,0.,1.);k=k*k*(3.-2.*k);vec3 p=position;p.y=mix(-8.,p.y,k);
+        vec4 q=modelMatrix*vec4(p,1.);w=q.xyz;gl_Position=k>0.?projectionMatrix*viewMatrix*q:vec4(2.,2.,2.,1.);}`,
+    fragmentShader:`${aurum411}
+      uniform float uShow,uTime;uniform vec3 uSun;varying vec3 w,b,nn,o;
+      void main(){
+        vec3 n=normalize(nn),v=normalize(cameraPosition-w);if(dot(n,v)<0.)n=-n;
+        // pleats run down from every point of the crest
+        float a=b.z*112.,fw=fwidth(a),fold=sin(a*6.2832/2.)*(1.-smoothstep(.3,1.2,fw));vec3 along=normalize(vec3(-o.z,0.,o.x));n=normalize(n+along*fold*.3);
+        float key=.5+.5*dot(n,uSun);
+        vec3 r=reflect(-v,n),col=gold411(n,v,w*.03,vec3(.9,.3,.02),.22,.95,1.,.004);
+        // polished faces: amber where they turn away, white fire where they meet the sun
+        col=mix(col*vec3(1.02,.66,.4),col*1.12,smoothstep(.3,.85,key))+vec3(1.5,1.15,.6)*pow(max(0.,dot(r,uSun)),9.)*.7;
+        col+=vec3(1.4,1.,.45)*smoothstep(.6,1.05,b.y)*.6+vec3(1.,.42,.6)*(1.-smoothstep(0.,.34,b.y))*.34;
+        gl_FragColor=vec4(col,uShow*.97);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`});
+  // T1558, 59b25: the four kings and their people live on the terraces.
+  function dwellings(){
+    const list=[];LEDGE.forEach(([R,,y],k)=>{const {tower,done}=mind441.pagodas(HIGH*y,4),n=[32,24,24,16][k];
+      for(let i=0;i<n;i++){const a=(i+.5)/n*6.28319,c=Math.abs(Math.sin(2*a))<.35?1:0,r=PEAK*R*.905*Math.pow(plan(a),.82);tower(Math.sin(a)*r,Math.cos(a)*r,[5.6,5,4.6,4][k]*(c?1.3:1),c?4:2,i%2?[.04,.62,.56]:[.12,.38,.95],[.9,.09,.12],.1);}
+      list.push(done('tint444'));});
+    return list;
+  }
   // The city of the Thirty-three on the summit: tiered towers with upturned eaves about a great hall.
   function city(){
     const {tower,done}=mind441.pagodas(HIGH*.985,LOW?8:16),teal=[.04,.62,.56],rose=[1,.4,.5];
-    tower(0,0,24,6,teal);
-    for(const [x,z] of [[1,1],[1,-1],[-1,1],[-1,-1]])tower(x*45,z*45,11.5,5,teal);
+    tower(0,0,33,6,teal);
+    for(const [x,z] of [[1,1],[1,-1],[-1,1],[-1,-1]])tower(x*50,z*50,16,5,teal);
     for(const i of [-1,0,1])for(const q of [-1,1]){tower(i*21,q*54,9,i?3:5,i?rose:teal);tower(q*54,i*21,9,i?3:5,i?rose:teal);}
     return done('tint444');
   }
+  const house=metal.clone();house.uniforms=uni;house.vertexShader=metal.vertexShader.replace(/float far=[^;]*;/,`float k=clamp((uRise*2.2-1.3*position.y/${HIGH}.-.98)*4.,0.,1.);`).replace(/k=k\*k[^;]*;/,'k=k*k*(3.-2.*k);').replace(/p.y=mix[^;]*;/,`p.y-=14.*(1.-k);`).replace('float far=length(p.xz)/76.,','');
   let ready=false,at=-1e3,end=-1e3,tolled=0,facing=0;
   function build(){
     ready=true;
     const add=(g,m,order,name)=>{const o=new T.Mesh(g,m);o.renderOrder=order;o.frustumCulled=false;o.name=name;root.add(o);return o;};
-    add(prisms(),jewel,-4,'四寶所成');add(city(),metal,-3.9,'忉利天宮');
-    const sea=add(new T.RingGeometry(200,440,LOW?64:128,1),new T.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,
+    add(peak(),jewel,-4,'四寶所成');add(ranges(),range,-4.1,'七金山');for(const g of dwellings())add(g,house,-3.95,'四王天宮');add(city(),metal,-3.9,'忉利天宮');
+    const sea=add(new T.RingGeometry(240,450,LOW?64:128,1),new T.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,
       vertexShader:'varying vec3 w;varying vec2 p;void main(){p=position.xy;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
       fragmentShader:`uniform float uTime,uShow,uRise;varying vec3 w;varying vec2 p;
         void main(){float r=length(p),v=clamp((cameraPosition.y-w.y)/length(cameraPosition-w),0.,1.);
           float s=sin(p.x*.55+uTime*.7)*sin(p.y*.61-uTime*.6)+sin((p.x+p.y)*.23+uTime*.4);
           vec3 c=mix(vec3(.55,1.05,1.5),vec3(.03,.42,1.05),smoothstep(0.,.3,v))+vec3(.9,.85,.6)*pow(max(0.,s*.5),6.);
-          gl_FragColor=vec4(c,smoothstep(200.,215.,r)*(1.-smoothstep(405.,440.,r))*smoothstep(0.,.35,uRise)*uShow*.78);
+          gl_FragColor=vec4(c,smoothstep(240.,255.,r)*(1.-smoothstep(415.,450.,r))*smoothstep(0.,.35,uRise)*uShow*.78);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`}),-4.2,'香水海');
@@ -114,7 +164,7 @@ const sumeru444=wish442.add((()=>{
     // Where the visitor is looking, but never behind the three holy ones in the west.
     let a=Math.atan2(-Math.sin(player.yaw),-Math.cos(player.yaw));const west=Math.PI,off=((a-west+3*Math.PI)%(2*Math.PI))-Math.PI,limit=1.22;
     if(Math.abs(off)<limit)a=west+(off<0?-limit:limit);
-    facing=a;root.position.set(player.x+Math.sin(a)*575,-2,player.z+Math.cos(a)*575);root.rotation.y=a-.3;
+    facing=a;root.position.set(player.x+Math.sin(a)*575,-2,player.z+Math.cos(a)*575);root.rotation.y=a-.52;
     at=t;end=t+12+STAY;tolled=0;
     return true;
   }
