@@ -244,11 +244,11 @@ const roam=(()=>{
   ];
   const orbitButton=el('orbit404');
   const review=processionReview404(THREE,canopyReview404(THREE,canopyStops,deva,orbitButton),orbitButton);
-  stops.push(...palaceStops,...shrineStops,...canopyStops,...review.stops,...waterStops);
+  stops.push(...palaceStops,...shrineStops,...canopyStops,...review.stops,...waterStops,...wish442.stops);
   stops.forEach(d=>{
     const b=document.createElement('button'),h=document.createElement('span'),s=document.createElement('small');
     h.textContent=d.name;s.textContent=d.desc;b.type='button';b.setAttribute('data-view',d.key);b.append(h,s);
-    b.addEventListener('click',()=>visits402.travel(d));el(d.walker?'padmaStops':palaceStops.includes(d)?'palaceStops':shrineStops.includes(d)?'shrineStops':canopyStops.includes(d)?'canopyStops':waterStops.includes(d)?'waterStops':review.stops.includes(d)?'skyStops':'treeStops').appendChild(b);
+    b.addEventListener('click',()=>visits402.travel(d));el(d.mind?'mindStops':d.walker?'padmaStops':palaceStops.includes(d)?'palaceStops':shrineStops.includes(d)?'shrineStops':canopyStops.includes(d)?'canopyStops':waterStops.includes(d)?'waterStops':review.stops.includes(d)?'skyStops':'treeStops').appendChild(b);
   });
   let silent=false,view=64,shaftStop=null,landStop=null;
   const pressed=(btn,flag)=>btn.setAttribute('aria-pressed',String(flag));
@@ -357,7 +357,7 @@ const roam=(()=>{
     shaftStop=['shaftCrown','goldShaft','shaftPanel'].includes(d?.key)?d:null;
     landStop=d?.key==='tenLands'?{d,start:simT}:null;
     shaftGlow404.clear(shaftStop);
-    ceremony404.select(d);review.reset(d);
+    ceremony404.select(d);review.reset(d);wish442.arrive(d);
   }
   function openView(list){
     const compare=window.location?.hash==='#view=statues';

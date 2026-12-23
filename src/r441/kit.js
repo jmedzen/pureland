@@ -48,7 +48,7 @@ const mind441=(()=>{
     for(const [k,v,s] of [['position',p,3],['normal',n,3],['uv',uv,2],['arm441',arm,2],['hinge441',hinge,2]])g.setAttribute(k,new T.Float32BufferAttribute(v,s));
     g.setIndex(ix);return g;
   }
-  const flowerGeo=petals(LOW);
+  const flowerGeo=petals(LOW),flowerLow=LOW?flowerGeo:petals(true);
   function pool(count,geometry,material,fields,order,name){
     const g=new T.InstancedBufferGeometry();
     g.index=geometry.index;for(const k in geometry.attributes)g.setAttribute(k,geometry.attributes[k]);
@@ -129,7 +129,7 @@ const mind441=(()=>{
   const up=new T.Vector3(0,1,0);
   // put(i,...) writes one flower; end(n) sets how many are drawn this frame.
   function flowers(count,options={}){
-    const p=pool(count,flowerGeo,flowerMaterial(options),flowerFields,options.order??6.2,options.name||'應念寶華');
+    const p=pool(count,options.low?flowerLow:flowerGeo,flowerMaterial(options),flowerFields,options.order??6.2,options.name||'應念寶華');
     const {at441:at,pose441:pose,life441:life,tint441:tint}=p.data;let n=0;
     return {mesh:p.m,count,
       begin(){n=0;},
@@ -231,7 +231,7 @@ const mind441=(()=>{
   // Open lapis: no water, no floor of a hall, and never the gold roads.
   const lapis=(x,z,m=.35)=>ground404.yieldGlass.glassAt(x,z)&&!onRoad(x,z,m);
   const list=[];
-  return {T,tones,GLSL,pool,flowers,glows,motes,chime,smooth,lapis,up,list,scale3,
+  return {T,tones,GLSL,flowerGeo,flowerLow,pool,flowers,glows,motes,chime,smooth,lapis,up,list,scale3,
     add(x){list.push(x);return x;},
     update(t,dt){for(const x of list)x.update(t,dt);motes.update(t);},
     clear(t){for(const x of list)x.clear?.(t);motes.clear();}};
