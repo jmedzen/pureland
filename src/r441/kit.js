@@ -109,6 +109,9 @@ const mind441=(()=>{
             float vein=pow(abs(cos((st.x-.5)/(.35+.65*s)*3.1416*9.)),16.)*(1.-smoothstep(.3,1.1,fw))*smoothstep(.08,.3,s)*(1.-smoothstep(.75,.97,s));
             float rib=exp(-pow((st.x-.5)/.03,2.))*smoothstep(.04,.2,s)*(1.-smoothstep(.6,.9,s));
             col*=.66+.52*key;
+            // between the petals light has bounced once more: purer, not darker
+            float held=(1.-smoothstep(.1,.66,s))*(.5+.5*smoothstep(.2,1.,u));
+            col=mix(col,pow(max(tint,vec3(.004)),vec3(1.75))*1.08+vec3(.1,.035,.0),held*.62*(1.-.7*pale));
             col+=mix(tint,vec3(1.,.95,.84),.6)*(.2*vein+.24*rib);
             float back=pow(max(0.,dot(-n,L)),1.3);col+=pure*back*(.28+.62*s);
             float lip=max(smoothstep(.86,.985,u)*smoothstep(.12,.4,s),smoothstep(.93,1.,s));

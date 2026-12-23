@@ -13043,6 +13043,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
   })();
   sunLotus.add(sunRays);
   const sunBase = new THREE.Matrix4();
+  S6.sun = { group: sunLotus, petals: sunMesh, mat: sunMat, veil: [sunDisc, sunHalo, sunRays] };
   function layoutSun(t) {
     const shown = Math.min(S6.ten, SUN_N);
     for (let i = 0; i < SUN_N * 2; i++) {
@@ -13153,7 +13154,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
     if (!started || S6.pg && S6.pg.lock) return;
     const now = performance.now(); if (now - (S6.last || 0) < 450) return; S6.last = now;
     S6.count++; if (simT - S6.lotusT > 40 && S6.ten >= SUN_N) S6.ten = 0;
-    S6.ten = Math.min(S6.ten + 1, SUN_N); S6.lotusT = simT;
+    S6.ten = Math.min(S6.ten + 1, SUN_N); S6.lotusT = simT; grace443.recite(simT, S6.ten);
     const w = document.createElement('div'); w.className = 'word'; w.textContent = '南無阿彌陀佛'; rise.appendChild(w); setTimeout(() => w.remove(), 3200);
     if (audio.nianfo) audio.nianfo(S6.ten);
     // each recitation lights one more lotus in the pool
@@ -13168,6 +13169,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
       if (audio.rainChime) audio.rainChime();
     }
   }
+  S6.recite = nianfo;
   btnPg.addEventListener('click', () => (S6.pg && S6.pg.lock ? endPuguan() : startPuguan()));
   addEventListener('keydown', e => {
     if (!started || e.repeat) return;
@@ -37349,6 +37351,8 @@ const lotusLight407=(()=>{
 // END r442 wish
 // BEGIN r442 scatter
 // END r442 scatter
+// BEGIN r443 grace
+// END r443 grace
 // BEGIN r404 roam
 // Orbit the installed model in place. The centre of the hands is in front of
 // the body, so it needs its own pivot. Looking around stays first-person unless
@@ -38608,7 +38612,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { mind441, footlotus441, wish442, scatter442, lotusLight407, skyCourt405, version:409, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { mind441, footlotus441, wish442, scatter442, grace443, lotusLight407, skyCourt405, version:409, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,
