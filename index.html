@@ -37341,6 +37341,10 @@ const lotusLight407=(()=>{
   return {stop,arrive,pick,focus,request,canReplay,update,passage,state,get model(){return model;}};
 })();
 // END r407 lotus
+// BEGIN r441 kit
+// END r441 kit
+// BEGIN r441 footlotus
+// END r441 footlotus
 // BEGIN r404 roam
 // Orbit the installed model in place. The centre of the hands is in front of
 // the body, so it needs its own pivot. Looking around stays first-person unless
@@ -38552,6 +38556,7 @@ function tick() {
   treeMirror405.tick(t,dt);
   fruitCanopy404.update(t,camera);
   lotusLight407.update(t);
+  mind441.update(t,dt);
   lectureCraft404.update(camera.position);portraits404.update();
   sangha417.update(camera.position);maitreya404.update(camera.position);guanyin404.update(camera.position);
   court.update(camera.position);poolGallery404.update(camera.position);
@@ -38599,7 +38604,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { lotusLight407, skyCourt405, version:409, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { mind441, footlotus441, lotusLight407, skyCourt405, version:409, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,
