@@ -9,15 +9,18 @@ const release=read('../release.txt').trim();
 assert(page.includes('<title>極樂世界 · 寶樹光庭 r'+release+'</title>'));
 assert.equal(page.split('data-release>R'+release+'</span>').length,4);
 const eps=(x,y,t=1.e-5)=>assert(Math.abs(x-y)<t,x+' != '+y);
+// The procedural bodies that the Smart Mesh figures replaced stay here as
+// sources. Their code and light maps are no longer part of the page.
+const archived=/^(?:guanyin(?:face|crown|body|hands|robe|jewels|model)|padma(?:face|crown|robe|hands|model))\.js$/;
 for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.js'))){
-  assert(page.includes(read(f).trimEnd()),'Re-embed '+f);
+  assert.equal(page.includes(read(f).trimEnd()),!archived.test(f),(archived.test(f)?'Remove ':'Re-embed ')+f);
 }
 for(const rev of ['r405','r406','r407','r408'])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read('../'+rev+'/'+f).trimEnd()),'Re-embed '+f);
 }
 assert.equal(page,read('../../docs/index.html'),'Pages build differs from the offline game');
 for(const f of ['intro.html','style.css'])assert(page.includes(read(f).replaceAll('{{release}}',release)),'Re-embed '+f);
-for(const f of ['realms.webp','triad.webp','votive.bin','pilgrim.bin','../r408/maitreya-smile.glb','guanyin.bin','padma.bin','padmablue.bin'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
+for(const f of ['realms.webp','triad.webp','votive.bin','pilgrim.bin','../r408/maitreya-smile-web.glb','../r408/song-guanyin.glb','../r408/walk/white.glb','../r408/walk/rose.glb'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
 {
   const {source,compact}=require('../r408/quad-tree/bundle.cjs').bundle();
   assert(page.includes(source.trimEnd()),'Re-embed R408 jewel tree');
@@ -42,8 +45,8 @@ function surface(n,ix){
   }
   assert.equal(edges.size,0);
 }
-// Validate the procedural Guanyin and the archived r404 Maitreya bake.
-// check-maitreya-seat.cjs checks the installed Smart Poly mesh and screen.
+// Validate the archived r404 bakes of the two hall figures. The checks of
+// each seat inspect the Smart Mesh bodies that are installed today.
 function checkSitters(T){
   for(const id of ['guanyin','maitreya']){
     const song=id==='guanyin';

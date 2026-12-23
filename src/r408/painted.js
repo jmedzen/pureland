@@ -1,7 +1,7 @@
 // 彩塑三聖. The visitor's own three Smart Mesh statues, a seated Amitabha
 // with Guanyin and Shizhi standing. They replace the bodies only: plinth,
 // colourful lotus, inner lotus and flower canopy stay where they were.
-// The files are packed by src/r408/triad/pack.py.
+// The files are packed by src/r408/triad/pack.py and read by packed.js.
 const painted408=(()=>{
   const T=THREE,id='painted',title='彩塑三聖';
   // Fractions of each seat's own height H. A standing figure is taller than
@@ -13,55 +13,14 @@ const painted408=(()=>{
     shizhi:{size:1.4,z:.02,face:[.88,.015,.105],halo:[1.22,.28,-.285]}
   };
   let assets=null;
-  function parse(payload){
-    const data=bytes406(payload),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
-    const u32=i=>view.getUint32(i,true),bin=28+u32(12);
-    if(u32(0)!==0x46546c67||u32(4)!==2||u32(8)!==data.length||bin+u32(bin-8)!==data.length)throw Error('三聖 GLB 檔案格式錯誤');
-    const doc=JSON.parse(new TextDecoder().decode(data.subarray(20,bin-8)));
-    const p=doc.meshes[0].primitives[0],node=doc.nodes[0];
-    const kinds={5123:Uint16Array,5122:Int16Array,5125:Uint32Array};
-    function values(index,size){
-      const a=doc.accessors[index],v=doc.bufferViews[a.bufferView],Type=kinds[a.componentType];
-      const step=(v.byteStride||size*Type.BYTES_PER_ELEMENT)/Type.BYTES_PER_ELEMENT;
-      const at=data.byteOffset+bin+(v.byteOffset||0);
-      // Copy out of the file, so the decoded archive can be released.
-      const source=new Type(data.buffer.slice(at,at+a.count*step*Type.BYTES_PER_ELEMENT));
-      if(step===size)return source;
-      const out=new Type(a.count*size);
-      for(let i=0;i<a.count;i++)for(let k=0;k<size;k++)out[i*size+k]=source[i*step+k];
-      return out;
-    }
-    const q=values(p.attributes.POSITION,3),position=new Float32Array(q.length);
-    for(let i=0;i<q.length;i++)position[i]=node.translation[i%3]+node.scale[0]*q[i]/65535;
-    const image=doc.images[0],v=doc.bufferViews[image.bufferView],start=bin+(v.byteOffset||0);
-    return {position,normal:values(p.attributes.NORMAL,3),uv:values(p.attributes.TEXCOORD_0,2),index:values(p.indices,1),
-      blob:new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType})};
-  }
-  async function decode(blob){
-    if(!document.defaultView)return null;
-    let image;
-    if(typeof createImageBitmap==='function')
-      image=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
-    else{
-      const url=URL.createObjectURL(blob);
-      try{image=new Image();image.src=url;await image.decode();}finally{URL.revokeObjectURL(url);}
-    }
-    if(!LOW)return image;
-    // A phone keeps a quarter of the texels. Three full maps need 256 MB.
-    const copy=document.createElement('canvas');
-    copy.width=image.width/2;copy.height=image.height/2;
-    const ctx=copy.getContext('2d');
-    ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,copy.width,copy.height);
-    image.close?.();return copy;
-  }
   // Prepared before the set is chosen, so that the picker can keep the old
   // figures on screen until the new ones are complete.
   async function load(){
     if(assets)return;
     const next={};
     for(const key of Object.keys(fit)){
-      const {blob,...mesh}=parse(paintedGLB408[key]);
-      next[key]={...mesh,image:await decode(blob)};
+      const {blob,...mesh}=packed408.parse(paintedGLB408[key]);
+      next[key]={...mesh,image:await packed408.decode(blob)};
     }
     assets=next;
   }

@@ -1,5 +1,5 @@
 // Check every pair on all nine ponds. Sample both lanes through every bend,
-// fixed stance points, warm/cold geometry and a full orbit of both faces.
+// fixed stance points, the two packed figures and the layers of their skirts.
 'use strict';
 const assert=require('node:assert/strict');
 const {hypot,cos,sin,abs,min,max,PI}=Math;
@@ -18,7 +18,7 @@ module.exports=function checkPadma(w){
     assert.equal(actor.w,walkers[i]);assert.equal(actor.blue,i%2===0);
     assert.equal(actor.w.padma,actor.blue?'blue':'red');
     assert.equal(actor.tiers,leaders[i%2].tiers);
-    assert.equal(actor.material,leaders[i%2].material);
+    assert.equal(actor.materials,leaders[i%2].materials);
     assert.equal(actor.key,i%2?'padma':'padmablue');
   }
   for(const [index,pl] of w.ponds402.entries()){
@@ -27,43 +27,54 @@ module.exports=function checkPadma(w){
     assert.equal(group.filter(a=>a.blue).length,group.length/2);
   }
   const now=game.view404().now;
+  const smooth=(x,a,b)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
   const profile=[];
   for(const actor of leaders){
-    const {material,key}=actor;
-    assert.equal(material.defines.PADMA404,1);
-    const stats=[];
+    const {materials,blue}=actor,stats=[];
+    assert.equal(materials.length,2);assert.equal(materials[1].defines.TINTED,1);
+    assert.equal(materials[0].uniforms,materials[1].uniforms);
+    const near=actor.load(0).geometry.attributes;
     for(let i=0;i<4;i++){
-      const mesh=actor.load(i),g=mesh.geometry;
-      assert.equal(g.userData[key+'404'].lod,i);
-      const {courtLight,finish,position,normal,organ404}=g.attributes;
-      for(const a of [position,normal])assert(a.array.every(Number.isFinite));
-      assert(i===3?!courtLight:courtLight.count===position.count);
-      const parts=new Set(organ404.array),kinds=new Set(finish.array);
-      for(const j of [1,2,3,4,5,6,7,8,10,11,12,13,24,25])assert(parts.has(j));
-      for(const k of [0,13,14,15,16,20,21,23])assert(kinds.has(k));
-      assert(abs(g.boundingBox.min.y)<.002&&abs(g.boundingBox.max.y-1)<(i===3?.004:.002));
-      if(i===0){
-        // Measure the silhouettes on the midsagittal section, in the
-        // supplied elevations' drawing units. Count the upper lip finish.
-        const peaks=Array(4).fill(-Infinity);
-        for(let n=0;n<position.count;n++){
-          if(abs(position.getX(n)*1246)>1.19)continue;
-          const part=organ404.getX(n),kind=finish.getX(n);
-          if(!(part===1||part===2&&kind===15))continue;
-          const j=1418-position.getY(n)*(actor.blue?1229:1246),z=position.getZ(n)*1246;
-          const b=j>334&&j<347?0:j>378&&j<396?1:j>404&&j<415?2:j>419&&j<433?3:-1;
-          if(b>=0)peaks[b]=max(peaks[b],z);
-        }
-        const [brow,nose,mouth,chin]=peaks;
-        assert(nose>brow+3&&nose<brow+13&&nose-mouth>7&&nose-mouth<17&&mouth>chin+3&&mouth<chin+13,peaks.join(','));
-        profile.push(peaks.map(v=>+v.toFixed(1)));
+      const mesh=actor.load(i),g=mesh.geometry,{position:p,normal:n,limb,uv,color}=g.attributes;
+      assert.equal(mesh.material,materials[i<2?0:1]);
+      // The close levels share one vertex list, the far ones carry colour.
+      if(i<2)assert(p===near.position&&limb===near.limb&&uv);
+      else assert(!uv&&color.count===p.count&&p.count<9000);
+      for(const a of [p,n,limb])assert(a.count===p.count&&a.array.every(Number.isFinite));
+      assert(Array.from(g.index.array).every(k=>k<p.count));
+      let low=Infinity,high=-Infinity;const feet=[0,0],side=[0,0];
+      for(let k=0;k<p.count;k++){
+        low=min(low,p.getY(k));high=max(high,p.getY(k));
+        const L=limb.getX(k),R=limb.getY(k);
+        assert((L===0||L===1)&&(R===0||R===1)&&L+R<2,'A foot must move as one rigid piece');
+        if(L+R){
+          assert(p.getY(k)<.1&&limb.getZ(k)===0&&limb.getW(k)===0);
+          feet[R]++;side[R]+=p.getX(k);
+        }else if(p.getY(k)>.84)assert(limb.getW(k)<.12,'The face and crown must stay still');
       }
+      assert(low>-.002&&low<.004&&high>.99&&high<1.002,low+' '+high);
+      assert(min(...feet)>(i<3?30:12)&&side[0]/feet[0]<-.045&&side[1]/feet[1]>.045,'feet '+[i,feet,side]);
       stats.push(g.index.count/3);
     }
     assert(stats.every((c,i)=>!i||c<stats[i-1]*.49));
-    assert(stats[0]>400000&&stats[0]<600000&&stats[3]<16000);
+    assert(stats[0]>50000&&stats[0]<70000&&stats[3]<4000);
+    profile.push(stats.join('/'));
+    // Repeat the cloth field of the shader over a full step. No point of a
+    // skirt may pass another on the same line from front to back.
+    for(const reach of [-.17,-.08,.08,.17])for(const x of [-.09,-.05,0,.05,.09]){
+      let last=-Infinity;
+      for(let z=-.2;z<=.12;z+=.002){
+        const right=smooth(x,-.062,.062),lead=abs(reach),trail=-lead;
+        const front=smooth(z,-.018,.062),back=smooth(-z,0,.085),inner=smooth(abs(x),.022,.105);
+        let own=reach*(2*right-1);
+        own+=(lead-own)*front*(1+(.30-1)*inner);own+=(trail*1.06-own)*back*(.80+(.42-.80)*inner);
+        assert(z+own>last,'Folded cloth '+[reach,x,z]);last=z+own;
+      }
+    }
+    for(const line of ['front*mix(1.,.30,inner)','trail*1.06,back*mix(.80,.42,inner)','smoothstep(-.062,.062,p.x)','smoothstep(-.018,.062,p.z)','smoothstep(.0,.085,-p.z)','smoothstep(.022,.105,abs(p.x))'])
+      assert(materials[0].vertexShader.includes(line),'Update the cloth check: '+line);
+    assert(blue===(actor===leaders[0]));
   }
-  assert.notDeepEqual(profile[0],profile[1]);
   // Sample all four straights, all four corners, and the first seam on
   // the next lap. Plant points must remain fixed in world space.
   const anchors=[],N=8192;
@@ -107,7 +118,7 @@ module.exports=function checkPadma(w){
   assert.equal(batches.length,8);
   for(const a of actors){
     draw(a.p);
-    assert(shade.visible&&petals.visible&&a.lod<3);
+    assert(shade.visible&&petals.visible&&a.lod<2);
     assert.equal(halo.count,actors.filter(q=>q.lod<4).length);
     actors.filter(q=>q.lod<4).forEach((person,i)=>{
       const m=halo.instanceMatrix.array;

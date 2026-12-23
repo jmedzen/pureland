@@ -55,17 +55,18 @@ if '// LIGHTFIELD 404' in result:
     raw=bundle['compact'] if bundle else base64.b64encode((here/'lightfield.bin').read_bytes()).decode()
     a,b='// LIGHTFIELD 404\n','\n// END LIGHTFIELD 404'
     result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
-for field in ('votive','pilgrim','guanyin','padma','padmablue'):
+for field in ('votive','pilgrim'):
     tag=field.upper()+' 404'
     if '// '+tag in result:
         raw=base64.b64encode((here/(field+'.bin')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
-if '// MAITREYA GLB 408' in result:
-    # Keep the selected Smart Poly mesh and its embedded PNG byte-for-byte.
-    raw=base64.b64encode((here.parent/'r408'/'maitreya-smile.glb').read_bytes()).decode()
-    a,b='// MAITREYA GLB 408\n','\n// END MAITREYA GLB 408'
-    result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
+# The hall figures and the walkers, each packed beside its own notes.
+for tag,name in [('MAITREYA GLB','maitreya-smile-web'),('SONG GLB','song-guanyin'),('WALKER WHITE','walk/white'),('WALKER ROSE','walk/rose')]:
+    if f'// {tag} 408' in result:
+        raw=base64.b64encode((here.parent/'r408'/(name+'.glb')).read_bytes()).decode()
+        a,b=f'// {tag} 408\n',f'\n// END {tag} 408'
+        result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// EMANATION 408' in result:
     raw=base64.b64encode((here.parent/'r408'/'triad'/'emanation.bin').read_bytes()).decode()
     a,b='// EMANATION 408\n','\n// END EMANATION 408'

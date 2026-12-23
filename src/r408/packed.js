@@ -1,0 +1,67 @@
+// Reader for the statues packed by src/r408/triad/pack.py: one primitive,
+// 16-bit positions, normals and UVs, and a WebP colour map. Shared by the
+// three statues above the court, the west hall and the walkers.
+const packed408=(()=>{
+  function parse(payload){
+    const data=bytes406(payload),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+    const u32=i=>view.getUint32(i,true),bin=28+u32(12);
+    if(u32(0)!==0x46546c67||u32(4)!==2||u32(8)!==data.length||bin+u32(bin-8)!==data.length)throw Error('造像 GLB 檔案格式錯誤');
+    const doc=JSON.parse(new TextDecoder().decode(data.subarray(20,bin-8)));
+    const p=doc.meshes[0].primitives[0],node=doc.nodes[0];
+    const kinds={5123:Uint16Array,5122:Int16Array,5121:Uint8Array,5125:Uint32Array};
+    function values(index,size){
+      const a=doc.accessors[index],v=doc.bufferViews[a.bufferView],Type=kinds[a.componentType];
+      const step=(v.byteStride||size*Type.BYTES_PER_ELEMENT)/Type.BYTES_PER_ELEMENT;
+      const at=data.byteOffset+bin+(v.byteOffset||0);
+      // Copy out of the file, so the decoded archive can be released.
+      const source=new Type(data.buffer.slice(at,at+a.count*step*Type.BYTES_PER_ELEMENT));
+      if(step===size)return source;
+      const out=new Type(a.count*size);
+      for(let i=0;i<a.count;i++)for(let k=0;k<size;k++)out[i*size+k]=source[i*step+k];
+      return out;
+    }
+    function place(index){
+      const q=values(index,3),out=new Float32Array(q.length);
+      for(let i=0;i<q.length;i++)out[i]=node.translation[i%3]+node.scale[0]*q[i]/65535;
+      return out;
+    }
+    // The walkers' distance levels: another index, or a small mesh of its own.
+    const lods=(p.extras?.lods||[]).map(d=>({index:values(d.indices,1),...(d.POSITION===undefined?{}:
+      {position:place(d.POSITION),normal:values(d.NORMAL,3),color:values(d.COLOR_0,3),limb:values(d._LIMB,4)})}));
+    const position=place(p.attributes.POSITION);
+    const image=doc.images[0],v=doc.bufferViews[image.bufferView],start=bin+(v.byteOffset||0);
+    const limb=p.attributes._LIMB===undefined?null:values(p.attributes._LIMB,4);
+    return {position,limb,lods,normal:values(p.attributes.NORMAL,3),uv:values(p.attributes.TEXCOORD_0,2),index:values(p.indices,1),
+      blob:new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType})};
+  }
+  async function decode(blob){
+    if(!document.defaultView)return null;
+    let image;
+    if(typeof createImageBitmap==='function')
+      image=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
+    else{
+      const url=URL.createObjectURL(blob);
+      try{image=new Image();image.src=url;await image.decode();}finally{URL.revokeObjectURL(url);}
+    }
+    if(!LOW)return image;
+    // A phone keeps a quarter of the texels. Six full maps need 512 MB.
+    const copy=document.createElement('canvas');
+    copy.width=image.width/2;copy.height=image.height/2;
+    const ctx=copy.getContext('2d');
+    ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,copy.width,copy.height);
+    image.close?.();return copy;
+  }
+  // An index, compact attributes and the sRGB colour map, ready to draw.
+  async function mesh(T,payload){
+    const {position,normal,uv,index,limb,lods,blob}=parse(payload),g=new T.BufferGeometry();
+    g.setIndex(new T.BufferAttribute(index,1));
+    g.setAttribute('position',new T.BufferAttribute(position,3));
+    g.setAttribute('normal',new T.BufferAttribute(normal,3,true));
+    g.setAttribute('uv',new T.BufferAttribute(uv,2,true));
+    if(limb)g.setAttribute('limb',new T.BufferAttribute(limb,4,true));
+    const image=await decode(blob),map=new T.Texture(image);
+    map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=LOW?2:8;map.needsUpdate=!!image;
+    return {g,map,lods};
+  }
+  return {parse,decode,mesh};
+})();

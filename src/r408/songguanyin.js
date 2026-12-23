@@ -1,0 +1,99 @@
+// The visitor's Song-style Guanyin for the west hall. Only the body is
+// new: the open lotus, the screen, the jewels and the hall are untouched.
+function songMaterial408(T,day,map){
+  // The same day atlas, floor light and warm window as the smiling Maitreya
+  // opposite, seen from the other side of the court. White cloth stays white:
+  // a fold gathers the colour beside it and never falls to grey.
+  return new T.ShaderMaterial({
+    name:'宋式觀音 · 柔光彩繪',
+    side:T.DoubleSide,defines:LOW?{COMPACT403:1}:{},
+    uniforms:{...day.uniforms,uSong:{value:map}},
+    vertexShader:`
+      varying vec2 stS;
+      varying vec3 pS,nS;
+      void main(){
+        mat4 world=modelMatrix*instanceMatrix;
+        vec4 wp=world*vec4(position,1.);
+        pS=wp.xyz;nS=normalize(mat3(world)*normal);stS=uv;
+        gl_Position=projectionMatrix*viewMatrix*wp;
+      }`,
+    fragmentShader:sunlight404+`
+      varying vec2 stS;
+      varying vec3 pS,nS;
+      uniform sampler2D uSong;
+      void main(){
+        vec3 paint=texture2D(uSong,stS).rgb;
+        vec3 n=normalize(nS),v=normalize(cameraPosition-pS);
+        if(!gl_FrontFacing)n=-n;
+        vec3 l=normalize(vec3(.608,.743,.836)),back=normalize(vec3(-.638,.374,-1.));
+        float shade=shade403(pS,n);
+        float key=clamp((dot(n,l)+.5)/1.5,0.,1.);
+        float up=.5+.5*n.y,facing=max(0.,dot(n,v)),rim=pow(1.-facing,3.);
+        // Clear the varnish: whites turn from ivory to moon white and the
+        // jewels, the hair and the gold regain the depth of their pigment.
+        float top=max(paint.r,max(paint.g,paint.b)),low=min(paint.r,min(paint.g,paint.b));
+        float vivid=smoothstep(.16,.62,(top-low)/max(.001,top));
+        paint*=mix(vec3(1.075,1.105,1.19),vec3(1.07),vivid);
+        paint=max(vec3(0.),mix(vec3(dot(paint,vec3(.2126,.7152,.0722))),paint,1.+.22*vivid));
+        vec3 light=mix(vec3(.70,.655,.645),vec3(.66,.715,.78),up)*(.80+.14*uGI404)
+          +vec3(.86,.80,.735)*key*key*(1.-.30*shade)
+          +vec3(.24,.28,.33)*pow(max(0.,dot(n,back)),1.4);
+        // Gather the hue of the cloth beside it into each fold, not grey.
+        float open=smoothstep(.66,1.12,dot(light,vec3(.3,.5,.2)));
+        vec3 deep=paint*mix(vec3(1.),paint/max(.001,top),.4)*vec3(1.035,.985,.985);
+        vec3 c=mix(deep,paint,open)*light;
+        // The film grade warms and enriches everything. Undo that much.
+        c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.84)*vec3(.955,1.,1.055);
+        c+=paint*vec3(1.,.90,.76)*(.02+.22*rim);
+        vec3 h=normalize(l+v);
+        float spark=max(0.,dot(n,h));
+        c+=vec3(1.,.97,.92)*(.07*pow(spark,18.)+.09*pow(spark,90.)*(1.+vivid))*(1.-.5*shade);
+        c+=poolLight404(pS,n,paint)*.6;
+        gl_FragColor=vec4(c,1.);
+      }`
+  });
+}
+async function installSongGuanyin408(T,day,payload,model){
+  const {x,y,z,H,yaw}=model,seat=guanyinSeat404(T,day,model);
+  const {g,map}=await packed408.mesh(T,payload);
+  // Seat-local metres. The crossed legs rest .37 m above the lowest tip of
+  // the scarf in the supplied pose. Let the loose ends settle on the flower
+  // around them: a cubic takes that height up within the lowest .7 m, and
+  // everything above keeps its shape. The silk at the rear corners also
+  // draws in, so that it lies inside the ring of petals.
+  const size=1.03,sink=.42,reach=.7,floor=-.06,forward=.17;
+  const p=g.attributes.position,n=g.attributes.normal,v=new T.Vector3();
+  for(let i=0;i<p.count;i++){
+    let h=p.getY(i)*8.4,slope=1;
+    if(h<reach){
+      const u=h/reach,a=floor,b=reach-sink,m=.12*reach;
+      slope=((6*u*u-6*u)*(a-b)+(3*u*u-4*u+1)*m+(3*u*u-2*u)*reach)/reach;
+      h=(2*u*u*u-3*u*u+1)*a+(u*u*u-2*u*u+u)*m+(3*u*u-2*u*u*u)*b+(u*u*u-u*u)*reach;
+    }else h-=sink;
+    let X=p.getX(i)*8.4*size,Z=p.getZ(i)*8.4*size+forward;
+    const r=Math.hypot(X,Z-.07),low=1-T.MathUtils.smoothstep(h,.12,.62),limit=3.02;
+    if(r>limit&&low>0){
+      const q=limit+.2*Math.tanh((r-limit)/.2),k=1+(q/r-1)*low;
+      X*=k;Z=.07+(Z-.07)*k;
+    }
+    p.setXYZ(i,X/8.4,h*size/8.4,Z/8.4);
+    if(slope!==1){
+      v.fromBufferAttribute(n,i);v.y/=Math.max(.2,slope);v.normalize();
+      n.setXYZ(i,v.x,v.y,v.z);
+    }
+  }
+  g.computeBoundingBox();g.computeBoundingSphere();
+  const m=new T.InstancedMesh(g,songMaterial408(T,day,map),1),pose=new T.Object3D();
+  pose.rotation.y=yaw;pose.position.set(x,y,z);pose.scale.setScalar(H);pose.updateMatrix();
+  m.name='觀世音菩薩 · 宋式';m.setMatrixAt(0,pose.matrix);m.computeBoundingSphere();
+  scene.add(m);day.cast(m);
+  const heart=glowSprite('#ffe9c4',.71,.82,.07);
+  heart.position.set(-.0064,.441,.146).applyMatrix4(pose.matrix);
+  scene.add(heart);
+  function update(eye){
+    seat.update(eye);
+    const r=Math.hypot(eye.x-x,eye.z-z,Math.max(0,y-eye.y,eye.y-y-H));
+    m.visible=r<=285;heart.visible=r<55;
+  }
+  return {model,seat,heart,tiers:[m],load:()=>m,update,get lod(){return m.visible?0:4;}};
+}

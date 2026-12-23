@@ -44,7 +44,11 @@ function footlight405(T,count){
     varying vec2 vUv;
     void main(){
       vec4 eye=modelViewMatrix*instanceMatrix[3];
-      eye.xy+=position.xy*diameter;
+      // Stand behind the whole figure as seen from here, at the same
+      // apparent size. In the middle of the body the glow greyed the hair.
+      float away=1.+.46/max(.2,-eye.z);
+      eye.xyz*=away;
+      eye.xy+=position.xy*diameter*away;
       vUv=uv;
       gl_Position=projectionMatrix*eye;
     }`,`
@@ -95,7 +99,7 @@ function footlight405(T,count){
   }
   function emit(actor,distance){
     const {w,p,a,s,gait,contacts}=actor;
-    const rise=w.padma==='blue'?.855:.846;
+    const rise=w.padma==='blue'?.862:.850;
     const dx=.91*gait.z*s,dz=-.092*s;
     o.position.set(p.x+dx*cos(a)+dz*sin(a),(rise+gait.w)*s,p.z-dx*sin(a)+dz*cos(a));
     o.rotation.set(0,a,0);o.scale.setScalar(.157*s*radiusScale);o.updateMatrix();

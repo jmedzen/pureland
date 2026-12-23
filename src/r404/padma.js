@@ -1,34 +1,20 @@
-// One model and light field per colour. Each level is a single draw
+// The bodies come from src/r408/walking.js. Each level is a single draw
 // with an independent pair of feet and a robe movement for each instance.
 TEXT.padma404={t:'即以食時，還到本國，飯食經行。',s:TEXT.rain.s,place:'蓮池經行'};
-const padma404=await (async function(T,day){
+const padma404=(function(T){
   const actors=[],o=new T.Object3D(),point={};
   const {sin,cos,max,min,hypot,PI}=Math;
   const effects=footlight405(T,WALK.walkers.length),batches=[];
-  const specs=[
-    ['白衣觀音','padmablue',padmablueBlob404,padmablueModel404],
-    ['紅衣觀音','padma',padmaBlob404,padmaModel404]
-  ];
-  const styles=await Promise.all(specs.map(async ([title,key,blob,build],index)=>{
-    const blue=index===0,material=devaLight404(T,day,true);
-    material.defines.MAITREYA404=1;
-    material.defines.PADMA404=1;
-    if(blue)material.defines.BLUE_PADMA404=1;
-    const lights=await figureField404(T,material,blob,title);
-    const tiers=Array(4).fill(null);
+  const styles=[['白衣觀音','padmablue',walking408.blue],['紅衣觀音','padma',walking408.red]].map(([title,key,model],index)=>{
+    const blue=index===0,{materials}=model,tiers=Array(4).fill(null);
     const count=WALK.walkers.filter(w=>(w.padma==='blue')===blue).length;
     function load(lod){
       if(tiers[lod])return tiers[lod];
-      const field=lights[lod];
-      const g=portraits404.take(key,lod,field)??build(T,lod);
-      if(field){
-        if(field.length!==g.attributes.position.count*4)throw Error(title+'光照網格不符');
-        g.setAttribute('courtLight',new T.BufferAttribute(field,4,true));
-      }
+      const g=model.level(lod);
       for(const name of ['footA405','footB405','gait405']){
         g.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(count*4),4).setUsage(T.DynamicDrawUsage));
       }
-      const mesh=new T.InstancedMesh(buffers406.pack(g),material,count);
+      const mesh=new T.InstancedMesh(g,materials[lod<2?0:1],count);
       mesh.name=title+' · '+['近觀','瓔珞','經行','遠景'][lod];
       mesh.visible=false;mesh.count=0;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -37,8 +23,8 @@ const padma404=await (async function(T,day){
       visibility.addWalk(mesh);
       return mesh;
     }
-    return {title,key,blue,tiers,material,load};
-  }));
+    return {title,key,blue,tiers,materials,load};
+  });
   for(const w of WALK.walkers){
     const pair=()=>[new T.Vector4(),new T.Vector4()];
     actors.push({...styles[w.padma==='blue'?0:1],w,p:new T.Vector3(),a:0,s:w.H*1.727,
@@ -84,21 +70,15 @@ const padma404=await (async function(T,day){
     const focused=zoom>1&&eye===camera.position;
     if(focused)view.setFromProjectionMatrix(worldView.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     for(const actor of actors){
-      const {p,s,a,tiers,lod,load}=actor;
+      const {p,s,a,lod,load}=actor;
       const distance=hypot(eye.x-p.x,eye.z-p.z,max(0,eye.y-s,p.y-eye.y));
       const radius=s*.265;
       bounds.min.set(p.x-radius,p.y,p.z-radius);
       bounds.max.set(p.x+radius,p.y+1.025*s,p.z+radius);
       const outside=focused&&!view.intersectsBox(bounds);
       const d=outside?max(4,distance/budget404.distance):distance/(zoom*budget404.distance*(LOW?.84:1));
-      // Ask for the next tier before it can be seen. Avoid preparing a
-      // distant companion at portrait detail merely because a narrow
-      // viewing angle is inspecting the near walker.
-      if(!tiers[2]&&d<30&&d>=18)portraits404.warmPadma(actor.key,2);
-      if(!tiers[1]&&d<23&&d>=7.48)portraits404.warmPadma(actor.key,1);
-      if(!outside&&!tiers[0]&&d<11&&d>=3.11)portraits404.warmPadma(actor.key,0);
-      const level=distance>192?4:!budget404.quick&&d<(lod===0?3.65:3.11)?0:
-        d<(lod===1?8.52:7.48)?1:d<(lod===2?21:18)?2:3;
+      const level=distance>192?4:!budget404.quick&&d<(lod===0?8.52:7.48)?0:
+        d<(lod===1?21:18)?1:d<(lod===2?50:44)?2:3;
       actor.lod=level;
       if(level===4){actor.slot=-1;continue;}
       const mesh=load(level),slot=actor.slot=mesh.count++;
@@ -124,4 +104,4 @@ const padma404=await (async function(T,day){
   }
   sample();
   return {actors,leaders,centre,styles,batches,sample,draw,...effects};
-})(THREE,daylight403);
+})(THREE);

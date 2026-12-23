@@ -1,6 +1,6 @@
 # 極樂世界 · 寶樹光庭 R408 開發版
 
-本機 [R408 開發版](index.html) 已加入[右講堂微笑彌勒](shots-r408/maitreya.webp)。寶樹減面與兩尊白模試色仍在獨立試作，進度見 [R408 開發計畫](PLAN.md)。下方 GitHub Pages 連結目前指向 R407 正式版。
+R408 版的[遊戲檔](index.html) 換上新的預設三聖、兩尊經行觀音、左講堂宋式觀音與[右講堂微笑彌勒](shots-r408/maitreya.webp)，寶樹改用四邊形曲面模型。本頁的經行觀音圖片仍是 R406 的舊像。後續目標見 [R408 開發計畫](PLAN.md)。下方 GitHub Pages 連結目前指向 R407 正式版。
 
 [**進入極樂世界**](https://jmedzen.github.io/pureland/)　·　[省電入口](https://jmedzen.github.io/pureland/?lite=1)　·　[寶蓮放光](https://jmedzen.github.io/pureland/#view=lotusLight)　·　[道上望樓](https://jmedzen.github.io/pureland/#view=skyWalk)　·　[清風寶鈴](https://jmedzen.github.io/pureland/#view=skyBell)　·　[雙尊經行](https://jmedzen.github.io/pureland/#view=padmaPair)　·　[選擇西方三聖](https://jmedzen.github.io/pureland/#view=statues)
 
@@ -98,7 +98,7 @@
 | [明月圓殿](https://jmedzen.github.io/pureland/#view=rotunda)、[瓔珞水邸](https://jmedzen.github.io/pureland/#view=upper)、[水精華館](https://jmedzen.github.io/pureland/#view=petal) | [《佛說無量壽經》卷上](https://deerpark.app/cbeta/T0360/1)描述宮殿樓閣隨意化成。羅馬式圓殿、歐式拱廊與曲面花瓣穹頂為本作詮釋，與原有重簷寶閣並存。 |
 | [三聖華座](https://jmedzen.github.io/pureland/#view=thrones)與[雙道](https://jmedzen.github.io/pureland/#view=precinct) | [《觀經》第七、八觀](https://deerpark.app/cbeta/T0365)描述華座及左右蓮座。三聖等比放大兩倍並後移，兩側紅摩尼花臺各為中央臺座的 65.45%。橫向主道位於三聖前方，只有兩條支道在講堂附近向後延伸。 |
 | [天華寶蓋](https://jmedzen.github.io/pureland/#view=flowerCanopy)與[寶幔垂珠](https://jmedzen.github.io/pureland/#view=flowerBanners) | [《大寶積經》卷十八](https://deerpark.app/cbeta/T0310/18)有散花成蓋的供養情景，[《觀經》第七觀](https://deerpark.app/cbeta/T0365)另述四柱、寶縵與寶珠。遊戲以 69 朵大花、336 朵中花和 2,016 朵小花連成淺色花蓋。這一版省去四根立柱。六面垂幡用淡彩透光的雙尾、金縷、珠網和寶石，珠串隨幡一起擺動。 |
-| [左講堂](https://jmedzen.github.io/pureland/#view=songFace)與[右講堂](https://jmedzen.github.io/pureland/#view=maitreyaFace) | R407 的宋式觀世音與彌勒坐像依提供的四面圖塑造，蓮座、圓光與背屏另行建模。左殿寶手、瓔珞參考[《觀經》第十觀](https://deerpark.app/cbeta/T0365)。R408 開發版右殿改用[微笑彌勒坐像](shots-r408/maitreyaFace.webp)。 |
+| [左講堂](https://jmedzen.github.io/pureland/#view=songFace)與[右講堂](https://jmedzen.github.io/pureland/#view=maitreyaFace) | R407 的宋式觀世音與彌勒坐像依提供的四面圖塑造，蓮座、圓光與背屏另行建模。左殿寶手、瓔珞參考[《觀經》第十觀](https://deerpark.app/cbeta/T0365)。R408 左殿改用閉目垂視的宋式觀音坐像，右殿改用[微笑彌勒坐像](shots-r408/maitreyaFace.webp)，兩殿的蓮座、圓光與背屏不變。 |
 | [觀池寶樓](https://jmedzen.github.io/pureland/#view=gallery) | [《阿彌陀經》](https://deerpark.app/cbeta/T0366)提到池旁階道和樓閣。[《阿彌陀經疏鈔》卷二](https://deerpark.app/cbeta/X0424/2)解釋重屋為樓。本作把樓移至池外寬地，三層皆可進入。樓高、位置及八位樂師的安排是設計選擇。 |
 
 ## 光影與效能
@@ -112,8 +112,8 @@
 - 畫質可選自動、精細、均衡、流暢、省電。可獨立啟閉即時光追，在自動、僅靜止時、全程之間切換，並單獨調整接觸陰影、反彈光、反射和倒影。近景模型按視距分為四級，主鏡頭、倒影、金幢和陰影各自判斷可見物件。
 - 自動畫質會依連續幀時間調整。暫時變慢時先減輕遠景負荷，持續吃緊才再降解析度。手動設定維持鎖定。可用[漫遊效能測試](src/r406/benchmark.cjs)比較固定路線的畫面耗時。
 - 金幢的四級模型各有 93,472、23,328、3,024、496 個三角面。近景單幢包含 569 顆切面寶珠，幢首 57 顆，幢身 512 顆。鏡頭移動時按視錐選出可見實例，交接區共用互補的像素取樣。小螢幕在金幢觀景點會暫時提高地底畫面的解析度，離開後恢復原設定。點選寶珠時先排除視線之外的鑲座，再用近景模型的實際切面判定，避免選到相鄰的小珠。
-- 左殿觀音與乘蓮菩薩按視距調整精細度。左殿觀音前三個層級的每個頂點各取 1,536 條光路。R408 右殿微笑彌勒在各視距共用一份 52,196 個三角面的 GLB，蓮座和背屏仍按視距切換精細度。
-- 兩尊經行觀音各有四級模型，前三層各取 1,536 條光路計算頂點光照。隨行取用遊戲中的同一尊人物。足部、持蓮手勢、衣褶和披帛隨步態更新。 近觀的眼瞼、虹膜、瞳孔與角膜映光沿用講堂坐像的光學處理。頭光和身光直徑增加 30%，發光強度增加 50%，場景曝光不變。
+- 乘蓮菩薩按視距調整精細度。R408 兩座講堂的坐像在各視距各用一份 GLB：左殿[宋式觀音](src/r408/songguanyin.js) 46,190 個三角面，右殿微笑彌勒 52,196 個。蓮座和背屏仍按視距切換精細度。彌勒原檔的 PNG 貼圖由 [maitreya-web.py](src/r408/maitreya-web.py) 另存為 WebP 後嵌入，原檔保留。
+- 兩尊經行觀音各有四級模型，約 60,000、26,000、10,000、3,600 個三角面，前兩級共用頂點與貼圖，後兩級把顏色存在頂點。隨行取用遊戲中的同一尊人物。[walking.js](src/r408/walking.js) 沒有骨架：雙足是獨立部件，踏地時固定在原點，各層裙襬共用同一個連續位移場，因此層次不會互相穿出，披帛與髮帶另隨微風飄動。頭光和身光直徑增加 30%，發光強度增加 50%，場景曝光不變。
 - [地光與天樂](src/r405/skyrise.js)共用每一臺的時鐘。桌面版六座光明臺、24 處地光，行動版四座、16 處。鏡頭近地時最多計算四處光紋，遠處由上行光帶與花星接續。減少動態時保留完整靜態光路。
 - [觀池寶樓](src/r405/gallery.js)在近處桌面畫質使用按樓層裁切的平面倒影。轉向看不到地面的位置會跳過倒影繪製，省電和觸控模式保留材質本身的照明與反光。
 - [蓋映十方](src/r404/lands.js)共用一張含透明度的 WebP。佛身和十景殿宇以 Blender Cycles 預算光影。天空、佛殿和岸邊蓮花分層取樣，水紋、倒影、寶光和視差在蓋內隨視角即時計算。每幀最多呈現兩座化蓋，精簡或減少動態模式只呈現一座。減少動態時可以手動換景。
@@ -159,12 +159,16 @@ node src/r407/test-lotus.cjs
 sh src/r404/bake/build.sh 8
 # 童子、妙華宮殿、欄楯
 sh src/r404/bake/votive.sh 10
-# 左殿、右殿、飛行菩薩
-sh src/r404/bake/guanyin.sh 12
-sh src/r404/bake/maitreya.sh 12
+# 飛行菩薩
 sh src/r404/bake/pilgrim.sh 12
-# 兩尊持蓮經行像
-sh src/r404/bake/padma.sh 12
+```
+
+R408 換下的左殿觀音與兩尊經行觀音，雕塑程式和光照資料仍留在 `src/r404`，不再嵌入網頁。新造像以下列指令重新打包，再執行 `embed.py`。
+
+```sh
+# 需要 numpy、scipy、Pillow；經行觀音另需 Node 套件 meshoptimizer
+python3 src/r408/triad/pack.py --one 宋觀音.glb src/r408/song-guanyin.glb
+python3 src/r408/walk/pack.py 白衣觀音.glb 紅衣觀音.glb
 ```
 
 ## 歷史版本

@@ -50,6 +50,14 @@ module.exports=function checkGuanyinSeat(a){
     lowest=Math.min(lowest,v);depth[k]=Math.min(depth[k],w);
     if(v<.45)radius[k]=Math.max(radius[k],u*u+(w-centre)**2);
   }
+  // The supplied Song figure, once, at every distance.
+  assert.equal(g.tiers.length,1);assert.equal(g.load(3),actor);
+  assert.equal(actor.geometry.index.count,46190*3);
+  for(const k of ['position','normal','uv'])assert(actor.geometry.attributes[k].array.every(Number.isFinite));
+  assert(Array.from(actor.geometry.index.array).every(i=>i<actor.geometry.attributes.position.count));
+  assert.equal(actor.material.uniforms.uSong.value.colorSpace,T.SRGBColorSpace);
+  const top=actor.geometry.boundingBox.max.y;
+  assert(top>.965&&top<=1,'crown '+top);
   const overlap=foot.boundingBox.max.y-lowest;
   assert(overlap>=0&&overlap<.15,'robe and lotus overlap '+overlap);
   const wall=screen.attributes.position.array;
