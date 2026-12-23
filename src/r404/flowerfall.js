@@ -196,7 +196,8 @@ const flowerfall404=(()=>{
     }
     for(const h of holy){
       const {y,z,r}=h.face||{y:.781,z:.043,r:.157};
-      reserve(h.x,h.y+y*h.H,h.z+z*h.H,r*h.H);
+      const a=h.grp.rotation.y;
+      reserve(h.x+sin(a)*z*h.H,h.y+y*h.H,h.z+cos(a)*z*h.H,r*h.H);
     }
     const lecture=hallWind404.state.site;
     if(lecture)reserve(lecture.x,lecture.hall?9.97:4.37,lecture.z,lecture.hall?1.64:.84);

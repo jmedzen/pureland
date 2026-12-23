@@ -76,7 +76,7 @@
 
 ### 三聖造像
 
-在開場或漫遊時點「西方三聖」，也可以直接開啟[造像選擇器](https://jmedzen.github.io/pureland/#view=statues)。預設為彩塑三聖：坐姿阿彌陀佛，面對佛時大勢至立於左、觀世音立於右，模型與貼圖在 [src/r408/triad](src/r408/triad)，由 [painted.js](src/r408/painted.js) 載入，重新打包用 [pack.py](src/r408/triad/pack.py)。金身與白玉兩組共用三尊的原始雕塑，分別呈現金色身光和碧琉璃蓮瓣輪光。切換範圍包含三尊身像、背飾、身光與圓光。大紅蓮臺、七彩大蓮花、花蓋、垂幡和兩座講堂的造像保持原樣。
+在開場或漫遊時點「西方三聖」，也可以直接開啟[造像選擇器](https://jmedzen.github.io/pureland/#view=statues)。預設為彩塑三聖：坐姿阿彌陀佛，面對佛時大勢至立於左、觀世音立於右，模型與貼圖在 [src/r408/triad](src/r408/triad)，由 [painted.js](src/r408/painted.js) 載入，重新打包用 [pack.py](src/r408/triad/pack.py)。三尊在原座上左右轉身，隨時面向玩家（[facing.js](src/r408/facing.js)）。圓光中的化佛由同一尊阿彌陀佛減面而成（[emanation.js](src/r408/emanation.js)）。金身與白玉兩組共用三尊的原始雕塑，分別呈現金色身光和碧琉璃蓮瓣輪光。切換範圍包含三尊身像、背飾、身光與圓光。大紅蓮臺、七彩大蓮花、花蓋、垂幡和兩座講堂的造像保持原樣。
 
 新增造像時，建議提供包含材質與貼圖的 GLB 2.0，並把身像、背光和可移除的臺座分件命名。可編輯原檔也可用 Blender。模型需先校準尺度、坐姿和蓮座接點，再透過 [statues.js](src/r404/statues.js) 註冊一組三尊。選單目前只選擇已製作完成的組別。
 

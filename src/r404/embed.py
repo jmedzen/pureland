@@ -66,6 +66,10 @@ if '// MAITREYA GLB 408' in result:
     raw=base64.b64encode((here.parent/'r408'/'maitreya-smile.glb').read_bytes()).decode()
     a,b='// MAITREYA GLB 408\n','\n// END MAITREYA GLB 408'
     result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
+if '// EMANATION 408' in result:
+    raw=base64.b64encode((here.parent/'r408'/'triad'/'emanation.bin').read_bytes()).decode()
+    a,b='// EMANATION 408\n','\n// END EMANATION 408'
+    result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 for key in ('buddha','guanyin','shizhi'):
     tag=f'PAINTED {key.upper()} 408'
     if '// '+tag in result:

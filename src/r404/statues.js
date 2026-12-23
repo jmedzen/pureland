@@ -24,6 +24,40 @@ const statues404=(()=>{
   // Decode a set that comes as files before it is selected. Returns null
   // when there is nothing to wait for.
   const prepare=id=>catalogue.get(id)?.load?.()??null;
+  // The ring of emanations round one nimbus, in that nimbus's own space.
+  // Another set can hang the same ring on a nimbus of another size.
+  function emanations({key}){
+    const {x,y,z,H}=anchors.find(a=>a.key===key),src=statueSource404.minis;
+    const local=new THREE.Matrix4().makeScale(1/H,1/H,1/H).setPosition(-x/H,-y/H,-z/H+.2);
+    const fitted=[],m=new THREE.Matrix4();
+    for(let i=0;i<src.count;i++){
+      src.getMatrixAt(i,m);m.premultiply(local);
+      if(Math.abs(m.elements[12])<.55)fitted.push(m.clone());
+    }
+    return emanation408.ring(fitted,src.renderOrder);
+  }
+  // Lights on the crown, brow, garland and emanations of the built-in set.
+  function jewels({key}){
+    const slot=slots.indexOf(key),{x,y,z,H}=anchors[slot],{points}=statueSource404,a=points.geometry.attributes;
+    const first=slot?fixedAt(slot-1)+1:0,last=fixedAt(slot),ids=[];
+    for(let i=first;i<last;i++)ids.push(i);
+    for(let i=statueSource404.fixed.at(-1)+1;i<a.position.count;i++)
+      if(Math.abs(a.position.getX(i)-x)<.55*H)ids.push(i);
+    const g=new THREE.BufferGeometry();
+    for(const [k,s] of Object.entries(a)){
+      const data=new Float32Array(ids.length*s.itemSize);
+      ids.forEach((id,n)=>{for(let c=0;c<s.itemSize;c++)data[n*s.itemSize+c]=s.array[id*s.itemSize+c];});
+      if(k==='position')for(let n=0;n<ids.length;n++){
+        data[3*n]=(data[3*n]-x)/H;data[3*n+1]=(data[3*n+1]-y)/H;data[3*n+2]=(data[3*n+2]-z)/H;
+      }
+      if(k==='aSw')for(let n=0;n<data.length;n++)data[n]/=H;
+      g.setAttribute(k,new THREE.BufferAttribute(data,s.itemSize));
+    }
+    const o=new THREE.Points(g,points.material);
+    o.renderOrder=points.renderOrder;o.frustumCulled=points.frustumCulled;
+    return o;
+  }
+  const fixedAt=i=>statueSource404.fixed[i];
   function init(preview,repaint){
     const {fixed:ids}=statueSource404;
     fixed=new THREE.Uint16BufferAttribute(ids,1);
@@ -31,6 +65,14 @@ const statues404=(()=>{
       const {x,y,z,H}=holy.find(f=>f.key===key);
       return Object.freeze({key,x,y,z,H});
     }));
+    // The built-in set shares one mesh of emanations and one of lights for
+    // all three. Give each figure its own, so that it can turn on its seat.
+    statueSource404.minis.visible=false;
+    statueSource404.points.geometry.setIndex(fixed);
+    for(const h of holy){
+      h.halo.add(emanations(h));
+      h.grp.add(jewels(h));
+    }
     const figures=holy.map(({key,grp,body,halo})=>({key,grp,body,halo,face:undefined}));
     original=current={id:first,figures,animate:updateStage5};
     register(painted408.id,painted408.title,'data:image/webp;base64,'+paintedPreview408,(T,p)=>painted408.make(T,p,original),painted408.load);
@@ -78,9 +120,7 @@ const statues404=(()=>{
         else scene.add(f.grp);
         Object.assign(holy.find(h=>h.key===f.key),f);
       }
-      statueSource404.minis.visible=next===original;
-      statueSource404.points.geometry.setIndex(next===original?null:fixed);
-      current=next;
+      current=next;facing408.apply();
       MIRROR.invalidate();RT.reset=true;
       // The replacement is already on screen. A third-party cleanup
       // must not interrupt rendering or leave the picker on the old set.
@@ -91,6 +131,7 @@ const statues404=(()=>{
     refresh();return stored;
   }
   function update(t){
+    facing408.update(t);
     if(current===original)return updateStage5(t);
     try{current.animate?.(t);}
     catch{
@@ -98,6 +139,6 @@ const statues404=(()=>{
       document.getElementById('statueNote404').textContent='造像動態無法播放，已回復金身三聖。';
     }
   }
-  return {init,register,prepare,wanted,select,update,get selected(){return current.id;},get golden(){return original.figures;},
+  return {init,emanations,register,prepare,wanted,select,update,get selected(){return current.id;},get golden(){return original.figures;},
     get choices(){return Array.from(catalogue.values(),({id,title,preview})=>({id,title,preview}));}};
 })();

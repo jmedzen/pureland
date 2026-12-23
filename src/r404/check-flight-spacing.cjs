@@ -104,8 +104,9 @@ function routes(w,space){
       if(i===3000)assert(p.z-Z>=15*q&&hypot(p.x-X,p.z-Z)<19*q);
       if(k!==9)assert(p.y-.28*s>0);
       if(k===0&&u>=.75&&u<=.8)
-        assert(p.y>78*q&&p.y<110*q&&tr.incline>.54&&tr.incline<.65);
-      if(k===9&&i===1917)assert(tr.incline>.057&&tr.incline<.14);
+        assert(p.y>78*q&&p.y<110*q&&tr.incline>.42&&tr.incline<.65,'Gaze '+tr.incline+' '+p.y);
+      // The flyer looks level at the brow of the taller Amitabha.
+      if(k===9&&i===1917)assert(tr.incline>-.03&&tr.incline<.14,'Gaze '+tr.incline);
       if((k===9&&u>=.639||k===0&&u>=.75)&&u<=.912){
         const r=space.track[k]*s;
         orbit=min(orbit,space.clearance(p.x,p.y+.404*s,p.z,r));
@@ -135,9 +136,9 @@ module.exports=w=>{
     assert(w.roam.review.tracking);
   };
   focus('contemplation');
-  assert(abs(pensive.u-.75)<.002&&pensive.incline>.54&&pensive.incline<.65);
+  assert(abs(pensive.u-.75)<.002&&pensive.incline>.42&&pensive.incline<.65,'Gaze '+pensive.incline);
   focus('pilgrim');
-  assert(abs(hero.u-.639)<.002&&hero.incline>.057&&hero.incline<.14);
+  assert(abs(hero.u-.639)<.002&&hero.incline>-.03&&hero.incline<.14,'Gaze '+hero.incline);
   w.visits402.travel(w.roam.stops[0]);w.tick();
   assert(!w.roam.review.tracking);
   const space=survey(w),{sky,orbit}=routes(w,space),{radius}=space;

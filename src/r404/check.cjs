@@ -130,7 +130,7 @@ function figure(a){
       assert.equal(o.geometry,root.children[j].geometry);
       assert.equal(o.material,root.children[j].material);
     }
-    if(index)eps(holy[index].y,2*(3.6+9*7.2/11+1.7*1.25));
+    if(index)eps(holy[index].y,2*(3.6+9*7.2/11+1.7*1.25)-1.8);
   }
   console.log('Installed',t.kids.length,'children,',t.halls.length,'halls,',s.sparks,'sparks per pedestal');
 }

@@ -55,7 +55,7 @@ function jadeTriad405(T,anchors,original){
         gl_FragColor=vec4(col,min(.92,alpha));
       }`
   });
-  for(const {key,H,x,y,z} of anchors){
+  for(const {key} of anchors){
     const origin=original.figures.find(f=>f.key===key);
     const central=key==='buddha',left=key==='guanyin';
     const material=HOLY_KIT.holyMat({
@@ -94,21 +94,9 @@ function jadeTriad405(T,anchors,original){
       if(child===origin.body||child===origin.halo||!child.isMesh)continue;
       body.add(child.clone());
     }
-    // Re-seat the ring of emanations locally on each new nimbus. Use
-    // an inexpensive view into the original mesh, not another figure bake.
-    const src=statueSource404.minis,local=new T.Matrix4().makeScale(1/H,1/H,1/H);
-    local.setPosition(-x/H,-y/H,-z/H);
-    const fitted=[],m=new T.Matrix4();
-    for(let i=0;i<src.count;i++){
-      src.getMatrixAt(i,m);m.premultiply(local);
-      if(Math.abs(m.elements[12])<.55&&Math.abs(m.elements[14])<.26)fitted.push(m.clone());
-    }
-    if(fitted.length){
-      const ring=new T.InstancedMesh(src.geometry,src.material,fitted.length);
-      fitted.forEach((pose,i)=>ring.setMatrixAt(i,pose));
-      ring.renderOrder=src.renderOrder;halo.add(ring);
-      ring.position.copy(halo.position).multiplyScalar(-1);instances.push(ring);
-    }
+    // The same ring of emanations, carried by the new nimbus.
+    const ring=statues404.emanations({key});
+    halo.add(ring);instances.push(ring);
     result[key]={body,halo};
   }
   result.animate=t=>{for(const {key,x} of anchors)result[key].body.material.uniforms.uGlow.value=1+.039*Math.sin(.6*t+x);};

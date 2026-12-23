@@ -40,14 +40,46 @@ const sanctuarySite404=(()=>{
       p.x=119*s;p.z=z-48-11*offsets[Number(s>0)]++;
     }
   }
+  // The inner lotus settles onto the great one, so no sky shows between
+  // them. Amitabha is 1.25 times his first size and plainly the tallest.
+  // Heights in metres. The inner lotus follows from the seat it carries.
+  const settle={buddha:{down:1.6,grow:1.25},guanyin:{down:1.8,grow:1},shizhi:{down:1.8,grow:1}};
   function seats(rows){
-    for(const d of rows){d.x=x+scale*(d.x-x);d.y*=scale;d.H*=scale;}
+    for(const d of rows){
+      const {down,grow}=settle[d.key];
+      d.x=x+scale*(d.x-x);d.y=d.y*scale-down;d.H*=scale*grow;
+    }
+  }
+  // The octagonal dais inside each inner lotus, and the pearls round its
+  // edge, move and grow with the seat. Called in the original drawing units.
+  function daises(objects){
+    const rows=[[0,2.6,1.4,settle.buddha],[side/scale,1.75,1.25,settle.guanyin],[-side/scale,1.75,1.25,settle.shizhi]];
+    let found=0;
+    for(const o of objects){
+      if(o.isMesh&&o.geometry.type==='LatheGeometry'&&o.renderOrder===5){
+        const row=rows.find(([dx])=>Math.abs(o.position.x-x-dx)<.01);
+        if(!row||Math.abs(o.scale.x-row[1])>.001)continue;
+        const {down,grow}=row[3],top=o.position.y+1.7*o.scale.y-down/scale;
+        row.y=o.position.y;o.scale.multiplyScalar(grow);o.position.y=top-1.7*o.scale.y;row.to=o.position.y;found++;
+      }
+    }
+    if(found!==3)throw Error('找不到三座蓮臺');
+    for(const o of objects){
+      if(!o.isPoints)continue;
+      const p=o.geometry.attributes.position;
+      for(let i=0;i<p.count;i++)for(const row of rows){
+        const [dx,wide,high,{grow}]=row,a=p.getX(i)-x-dx,b=p.getZ(i)+106,h=(p.getY(i)-row.y)/high;
+        if(Math.abs(Math.hypot(a,b)-3.1*wide)>.01||h<.7||h>1.24)continue;
+        p.setXYZ(i,x+dx+a*grow,row.to+h*high*grow,b*grow-106);
+      }
+    }
   }
   // Keep the original local coordinates for the baked plinths, reflected
   // pearls, petal UVs and wind hinges. The root transforms express the new
   // scale exactly once, even for instanced rings around the lotus.
   function install(objects,canopy,floaters){
     const {canG,ptop}=canopy;
+    daises(objects);
     for(const o of objects){
       ground.push(o);
       o.position.x=x+(o.position.x-x)*scale;
@@ -73,5 +105,5 @@ const sanctuarySite404=(()=>{
     if(d.focus)d.focus*=scale;
     return d;
   }
-  return {x,z,side,scale,hallX,bodhiZ,north,ground,moved,reserved,view,towers,instruments,seats,install};
+  return {settle,x,z,side,scale,hallX,bodhiZ,north,ground,moved,reserved,view,towers,instruments,seats,install};
 })();

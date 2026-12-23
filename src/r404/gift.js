@@ -82,7 +82,9 @@ function gift404(T,flight){
       // once there is room to clear the two cupped hands.
       // The flanking seats stand beyond the two front pendants. Turn
       // outwards first and settle in front of each receiver's own hands.
-      to.set(seat.x,seat.y+1.56*span,seat.z+(i?13.65:16.8)*span);
+      // In front of the seat as it stands, whatever its size.
+      const room=seat.H/(i?17.5:24);
+      to.set(seat.x,seat.y+1.56*room,seat.z+(i?13.65:16.8)*room);
       flower.lerpVectors(item.origin,to,p);
       flower.y+=sin(PI*p)*(i?7.2:8.8)*span+sin(PI*smooth(rise*1.6))*.108*item.size;
       flower.x+=(i?item.s*3.42:-2.36)*span*sin(PI*p);

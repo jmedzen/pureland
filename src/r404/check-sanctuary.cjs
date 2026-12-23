@@ -54,8 +54,8 @@ module.exports=function checkSanctuary(a){
   const gap=(b,c)=>Math.hypot(...['x','y','z'].map(k=>Math.max(0,b.min[k]-c.max[k],c.min[k]-b.max[k])));
   let stairGap=Infinity,crownGap=Infinity;
   for(const [i,sign] of [0,1,-1].entries()){
-    const h=holy[i],stand=plinths.stands[i],X=side*sign,H=i?35:48;
-    near(h.x,X);near(h.z,z);near(h.H,H);near(h.y,i?2*a.SIDE_SEAT_Y:34.76);
+    const h=holy[i],stand=plinths.stands[i],X=side*sign,H=i?35:60;
+    near(h.x,X);near(h.z,z);near(h.H,H);near(h.y,i?2*a.SIDE_SEAT_Y-1.8:33.16);
     near(h.grp.position.x,X);near(h.grp.position.y,h.y);near(h.grp.position.z,z);
     near(stand.position.x,X);near(stand.position.z,z);
     for(const k of ['x','y','z']){

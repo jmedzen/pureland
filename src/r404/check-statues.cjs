@@ -17,22 +17,54 @@ function painted({holy,scene,statueSource404:source,window:w}){
     assert(Math.abs(b.min.y)<1e-6&&Math.abs(b.max.y-1)<1e-4,'Feet on the dais');
     // Nothing of the figure passes behind its nimbus or over the dais edge.
     assert(h.body.position.z+h.body.scale.z*b.min.z>h.halo.position.z,'Nimbus cuts '+h.key);
-    assert(h.body.scale.x*b.max.x*h.H<(h.key==='buddha'?18.72:12.6),'Wider than the dais');
+    assert(h.body.scale.x*b.max.x*h.H<(h.key==='buddha'?18.72*1.25:12.6),'Wider than the dais');
     // The head stays in the middle of the head halo.
     const centre=.78*h.halo.scale.y+h.halo.position.y;
     assert(Math.abs(centre-h.face.y)<.06,'Nimbus is off the head of '+h.key);
     assert(h.halo.material===old.halo.material&&h.halo.geometry===old.halo.geometry);
-    rings+=h.halo.children.find(o=>o.isInstancedMesh).count;
+    const ring=h.halo.children.find(o=>o.isInstancedMesh);rings+=ring.count;
+    assert(ring.geometry.index.count/3<=9000&&ring.geometry.attributes.tint);
   }
   assert.equal(rings,source.minis.count,'Every emanation is kept');
+  // From the ground, with all three in view, Amitabha is plainly tallest.
+  const top=h=>h.y+h.H*h.body.scale.y;
+  assert(top(by('buddha'))-Math.max(top(by('guanyin')),top(by('shizhi')))>20);
   api.update(1);
+}
+// Turn on the upright axis toward the eye: no tilt, no drift, no wobble.
+function facing({holy,camera,window:w}){
+  const api=w.__pureLand.statues404,wrap=a=>a-2*Math.PI*Math.round(a/2/Math.PI),saved=camera.position.clone();
+  const poses=holy.map(h=>[h.grp,...h.grp.position.toArray(),...h.grp.scale.toArray()]);
+  const off=h=>Math.abs(wrap(Math.atan2(camera.position.x-h.x,camera.position.z-h.z)-h.grp.rotation.y));
+  let t=5000,fastest=0;
+  const run=(n,move)=>{for(let i=0;i<n;i++){
+    const before=holy.map(h=>h.grp.rotation.y);move?.(i);api.update(t+=1/30);
+    holy.forEach((h,k)=>{fastest=Math.max(fastest,Math.abs(wrap(h.grp.rotation.y-before[k])));});
+  }};
+  for(const [x,y,z] of [[0,1.6,-60],[170,60,-212],[-170,1.6,-230],[4,40,-380]]){
+    camera.position.set(x,y,z);api.update(t+=1/30);
+    for(const h of holy)assert(off(h)<1e-6,'Arrival already faced');
+  }
+  camera.position.set(120,60,-212);api.update(t+=1/30);fastest=0;
+  run(420,i=>{const a=Math.PI/2+i/300;camera.position.set(120*Math.sin(a),60,-212+120*Math.cos(a));for(const h of holy)if(i>60)assert(off(h)<.35);});
+  run(150);for(const h of holy)assert(off(h)<.002,'Comes to rest facing the visitor');
+  const rest=holy.map(h=>h.grp.rotation.y);run(60);holy.forEach((h,i)=>assert(Math.abs(h.grp.rotation.y-rest[i])<1e-4));
+  const follow=fastest;camera.position.set(.2,112,-240);api.update(t+=1/30);fastest=0;
+  run(240,i=>camera.position.set(.2,112,-240+i*.25));fastest=Math.max(fastest,follow);
+  assert(fastest<=1.4/30+1e-6,'Turned too fast '+fastest);
+  holy.forEach((h,i)=>{
+    assert.deepEqual([h.grp,...h.grp.position.toArray(),...h.grp.scale.toArray()],poses[i]);
+    assert.equal(h.grp.rotation.x,0);assert.equal(h.grp.rotation.z,0);
+  });
+  camera.position.copy(saved);api.update(t+=1/30);
+  console.log('Three figures face the visitor, at most',(fastest*30*180/Math.PI).toFixed(0),'degrees a second');
 }
 module.exports=function checkStatues(a){
   const {THREE:T,holy,scene,plinths404,statueSource404:source,minimap404,player,window:w}=a;
   const api=w.__pureLand.statues404,preview=api.choices[0].preview;
   assert.deepEqual(Array.from(api.choices,c=>c.id),['painted','golden','jade']);
   assert.equal(api.selected,'painted','The supplied figures are the default');assert.match(preview,/^data:image\/webp;base64,/);
-  painted(a);
+  painted(a);facing(a);
   api.select('golden',false);
   const {minis,points,seats,fixed}=source,attrs=points.geometry.attributes;
   const handles=[...holy],saved=holy.map(h=>({...h})),count=scene.children.length,near=(x,y)=>assert(Math.abs(x-y)<.0001,x+' != '+y);
@@ -66,9 +98,8 @@ module.exports=function checkStatues(a){
       for(const part of [h.body,h.halo])assert(part.isMesh&&part.parent===h.grp);
       for(const k of ['x','y','z']){near(h.grp.position[k],old[k]);near(h.grp.scale[k],old.H);}
     }
-    assert.equal(minis.visible,golden);assert(points.visible&&points.parent===scene);
-    if(golden)assert.equal(points.geometry.index,null);
-    else assert.deepEqual([...points.geometry.index.array],[...fixed]);
+    assert(!minis.visible);assert(points.visible&&points.parent===scene);
+    assert.deepEqual([...points.geometry.index.array],[...fixed]);
     assert.deepEqual(attrs.aPh.array,phases);assert.deepEqual(attrs.position.array,positions);
     for(const [i,m] of [...plinths404.stands,...source.seats.meshes].entries()){
       assert(m.visible&&m.parent===scene);
@@ -83,7 +114,7 @@ module.exports=function checkStatues(a){
   assert.equal(new Set(api.choices.map(c=>c.preview)).size,3);
   for(let n=0;n<2;n++){
     api.select('jade',false);preserved(false,'jade');api.update(n);
-    assert.equal(holy.reduce((total,f)=>total+f.halo.children[0].count,0),minis.count);
+    for(const set of [holy,api.golden])assert.equal(set.reduce((total,f)=>total+f.halo.children.find(o=>o.isInstancedMesh).count,0),minis.count);
     for(const [i,h] of holy.entries()){
       assert.equal(h.body.geometry,saved[i].body.geometry);
       assert.notEqual(h.body.material,saved[i].body.material);

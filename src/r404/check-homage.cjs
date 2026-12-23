@@ -78,7 +78,8 @@ module.exports=function checkHomage(w){
         assert(abs(point.x)<.91&&abs(point.y)<.68,'Unreachable recipient '+d.key);
       }
       const face=d.face||{y:.781,z:.043,r:.157};
-      if(images)clearView(d.x,d.y+face.y*d.H,d.z+face.z*d.H,.955*face.r*d.H);
+      const turn=d.grp.rotation.y,out=face.z*d.H;
+      if(images)clearView(d.x+Math.sin(turn)*out,d.y+face.y*d.H,d.z+Math.cos(turn)*out,.93*face.r*d.H);
     }
     let count=0;
     for(const [i,a] of actors.entries()){

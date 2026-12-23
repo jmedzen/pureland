@@ -115,8 +115,8 @@ const painted408=(()=>{
   }
   function make(T,anchors,original){
     if(!assets)throw Error('彩塑三聖尚未載入');
-    const result={},owned=[],src=statueSource404.minis;
-    for(const {key,x,y,z,H} of anchors){
+    const result={},owned=[];
+    for(const {key} of anchors){
       const {position,normal,uv,index,image}=assets[key],{size,z:forward,face,halo:[wide,lift,depth]}=fit[key];
       const origin=original.figures.find(f=>f.key===key);
       const g=new T.BufferGeometry();
@@ -135,15 +135,8 @@ const painted408=(()=>{
       const halo=new T.Mesh(origin.halo.geometry,origin.halo.material);
       halo.renderOrder=origin.halo.renderOrder;
       halo.scale.set(wide,wide,1);halo.position.set(0,lift,depth);
-      const local=new T.Matrix4().makeScale(1/H,1/H,1/H).setPosition(-x/H,-y/H,-z/H-origin.halo.position.z);
-      const fitted=[],m=new T.Matrix4();
-      for(let i=0;i<src.count;i++){
-        src.getMatrixAt(i,m);m.premultiply(local);
-        if(Math.abs(m.elements[12])<.55)fitted.push(m.clone());
-      }
-      const ring=new T.InstancedMesh(src.geometry,src.material,fitted.length);
-      fitted.forEach((pose,i)=>ring.setMatrixAt(i,pose));
-      ring.renderOrder=src.renderOrder;halo.add(ring);
+      const ring=statues404.emanations({key});
+      halo.add(ring);
       const glow=origin.grp.children.find(o=>o.isSprite)?.clone();
       if(glow){glow.position.set(0,.5,.12);halo.add(glow);}
       owned.push(g,map,body.material,ring);
