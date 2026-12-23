@@ -9,6 +9,30 @@ const mind441=(()=>{
   const GLSL=`
     vec3 turn441(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
     float ease441(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}`;
+  /* 琉璃柱. A round shaft of beryl: the eye's ray is bent at the face and followed through the body,
+     past a lit core and threads of gold that wind about it, to the far wall. ax: axis x, z and radius. */
+  const LIULI=`
+    vec4 liuli455(vec3 tint,vec3 n,vec3 v,vec3 w,vec3 ax,float time){
+      if(dot(n,v)<0.)n=-n;
+      vec3 L=normalize(vec3(.4,.8,.45));float m=max(max(tint.r,max(tint.g,tint.b)),.05),R=max(ax.z,.02);
+      vec3 pure=pow(max(tint/m,vec3(.02)),vec3(1.7)),soft=mix(pure,vec3(1.,.985,.96),.24);
+      float seed=fract(sin(dot(floor(ax.xy*2.+.5),vec2(12.99,78.23)))*4375.85),turn=seed>.5?1.:-1.;
+      float nv=max(0.,dot(n,v)),fr=pow(1.-nv,2.4),px=fwidth(w.y)/R,fine=1.-smoothstep(.12,.5,px);
+      vec3 t=refract(-v,n,.72);vec2 p=(w.xz-ax.xy)/R,d=t.xz;float dl=max(length(d),.1);d/=dl;p*=min(1.,1./max(length(p),.001));
+      float s=-dot(p,d),rise=t.y/dl,y=w.y/R;vec2 c=p+d*s;float miss=length(c);
+      float core=exp(-miss*miss*26.),tube=exp(-pow((miss-.44)/(.028+px*.1),2.))*fine,thread=0.,veil=0.;
+      if(miss<.46){vec2 h=p+d*(s-sqrt(.2116-miss*miss));float a=atan(h.x,h.y)/6.28319+turn*(y+rise*(s-.46))*.085+seed-time*.01*turn,f=abs(fract(a*2.)-.5);float k=max(0.,.5-f);thread=(exp(-pow(k/(.017+px*.12),2.))+.16*exp(-k*k*260.))*fine;}
+      if(miss<.8){float q=s+sqrt(.64-miss*miss);vec2 h=p+d*q;float a=atan(h.x,h.y)/6.28319-turn*(y+rise*q)*.05+seed*3.+time*.006;veil=pow(.5+.5*cos(a*18.85),4.);}
+      float q=s+sqrt(max(0.,1.-miss*miss));vec2 b=p+d*q;float wall=pow(.5+.5*cos(atan(b.x,b.y)*14.),4.)*fine;
+      // each shaft brightens and pales along its height in its own measure
+      float tide=.5+.5*sin(y*.55+seed*17.+.6*sin(y*.21+seed*9.)-time*.16);
+      vec3 col=mix(pure*.6,soft*.82,.1+.3*tide)+soft*(.42*core+.12*veil+.34*tube)+pure*.3*wall+vec3(1.25,.8,.24)*thread*.85;
+      vec3 r=reflect(-v,n);float hv=max(0.,dot(normalize(n.xz+1e-4),normalize((v+L).xz+1e-4)));
+      col+=mix(soft,vec3(1.),.38)*fr*.62+mix(vec3(.55,.85,1.25),vec3(1.2,1.05,.8),smoothstep(.3,-.2,r.y))*(.04+.3*fr);
+      float gleam=pow(hv,90.)*.55*(1.-abs(n.y))+pow(max(0.,dot(r,L)),70.)*.9;col+=vec3(1.,.985,.95)*gleam;
+      float a=.4+.5*fr+.2*core+.1*veil+.12*wall+.16*tube+.5*thread+.6*gleam;
+      return vec4(col,clamp(a,0.,.97));
+    }`;
   /* a petal with light passing through it. u runs from heart to tip, e from edge to edge (-1..1). */
   const PETAL=`
     vec4 petal441(vec3 tint,float u,float e,vec3 n,vec3 v){
@@ -275,7 +299,7 @@ const mind441=(()=>{
     return {put,tower,done:name=>flat(p,[[name,c]],ix)};
   }
   const list=[];
-  return {T,tones,GLSL,PETAL,flowerGeo,flowerLow,pool,flowers,glows,motes,chime,smooth,lapis,up,list,flat,pagodas,
+  return {T,tones,GLSL,PETAL,LIULI,flowerGeo,flowerLow,pool,flowers,glows,motes,chime,smooth,lapis,up,list,flat,pagodas,
     add(x){list.push(x);return x;},
     update(t,dt){for(const x of list)x.update(t,dt);motes.update(t);},
     clear(t){for(const x of list)x.clear?.(t);motes.clear();}};

@@ -10,21 +10,19 @@ const abode447=wish442.add((()=>{
   const shaft=(()=>{const q=[[.0,0],[.2,0],[.215,.02],[.2,.045],[.15,.07],[.165,.1],[.115,.15],[.098,.2],[.092,.5],[.098,.78],[.115,.83],[.17,.88],[.15,.905],[.205,.95],[.23,.985],[.0,1]].map(([x,y])=>new T.Vector2(Math.max(.0004,x),y));
     return new T.LatheGeometry(new T.CatmullRomCurve3(q.map(v=>new T.Vector3(v.x,v.y,0)),false,'catmullrom',.2).getPoints(LOW?28:60).map(v=>new T.Vector2(Math.max(.0004,v.x),v.y)),LOW?12:28);})();
   const posts=pool(POSTS*TIERS,shaft,new T.ShaderMaterial({uniforms:{...shared},transparent:true,
-    vertexShader:`attribute vec4 at447,run447;attribute vec3 tint447;varying vec3 nn,vv,tint,p;varying vec2 st;varying float show,cut;
-      void main(){tint=tint447;show=run447.x;st=uv;p=position;float h=run447.y;vec3 q=vec3(position.x*at447.w,position.y*h,position.z*at447.w);cut=run447.z*1.08-position.y;
-        nn=normalize(vec3(normal.x,normal.y*at447.w/h,normal.z));vec4 w=vec4(q+at447.xyz,1.);vv=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader:aurum411+`uniform float uTime;varying vec3 nn,vv,tint,p;varying vec2 st;varying float show,cut;
+    vertexShader:`attribute vec4 at447,run447;attribute vec3 tint447;varying vec3 nn,vv,tint,p,w0,ax;varying vec2 st;varying float show,cut;
+      void main(){tint=tint447;show=run447.x;st=uv;ax=vec3(at447.xz,.115*at447.w);p=position;float h=run447.y;vec3 q=vec3(position.x*at447.w,position.y*h,position.z*at447.w);cut=run447.z*1.08-position.y;
+        nn=normalize(vec3(normal.x,normal.y*at447.w/h,normal.z));vec4 w=vec4(q+at447.xyz,1.);w0=w.xyz;vv=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:aurum411+mind441.LIULI+`uniform float uTime;varying vec3 nn,vv,tint,p,w0,ax;varying vec2 st;varying float show,cut;
       void main(){if(cut<0.||show<.01)discard;
         vec3 n=normalize(nn),v=normalize(vv),L=normalize(vec3(.4,.8,.5)),R=reflect(-v,n);float a=st.x*6.2832,h=p.y,nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.2);
-        vec3 deep=pow(max(tint,vec3(.01)),vec3(1.5));vec3 col=mix(deep,tint*1.1,.5+.5*dot(n,L));
-        // a thread of gold leaves climbs the shaft; light runs up inside the stone
-        float turn=a*2.-h*34.,s=sin(turn),vine=1.-smoothstep(.05,.11+fwidth(turn)*.5,abs(s)),leaf=smoothstep(.62,.7,sin(turn*3.+1.)*cos(h*61.))*(1.-smoothstep(.2,.62,abs(s)));
+        // clear beryl, with a wire of gold leaves climbing it and light running up inside the stone
+        vec4 glass=liuli455(tint,n,v,w0,ax,uTime);vec3 col=glass.rgb+tint*.34*exp(-pow((h-fract(uTime*.16)*1.3)/.07,2.));
+        float turn=a*2.-h*34.,s=sin(turn),vine=1.-smoothstep(.012,.05+fwidth(turn)*.5,abs(s)),leaf=smoothstep(.62,.7,sin(turn*3.+1.)*cos(h*61.))*(1.-smoothstep(.2,.5,abs(s)));
         float shaftArea=smoothstep(.16,.19,h)*(1.-smoothstep(.79,.82,h));
-        col+=tint*(.5*rim+.34*pow(max(0.,dot(-n,L)),1.3)+.4*exp(-pow((h-fract(uTime*.16)*1.3)/.07,2.)));
-        col+=vec3(1.)*(.9*pow(max(0.,dot(R,L)),80.)+.2*pow(max(0.,dot(R,L)),10.))+vec3(.3,.62,1.)*rim*.3;
         float metal=max(1.-shaftArea,max(vine,leaf)*.95);col=mix(col,gold411(n,v,p*4.,vec3(.86,.34,.032),.22,.95,1.,.003)*1.08,metal);
         float front=exp(-cut*26.);col+=(tint+vec3(1.,.8,.5))*front*1.7;
-        gl_FragColor=vec4(col,smoothstep(0.,.4,show)*mix(.8+.2*rim,1.,metal));
+        gl_FragColor=vec4(col,smoothstep(0.,.4,show)*mix(glass.a,1.,metal));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`}),[['at447',4],['run447',4],['tint447',3]],6.3,'隨念宮殿 · 寶柱');
