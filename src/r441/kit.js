@@ -11,9 +11,9 @@ const mind441=(()=>{
     float ease441(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}`;
   /* a lotus of three whorls. Every vertex keeps its petal's own frame, so one
      draw holds flowers at every stage from bud to full bloom. */
-  function petals(low,dish=false){
+  function petals(low,dish=false,tiny=false){
     const rings=dish?[[12,.52,.165,.04,1.2,.5,.40],[12,.40,.14,.22,1.35,.6,.42]]:[[8,.62,.205,.10,1.30,.52,.17],[8,.55,.180,.50,1.42,.66,.14],[6,.42,.150,.94,1.50,.72,.10]];
-    const sx=low?4:8,sy=low?8:14,p=[],n=[],uv=[],arm=[],hinge=[],ix=[];
+    const sx=tiny?2:low?4:6,sy=tiny?4:low?8:11,p=[],n=[],uv=[],arm=[],hinge=[],ix=[];
     rings.forEach(([count,L,W,open,shut,bend,r0],ri)=>{
       const row=[];let y=0,z=0;
       for(let i=0;i<=sy;i++){
@@ -48,7 +48,7 @@ const mind441=(()=>{
     for(const [k,v,s] of [['position',p,3],['normal',n,3],['uv',uv,2],['arm441',arm,2],['hinge441',hinge,2]])g.setAttribute(k,new T.Float32BufferAttribute(v,s));
     g.setIndex(ix);return g;
   }
-  const flowerGeo=petals(LOW),flowerLow=LOW?flowerGeo:petals(true),dishGeo=petals(LOW,true);
+  const flowerGeo=petals(LOW),flowerLow=LOW?flowerGeo:petals(true),dishGeo=petals(LOW,true),tinyGeo=petals(true,true,true); // 384 triangles, for flowers a hand wide
   function pool(count,geometry,material,fields,order,name){
     const g=new T.InstancedBufferGeometry();
     g.index=geometry.index;for(const k in geometry.attributes)g.setAttribute(k,geometry.attributes[k]);
@@ -132,7 +132,7 @@ const mind441=(()=>{
   const up=new T.Vector3(0,1,0);
   // put(i,...) writes one flower; end(n) sets how many are drawn this frame.
   function flowers(count,options={}){
-    const p=pool(count,options.dish?dishGeo:options.low?flowerLow:flowerGeo,flowerMaterial(options),flowerFields,options.order??6.2,options.name||'應念寶華');
+    const p=pool(count,options.tiny?tinyGeo:options.dish?dishGeo:options.low?flowerLow:flowerGeo,flowerMaterial(options),flowerFields,options.order??6.2,options.name||'應念寶華');
     const {at441:at,pose441:pose,life441:life,tint441:tint}=p.data;let n=0;
     return {mesh:p.m,count,
       begin(){n=0;},

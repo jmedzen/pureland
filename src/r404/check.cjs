@@ -15,7 +15,7 @@ const archived=/^(?:guanyin(?:face|crown|body|hands|robe|jewels|model)|padma(?:f
 for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.js'))){
   assert.equal(page.includes(read(f).trimEnd()),!archived.test(f),(archived.test(f)?'Remove ':'Re-embed ')+f);
 }
-for(const rev of ['r405','r406','r407','r408','r409'])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
+for(const rev of ['r405','r406','r407','r408','r409',...fs.readdirSync(path.join(__dirname,'..')).filter(r=>/^r4[4-9]\d$/.test(r)&&r>'r440')])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read('../'+rev+'/'+f).trimEnd()),'Re-embed '+f);
 }
 assert.equal(page,read('../../docs/index.html'),'Pages build differs from the offline game');
@@ -164,7 +164,7 @@ function bells(a){
 function visibility(a){
   const {TONGZI,roam,visits402,visibility:v,daylight403:day,camera}=a;
   const directory=[...visits402.destinations,...a.closeups403,...roam.stops];
-  assert.equal(directory.length,134);
+  assert.equal(directory.filter(d=>!d.mind).length,134);
   for(const pose of require('../r408/quad-tree/views.json')){
     const d=directory.find(item=>item.key===pose.key);
     assert(d,'Missing tree camera '+pose.key);
@@ -360,7 +360,8 @@ function motion(a){
     '\nfor(let i=0;i<4;i++){const kit=devaKit404(T,i);kit.sculpt=s=>verify(s.count,s.indices);for(const side of [-1,1])offeringHand404(kit,side);}');
   hands(a.THREE,surface);
   checkSitters(a.THREE);
-  for(const compact of [false,true]){
+  // node check.cjs [desktop|compact] : one half at a time
+  for(const compact of process.argv[2]?[process.argv[2]==='compact']:[false,true]){
     const world=compact?await run(true):a;
     console.log(compact?'Compact':'Desktop');figure(world);landscaping(world);require('./check-court.cjs')(world);require('./check-terrace.cjs')(world);require('./check-lecture.cjs')(world);
     require('./check-maitreya-seat.cjs')(world);
