@@ -3,7 +3,7 @@
 // jewels, one to a side, inside its seven golden ranges, and leaves the plain level again.
 TEXT.sumeru444={t:'又其國土無須彌山及金剛圍一切諸山，亦無大海、小海、溪渠、井谷。佛神力故，欲見則見。',s:'《佛說無量壽經》卷上',place:'欲見須彌'};
 const sumeru444=wish442.add((()=>{
-  const {T,motes,chime,smooth}=mind441,STAY=38,PEAK=132,HIGH=390;
+  const {T,motes,chime,smooth,flat}=mind441,STAY=38,PEAK=132,HIGH=390;
   const uni={...shared,uRise:{value:0},uShow:{value:0},uSun:{value:new T.Vector3(.35,.72,.6).normalize()}};
   const root=new T.Group();root.name='須彌山 · 欲見則見';root.visible=false;scene.add(root);
   const hash=(a,b,c=0)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s);};
@@ -11,11 +11,6 @@ const sumeru444=wish442.add((()=>{
   // Pointed prisms, wide as towers, stand in ranks on one another. Together they spread far
   // at the foot, draw in at the middle and open again under the summit.
   const profile=y=>y<.46?.47+1.2*Math.pow(1-y/.46,2.1):.47+.25*smooth(y,.46,.93);
-  function flat(p,attrs,ix){
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));
-    for(const [k,v] of attrs)g.setAttribute(k,new T.Float32BufferAttribute(v,3));g.setIndex(ix);
-    const n=g.toNonIndexed();n.computeVertexNormals();return n;
-  }
   function prisms(){
     const p=[],body=[],ix=[],ranks=LOW?7:11;let id=1;
     function prism(a,y,r,len,w,lean,twist,side=a){
@@ -90,25 +85,11 @@ const sumeru444=wish442.add((()=>{
       }`});
   // The city of the Thirty-three on the summit: tiered towers with upturned eaves about a great hall.
   function city(){
-    const p=[],c=[],ix=[],crimson=[.9,.09,.12],teal=[.04,.62,.56],gold=[1.05,.56,.1],rose=[1,.4,.5],m=LOW?8:16;
-    function put(rows,x,z,tint){ // square rings of half width, height and corner lift
-      const base=p.length/3;
-      rows.forEach(([w,y,up=0])=>{for(let j=0;j<=m;j++){const a=j/m*2*Math.PI+Math.PI/4,k=1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),q=Math.pow((k-1)/.4142,2);
-        p.push(x+Math.sin(a)*k*w,y+up*q,z+Math.cos(a)*k*w);c.push(...tint);}});
-      for(let i=0;i<rows.length-1;i++)for(let j=0;j<m;j++){const a=base+i*(m+1)+j,b=a+m+1;ix.push(a,a+1,b,a+1,b+1,b);}
-    }
-    function tower(x,z,s,n,roof){
-      let y=HIGH*.985,w=s;put([[w*1.32,y-9],[w*1.32,y],[w*1.2,y+s*.1],[0,y+s*.1]],x,z,gold);y+=s*.1;
-      for(let i=0;i<n;i++){const h=s*.82*Math.pow(.93,i);
-        put([[w*.8,y],[w*.8,y+h*.62]],x,z,crimson);put([[w*.86,y+h*.5],[w*.86,y+h*.6]],x,z,gold);
-        put([[w*1.3,y+h*.58,h*.2],[w*1.27,y+h*.66,h*.2],[w*.98,y+h*.8,h*.05],[w*.62,y+h*1.02]],x,z,roof);
-        put([[w*1.33,y+h*.56,h*.2],[w*1.33,y+h*.61,h*.2]],x,z,gold);y+=h;w*=.83;}
-      put([[w*.5,y],[w*.16,y+s*.2],[w*.24,y+s*.34],[w*.02,y+s*1.05]],x,z,gold);
-    }
+    const {tower,done}=mind441.pagodas(HIGH*.985,LOW?8:16),teal=[.04,.62,.56],rose=[1,.4,.5];
     tower(0,0,24,6,teal);
     for(const [x,z] of [[1,1],[1,-1],[-1,1],[-1,-1]])tower(x*45,z*45,11.5,5,teal);
     for(const i of [-1,0,1])for(const q of [-1,1]){tower(i*21,q*54,9,i?3:5,i?rose:teal);tower(q*54,i*21,9,i?3:5,i?rose:teal);}
-    return flat(p,[['tint444',c]],ix);
+    return done('tint444');
   }
   let ready=false,at=-1e3,end=-1e3,tolled=0,facing=0;
   function build(){

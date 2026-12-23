@@ -11,8 +11,8 @@ const mind441=(()=>{
     float ease441(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}`;
   /* a lotus of three whorls. Every vertex keeps its petal's own frame, so one
      draw holds flowers at every stage from bud to full bloom. */
-  function petals(low){
-    const rings=[[8,.62,.205,.10,1.30,.52,.17],[8,.55,.180,.50,1.42,.66,.14],[6,.42,.150,.94,1.50,.72,.10]];
+  function petals(low,dish=false){
+    const rings=dish?[[12,.52,.165,.04,1.2,.5,.40],[12,.40,.14,.22,1.35,.6,.42]]:[[8,.62,.205,.10,1.30,.52,.17],[8,.55,.180,.50,1.42,.66,.14],[6,.42,.150,.94,1.50,.72,.10]];
     const sx=low?4:8,sy=low?8:14,p=[],n=[],uv=[],arm=[],hinge=[],ix=[];
     rings.forEach(([count,L,W,open,shut,bend,r0],ri)=>{
       const row=[];let y=0,z=0;
@@ -38,17 +38,17 @@ const mind441=(()=>{
     });
     // the heart: a small gold dome with its ring of seeds, uv.y above 3
     const base=p.length/3,seg=low?8:14,R=.115;
-    for(let i=0;i<=3;i++)for(let j=0;j<=seg;j++){
+    if(!dish)for(let i=0;i<=3;i++)for(let j=0;j<=seg;j++){
       const a=j/seg*2*Math.PI,r=R*[0,.62,1,.86][i],h=[.135,.128,.098,.01][i];
       p.push(Math.sin(a)*r,h,Math.cos(a)*r);n.push(Math.sin(a)*i*.3,1-.28*i,Math.cos(a)*i*.3);
       uv.push(j/seg,3+i/3.01);arm.push(0,0);hinge.push(0,0);
     }
-    for(let i=0;i<3;i++)for(let j=0;j<seg;j++){const a=base+i*(seg+1)+j,b=a+seg+1;ix.push(a,b,a+1,b,b+1,a+1);}
+    if(!dish)for(let i=0;i<3;i++)for(let j=0;j<seg;j++){const a=base+i*(seg+1)+j,b=a+seg+1;ix.push(a,b,a+1,b,b+1,a+1);}
     const g=new T.InstancedBufferGeometry();
     for(const [k,v,s] of [['position',p,3],['normal',n,3],['uv',uv,2],['arm441',arm,2],['hinge441',hinge,2]])g.setAttribute(k,new T.Float32BufferAttribute(v,s));
     g.setIndex(ix);return g;
   }
-  const flowerGeo=petals(LOW),flowerLow=LOW?flowerGeo:petals(true);
+  const flowerGeo=petals(LOW),flowerLow=LOW?flowerGeo:petals(true),dishGeo=petals(LOW,true);
   function pool(count,geometry,material,fields,order,name){
     const g=new T.InstancedBufferGeometry();
     g.index=geometry.index;for(const k in geometry.attributes)g.setAttribute(k,geometry.attributes[k]);
@@ -132,7 +132,7 @@ const mind441=(()=>{
   const up=new T.Vector3(0,1,0);
   // put(i,...) writes one flower; end(n) sets how many are drawn this frame.
   function flowers(count,options={}){
-    const p=pool(count,options.low?flowerLow:flowerGeo,flowerMaterial(options),flowerFields,options.order??6.2,options.name||'應念寶華');
+    const p=pool(count,options.dish?dishGeo:options.low?flowerLow:flowerGeo,flowerMaterial(options),flowerFields,options.order??6.2,options.name||'應念寶華');
     const {at441:at,pose441:pose,life441:life,tint441:tint}=p.data;let n=0;
     return {mesh:p.m,count,
       begin(){n=0;},
@@ -233,8 +233,32 @@ const mind441=(()=>{
   const smooth=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
   // Open lapis: no water, no floor of a hall, and never the gold roads.
   const lapis=(x,z,m=.35)=>ground404.yieldGlass.glassAt(x,z)&&!onRoad(x,z,m);
+  // Flat-faced geometry, and tiered towers with upturned eaves built from square rings.
+  function flat(p,attrs,ix){
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+    for(const [k,v] of attrs)g.setAttribute(k,new T.Float32BufferAttribute(v,3));g.setIndex(ix);
+    const n=g.toNonIndexed();n.computeVertexNormals();return n;
+  }
+  function pagodas(ground,m=16){
+    const p=[],c=[],ix=[],crimson=[.9,.09,.12],gold=[1.05,.56,.1];
+    function put(rows,x,z,tint){ // rows of half width, height and corner lift
+      const base=p.length/3;
+      rows.forEach(([w,y,up=0])=>{for(let j=0;j<=m;j++){const a=j/m*2*Math.PI+Math.PI/4,k=1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))),q=Math.pow((k-1)/.4142,2);
+        p.push(x+Math.sin(a)*k*w,y+up*q,z+Math.cos(a)*k*w);c.push(...tint);}});
+      for(let i=0;i<rows.length-1;i++)for(let j=0;j<m;j++){const a=base+i*(m+1)+j,b=a+m+1;ix.push(a,a+1,b,a+1,b+1,b);}
+    }
+    function tower(x,z,s,n,roof,wall=crimson,foot=.4){
+      let y=ground,w=s;put([[w*1.32,y-s*foot],[w*1.32,y],[w*1.2,y+s*.1],[0,y+s*.1]],x,z,gold);y+=s*.1;
+      for(let i=0;i<n;i++){const h=s*.82*Math.pow(.93,i);
+        put([[w*.8,y],[w*.8,y+h*.62]],x,z,wall);put([[w*.86,y+h*.5],[w*.86,y+h*.6]],x,z,gold);
+        put([[w*1.3,y+h*.58,h*.2],[w*1.27,y+h*.66,h*.2],[w*.98,y+h*.8,h*.05],[w*.62,y+h*1.02]],x,z,roof);
+        put([[w*1.33,y+h*.56,h*.2],[w*1.33,y+h*.61,h*.2]],x,z,gold);y+=h;w*=.83;}
+      put([[w*.5,y],[w*.16,y+s*.2],[w*.24,y+s*.34],[w*.02,y+s*1.05]],x,z,gold);
+    }
+    return {put,tower,done:name=>flat(p,[[name,c]],ix)};
+  }
   const list=[];
-  return {T,tones,GLSL,flowerGeo,flowerLow,pool,flowers,glows,motes,chime,smooth,lapis,up,list,scale3,
+  return {T,tones,GLSL,flowerGeo,flowerLow,pool,flowers,glows,motes,chime,smooth,lapis,up,list,flat,pagodas,
     add(x){list.push(x);return x;},
     update(t,dt){for(const x of list)x.update(t,dt);motes.update(t);},
     clear(t){for(const x of list)x.clear?.(t);motes.clear();}};
