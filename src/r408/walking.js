@@ -105,9 +105,8 @@ const walking408=await (async T=>{
       #include <colorspace_fragment>
     }`;
   async function figure(name,payload,sole,aura,tone){
-    const {g,map,lods,blob}=await packed408.mesh(T,payload);
-    g.computeBoundingBox();g.computeBoundingSphere();
-    const uniforms={...shared,uMap:{value:map},uSoles:{value:new T.Vector4(...sole)},uTone:{value:new T.Vector4(...tone)},
+    let g,lods;
+    const uniforms={...shared,uMap:{value:null},uSoles:{value:new T.Vector4(...sole)},uTone:{value:new T.Vector4(...tone)},
       uAura:{value:new T.Color(aura)},uStill:{value:reduceMotion?1:0}};
     const make=(label,defines)=>new T.ShaderMaterial({name:name+' · '+label,vertexShader,fragmentShader,side:T.DoubleSide,uniforms,defines});
     const materials=[make('柔光彩繪',{}),make('遠觀',{TINTED:1})];
@@ -126,8 +125,13 @@ const walking408=await (async T=>{
       return a;
     }
     // The batches which show the map are added as they appear.
-    const near=[];texels490.watch(map,blob,g,near);
-    return {materials,level,near};
+    const self={materials,level,near:[],ready:false};
+    await part496.when(packed408.surface(payload),3,async text=>{
+      const asset=await packed408.mesh(T,packed408.given(payload,text));
+      ({g,lods}=asset);g.computeBoundingBox();g.computeBoundingSphere();
+      uniforms.uMap.value=asset.map;texels490.watch(asset.map,asset.blob,g,self.near);self.ready=true;
+    });
+    return self;
   }
   const [blue,red]=await Promise.all([figure('白衣觀音',walkerGLB408.white,soles.blue,'#dfe9ff',[.985,1.025,1.07,.18]),
     figure('紅衣觀音',walkerGLB408.rose,soles.red,'#ffe6e2',[1.,1.085,1.15,-.16])]);

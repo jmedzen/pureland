@@ -5,7 +5,7 @@
 // level is used only while it moves no edge by more than a fraction of one
 // pixel, and each copy in an instanced batch chooses its own level.
 const lean481=(()=>{
-  const T=THREE,table=new Map(),levels=new WeakMap(),solos=[],twins=[];
+  const T=THREE,table=new Map(),levels=new WeakMap(),solos=[],twins=[],taken=new WeakSet();
   const stats={models:0,meshes:0,saved:0,extra:0};
   const box=new T.Box3(),lift=new T.Vector3();
   let on=true,pixels=0,limit=0,eye=null,mirror=false,view=null;
@@ -53,13 +53,13 @@ const lean481=(()=>{
     if(!g||!table.size)return null;
     // Glass columns split a building into two materials some time after arrival.
     const old=levels.get(g);
-    if(old&&old.index===g.index&&old.groups===g.groups.length)return old.list;
+    if(old&&old.index===g.index&&old.groups===g.groups.length&&old.known===table.size)return old.list;
     let list=null;
     const rows=table.get(sign(g));
     if(rows)try{
       list=rows.map(r=>({error:r.error,tris:r.code.length/3,groups:r.groups,index:r.index??=decode(r.code,g.attributes.position.count)}));
     }catch(e){console.warn(e);}
-    levels.set(g,{list,index:g.index,groups:g.groups.length});
+    levels.set(g,{list,index:g.index,groups:g.groups.length,known:table.size});
     return list;
   }
   // The same vertex streams under another index.
@@ -202,11 +202,14 @@ const lean481=(()=>{
     return t;
   }
   // Gather what the visibility lists do not already manage.
+  // Called again when the second half of the levels has arrived.
   function install(){
     if(!table.size)return;
     const meshes=[];
     scene.traverse(o=>{if(o.isMesh&&o.geometry?.attributes.position&&!o.geometry.isInstancedBufferGeometry&&!o.userData.lean481)meshes.push(o);});
     for(const o of meshes){
+      if(taken.has(o)||!find(o.geometry))continue;
+      taken.add(o);
       if(o.isInstancedMesh){if(find(o.geometry)){stats.meshes++;if(!Array.isArray(o.material))visibility.adopt(o);}}
       else if(!o.isSkinnedMesh)solo(o);
     }

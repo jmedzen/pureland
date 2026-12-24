@@ -42,6 +42,15 @@ const texels490=(()=>{
     return 0;
   }
   function watch(map,blob,geometry,meshes){
+    // R496. The middle size follows once the visitor is inside.
+    if(blob.half&&document.defaultView&&!blob.asked){
+      blob.asked=true;
+      part496.when(blob.half,2,async text=>{
+        const image=await packed408.bitmap(await blob.later(text)()),e=list.find(e=>e.map===map);
+        if(e&&(e.full||busy===e)){e.waiting=image;return;}
+        settle(map,image);
+      });
+    }
     if(!able)return;
     // The picture may still be on its way.
     if(!map.image?.width){
@@ -50,8 +59,11 @@ const texels490=(()=>{
     }
     if(map.image.width>2048)return;
     if(!geometry.boundingBox)geometry.computeBoundingBox();
-    const side=map.image.width*2;
-    list.push({map,blob,side,box:geometry.boundingBox,density:density(geometry,side),meshes,near:Infinity,full:null,small:null});
+    const side=blob.first?4096:map.image.width*2;
+    list.push({map,blob:blob.first?blob.full:()=>blob,side,box:geometry.boundingBox,density:density(geometry,side),meshes,near:Infinity,full:null,small:null});
+  }
+  function settle(map,image){
+    const old=map.image;map.dispose();map.image=image;map.needsUpdate=true;old?.close?.();
   }
   function also(map,mesh){const e=list.find(e=>e.map===map);if(e&&!e.meshes.includes(mesh))e.meshes.push(mesh);}
   function leave(map){
@@ -79,10 +91,11 @@ const texels490=(()=>{
     const gl=renderer.getContext(),p=renderer.properties.get(e.map);
     if(e.small&&p.__webglTexture===e.full){p.__webglTexture=e.small;gl.deleteTexture(e.full);}
     e.full=e.small=null;
+    if(e.waiting){settle(e.map,e.waiting);e.waiting=null;}
   }
   async function begin(e){
     busy=e;
-    try{e.image=await createImageBitmap(e.blob,options);}catch(_){e.failed=true;busy=null;return;}
+    try{e.image=await createImageBitmap(await e.blob(),options);}catch(_){e.failed=true;busy=null;return;}
     if(e.image.width!==e.side){e.image.close();e.failed=true;busy=null;return;}
     e.row=-1;
   }

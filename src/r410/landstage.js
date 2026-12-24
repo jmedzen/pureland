@@ -392,12 +392,14 @@ const landStage410=(()=>{
       // The visitor's own two walking figures attend the Buddha here.
       case 'white':case 'rose':{
         const o=walking408[kind==='white'?'blue':'red'];
+        if(!o.ready)return model('mini');
         // Phones take the small mesh of its own, with the paint in its corners.
         return [o.level(LOW?2:0),LOW?K.material({FAIR410:1}):K.material({TEXTURED410:1},{map410:o.materials[0].uniforms.uMap,balance410:{value:new T.Vector4(...(kind==='white'?[1.0,1.0,1.03,1.02]:[1.05,1.12,1.16,.90]))}})];
       }
       // The seated Bodhisattvas of the two halls, here among the listeners.
       case 'song':case 'smile':{
         const o=K.find(kind==='song'?'觀世音菩薩 · 宋式':'彌勒菩薩 · 微笑'),v=o?.material.uniforms;
+        if(!o)return model('mini');
         const map=v&&(v.uSong||v.hAlbedo||v.uMap||Object.values(v).find(e=>e.value?.isTexture&&e.value.image?.width>=512));
         return [o?.geometry,map&&K.material({TEXTURED410:1},{map410:map,balance410:{value:new T.Vector4(1.02,1.02,1.03,1)}})];
       }

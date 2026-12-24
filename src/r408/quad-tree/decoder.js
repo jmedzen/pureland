@@ -2,7 +2,7 @@
 function quadDecoder408(payload,anchors){
   const T=THREE,cache=new Map()
   async function unpack(s){
-    const raw=bytes406(s)
+    const raw=bytes406(typeof part496==='undefined'?s:await part496.take(s))
     return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()
   }
   async function geometry(tag){

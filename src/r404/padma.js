@@ -23,7 +23,7 @@ const padma404=(function(T){
       visibility.addWalk(mesh);
       return mesh;
     }
-    return {title,key,blue,tiers,materials,load};
+    return {title,key,blue,tiers,materials,load,model};
   });
   for(const w of WALK.walkers){
     const pair=()=>[new T.Vector4(),new T.Vector4()];
@@ -80,7 +80,7 @@ const padma404=(function(T){
       const level=distance>192?4:!budget404.quick&&d<(lod===0?8.52:7.48)?0:
         d<(lod===1?21:18)?1:d<(lod===2?50:44)?2:3;
       actor.lod=level;
-      if(level===4){actor.slot=-1;continue;}
+      if(level===4||!actor.model.ready){actor.slot=-1;continue;}
       const mesh=load(level),slot=actor.slot=mesh.count++;
       const attrs=mesh.geometry.attributes;
       o.position.copy(p);o.rotation.set(0,a,0);o.scale.setScalar(s);o.updateMatrix();

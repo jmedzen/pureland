@@ -23,7 +23,7 @@ def forms(raw, n, w, c):
     return [raw, split(raw), split(zigzag)]
 
 
-def pack(data):
+def pack(data, picture=True):
     jl, = struct.unpack('<I', data[12:16])
     doc = json.loads(data[20:20 + jl])
     base = 28 + jl
@@ -38,6 +38,11 @@ def pack(data):
             body.append(data[at:end])
             at = end
 
+    # The parted page carries the colours apart. Their place in the file is kept, empty.
+    if not picture:
+        v = doc['bufferViews'][doc['images'][0]['bufferView']]
+        start = base + v.get('byteOffset', 0)
+        data = data[:start] + bytes(v['byteLength']) + data[start + v['byteLength']:]
     todo = []
     for v, accs in views.items():
         if v is None or len(accs) != 1 or accs[0].get('byteOffset', 0):

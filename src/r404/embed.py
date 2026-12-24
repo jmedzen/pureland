@@ -88,10 +88,10 @@ if '// DISTANCE 406' in result:
     a,b='// DISTANCE 406\n','\n// END DISTANCE 406'
     result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// LEAN 481' in result:
-    lean=here.parent/'r481'/'lean.bin'
-    raw=base64.b64encode(lean.read_bytes()).decode() if lean.exists() else ''
-    a,b='// LEAN 481\n','\n// END LEAN 481'
-    result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
+    for file,tag in (('lean.bin','LEAN 481'),('lean-rest.bin','LEAN REST 481')):
+        raw=base64.b64encode((here.parent/'r481'/file).read_bytes()).decode()
+        a,b=f'// {tag}\n',f'\n// END {tag}'
+        result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// LANDS LOD 410' in result:
     raw=base64.b64encode((here.parent/'r410'/'lands.bin').read_bytes()).decode()
     a,b='// LANDS LOD 410\n','\n// END LANDS LOD 410'
@@ -101,9 +101,13 @@ for name,tag in [('triad','TRIAD PREVIEW 404'),('../r405/jade','JADE PREVIEW 405
         raw=base64.b64encode((here/(name+'.webp')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
-# Keep the public site restricted to the same offline document. Scratch
-# previews must never update the public copy or the working game.
-for target in (page,root/'docs/index.html') if dest.resolve()==page else (dest,):
+# index.html stays one file which also opens from a disk. The public copy is the
+# same document in parts. Scratch previews must never update either of them.
+if dest.resolve()==page:
+    sys.path.insert(0,str(here.parent/'r496'))
+    from parted import split
+    split(result,root/'docs',pack494)
+for target in (dest,):
     if target.exists() and target.read_bytes()==result.encode('utf-8'):
         continue
     target.parent.mkdir(parents=True,exist_ok=True)

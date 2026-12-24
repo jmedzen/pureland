@@ -6,7 +6,8 @@ const here=path.dirname(fileURLToPath(import.meta.url)),D=path.resolve(process.a
 const need=createRequire(process.env.MESHOPT||path.join(D,'x.js'));
 const {MeshoptSimplifier:m}=await import(pathToFileURL(need.resolve('meshoptimizer/simplifier')));await m.ready;
 const families=JSON.parse(fs.readFileSync(path.join(here,'families.json'),'utf8'));
-const upto=+(process.env.ROUND||999);
+// ROUND=484 bakes lean.bin, needed for the first picture. FROM=485 bakes lean-rest.bin.
+const upto=+(process.env.ROUND||999),from=+(process.env.FROM||0);
 const span={Uint8Array:255,Uint16Array:65535,Int16Array:32767,Int8Array:127};
 function load(key){
   const j=JSON.parse(fs.readFileSync(path.join(D,key+'.json'),'utf8')),b=fs.readFileSync(path.join(D,key+'.bin'));
@@ -30,7 +31,7 @@ for(const f of fs.readdirSync(D).filter(f=>/^use\..*jsonl$/.test(f)))for(const l
 for(const f of fs.readdirSync(D).filter(f=>f.endsWith('.json')).sort()){
   const head=JSON.parse(fs.readFileSync(path.join(D,f),'utf8')),label=head.name+' | '+head.where;
   const fam=families.find(q=>new RegExp(q.match).test(label));
-  if(!fam||fam.skip||fam.round>upto||(uses.get(head.key)||0)<(fam.share??6000))continue;
+  if(!fam||fam.skip||fam.round>upto||fam.round<from||(uses.get(head.key)||0)<(fam.share??6000))continue;
   // Results are kept beside the dump, so only a changed family is computed again.
   const store=path.join(D,'cache',head.key+'-'+crypto.createHash('md5').update(JSON.stringify({...fam,round:0,match:0,share:0})+recipe).digest('hex').slice(0,10)+'.json');
   let list=null;

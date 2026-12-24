@@ -1,7 +1,7 @@
 // The selected Smart Poly GLB has a single, untransformed primitive.
 // Keep the original normals, UV seams, indices and sRGB base colour.
 async function readMaitreya408(T,payload){
-  const data=await unpack494.open(payload),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  const data=await unpack494.open(await part496.take(packed408.surface(payload))),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
   const u32=i=>view.getUint32(i,true),bin=28+u32(12);
   if(u32(0)!==0x46546c67||u32(4)!==2||u32(8)!==data.length||u32(16)!==0x4e4f534a||
      u32(bin-4)!==0x004e4942||bin+u32(bin-8)!==data.length)throw Error('彌勒 GLB 檔案格式錯誤');
@@ -30,16 +30,8 @@ async function readMaitreya408(T,payload){
   const base=new T.Texture();
   base.flipY=false;base.wrapS=base.wrapT=T.RepeatWrapping;
   base.colorSpace=T.SRGBColorSpace;
-  const blob=new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType});
-  async function read(){
-    const soft=await texels490.half(blob);
-    if(soft)return soft;
-    if(typeof createImageBitmap==='function')
-      return createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
-    const url=URL.createObjectURL(blob);
-    try{const img=new Image();img.src=url;await img.decode();return img;}
-    finally{URL.revokeObjectURL(url);}
-  }
+  const blob=payload.full?packed408.kit(payload):new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType});
+  const read=async()=>blob.first?packed408.bitmap(await blob.first()):await texels490.half(blob)||packed408.bitmap(blob);
   if(document.defaultView)packed408.later(base,read);
   return {g,base,blob,rough:pbr.roughnessFactor??1,metal:pbr.metallicFactor??1};
 }
@@ -93,7 +85,10 @@ function maitreyaMaterial408(T,day,asset){
 }
 async function installSmilingMaitreya408(T,day,payload,model){
   const {x,y,z,H,yaw}=model,seat=maitreyaSeat404(T,day,model);
-  const asset=await readMaitreya408(T,payload);
+  // R496. The seat stands from the beginning. The figure takes it on arrival.
+  const out={model,seat,heart:null,tiers:[],load:()=>out.tiers[0],update,get lod(){return out.tiers[0]?.visible?0:4;}};
+  async function arrive(text){
+  const asset=await readMaitreya408(T,packed408.given(payload,text));
   // Reproduce the trial's fitting in the existing seat frame. The crown
   // reaches y+H, the robe at 1.8% rests 5 cm above y and the body is
   // 55 cm forward of the backplate's axis. Use the same fit for the glow.
@@ -109,11 +104,14 @@ async function installSmilingMaitreya408(T,day,payload,model){
   scene.add(m);day.cast(m);texels490.watch(asset.base,asset.blob,asset.g,[m]);
   const heart=glowSprite('#ffe194',1.17,2.08,.47);
   heart.position.set(0,.506,.11).applyMatrix4(fit).applyMatrix4(pose.matrix);
-  scene.add(heart);
+  scene.add(heart);out.heart=heart;out.tiers.push(m);day.invalidate?.();
+  }
   function update(eye){
     seat.update(eye);
+    const m=out.tiers[0];if(!m)return;
     const r=Math.hypot(eye.x-x,eye.z-z,Math.max(0,y-eye.y,eye.y-y-H));
-    m.visible=r<=285;heart.visible=r<55;
+    m.visible=r<=285;out.heart.visible=r<55;
   }
-  return {model,seat,heart,tiers:[m],load:()=>m,update,get lod(){return m.visible?0:4;}};
+  await part496.when(packed408.surface(payload),4,arrive);
+  return out;
 }

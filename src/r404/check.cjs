@@ -18,7 +18,13 @@ for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.js'))){
 for(const rev of ['r405','r406','r407','r408','r409',...fs.readdirSync(path.join(__dirname,'..')).filter(r=>/^r4[4-9]\d$/.test(r)&&r>'r440')])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read('../'+rev+'/'+f).trimEnd()),'Re-embed '+f);
 }
-assert.equal(page,read('../../docs/index.html'),'Pages build differs from the offline game');
+{ // R496. The public copy is the same document in parts, each named after its content.
+  const docs=read('../../docs/index.html'),named=new Set(docs.match(/[\w-]+\.[0-9a-f]{10}\.js/g)),kept=require('node:fs').readdirSync(require('node:path').join(__dirname,'../../docs/data'));
+  assert.deepEqual([...named].sort(),kept.sort(),'Pages build has missing or stale parts');
+  for(const f of kept)assert.equal(require('node:crypto').createHash('sha256').update(read('../../docs/data/'+f)).digest('hex').slice(0,10),f.split('.')[1],f+' is damaged');
+  const tail=s=>s.slice(s.lastIndexOf('// END LEAN REST 481'));
+  assert.equal(tail(page),tail(docs),'Pages build differs from the offline game');
+}
 for(const f of ['intro.html','style.css'])assert(page.includes(read(f).replaceAll('{{release}}',release)),'Re-embed '+f);
 for(const f of ['realms.webp','triad.webp','votive.bin','pilgrim.bin','../r408/maitreya-smile-web.glb','../r408/song-guanyin.glb','../r408/walk/white.glb','../r408/walk/rose.glb'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
 {

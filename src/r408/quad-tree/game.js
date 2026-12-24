@@ -2,9 +2,9 @@
 // Compact and reduced budgets never inflate that mesh on a cold start.
 async function mountGrove408(grove){
   const tree=await treeRenderer408(grove.payload,grove)
-  let request='',switching
+  let request='',switching,here=!part496.far(grove.payload.near.data)
   function refresh(){
-    const detailed=budget404.mode==='high'||(!LOW&&budget404.full)
+    const detailed=here&&(budget404.mode==='high'||(!LOW&&budget404.full))
     const mode=detailed?'lens':'polish'
     if(mode===request){
       if(graphics404.pref.mode==='eco')tree.releaseNear()
@@ -26,4 +26,6 @@ async function mountGrove408(grove){
   }
   await refresh()
   grove.refresh=refresh
+  // R496. The finest cut of the jewel trees may arrive after the visitor.
+  if(!here&&!LOW)part496.when(grove.payload.near.data,6,text=>{grove.payload.near.data=text;here=true;return refresh()})
 }

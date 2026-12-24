@@ -55,7 +55,10 @@ function songMaterial408(T,day,map){
 }
 async function installSongGuanyin408(T,day,payload,model){
   const {x,y,z,H,yaw}=model,seat=guanyinSeat404(T,day,model);
-  const {g,map,blob}=await packed408.mesh(T,payload);
+  // R496. The seat stands from the beginning. The figure takes it on arrival.
+  const out={model,seat,heart:null,tiers:[],load:()=>out.tiers[0],update,get lod(){return out.tiers[0]?.visible?0:4;}};
+  async function arrive(text){
+  const {g,map,blob}=await packed408.mesh(T,packed408.given(payload,text));
   // Seat-local metres. The crossed legs rest .37 m above the lowest tip of
   // the scarf in the supplied pose. Let the loose ends settle on the flower
   // around them: a cubic takes that height up within the lowest .7 m, and
@@ -89,11 +92,14 @@ async function installSongGuanyin408(T,day,payload,model){
   scene.add(m);day.cast(m);texels490.watch(map,blob,g,[m]);
   const heart=glowSprite('#ffe9c4',.71,.82,.07);
   heart.position.set(-.0064,.441,.146).applyMatrix4(pose.matrix);
-  scene.add(heart);
+  scene.add(heart);out.heart=heart;out.tiers.push(m);day.invalidate?.();
+  }
   function update(eye){
     seat.update(eye);
+    const m=out.tiers[0];if(!m)return;
     const r=Math.hypot(eye.x-x,eye.z-z,Math.max(0,y-eye.y,eye.y-y-H));
-    m.visible=r<=285;heart.visible=r<55;
+    m.visible=r<=285;out.heart.visible=r<55;
   }
-  return {model,seat,heart,tiers:[m],load:()=>m,update,get lod(){return m.visible?0:4;}};
+  await part496.when(packed408.surface(payload),5,arrive);
+  return out;
 }

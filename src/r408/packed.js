@@ -2,8 +2,14 @@
 // 16-bit positions, normals and UVs, and a WebP colour map. Shared by the
 // three statues above the court, the west hall and the walkers.
 const packed408=(()=>{
+  // R496. In the parted page a statue is a small kit: its surface, and its
+  // colours in up to three sizes, each fetched when it is wanted.
+  const picture=p=>async()=>new Blob([bytes406(await part496.take(p))],{type:'image/webp'});
+  const kit=({first,half,full})=>({first:picture(first||half),half:first?half:null,later:picture,full:picture(full)});
+  const surface=payload=>typeof payload==='string'?payload:payload.glb;
+  const given=(payload,text)=>typeof payload==='string'?text:{...payload,glb:text};
   async function parse(payload){
-    const data=await unpack494.open(payload),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+    const data=await unpack494.open(await part496.take(surface(payload))),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
     const u32=i=>view.getUint32(i,true),bin=28+u32(12);
     if(u32(0)!==0x46546c67||u32(4)!==2||u32(8)!==data.length||bin+u32(bin-8)!==data.length)throw Error('造像 GLB 檔案格式錯誤');
     const doc=JSON.parse(new TextDecoder().decode(data.subarray(20,bin-8)));
@@ -32,19 +38,20 @@ const packed408=(()=>{
     const image=doc.images[0],v=doc.bufferViews[image.bufferView],start=bin+(v.byteOffset||0);
     const limb=p.attributes._LIMB===undefined?null:values(p.attributes._LIMB,4);
     return {position,limb,lods,normal:values(p.attributes.NORMAL,3),uv:values(p.attributes.TEXCOORD_0,2),index:values(p.indices,1),
-      blob:new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType})};
+      blob:payload.full?kit(payload):new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType})};
+  }
+  async function bitmap(blob){
+    if(typeof createImageBitmap==='function')
+      return createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
+    const url=URL.createObjectURL(blob),image=new Image();
+    try{image.src=url;await image.decode();return image;}finally{URL.revokeObjectURL(url);}
   }
   async function decode(blob){
     if(!document.defaultView)return null;
+    if(blob.first)return bitmap(await blob.first());
     // R490. A desktop starts with the second level and fetches the first when near.
     const soft=await texels490.half(blob);if(soft)return soft;
-    let image;
-    if(typeof createImageBitmap==='function')
-      image=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
-    else{
-      const url=URL.createObjectURL(blob);
-      try{image=new Image();image.src=url;await image.decode();}finally{URL.revokeObjectURL(url);}
-    }
+    const image=await bitmap(blob);
     if(!LOW)return image;
     // A phone keeps a quarter of the texels. Six full maps need 512 MB.
     const copy=document.createElement('canvas');
@@ -74,5 +81,5 @@ const packed408=(()=>{
     later(map,()=>decode(blob));
     return {g,map,lods,blob};
   }
-  return {parse,decode,mesh,later,ready};
+  return {parse,decode,bitmap,kit,surface,given,mesh,later,ready};
 })();
