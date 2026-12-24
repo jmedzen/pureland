@@ -1,7 +1,7 @@
 // The selected Smart Poly GLB has a single, untransformed primitive.
 // Keep the original normals, UV seams, indices and sRGB base colour.
 async function readMaitreya408(T,payload){
-  const data=bytes406(payload),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  const data=await unpack494.open(payload),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
   const u32=i=>view.getUint32(i,true),bin=28+u32(12);
   if(u32(0)!==0x46546c67||u32(4)!==2||u32(8)!==data.length||u32(16)!==0x4e4f534a||
      u32(bin-4)!==0x004e4942||bin+u32(bin-8)!==data.length)throw Error('彌勒 GLB 檔案格式錯誤');

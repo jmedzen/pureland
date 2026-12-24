@@ -1,7 +1,9 @@
 """Rebuild the editable blocks in the offline game. No server or bundler required."""
 from pathlib import Path
-import re,base64,argparse,os,json,subprocess
+import re,base64,argparse,os,json,subprocess,sys
 here = Path(__file__).resolve().parent
+sys.path.insert(0,str(here.parent/'r494'))
+from glbpack import pack as pack494
 root = here.parents[1]
 page = root / 'index.html'
 parser=argparse.ArgumentParser(description=__doc__)
@@ -64,7 +66,7 @@ for field in ('votive','pilgrim'):
 # The hall figures and the walkers, each packed beside its own notes.
 for tag,name in [('MAITREYA GLB','maitreya-smile-web'),('SONG GLB','song-guanyin'),('WALKER WHITE','walk/white'),('WALKER ROSE','walk/rose')]:
     if f'// {tag} 408' in result:
-        raw=base64.b64encode((here.parent/'r408'/(name+'.glb')).read_bytes()).decode()
+        raw=base64.b64encode(pack494((here.parent/'r408'/(name+'.glb')).read_bytes())).decode()
         a,b=f'// {tag} 408\n',f'\n// END {tag} 408'
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// EMANATION 408' in result:
@@ -74,7 +76,7 @@ if '// EMANATION 408' in result:
 for key in ('buddha','guanyin','shizhi'):
     tag=f'PAINTED {key.upper()} 408'
     if '// '+tag in result:
-        raw=base64.b64encode((here.parent/'r408'/'triad'/(key+'.glb')).read_bytes()).decode()
+        raw=base64.b64encode(pack494((here.parent/'r408'/'triad'/(key+'.glb')).read_bytes())).decode()
         a,b='// '+tag+'\n','\n// END '+tag
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// SANGHA 417' in result:

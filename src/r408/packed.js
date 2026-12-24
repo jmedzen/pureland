@@ -2,8 +2,8 @@
 // 16-bit positions, normals and UVs, and a WebP colour map. Shared by the
 // three statues above the court, the west hall and the walkers.
 const packed408=(()=>{
-  function parse(payload){
-    const data=bytes406(payload),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  async function parse(payload){
+    const data=await unpack494.open(payload),view=new DataView(data.buffer,data.byteOffset,data.byteLength);
     const u32=i=>view.getUint32(i,true),bin=28+u32(12);
     if(u32(0)!==0x46546c67||u32(4)!==2||u32(8)!==data.length||bin+u32(bin-8)!==data.length)throw Error('造像 GLB 檔案格式錯誤');
     const doc=JSON.parse(new TextDecoder().decode(data.subarray(20,bin-8)));
@@ -63,7 +63,7 @@ const packed408=(()=>{
   const ready=()=>Promise.all(waits);
   // An index, compact attributes and the sRGB colour map, ready to draw.
   async function mesh(T,payload){
-    const {position,normal,uv,index,limb,lods,blob}=parse(payload),g=new T.BufferGeometry();
+    const {position,normal,uv,index,limb,lods,blob}=await parse(payload),g=new T.BufferGeometry();
     g.setIndex(new T.BufferAttribute(index,1));
     g.setAttribute('position',new T.BufferAttribute(position,3));
     g.setAttribute('normal',new T.BufferAttribute(normal,3,true));
