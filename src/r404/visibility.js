@@ -332,6 +332,47 @@ function visibility404(T,plants){
       }
     }
   }
+  // R504. The one loop that runs for every copy of everything, five times in a
+  // picture. On its own it is compiled once and stays compiled. Inside the long
+  // function below it was thrown away and rebuilt while walking, for up to 50 ms.
+  // Cached world spheres: six tests, without an object for each copy.
+  let moved504=false;const sight504=new Float64Array(4);
+  function sift(D,L,index,depth,n,mirror,test,reach,fig,eye,near){
+    const F=planes492,v0=sight504[0],v1=sight504[1],v2=sight504[2],v3=sight504[3],W=WATER_Y;
+    let size=0,changed=false;
+    next:for(let i=0,j=0;i<n;i++,j+=10){
+      if(L!==null&&(i&31)===0){
+        const a=i>>3,x=L[a],z=L[a+2];let y=L[a+1],r=L[a+3],out=false;
+        if(mirror){out=y+r<W;y=W-y;r-=W;}
+        for(let k=0;k<24&&!out;k+=4)out=F[k]*x+F[k+1]*y+F[k+2]*z+F[k+3]<-r;
+        if(out){i+=31;j+=310;continue;}
+      }
+      const x=D[j],z=D[j+2];let y=D[j+1],r=D[j+3];
+      if(mirror){if(y+r<W)continue;y=W-y;r-=W;}
+      let within=true;
+      for(let k=0;k<24;k+=4){const d=F[k]*x+F[k+1]*y+F[k+2]*z+F[k+3];if(d<-r)continue next;if(d<0)within=false;}
+      if(test){
+        // The box of the real height, against the same planes.
+        const x0=D[j+4],z0=D[j+6],x1=D[j+7],z1=D[j+9];let y0=D[j+5],y1=D[j+8];
+        if(mirror){
+          if(y1<W)continue;
+          // Keep the full mirrored frustum for independently moving tiers
+          // near a bank. Their coarse boxes do not track the reflected tip
+          // of every ornament when the view just skims the surface.
+          if(reach!==null&&!within504(reach,x0,y0,z0,x1,y1,z1))continue;
+          const a=y0;y0=2*W-y1;y1=-a;
+        }
+        if(!within||mirror)for(let k=0;k<24;k+=4)if(F[k]*(F[k]>0?x1:x0)+F[k+1]*(F[k+1]>0?y1:y0)+F[k+2]*(F[k+2]>0?z1:z0)+F[k+3]<0)continue next;
+      }
+      if(fig!==null&&behindArch(fig,i,eye,near))continue;
+      if(depth!==null)depth[size]=-(v0*x+v1*y+v2*z+v3)-r;
+      if(index[size]!==i)changed=true;
+      index[size++]=i;
+    }
+    moved504=changed;
+    return size;
+  }
+  function within504(reach,x0,y0,z0,x1,y1,z1){box.min.set(x0,y0,z0);box.max.set(x1,y1,z1);return reach(box);}
   function begin(pass='eye',cam=camera,covers=null){
     last492=pass;
     if(!canopy&&window.__flowers)installCrown();
@@ -365,6 +406,7 @@ function visibility404(T,plants){
     // R492. The six planes laid out flat, for the plain loop below.
     const F=planes492;frustum.planes.forEach(({normal:n,constant},k)=>{F[4*k]=n.x;F[4*k+1]=n.y;F[4*k+2]=n.z;F[4*k+3]=constant;});
     const v=cam.matrixWorldInverse.elements;
+    sight504[0]=v[2];sight504[1]=v[6];sight504[2]=v[10];sight504[3]=v[14];
     for(const g of passes[pass]){
       if(g.pending){
         g.items=g.pending.map(i=>stream(i.mesh,i.step));
@@ -386,38 +428,8 @@ function visibility404(T,plants){
       let size=0,changed=false;
       const D=g.data;
       if(D){
-        // Cached world spheres: the same six tests, without an object for each copy.
-        const test=source.boundingSphere||halls.has(source),reach=source.userData.cull404?null:covers;
-        const L=g.runs;
-        next:for(let i=0,j=0;i<n;i++,j+=10){
-          if(L&&(i&31)===0){
-            const a=i>>3,x=L[a],z=L[a+2];let y=L[a+1],r=L[a+3],out=false;
-            if(mirror){out=y+r<WATER_Y;y=WATER_Y-y;r-=WATER_Y;}
-            for(let k=0;k<24&&!out;k+=4)out=F[k]*x+F[k+1]*y+F[k+2]*z+F[k+3]<-r;
-            if(out){i+=31;j+=310;continue;}
-          }
-          const x=D[j],z=D[j+2];let y=D[j+1],r=D[j+3];
-          if(mirror){if(y+r<WATER_Y)continue;y=WATER_Y-y;r-=WATER_Y;}
-          let within=true;
-          for(let k=0;k<24;k+=4){const d=F[k]*x+F[k+1]*y+F[k+2]*z+F[k+3];if(d<-r)continue next;if(d<0)within=false;}
-          if(test){
-            // The box of the real height, against the same planes.
-            const x0=D[j+4],z0=D[j+6],x1=D[j+7],z1=D[j+9];let y0=D[j+5],y1=D[j+8];
-            if(mirror){
-              if(y1<WATER_Y)continue;
-              // Keep the full mirrored frustum for independently moving tiers
-              // near a bank. Their coarse boxes do not track the reflected tip
-              // of every ornament when the view just skims the surface.
-              if(reach){box.min.set(x0,y0,z0);box.max.set(x1,y1,z1);if(!reach(box))continue;}
-              const a=y0;y0=2*WATER_Y-y1;y1=-a;
-            }
-            if(!within||mirror)for(let k=0;k<24;k+=4)if(F[k]*(F[k]>0?x1:x0)+F[k+1]*(F[k+1]>0?y1:y0)+F[k+2]*(F[k+2]>0?z1:z0)+F[k+3]<0)continue next;
-          }
-          if(fig&&behindArch(fig,i,cam.position,near))continue;
-          if(slim)g.depth[size]=-(v[2]*x+v[6]*y+v[10]*z+v[14])-r;
-          if(index[size]!==i)changed=true;
-          index[size++]=i;
-        }
+        size=sift(D,g.runs,index,slim?g.depth:null,n,mirror,!!(source.boundingSphere||halls.has(source)),source.userData.cull404?null:covers,fig||null,cam.position,near);
+        changed=moved504;
       }else for(let i=0;i<n;i++){
         g.bounds(i,sphere);
         if(mirror){
