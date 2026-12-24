@@ -3,26 +3,37 @@
 // An image sixteen feet high stands upon the water. While the visitor keeps their eyes on it,
 // it grows, and goes on growing until the golden body fills the sky. Looking away it waits.
 TEXT.great458={t:'若欲至心生西方者，先當觀於一丈六像在池水上…阿彌陀佛神通如意，於十方國變現自在。或現大身滿虛空中；或現小身丈六八尺。所現之形皆真金色，圓光化佛及寶蓮花，如上所說。',s:'《佛說觀無量壽佛經》第十三觀',place:'丈六像在池水上'};
-const mix458=(a,b,k)=>a+(b-a)*k;
 const greatbody458=wish442.add((()=>{
   const {T,flowers,motes,chime,smooth,tones}=mind441,uni={...shared,uShow:{value:0},uGrow:{value:0},uCall:{value:0},uMap:{value:null},tall0:{value:1},foot0:{value:0}};
   const root=new T.Group();root.name='丈六像 · 大身滿虛空';root.visible=false;scene.add(root);
-  const SMALL=4.85,GREAT=520,NEAR=17,FAR=340;
+  const SMALL=4.85,GREAT=94,NEAR=17,FAR=70;
   const vertex=painted=>`${painted?'':'attribute vec3 tint;'}varying vec3 n0,e0,t0,o0;varying vec2 st;
     void main(){vec4 w=modelMatrix*vec4(position,1.);o0=position;n0=normalize(mat3(modelMatrix)*normal);e0=cameraPosition-w.xyz;${painted?'st=uv;t0=vec3(1.);':'st=vec2(0.);t0=tint*tint;'}gl_Position=projectionMatrix*viewMatrix*w;}`;
   const light=painted=>new T.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,depthFunc:T.LessEqualDepth,vertexShader:vertex(painted),
     fragmentShader:`uniform sampler2D uMap;uniform float uShow,uGrow,uTime,tall0,foot0;varying vec3 n0,e0,t0,o0;varying vec2 st;
       void main(){
         vec3 c=${painted?'texture2D(uMap,st).rgb':'t0'},n=normalize(n0),v=normalize(e0);if(dot(n,v)<0.)n=-n;
-        float l=dot(c,vec3(.3,.55,.15)),nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.4);
-        // true gold throughout: the carving is kept, the colours become light
+        float l=dot(c,vec3(.3,.55,.15)),robe=${painted?"(1.-smoothstep(.1,.26,c.b/max(c.r,.01)))*(1.-smoothstep(.66,.72,(o0.y-foot0)/tall0))":"0."},hair=${painted?"smoothstep(1.,1.5,c.b/max(c.r,.01))":"0."};
+        // R462. The painted folds are cut into the gold as well: their own light and shade bend the surface.
+        ${painted?`vec2 px=dFdx(st),py=dFdy(st);float lx=dot(texture2D(uMap,st+px*1.5).rgb-texture2D(uMap,st-px*1.5).rgb,vec3(.4,.5,.1)),ly=dot(texture2D(uMap,st+py*1.5).rgb-texture2D(uMap,st-py*1.5).rgb,vec3(.4,.5,.1));\n        vec3 tx=normalize(dFdx(e0)),ty=normalize(dFdy(e0));n=normalize(n+(tx*lx+ty*ly)*(1.6+7.*robe));`:""}
+        float nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.4);
         vec3 L=normalize(vec3(-.45,.75,.3)+v*.55),r=reflect(-v,n);
-        float d=.5+.5*dot(n,L),low=.5+.5*dot(n,normalize(vec3(.6,-.35,.2)+v*.3)),tone=smoothstep(.22,1.,d)*(.62+.5*smoothstep(.1,.8,l));
-        vec3 gold=mix(vec3(.9,.3,.018),mix(vec3(1.,.47,.03),vec3(1.34,.92,.2),smoothstep(.5,1.,tone)),smoothstep(.08,.62,tone));
-        vec3 col=gold*(.7+.36*d)+vec3(1.1,.34,.2)*pow(low,5.)*.2;
-        // burnished light on every fold, and the soft light that comes from within
-        float sun=max(0.,dot(r,L));col+=vec3(1.5,1.2,.65)*(pow(sun,9.)*.16+pow(sun,46.)*.6)+vec3(1.4,.85,.25)*rim*.7;
-        vec2 heart=vec2(o0.x/tall0,(o0.y-foot0)/tall0-.47);col+=vec3(1.3,.95,.42)*exp(-dot(heart,heart)*26.)*(.2+.05*sin(uTime*.7));
+        float d=.5+.5*dot(n,L),low=.5+.5*dot(n,normalize(vec3(.6,-.35,.2)+v*.3));
+        // skin of pale gold, robe of red gold, and light that lives under both
+        float tone=smoothstep(.2,1.,d)*(.7+.45*smoothstep(.12,.62,l));
+        vec3 skin=mix(vec3(.94,.42,.04),mix(vec3(1.06,.6,.08),vec3(1.36,.98,.3),smoothstep(.45,1.,tone)),smoothstep(.05,.55,tone));
+        vec3 cloth=mix(vec3(.72,.17,.004),mix(vec3(.92,.33,.006),vec3(1.2,.66,.04),smoothstep(.5,1.,tone)),smoothstep(.1,.7,tone));
+        vec3 gold=mix(mix(skin,cloth,robe),vec3(.95,.5,.06)+.35*skin,hair*.8);
+        vec3 col=gold*(.7+.38*d)+vec3(1.1,.34,.2)*pow(low,5.)*.22;
+        float sun=max(0.,dot(r,L));col+=vec3(1.5,1.2,.65)*(pow(sun,9.)*.15+pow(sun,40.)*.62)+vec3(1.45,.95,.35)*rim*.8;
+        // 截金: hair-fine leaf laid on the robe, a lattice of six-sided jewels within a ring
+        vec3 P=(o0-vec3(0.,foot0,0.))/tall0;vec2 h=vec2(P.x*.92+P.z*.4,P.y+P.z*.62)*mix(12.,62.,uGrow);
+        vec2 s3=vec2(1.,1.7320508),h1=mod(h,s3)-s3*.5,h2=mod(h-s3*.5,s3)-s3*.5,hx=dot(h1,h1)<dot(h2,h2)?h1:h2;
+        float side=.5-max(abs(hx.x),dot(abs(hx),vec2(.5,.8660254))),wh=max(fwidth(h.x),fwidth(h.y)),show=1.-smoothstep(.1,.34,wh);
+        float leaf=1.-smoothstep(.012,.022+wh,side);leaf=max(leaf,.8*(1.-smoothstep(.01,.018+wh,abs(length(hx)-.27))));
+        float an=atan(hx.y,hx.x);leaf=max(leaf,.8*(1.-smoothstep(.012,.02+wh,abs(length(hx)-.17*(.72+.28*abs(cos(an*3.)))))));
+        col+=vec3(1.5,1.15,.45)*leaf*robe*show*(.13+.6*pow(max(0.,dot(r,L)),3.));
+        vec2 heart=vec2(P.x,P.y-.47);col+=vec3(1.3,.95,.42)*exp(-dot(heart,heart)*26.)*(.13+.05*sin(uTime*.7));
         // 身諸毛孔演出光明: a point of light in every pore, each with its own breath
         vec3 g0=(o0-vec3(0.,foot0,0.))/tall0*mix(46.,170.,uGrow),cell=floor(g0),at=fract(g0)-.5;
         float h0=fract(sin(dot(cell,vec3(12.99,78.23,37.72)))*43758.55),wide=fwidth(g0.x)+fwidth(g0.y)+fwidth(g0.z);
@@ -32,7 +43,7 @@ const greatbody458=wish442.add((()=>{
         // light rises through the body, breath after breath
         float wave=pow(.5+.5*sin((o0.y-foot0)/tall0*9.4-uTime*.55),8.);col+=vec3(.9,.62,.25)*wave*.2;
         float born=1.-smoothstep(0.,.9,uShow);col=mix(col,vec3(1.7,1.35,.75),born);
-        gl_FragColor=vec4(col,uShow*mix(.95,.88,uGrow));
+        gl_FragColor=vec4(col,uShow*mix(.95,.89,uGrow)*mix(1.,.93+.07*rim,uGrow));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
@@ -57,7 +68,40 @@ const greatbody458=wish442.add((()=>{
         #include <colorspace_fragment>
       }`}));
   halo.renderOrder=-3.3;root.add(halo);
-  const seat=flowers(3,{glass:.88,order:-3.05,name:'大身寶蓮'});let bud=null;
+  // 寶蓮花: a seat of three rows. The petals open below the knees and never cover the body.
+  const seat=(()=>{
+    const p=[],ix=[],U=LOW?4:8,V=LOW?6:14,ROWS=[[15,1.02,.0],[18,.98,.5],[21,.9,0]],n=ROWS.reduce((a,r)=>a+r[0],0);
+    for(let j=0;j<=V;j++)for(let i=0;i<=U;i++)p.push(i/U*2-1,j/V,0);
+    for(let j=0;j<V;j++)for(let i=0;i<U;i++){const b=j*(U+1)+i;ix.push(b,b+1,b+U+1,b+1,b+U+2,b+U+1);}
+    const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);
+    const leaf=[],hue=[];ROWS.forEach(([c,size,half],k)=>{for(let i=0;i<c;i++){leaf.push((i+half)/c*6.28319,k,size,c);const h=tones[[[8,4],[7,8],[5,8]][k][i%2]];hue.push(h.r,h.g,h.b);}});
+    g.setAttribute('leaf462',new T.InstancedBufferAttribute(new Float32Array(leaf),4));g.setAttribute('hue462',new T.InstancedBufferAttribute(new Float32Array(hue),3));g.instanceCount=n;
+    const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...uni,uOpen:{value:0}},transparent:true,side:T.DoubleSide,forceSinglePass:true,
+      vertexShader:`attribute vec4 leaf462;attribute vec3 hue462;uniform float uOpen,uTime;varying vec2 q;varying vec3 w,c,nn;varying float row;
+        // a petal is a curved spoon: out from the heart, then up, with the point turned a little outward
+        vec3 petal(float u,float v){float k=leaf462.y,open=mix(1.25,.34-.27*k,uOpen)+.012*sin(uTime*.6+leaf462.x*3.+k);
+          float len=(.27+.035*k)*leaf462.z,s=v*len,bend=open+1.15*v-.75*v*v;
+          float r=.27+.02*k+s*cos(bend),y=-.115-.012*k+s*sin(bend)*.6;
+          float half0=3.14159/leaf462.w*1.34*(r+.03),wide=half0*pow(sin(3.14159*pow(min(1.,v*.93+.07),.72)),.62)*(1.-.0*v);
+          float x=u*wide;y+=u*u*wide*.42;r-=u*u*wide*.12;
+          return vec3(sin(leaf462.x)*r+cos(leaf462.x)*x,y,cos(leaf462.x)*r-sin(leaf462.x)*x);}
+        void main(){q=position.xy;row=leaf462.y;c=hue462;vec3 p=petal(q.x,q.y),a=petal(q.x+.02,q.y)-petal(q.x-.02,q.y),b=petal(q.x,q.y+.02)-petal(q.x,max(0.,q.y-.02));
+          nn=normalize(mat3(modelMatrix)*cross(a,b));vec4 z=modelMatrix*vec4(p,1.);w=z.xyz;gl_Position=projectionMatrix*viewMatrix*z;}`,
+      fragmentShader:`uniform float uShow,uTime;varying vec2 q;varying vec3 w,c,nn;varying float row;
+        void main(){vec3 n=normalize(nn),v=normalize(cameraPosition-w);if(dot(n,v)<0.)n=-n;
+          float edge=1.-abs(q.x),fw=fwidth(q.x)+.004,nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.);vec3 L=normalize(vec3(-.45,.75,.3)+v*.4),r=reflect(-v,n);
+          float d=.5+.5*dot(n,L),vein=pow(.5+.5*cos(q.x*26.*(1.15-.45*q.y)),7.)*smoothstep(1.,.2,q.y);
+          vec3 col=mix(c*1.12,mix(c,vec3(1.35,.98,.86),.62),smoothstep(.15,1.,1.-q.y)*.8)*(.66+.46*d);
+          col+=c*vein*.22+vec3(1.3,1.05,.9)*rim*.28+vec3(1.4,1.25,1.05)*pow(max(0.,dot(r,L)),26.)*.55;
+          // gold laid along the edge, brightest at the point
+          float gild=1.-smoothstep(.045,.06+fw,edge);col=mix(col,vec3(1.38,.92,.22)*(.8+.35*d),gild*.9);
+          col+=vec3(1.3,.85,.3)*pow(q.y,6.)*.45;
+          gl_FragColor=vec4(col,uShow*mix(.8,.96,max(gild,rim)));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`}));
+    m.frustumCulled=false;m.renderOrder=-3.05;m.name='大身寶蓮';root.add(m);return m;})();
+  let bud=null;
   let body=null,depth=null,show=null;const m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),dir=new T.Vector3(),scale=new T.Vector3();
   function dress(){
     if(!bud){const L=emanation408.levels;bud=new T.InstancedMesh(L[LOW?L.length-1:Math.min(1,L.length-1)],emanation408.ring([],0).material,LOW?28:56);
@@ -85,9 +129,9 @@ const greatbody458=wish442.add((()=>{
     return true;
   }
   function update(t,dt){
-    if(!show){root.visible=false;seat.begin();seat.end();return;}
+    if(!show){root.visible=false;return;}
     const f=show,age=t-f.at,out=f.end?smooth(t,f.end,f.end+6.5):0;
-    if(f.end&&t>f.end+8||Math.hypot(player.x-f.ox,player.z-f.oz)>90){show=null;root.visible=false;seat.begin();seat.end();return;}
+    if(f.end&&t>f.end+8||Math.hypot(player.x-f.ox,player.z-f.oz)>90){show=null;root.visible=false;return;}
     // Contemplation: the eyes rest on the image and it grows of itself.
     camera.getWorldDirection(dir);v.set(Math.sin(f.a),.12+.3*f.g,Math.cos(f.a)).normalize();const held=Math.hypot(dir.x,dir.z)>.05&&(dir.x*v.x+dir.z*v.z)/Math.hypot(dir.x,dir.z)/Math.hypot(v.x,v.z)>.9;
     if(age>4.2&&!f.end&&(held||f.k>.55))f.k=Math.min(1,f.k+dt/11);
@@ -96,7 +140,7 @@ const greatbody458=wish442.add((()=>{
     const u=smooth(f.k,0,1),g=u*(1-smooth(out,.1,1));f.g=g;
     const d=f.d*Math.pow(FAR/f.d,g),h=SMALL*Math.pow(GREAT/SMALL,g),ex=camera.position.x,ez=camera.position.z,w=1-g;
     // near at hand it stays where it stands on the water; far off it keeps before the visitor
-    const x=(f.x*w+(ex+Math.sin(f.a)*d)*g),z=(f.z*w+(ez+Math.cos(f.a)*d)*g),y=WATER_Y+.34*h*.3*(1-g)+g*14+.04*Math.sin(t*.8)*w;
+    const x=(f.x*w+(ex+Math.sin(f.a)*d)*g),z=(f.z*w+(ez+Math.cos(f.a)*d)*g),y=WATER_Y+.34*h*.3*(1-g)+g*(.13*h+5.5)+.04*Math.sin(t*.8)*w;
     const face=Math.atan2(ex-x,ez-z),in0=reduceMotion?1:smooth(age,.6,3.4),vis=in0*(1-smooth(out,.82,1));
     uni.uShow.value=vis;uni.uGrow.value=g;root.visible=vis>.003;
     const s=h/body.userData.h;for(const o of [body,depth]){o.scale.setScalar(s);o.position.set(x,y-body.userData.y*s,z);o.rotation.y=face;}
@@ -104,7 +148,7 @@ const greatbody458=wish442.add((()=>{
     if(bud){q.setFromEuler(new T.Euler(0,face,0));const n=bud.count,c=Math.cos(face),e=Math.sin(face),R=h*(.66+.06*g)*(.4+.6*in0)*.735;
       for(let i=0;i<n;i++){const a=i/n*6.2832+t*.02,sz=h*.062*vis;v.set(Math.sin(a)*R,y+.62*h+Math.cos(a)*R-.5*sz,-.25*h);bud.setMatrixAt(i,m.compose(new T.Vector3(x+v.x*c+v.z*e,v.y,z-v.x*e+v.z*c),q,scale.setScalar(sz)));}
       bud.instanceMatrix.needsUpdate=true;bud.visible=vis>.2;}
-    seat.begin();seat.put(x,y-mix458(.13,.1,g)*h,z,h*mix458(.8,.47,g),smooth(age,.4,3),vis,.02*t,4,null,t*.4);seat.put(x,y-.09*h,z,h*mix458(.62,.4,g),smooth(age,.9,3.6),vis,.4-.02*t,2,null,t*.4+1);seat.end();
+    seat.position.set(x,y,z);seat.rotation.y=face;seat.scale.set(h*1.06,h*1.06,h*(1.06-.62*g));seat.material.uniforms.uOpen.value=smooth(age,.4,3.4);
     if(g>.9&&!f.end&&Math.random()<dt*14){const a=Math.random()*6.283,r=3+9*Math.random();motes.one(t,player.x+Math.sin(a)*r,player.feet+7+4*Math.random(),player.z+Math.cos(a)*r,0,-1.1,0,.07,5,2);}
   }
   return {key:'great',char:'佛',name:'丈六金身',colour:'#e8a317',text:'great458',call,update,root,get show(){return show;},clear(){show=null;},
