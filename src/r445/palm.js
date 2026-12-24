@@ -7,7 +7,7 @@ const palm445=wish442.add((()=>{
   const {T,flowers,motes,chime,smooth,pool,tones}=mind441,K=1/480,HALF=310,STAY=48;
   const uni={...shared,uGrow:{value:0},uShow:{value:0},uSpin:{value:0},uHere:{value:new T.Vector3()},uPick:{value:new T.Vector4(0,0,0,0)}};
   const root=new T.Group();root.name='掌中世界';root.visible=false;scene.add(root);
-  const seat=flowers(1,{glass:.9,dish:true,order:12.1,name:'掌中寶蓮'}),plinths=flowers(3,{glass:.95,low:true,order:12.6,name:'掌中三聖華座'});
+  const seat=flowers(1,{full:true,pod:.76,rings:5,wide:.14,glass:.9,order:12.1,name:'掌中寶蓮'}),plinths=flowers(3,{glass:.95,low:true,pod:.72,rings:5,order:12.6,name:'掌中三聖華座'});
   const CENTRE=[0,95]; // the plan reaches from the holy ones in the west to the ninth pool
   const RISE=`uniform float uGrow,uSpin;
     vec3 unfold(vec3 p,vec2 at){float k=clamp(uGrow*2.1-length(at)*1.9,0.,1.);k=k*k*(3.-2.*k);return vec3(p.x,p.y*k,p.z);}`;
@@ -162,7 +162,7 @@ const palm445=wish442.add((()=>{
       });
       figures.instanceMatrix.needsUpdate=true;
     }
-    seat.put(root.position.x,root.position.y-.075,root.position.z,1.28,.25+.75*smooth(age,.3,2.2),smooth(age,0,1)*(1-go),.1*t,8,null,t*.6);
+    seat.put(root.position.x,root.position.y-.376*1.12-.012,root.position.z,1.12,.25+.75*smooth(age,.3,2.2),smooth(age,0,1)*(1-go),.1*t,8,null,t*.6);
     seat.end();plinths.end();
   }
   return {key:'palm',char:'界',name:'掌中世界',colour:'#1f9fae',text:'palm445',call,update,root,places,probe,travel,get active(){return active();},

@@ -132,6 +132,8 @@ const landKit410=(()=>{
         base=mix(vec3(1.,.80,.36),mix(vec3(1.),tip,.30),smoothstep(.0,.34,s));
         base=mix(base,tip,smoothstep(.28,1.,s)*.92);
         base*=1.-.10*(1.-smoothstep(.0,.12,abs(fract(x*5.5)-.5)))*(1.-smoothstep(.02,.2,fwidth(x*5.5)));
+        // the 蓮蓬 and its golden fringe
+        if(st.y>8.5)base=st.y>18.5?vec3(1.,.72,.24):mix(vec3(.98,.78,.36),vec3(.85,.86,.45),.3);
       #endif
       #ifdef PAD410
         gold=silver=teal=glass=ruby=pearl=lamp=marble=wood=stem=cut=paint=0.;silk=.6;leaf=1.;
@@ -207,7 +209,7 @@ const landKit410=(()=>{
       c+=pearl*vec3(.95,.93,.90)*(.14+.32*rim);
       c+=lamp*base*(1.9+.35*sin(time410*1.1+W.x));
       #ifdef PETAL410
-        c+=base*(.20+.42*smoothstep(.2,1.,fract(st.y))*through);
+        c+=base*(.20+.42*smoothstep(.2,1.,fract(st.y))*through*step(st.y,8.5));
       #endif
       c*=.80;
       #ifdef FIGURE410

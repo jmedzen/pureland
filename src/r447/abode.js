@@ -6,7 +6,7 @@
 TEXT.abode447={t:'中有欲令舍宅最高者，舍宅即高；中有欲令舍宅最大者，舍宅即大；中有欲令舍宅在虛空中者，舍宅即在虛空中；皆自然隨意在所作為。',s:'《佛說阿彌陀三耶三佛薩樓佛檀過度人道經》卷上',place:'隨念宮殿'};
 const abode447=wish442.add((()=>{
   const {T,flowers,glows,motes,chime,smooth,pool}=mind441,POSTS=8,TIERS=3,LIFT=44;
-  const petals=flowers(8,{glass:.8,order:6.6,name:'隨念宮殿 · 蓮頂'}),plate=flowers(2,{glass:.86,dish:true,order:5.9,name:'隨念宮殿 · 蓮臺'}),light=glows(2,5.95);
+  const petals=flowers(8,{full:true,pod:.3,rings:4,wide:.2,soft:.12,glass:.82,order:6.6,name:'隨念宮殿 · 蓮頂'}),plate=flowers(1,{full:true,pod:.8,rings:5,wide:.12,glass:.86,order:5.9,name:'隨念宮殿 · 蓮臺'}),light=glows(2,5.95);
   const shaft=(()=>{const q=[[.0,0],[.2,0],[.215,.02],[.2,.045],[.15,.07],[.165,.1],[.115,.15],[.098,.2],[.092,.5],[.098,.78],[.115,.83],[.17,.88],[.15,.905],[.205,.95],[.23,.985],[.0,1]].map(([x,y])=>new T.Vector2(Math.max(.0004,x),y));
     return new T.LatheGeometry(new T.CatmullRomCurve3(q.map(v=>new T.Vector3(v.x,v.y,0)),false,'catmullrom',.2).getPoints(LOW?28:60).map(v=>new T.Vector2(Math.max(.0004,v.x),v.y)),LOW?12:28);})();
   const posts=pool(POSTS*TIERS,shaft,new T.ShaderMaterial({uniforms:{...shared},transparent:true,
@@ -102,7 +102,8 @@ const abode447=wish442.add((()=>{
     if(away&&!h.end&&age>3){h.end=t;motes.burst(t,h.x,h.y+1.5,h.z,80,wide(h),1.6,.08,3.6,0);}
     const go=h.end?smooth(t,h.end,h.end+2.6):0;if(go>=1){home=null;petals.end();plate.end();light.end();slab.visible=posts.m.visible=beam.m.visible=pearls.m.visible=false;return;}
     const R=wide(h),show=1-go,tall=5.6+2.2*h.grow,breath=.02*Math.sin(t*.8);
-    plate.put(h.x,h.y-.07,h.z,R*1.62,.1+.9*smooth(age,0,2.4),smooth(age,0,.9)*show,t*.04,3,null,t*.3);
+    // The floor rests level on the 蓮蓬. On the ground the flower lies low and open like a lily on water; in the air it stands full.
+    {const U=R*.99/.8,tallness=.17+.55*smooth(up,.4,9);plate.put(0,0,0,U/.78,.1+.9*smooth(age,0,2.4),smooth(age,0,.9)*show,t*.04,3,null,t*.3);plate.mesh.scale.set(1,tallness,1);plate.mesh.position.set(h.x,h.y-.03-.482*U*tallness,h.z);}
     slab.visible=true;slab.position.set(h.x,h.y,h.z);slab.scale.setScalar(R*.97);slab.material.uniforms.uShow.value=smooth(age,.1,.8)*show;slab.material.uniforms.uOpen.value=smooth(age,.4,2.8);
     light.put(h.x,h.y+.02,h.z,R*1.25,smooth(age,1,4)*.99,.55*show*(1-smooth(up,2,20)*.4),t*.1,0);
     // Roofs: lotuses turned over, closing down like eaves. Two more stand above when it grows.

@@ -71,8 +71,8 @@ const feast446=wish442.add((()=>{
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`}),[['at446',4],['pose446',4],['size446',3],['tint446',3],['show446',2]],7.1,'百味飲食');
-  const crown=flowers(N,{low:true,glass:.8,order:7.15,name:'百味頂華'});
-  const seats=flowers(N,{glass:.9,low:true,order:7,name:'應器蓮座'});
+  const crown=flowers(N,{tiny:true,pod:.42,glass:.8,order:7.15,name:'百味頂華'});
+  const seats=flowers(N,{glass:.9,order:7,name:'應器蓮座'});
   // colours, sizes and proportions of what fills each bowl
   const menu=[
     {c:['#f2efff','#ffffff','#ffeec8'],s:.0195,q:[.66,.66,1.25]},{c:['#ff2f55','#ff6278','#e81f52'],s:.025,q:[1,1,1]},{c:['#ffd04a','#ffb42e','#ffe48a'],s:.026,q:[1,.96,1]},
@@ -110,7 +110,7 @@ const feast446=wish442.add((()=>{
           motes.one(t+.02*k,px,py,pz,(camera.position.x-px)*.5/L*1.5+.12*(Math.random()-.5),(camera.position.y-.34-py)/L*1.45,(camera.position.z-pz)*.5/L*1.5+.12*(Math.random()-.5),.03,L,c);}}
       const bob=.008*Math.sin(t*1.1+i),y=b.y+bob+.05*(1-smooth(age,.2,1.5)),taken=b.taken==null?0:smooth(t,b.taken,b.taken+1.5);
       W.at446.setXYZW(i,b.x,y,b.z,.72+.28*smooth(age,.2,1.3));W.state446.setXYZW(i,show,b.seen,set.yaw+t*.08,0);W.tint446.setXYZ(i,J.c.r,J.c.g,J.c.b);
-      seats.put(b.x,y-.055,b.z,.41,.3+.7*smooth(age,0,1.4),smooth(age,0,.7)*(1-out),i+t*.05,[0,8,3,7,6,4,2][i],null,t+i);
+      seats.put(b.x,y-.045-.376*.35,b.z,.35,.3+.7*smooth(age,0,1.4),smooth(age,0,.7)*(1-out),i+t*.05,[0,8,3,7,6,4,2][i],null,t+i);
       crown.put(b.x,y+.205,b.z,.085,smooth(age,2,3.4),smooth(age,1.9,2.6)*(1-smooth(taken,.5,.9))*(1-out),i,[4,0,2,8,3,5,1][i],null,t+i*2);
       for(const [k,p] of heap[i].entries()){
         const s=smooth(age,1.25+.9*p.u,1.75+.9*p.u)*(1-smooth(taken,.75*p.u,.75*p.u+.25))*(1-out);if(s<=.004)continue;

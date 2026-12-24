@@ -40,7 +40,7 @@ const grace443=mind441.add((()=>{
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`}),[['run443',4],['hue443',3]],10.5,'念佛光攝');
-  const sun=flowers(1,{glass:.93,order:14.5,name:'金蓮華 · 猶如日輪'}),halo=glows(1,5.7),q=new T.Quaternion(),face=new T.Vector3(),gold=C('#ffa40d',1),turn=new T.Quaternion();
+  const sun=flowers(1,{full:true,pod:.44,glass:.93,order:14.5,name:'金蓮華 · 猶如日輪'}),halo=glows(1,5.7),q=new T.Quaternion(),face=new T.Vector3(),gold=C('#ffa40d',1),turn=new T.Quaternion();
   let beams=[],opened=0,heard=0;
   function recite(t,ten){
     beams=beams.filter(b=>t<b.end+2.7);if(beams.length>=BEAMS)beams.shift();

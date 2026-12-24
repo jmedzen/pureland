@@ -384,9 +384,10 @@ const landStage410=(()=>{
     switch(kind){
       case 'dais':return [first('水庭 · 金縷蓮華樹臺'),K.stone];
       case 'drum':return [first('彌勒菩薩 · 琉璃金輪與蓮心'),K.stone];
-      case 'throne':return [LOTUS_GEO,K.petal];
-      case 'seat':return [LOTUS_GEO,K.petal];
-      case 'lotus':return [distantLotus404(T,1),K.petal];
+      // R468. The pool's lotus with its broad level 蓮蓬: one can see where they sit.
+      case 'throne':return [poollotus468.still('full',{pod:.74,rings:5}),K.petal];
+      case 'seat':return [poollotus468.still(LOW?'low':'mid',{pod:.7,rings:5}),K.petal];
+      case 'lotus':return [poollotus468.still('low'),K.petal];
       case 'pad':return [padGeo,K.pad];
       // The visitor's own two walking figures attend the Buddha here.
       case 'white':case 'rose':{
@@ -419,7 +420,7 @@ const landStage410=(()=>{
       case 'buddha':{const b=K.body();return [b.geometry,b.material];}
     }
   }
-  let cup=null;const small=()=>cup=cup||distantLotus404(T,2);
+  let cup=null;const small=()=>cup=cup||poollotus468.still('tiny');
   const models=new Map();
   const stage=new T.OrthographicCamera(-62,62,62,-62,1,320),shade={size:LOW?512:1536,t:null,stale:true};
   function prepare(){

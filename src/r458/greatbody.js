@@ -73,39 +73,8 @@ const greatbody458=wish442.add((()=>{
         #include <colorspace_fragment>
       }`}));
   halo.renderOrder=-3.3;root.add(halo);
-  // 寶蓮花: a seat of three rows. The petals open below the knees and never cover the body.
-  const seat=(()=>{
-    const p=[],ix=[],U=LOW?4:8,V=LOW?6:14,ROWS=[[15,1.02,.0],[18,.98,.5],[21,.9,0]],n=ROWS.reduce((a,r)=>a+r[0],0);
-    for(let j=0;j<=V;j++)for(let i=0;i<=U;i++)p.push(i/U*2-1,j/V,0);
-    for(let j=0;j<V;j++)for(let i=0;i<U;i++){const b=j*(U+1)+i;ix.push(b,b+1,b+U+1,b+1,b+U+2,b+U+1);}
-    const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);
-    const leaf=[],hue=[];ROWS.forEach(([c,size,half],k)=>{for(let i=0;i<c;i++){leaf.push((i+half)/c*6.28319,k,size,c);const h=tones[[[8,4],[7,8],[5,8]][k][i%2]];hue.push(h.r,h.g,h.b);}});
-    g.setAttribute('leaf462',new T.InstancedBufferAttribute(new Float32Array(leaf),4));g.setAttribute('hue462',new T.InstancedBufferAttribute(new Float32Array(hue),3));g.instanceCount=n;
-    const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...uni,uOpen:{value:0}},transparent:true,side:T.DoubleSide,forceSinglePass:true,
-      vertexShader:`attribute vec4 leaf462;attribute vec3 hue462;uniform float uOpen,uTime;varying vec2 q;varying vec3 w,c,nn;varying float row;
-        // a petal is a curved spoon: out from the heart, then up, with the point turned a little outward
-        vec3 petal(float u,float v){float k=leaf462.y,open=mix(1.25,.34-.27*k,uOpen)+.012*sin(uTime*.6+leaf462.x*3.+k);
-          float len=(.27+.035*k)*leaf462.z,s=v*len,bend=open+1.15*v-.75*v*v;
-          float r=.27+.02*k+s*cos(bend),y=-.115-.012*k+s*sin(bend)*.6;
-          float half0=3.14159/leaf462.w*1.34*(r+.03),wide=half0*pow(sin(3.14159*pow(min(1.,v*.93+.07),.72)),.62)*(1.-.0*v);
-          float x=u*wide;y+=u*u*wide*.42;r-=u*u*wide*.12;
-          return vec3(sin(leaf462.x)*r+cos(leaf462.x)*x,y,cos(leaf462.x)*r-sin(leaf462.x)*x);}
-        void main(){q=position.xy;row=leaf462.y;c=hue462;vec3 p=petal(q.x,q.y),a=petal(q.x+.02,q.y)-petal(q.x-.02,q.y),b=petal(q.x,q.y+.02)-petal(q.x,max(0.,q.y-.02));
-          nn=normalize(mat3(modelMatrix)*cross(a,b));vec4 z=modelMatrix*vec4(p,1.);w=z.xyz;gl_Position=projectionMatrix*viewMatrix*z;}`,
-      fragmentShader:`uniform float uShow,uTime;varying vec2 q;varying vec3 w,c,nn;varying float row;
-        void main(){vec3 n=normalize(nn),v=normalize(cameraPosition-w);if(dot(n,v)<0.)n=-n;
-          float edge=1.-abs(q.x),fw=fwidth(q.x)+.004,nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.);vec3 L=normalize(vec3(-.45,.75,.3)+v*.4),r=reflect(-v,n);
-          float d=.5+.5*dot(n,L),vein=pow(.50001+.5*cos(q.x*26.*(1.15-.45*q.y)),7.)*smoothstep(1.,.2,q.y);
-          vec3 col=mix(c*1.12,mix(c,vec3(1.35,.98,.86),.62),smoothstep(.15,1.,1.-q.y)*.8)*(.66+.46*d);
-          col+=c*vein*.22+vec3(1.3,1.05,.9)*rim*.28+vec3(1.4,1.25,1.05)*pow(max(0.,dot(r,L)),26.)*.55;
-          // gold laid along the edge, brightest at the point
-          float gild=1.-smoothstep(.045,.06+fw,edge);col=mix(col,vec3(1.38,.92,.22)*(.8+.35*d),gild*.9);
-          col+=vec3(1.3,.85,.3)*pow(q.y,6.)*.45;
-          gl_FragColor=vec4(col,uShow*mix(.8,.96,max(gild,rim)));
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`}));
-    m.frustumCulled=false;m.renderOrder=-3.05;m.name='大身寶蓮';root.add(m);return m;})();
+  // 寶蓮花. R468: the pool's own lotus, its 蓮蓬 broad and level under the knees, the petals laid open about it.
+  const seat=mind441.flowers(1,{full:true,pod:.76,rings:4,wide:.16,soft:0,glass:.9,order:-3.05,name:'大身寶蓮'}),rose=new T.Color(LOTUS_KINDS[2].color),SEAT=.6;
   let bud=null;
   let body=null,depth=null,show=null;const m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),dir=new T.Vector3(),scale=new T.Vector3();
   function dress(){
@@ -134,9 +103,9 @@ const greatbody458=wish442.add((()=>{
     return true;
   }
   function update(t,dt){
-    if(!show){root.visible=false;return;}
+    if(!show){root.visible=false;seat.mesh.visible=false;return;}
     const f=show,age=t-f.at,out=f.end?smooth(t,f.end,f.end+6.5):0;
-    if(f.end&&t>f.end+8||Math.hypot(player.x-f.ox,player.z-f.oz)>90){show=null;root.visible=false;return;}
+    if(f.end&&t>f.end+8||Math.hypot(player.x-f.ox,player.z-f.oz)>90){show=null;root.visible=seat.mesh.visible=false;return;}
     // Contemplation: the eyes rest on the image and it grows of itself.
     camera.getWorldDirection(dir);v.set(Math.sin(f.a),.12+.3*f.g,Math.cos(f.a)).normalize();const held=Math.hypot(dir.x,dir.z)>.05&&(dir.x*v.x+dir.z*v.z)/Math.hypot(dir.x,dir.z)/Math.hypot(v.x,v.z)>.9;
     if(age>4.2&&!f.end&&(held||f.k>.55))f.k=Math.min(1,f.k+dt/11);
@@ -153,7 +122,7 @@ const greatbody458=wish442.add((()=>{
     if(bud){q.setFromEuler(new T.Euler(0,face,0));const n=bud.count,c=Math.cos(face),e=Math.sin(face),R=h*(.66+.06*g)*(.4+.6*in0)*.735;
       for(let i=0;i<n;i++){const a=i/n*6.2832+t*.02,sz=h*.062*vis;v.set(Math.sin(a)*R,y+.62*h+Math.cos(a)*R-.5*sz,-.25*h);bud.setMatrixAt(i,m.compose(new T.Vector3(x+v.x*c+v.z*e,v.y,z-v.x*e+v.z*c),q,scale.setScalar(sz)));}
       bud.instanceMatrix.needsUpdate=true;bud.visible=vis>.2;}
-    seat.position.set(x,y,z);seat.rotation.y=face;seat.scale.set(h*1.06,h*1.06,h*(1.06-.62*g));seat.material.uniforms.uOpen.value=smooth(age,.4,3.4);
+    seat.begin();seat.put(0,0,0,1/.78,.12+.88*smooth(age,.4,3.8),vis,0,rose,null,t*.5);seat.end();seat.mesh.position.set(x,y-.478*SEAT*h,z);seat.mesh.rotation.y=face;seat.mesh.scale.set(h*SEAT,h*SEAT,h*SEAT*(1-.5*g));
     if(g>.9&&!f.end&&Math.random()<dt*14){const a=Math.random()*6.283,r=3+9*Math.random();motes.one(t,player.x+Math.sin(a)*r,player.feet+7+4*Math.random(),player.z+Math.cos(a)*r,0,-1.1,0,.07,5,2);}
   }
   return {key:'great',char:'佛',name:'丈六金身',colour:'#e8a317',text:'great458',call,update,root,get show(){return show;},clear(){show=null;},

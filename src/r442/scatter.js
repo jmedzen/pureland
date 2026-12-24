@@ -5,7 +5,7 @@
 TEXT.scatter442={t:'轉以奉散諸佛、菩薩、聲聞大眾，在虛空中化成華蓋，光色晃耀，香氣普熏。其華周圓四百里者，如是轉倍…隨其前後以次化沒。',s:'《佛說無量壽經》卷下',place:'散花成蓋'};
 const scatter442=wish442.add((()=>{
   const {T,flowers,motes,chime,smooth,pool,tones,GLSL}=mind441,MAX=LOW?4:5,R0=6,STAY=46;
-  const near=flowers(26,{glass:.88,order:6.4,name:'手中寶華'}),high=flowers(24+40*(MAX-1),{glass:.9,low:true,order:6.3,name:'虛空華蓋'});
+  const near=flowers(26,{pod:.42,glass:.88,order:6.4,name:'手中寶華'}),high=flowers(24+40*(MAX-1),{glass:.9,low:true,pod:.42,order:6.3,name:'虛空華蓋'});
   const centre=new T.Vector3(),start=new T.Vector3(),mid=new T.Vector3(),end=new T.Vector3(),p=new T.Vector3(),n=new T.Vector3(),radial=new T.Vector3();
   const q=new T.Quaternion(),q0=new T.Quaternion(),fwd=new T.Vector3(),side=new T.Vector3();
   let levels=[],base=0,size=0,height=0,last=-1e3,drift=0,serial=0;

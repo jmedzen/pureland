@@ -4,7 +4,9 @@
 // lapis on either side, so the road itself stays clear.
 const footlotus441=mind441.add((()=>{
   const {flowers,glows,motes,chime,smooth,lapis}=mind441,N=LOW?10:18;
-  const set=flowers(N+1,{glass:.84,name:'足下七寶蓮華'}),light=glows(N+1),live=[];
+  const set=flowers(N+1,{glass:.84,name:'足下七寶蓮華'}),light=glows(N+1),live=[],
+    // the wide flower one stands on lies low and open, its level heart under the feet
+    bed=flowers(1,{full:true,pod:.62,glass:.86,name:'足下寶蓮 · 立處'});bed.mesh.scale.y=.2;
   let px=0,pz=0,seen=false,travel=0,hx=0,hz=-1,side=1,tone=0,count=0,still=0,walked=0,seat=null;
   const LIFE=8.6;
   function plant(t,x,z,s,wait=0){
@@ -39,9 +41,10 @@ const footlotus441=mind441.add((()=>{
     // Stand for a moment after a walk and a wide flower opens underfoot.
     if(foot&&still>1.1&&walked>1.5&&!seat&&lapis(player.x,player.z,1.2)){
       seat={x:player.x,z:player.z,at:t,tone:tone++%7,end:null};walked=0;
+      for(const f of live)if(Math.hypot(f.x-player.x,f.z-player.z)<2.3)f.at=Math.min(f.at,t-LIFE+1.9); // the smaller flowers give way
       motes.gather(t,player.x,.25,player.z,26,2.6,.05,1.7,seat.tone);chime(2,.55);chime(4,.4,player.x,player.z,.34);
     }
-    set.begin();light.begin();
+    set.begin();light.begin();bed.begin();
     for(let i=live.length-1;i>=0;i--){
       const f=live[i],age=t-f.at;
       if(age>LIFE||age<-1){live.splice(i,1);continue;}
@@ -55,10 +58,10 @@ const footlotus441=mind441.add((()=>{
       const age=t-seat.at,go=seat.end?smooth(t,seat.end,seat.end+1.5):0;
       if(go>=1)seat=null;
       else{const show=smooth(age,0,1.1)*(1-go);
-        set.put(seat.x,-.13+.1*smooth(age,0,1.2),seat.z,1.72,.42+.58*smooth(age,.2,2.8),show*.86,.2*t,seat.tone,null,t*.5);
+        bed.put(seat.x,-.5+.25*smooth(age,0,1.8),seat.z,1.72,.42+.58*smooth(age,.2,2.8),show*.86,.2*t,seat.tone,null,t*.5);
         light.put(seat.x,.018,seat.z,2.6,smooth(age,.8,3.9),show*.75,.2*t,seat.tone);}
     }
-    set.end();light.end();
+    set.end();light.end();bed.end();
   }
   return {update,live,get seat(){return seat;},get count(){return count;},clear(){live.length=0;seat=null;walked=0;}};
 })());

@@ -56,10 +56,8 @@ function adamant465(root,uni){
   }
   const ring=(n,fn,half=0)=>{for(let i=0;i<n;i++)fn((i+half)/n*2*Math.PI,i);};
   function lathe(x,z,rows,kind,S=LOW?8:14,seed=0){sheet(S,rows.length-1,(u,v)=>{const f=v*(rows.length-1),i=Math.min(rows.length-2,Math.floor(f+1e-6)),k=f-i,r=rows[i][0]+(rows[i+1][0]-rows[i][0])*k,y=rows[i][1]+(rows[i+1][1]-rows[i][1])*k,a=u*2*Math.PI;return V3(x+Math.sin(a)*r,y,z+Math.cos(a)*r);},kind,(u,v)=>[u,v],seed);}
-  // The great lotus beneath, five rows, each overlapping the next.
-  [[7,16,8.4,2.9,-3.4,0],[11.5,24,8.6,2.7,-2.7,0],[15.6,24,8.6,3.5,-1.9,.5],[19,32,7.8,3.1,-1.1,0],[23.9,40,7.6,2.95,-.95,.5]].forEach(([r,n,len,wide,y,half],k)=>
-    ring(n,(a,i)=>petal(a,(r-len*.62)*(1+(oct(a)-.95)*.24*k),y-1.9+.26*k,len,wide,v=>[.96*v,.06*v+.36*v*v+.12*Math.pow(v,6)],11,k,.32),half));
-  lathe(0,0,[[.02,-9.4],[.55,-8.7],[.9,-8],[.62,-7.4],[1.5,-7],[2.4,-6.2],[2.1,-5.7],[4.6,-4.9],[7.6,-4.1]],0,LOW?16:32);
+  // R468. The great lotus beneath and the one at its heart are the pool's own lotus: the terrace stands level on
+  // the broad 蓮蓬 as a person would sit there, and the petals open round it.
   function storey(R,y,k){
     const h=k,u=k;
     course(R+.15*u,y-.05,R+.42*u,y+.18*h,0);course(R+.42*u,y+.18*h,R+.42*u,y+.62*h,0);course(R+.42*u,y+.62*h,R+.05*u,y+.8*h,0);
@@ -95,9 +93,6 @@ function adamant465(root,uni){
       ring(LOW?8:14,b=>{lathe(x+Math.sin(b)*R*1.16,z+Math.cos(b)*R*1.16,[[.001,yy-1.72],[.09,yy-1.6],[.1,yy-1.48],[.03,yy-1.3]],5,6);});}
     lathe(x,z,[[.3,y+13.3],[.55,y+13.6],[.2,y+13.9],[.42,y+14.4],[.46,y+14.8],[.26,y+15.3],[.02,y+16.1]],9,16,i);
     lathe(x,z,[[.6,y+13.36],[.66,y+13.46],[.6,y+13.56]],0,16);}
-  // and the lotus at its heart, where the jewel rests
-  lathe(0,0,[[4.6,y2],[4.7,y2+.3],[3.6,y2+.55],[3.2,y2+1.2],[3.9,y2+1.6]],0,LOW?16:32);
-  [[12,3.4,4.6,1.45,.95],[14,3.1,4.1,1.25,.62],[16,2.8,3.4,1.05,.25]].forEach(([n,r,len,w,up],k)=>ring(n,(a,i)=>petal(a,r-1.4,y2+1.5+.1*k,len,w,v=>[(1-.55*up)*v,.12*v+(.2+up)*.75*v*v],2,k*2+i*.6,.4),k%2*.5));
   const g=new T.BufferGeometry();for(const [k,v,s] of [['position',p,3],['normal',nr,3],['tan465',tg,3],['uv',uv,2],['kind465',kd,2]])g.setAttribute(k,new T.Float32BufferAttribute(v,s));g.setIndex(ix);
   const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...uni},transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:true,
     vertexShader:`attribute vec3 tan465;attribute vec2 kind465;varying vec3 w,nn,tt,o;varying vec2 q,k;
@@ -136,17 +131,6 @@ function adamant465(root,uni){
           float px=fwidth(au),rib=(1.-smoothstep(.02,.05+px*3.,min(lap,1.-lap)))*step(.12,au)*(1.-smoothstep(.1,.4,px*3.));col+=vec3(1.,.95,.9)*rib*.22;
           float edge=1.-au,rimg=1.-smoothstep(.05,.062+px,edge),tip=1.-smoothstep(.02,.035,1.-V);col=mix(col,GOLD(normalize(n+t*u*.5)),max(rimg,tip));
           float vein=(1.-smoothstep(.0,.018+px,au-.012))*step(V,.86);col=mix(col,GOLD(n),vein*.85);a=mix(.86,1.,max(max(rimg,vein),fr));}
-        else if(kind>10.5){ // the great petals: broad and calm, one breath of colour to a row
-          float u=q.x,V=q.y,au=abs(u),px=fwidth(au);vec3 hue=k.y<.5?vec3(.2,.55,1.25):k.y<1.5?vec3(.25,.95,1.05):k.y<2.5?vec3(.6,.42,1.25):k.y<3.5?vec3(1.25,.72,.35):vec3(1.25,.42,.62);
-          float side=u<0.?-1.:1.,fold=smoothstep(.4,.44+px,au);vec3 m=normalize(n+t*side*(.1+.26*fold)-s*.1*sin(V*3.1));
-          vec3 g1=normalize(-n+t*side*(.35+.5*fold)+s*.25),g2=normalize(-n*.8-t*side*.5+s*(.5-V));
-          vec3 fire=fire465(v,m,g1,g2),fl=env465(reflect(-v,m));float nv=clamp(dot(m,v),0.,.99999),fr=.05+.8*pow(1.-nv,3.);
-          float root0=pow(1.-V,1.6);vec3 body=mix(hue,vec3(1.2,1.14,1.12),.12+.42*smoothstep(.3,1.,V));body=mix(body,vec3(1.35,.9,.4),root0*.55);
-          float through=pow(max(0.,dot(-v,sun)*.5+.5),2.);col=body*(.62+.3*dot(m,sun)+.28*through)+(fire-.6)*.3*mix(vec3(1.),hue,.4);col=mix(col,fl,fr);
-          float vv=abs(fract((au*7.)/(1.15-.6*V))-.5)*2.,vw=fwidth(vv);col+=vec3(1.,.95,.9)*(1.-smoothstep(.0,.16+vw,1.-vv))*.13*(1.-smoothstep(.3,.9,vw))*step(V,.9);
-          col+=vec3(1.7,1.5,1.3)*(pow(max(0.,dot(reflect(-v,m),sun)),90.)+.35*pow(max(0.,dot(reflect(-v,m),normalize(vec3(-.5,.25,.6)))),40.));
-          float ridge=(1.-smoothstep(.01,.024+px,abs(au-.42)))*step(V,.93);col+=vec3(1.,.96,.9)*ridge*.35;
-          float rimg=1.-smoothstep(.035,.045+px,1.-au),vein=(1.-smoothstep(.0,.014+px,au-.008))*step(V,.8);col=mix(col,GOLD(normalize(n+t*u*.5)),max(rimg,vein*.8));a=mix(.84,1.,max(rimg,fr));}
         else if(kind<3.5){vec3 hue=.5+.5*cos(6.2832*(k.y*.21+vec3(.55,.8,.1)));float nv=clamp(dot(n,v),0.,.99999);
           vec3 thr=env465(refract(-v,n,.7));float tw=1.-smoothstep(.06,.1+fwidth(q.x*4.),abs(fract(q.x*2.+q.y*3.)-.5)*.5);
           col=thr*mix(vec3(1.),hue,.6)*.7+hue*.32+env465(reflect(-v,n))*(.1+.8*pow(1.-nv,3.))+vec3(1.4,1.2,1.)*pow(nv,18.)*.22;col=mix(col,GOLD(n),tw*.9);a=.93;}
@@ -183,6 +167,11 @@ function adamant465(root,uni){
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`}));
-  m.name='金剛臺';m.frustumCulled=false;m.renderOrder=6.5;m.position.y=11;root.add(m);
-  return {mesh:m,top:11+y2+13.5,reach:44,update(t){m.rotation.y=.2+.006*t;}};
+  m.name='金剛臺';m.frustumCulled=false;m.renderOrder=6.5;const K=.8,Y=17;m.scale.setScalar(K);m.position.y=Y;root.add(m);
+  const base=mind441.flowers(1,{full:true,pod:.77,rings:4,wide:.17,soft:0,glass:.86,order:6.55,name:'金剛臺 · 寶蓮'}),heart=mind441.flowers(1,{full:true,soft:0,glass:.9,order:6.6,name:'金剛臺 · 華心'}),rose=new T.Color(LOTUS_KINDS[2].color),pearl=new T.Color(LOTUS_KINDS[3].color),R=23.6*K/.77,at=new T.Vector3();
+  return {mesh:m,top:Y+K*(y2+13.5),reach:44,rest(){base.mesh.visible=heart.mesh.visible=false;},
+    update(t,age,b){m.rotation.y=.2+.006*t;m.getWorldPosition(at);
+      const show=mind441.smooth(b.x,.02,.4)*(1-b.y),S=mind441.smooth;
+      base.begin();base.put(at.x,at.y-.1-.478*R,at.z,R/.78,.1+.9*S(age,.8,5.6),show,.2+.04*t,rose,null,t*.4);base.end();
+      heart.begin();heart.put(at.x,at.y+K*y2,at.z,5.2/.78,.06+.94*S(age,2.6,7),S(b.x,.4,.8)*(1-b.y),-.06*t,pearl,null,t*.5);heart.end();}};
 }

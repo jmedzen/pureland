@@ -31,21 +31,21 @@ const landscapes410=(()=>{
     const put=(kind,x,y,z,s,yaw=0,tint='ffffff')=>list.push([kind,x,y,z,s,yaw,tint]);
     put('dais',0,-.42,0,1.95,0);
     put('throne',0,1.42,0,2.72,.13,o.throne);
-    put('buddha',0,3.25,.3,9.3,0);
+    put('buddha',0,3.5,.3,9.3,0);
     // Small Buddhas seated in the light of the nimbus.
     for(let i=0;i<13;i++){const a=(i-6)*.317;put('mini',sin(a)*6.35,8.35+cos(a)*6.35,-2.3,1.12,0);}
     // Two great Bodhisattvas stand beside the throne, each on a flower.
     for(const s of [-1,1]){
-      put('seat',s*7.1,.55,2.5,1.02,.2*s,o.throne);
-      put(s<0?'white':'rose',s*7.1,1.12,2.5,7.3,-s*.16);
+      put('seat',s*7.1,.55,2.5,1.06,.2*s,o.throne);
+      put(s<0?'white':'rose',s*7.1,1.3,2.5,7.3,-s*.16);
     }
     // Bodhisattvas of other lands come to listen, seated further back. In
     // some lands their flowers rest on the air, or close in from the front.
     const places=seats[o.seats||'arms'];
     for(const s of [-1,1])for(const [i,[x,z,k,up=0]] of places.entries()){
-      put('seat',s*x,.45+up,z,.205*k,i+s,o.lotus[(i+(s>0?2:0))%o.lotus.length]);
+      put('seat',s*x,.45+up,z,.235*k,i+s,o.lotus[(i+(s>0?2:0))%o.lotus.length]);
       if(up)put('isle',s*x,.12+up,z,.052*k,0);
-      put((i+(s>0?1:0))%2?'smile':'song',s*x,1.02+up-.14*(4.5-k),z,k,-s*(.42+.02*x));
+      put((i+(s>0?1:0))%2?'smile':'song',s*x,1.15+up-.16*(4.5-k),z,k,-s*(.42+.02*x));
     }
     // Lotuses on the near water, large ones close to the visitor.
     const n=LOW?13:26;

@@ -70,15 +70,15 @@ const forms449=wish442.add((()=>{
     return true;
   }
   function update(t){
-    if(!show){root.visible=false;return;}
-    const age=t-show.at,last=forms[forms.length-1].to;if(age>last+4||Math.hypot(player.x-root.position.x,player.z-root.position.z)>170){show=null;root.visible=false;return;}
+    if(!show){if(root.visible){root.visible=false;forms.forEach(f=>f.f.rest?.());}return;}
+    const age=t-show.at,last=forms[forms.length-1].to;if(age>last+4||Math.hypot(player.x-root.position.x,player.z-root.position.z)>170){show=null;root.visible=false;forms.forEach(f=>f.f.rest?.());return;}
     root.visible=true;
     const on=smooth(age,0,1.8)*(1-smooth(age,last+1,last+3.6)),turn=forms.reduce((m,f)=>Math.max(m,Math.exp(-(((age-f.from-1.6)/2.1)**2))),0),top=forms[0].f.top||32;
     jewel.position.set(0,top+.25*Math.sin(t*.7),0);uni.uJewel.value.copy(jewel.position).applyMatrix4(root.matrixWorld);rays.position.copy(jewel.position);field.position.y=.12;
     jewel.material.uniforms.uPower.value=on;rays.material.uniforms.uPower.value=on*(.55+.9*turn);rays.material.uniforms.uReach.value=.15+1.2*smooth(age,.6,3.8);
     const k=field.material.uniforms.uKind.value.set(0,0,0);
     for(const f of forms){const b=f.born.value;b.x=reduceMotion?(age>f.from?1:0):smooth(age,f.from-.4,f.from+4.8)*.0+Math.max(0,Math.min(1,(age-f.from)/5.4));b.y=smooth(age,f.to-3,f.to+.4);
-      const mesh=f.f.mesh;mesh.visible=b.x>0&&b.y<1;if(mesh.visible)f.f.update(t,age-f.from,b);k.setComponent(f.kind,smooth(age,f.from+.8,f.from+4)*(1-smooth(age,f.to-2.6,f.to)));}
+      const mesh=f.f.mesh;mesh.visible=b.x>0&&b.y<1;if(mesh.visible)f.f.update(t,age-f.from,b);else f.f.rest?.();k.setComponent(f.kind,smooth(age,f.from+.8,f.from+4)*(1-smooth(age,f.to-2.6,f.to)));}
     field.scale.setScalar(74);field.material.uniforms.uPower.value=on;field.material.uniforms.uWave.value=((age-1)*.16)%1.6;
     const r=STEP.findLastIndex(s=>age>s);if(r>show.rung){show.rung=r;[[2,5,8],[3,6,9],[7,4,0]][r%3].forEach((s,i)=>chime(s,.5,root.position.x,root.position.z,.28*i));}
   }

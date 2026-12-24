@@ -56,46 +56,7 @@ const mind441=(()=>{
       col=mix(col,vec3(1.3,.88,.3),(1.-smoothstep(.03,.17,u))*.8);
       return vec4(col,clamp(.9-.34*thin+.4*rim+.3*lip,0.,.97));
     }`;
-  /* a lotus of three whorls. Every vertex keeps its petal's own frame, so one
-     draw holds flowers at every stage from bud to full bloom. */
-  function petals(low,dish=false,tiny=false){
-    const rings=dish?[[12,.52,.165,.04,1.2,.5,.40],[12,.40,.14,.22,1.35,.6,.42]]:[[8,.62,.205,.10,1.30,.52,.17],[8,.55,.180,.50,1.42,.66,.14],[6,.42,.150,.94,1.50,.72,.10]];
-    const sx=tiny?2:low?4:6,sy=tiny?4:low?8:11,p=[],n=[],uv=[],arm=[],hinge=[],ix=[];
-    rings.forEach(([count,L,W,open,shut,bend,r0],ri)=>{
-      const row=[];let y=0,z=0;
-      for(let i=0;i<=sy;i++){
-        // rows crowd toward the tip, where the outline turns fastest
-        const s=Math.sin(i/sy*Math.PI/2),e=Math.sin((i+1)/sy*Math.PI/2)-s,a=bend*Math.pow(s,1.25);
-        row.push([y,z,a,W*1.42*Math.pow(.05+s,.8)*Math.pow(Math.max(0,1-s),.5)+.0008,s]);
-        y+=Math.sin(a)*L*e;z+=Math.cos(a)*L*e;
-      }
-      for(let k=0;k<count;k++){
-        const az=(k+(ri%2)*.5)/count*2*Math.PI,base=p.length/3;
-        for(let i=0;i<=sy;i++){
-          const [py,pz,a,w,s]=row[i],ny=Math.cos(a),nz=-Math.sin(a);
-          for(let j=0;j<=sx;j++){
-            const u=j/sx*2-1,cup=.55*w*u*u,tilt=-1.1*u;
-            p.push(u*w,py+ny*cup,pz+nz*cup);
-            const l=Math.hypot(tilt,1);n.push(tilt/l,ny/l,nz/l);
-            uv.push(j/sx,ri+Math.min(.999,s));arm.push(az,r0);hinge.push(open,shut);
-          }
-        }
-        for(let i=0;i<sy;i++)for(let j=0;j<sx;j++){const a=base+i*(sx+1)+j,b=a+sx+1;ix.push(a,b,a+1,b,b+1,a+1);}
-      }
-    });
-    // the heart: a small gold dome with its ring of seeds, uv.y above 3
-    const base=p.length/3,seg=low?8:14,R=.115;
-    if(!dish)for(let i=0;i<=3;i++)for(let j=0;j<=seg;j++){
-      const a=j/seg*2*Math.PI,r=R*[0,.62,1,.86][i],h=[.135,.128,.098,.01][i];
-      p.push(Math.sin(a)*r,h,Math.cos(a)*r);n.push(Math.sin(a)*i*.3,1-.28*i,Math.cos(a)*i*.3);
-      uv.push(j/seg,3+i/3.01);arm.push(0,0);hinge.push(0,0);
-    }
-    if(!dish)for(let i=0;i<3;i++)for(let j=0;j<seg;j++){const a=base+i*(seg+1)+j,b=a+seg+1;ix.push(a,b,a+1,b,b+1,a+1);}
-    const g=new T.InstancedBufferGeometry();
-    for(const [k,v,s] of [['position',p,3],['normal',n,3],['uv',uv,2],['arm441',arm,2],['hinge441',hinge,2]])g.setAttribute(k,new T.Float32BufferAttribute(v,s));
-    g.setIndex(ix);return g;
-  }
-  const flowerGeo=petals(LOW),flowerLow=LOW?flowerGeo:petals(true),dishGeo=petals(LOW,true),tinyGeo=petals(true,true,true); // 384 triangles, for flowers a hand wide
+  // R468. The lotus of every answer is the pool's own (src/r468/poollotus.js).
   function pool(count,geometry,material,fields,order,name){
     const g=new T.InstancedBufferGeometry();
     g.index=geometry.index;for(const k in geometry.attributes)g.setAttribute(k,geometry.attributes[k]);
@@ -109,77 +70,14 @@ const mind441=(()=>{
     scene.add(m);return {m,g,data,count};
   }
   const flowerFields=[['at441',4],['pose441',4],['life441',4],['tint441',3]];
-  function flowerMaterial({glass=.86,far=1}={}){
-    return new T.ShaderMaterial({
-      uniforms:{...shared,uGlass441:{value:glass},uFar441:{value:far}},transparent:true,side:T.DoubleSide,depthWrite:true,
-      vertexShader:GLSL+`
-        attribute vec2 arm441,hinge441;attribute vec4 at441,pose441,life441;attribute vec3 tint441;
-        varying vec3 nn,vv,tint;varying vec2 st;varying float show,wide,dist,lift;
-        void main(){
-          st=uv;tint=tint441;show=life441.y;
-          float ring=floor(uv.y),o=ease441(life441.x*1.32-.16*(2.-min(ring,2.)));wide=o;
-          vec3 p=position,n=normal;
-          if(ring<3.){
-            float a=mix(hinge441.y,hinge441.x,o)+.03*sin(life441.w+arm441.x*3.+.9*life441.z);
-            float c=cos(a),s=sin(a);
-            // the petal starts folded against the bud, and lengthens a little as it opens
-            p.xz*=mix(.74,1.,o);
-            p=vec3(p.x,p.y*c+p.z*s,-p.y*s+p.z*c);n=vec3(n.x,n.y*c+n.z*s,-n.y*s+n.z*c);
-            p.z+=arm441.y*(.5+.5*o);
-            float b=arm441.x+life441.z*.16,cb=cos(b),sb=sin(b);
-            p=vec3(p.x*cb+p.z*sb,p.y,-p.x*sb+p.z*cb);n=vec3(n.x*cb+n.z*sb,n.y,-n.x*sb+n.z*cb);
-          }else p*=mix(.55,1.,o);
-          lift=p.y;
-          p=turn441(pose441,p*at441.w)+at441.xyz;nn=turn441(pose441,n);
-          vec4 w=modelMatrix*vec4(p,1.),mv=viewMatrix*w;vv=cameraPosition-w.xyz;dist=-mv.z;
-          gl_Position=projectionMatrix*mv;
-        }`,
-      fragmentShader:`
-        uniform float uTime,uGlass441,uFar441;varying vec3 nn,vv,tint;varying vec2 st;varying float show,wide,dist,lift;
-        void main(){
-          if(show<.004)discard;
-          vec3 n=normalize(nn),v=normalize(vv);if(!gl_FrontFacing)n=-n;
-          float nv=min(.99999,abs(dot(n,v))),rim=(1.-nv)*(1.-nv),s=fract(st.y),u=abs(st.x-.5)*2.;
-          vec3 L=normalize(vec3(.35,1.,.45)),h=normalize(L+v);
-          vec3 pure=pow(max(tint,vec3(.004)),vec3(1.32));
-          vec3 col;float a;
-          if(st.y>=3.){
-            float seed=.5+.5*cos(st.x*6.2832*7.)*step(.2,s);
-            col=mix(vec3(1.,.52,.09),vec3(1.3,.98,.45),seed*.6+.4*max(0.,dot(n,L)));a=.95;
-          }else{
-            float key=.5+.5*dot(n,L);
-            float pale=1.-smoothstep(.1,.34,max(tint.r,max(tint.g,tint.b))-min(tint.r,min(tint.g,tint.b)));
-            // thick and pure at the shoulders, thin and lit through toward the lip
-            col=mix(pure*.92,mix(tint,vec3(1.,.985,.96),.33),smoothstep(.12,.94,s));
-            col=mix(col,vec3(.74,.8,1.05)*(.7+.4*key),pale*.45);
-            float fw=fwidth(st.x)*22.;
-            float vein=pow(abs(cos((st.x-.5)/(.35+.65*s)*3.1416*9.)),16.)*(1.-smoothstep(.3,1.1,fw))*smoothstep(.08,.3,s)*(1.-smoothstep(.75,.97,s));
-            float rib=exp(-pow((st.x-.5)/.03,2.))*smoothstep(.04,.2,s)*(1.-smoothstep(.6,.9,s));
-            col*=.66+.52*key;
-            // between the petals light has bounced once more: purer, not darker
-            float held=(1.-smoothstep(.1,.66,s))*(.5+.5*smoothstep(.2,1.,u));
-            col=mix(col,pow(max(tint,vec3(.004)),vec3(1.75))*1.08+vec3(.1,.035,.0),held*.62*(1.-.7*pale));
-            col+=mix(tint,vec3(1.,.95,.84),.6)*(.2*vein+.24*rib);
-            float back=pow(max(0.,dot(-n,L)),1.3);col+=pure*back*(.28+.62*s);
-            float lip=max(smoothstep(.86,.985,u)*smoothstep(.12,.4,s),smoothstep(.93,1.,s));
-            col+=mix(tint,vec3(1.,.96,.88),.65)*lip*.46;
-            col+=vec3(1.,.7,.24)*1.1*pow(1.-s,3.);
-            col+=vec3(1.,.97,.92)*(.22*pow(max(0.,dot(n,h)),24.)+.4*pow(max(0.,dot(n,h)),120.));
-            col+=mix(tint,vec3(.7,.88,1.),.4)*rim*.42;
-            a=clamp(uGlass441-.24*smoothstep(.3,1.,s)+.25*rim+.25*lip,0.,1.);
-          }
-          // a form arrives as light and settles into colour. It leaves the same way.
-          float born=1.-smoothstep(.0,.85,show);
-          col=mix(col,mix(tint,vec3(1.,.93,.78),.5)*1.55,born*.8);
-          gl_FragColor=vec4(max(col,0.),a*smoothstep(0.,.55,show));
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`});
-  }
   const up=new T.Vector3(0,1,0);
   // put(i,...) writes one flower; end(n) sets how many are drawn this frame.
+  const lotus={};
   function flowers(count,options={}){
-    const p=pool(count,options.tiny?tinyGeo:options.dish?dishGeo:options.low?flowerLow:flowerGeo,flowerMaterial(options),flowerFields,options.order??6.2,options.name||'應念寶華');
+    // full: held close to the eye. low, tiny: many at once, or far off. pod:0 leaves the heart open.
+    const shape=(options.full?'full':options.tiny?'tiny':options.low?'low':'mid')+'/'+(options.pod??'')+'/'+(options.rings??'');
+    if(!lotus[shape])lotus[shape]=poollotus468.geometry(shape.split('/')[0],options);
+    const p=pool(count,lotus[shape],poollotus468.material({...options,turn:GLSL}),flowerFields,options.order??6.2,options.name||'應念寶華');
     const {at441:at,pose441:pose,life441:life,tint441:tint}=p.data;let n=0;
     return {mesh:p.m,count,
       begin(){n=0;},
@@ -305,7 +203,7 @@ const mind441=(()=>{
     return {put,tower,done:name=>flat(p,[[name,c]],ix)};
   }
   const list=[];
-  return {T,tones,GLSL,PETAL,LIULI,flowerGeo,flowerLow,pool,flowers,glows,motes,chime,smooth,lapis,up,list,flat,pagodas,
+  return {T,tones,GLSL,PETAL,LIULI,pool,flowers,glows,motes,chime,smooth,lapis,up,list,flat,pagodas,
     add(x){list.push(x);return x;},
     update(t,dt){for(const x of list)x.update(t,dt);motes.update(t);},
     clear(t){for(const x of list)x.clear?.(t);motes.clear();}};

@@ -83,6 +83,6 @@ function flies404(a,b){
   return [a,b].every(d=>d.skyCourt==null&&!d.mind)&&a.key!=='treeMirror';
 }
 // Stops where something unfolds are given the time to finish.
-const rest404={mindSumeru:18,mindForms:42,mindScatter:12,mindFeast:14,mindAbode:13,mindWind:14,mindMani:15,mindPalm:11,mindGreat:24,mindSmile:27,
+const rest404={mindSumeru:18,mindForms:54,mindScatter:12,mindFeast:14,mindAbode:13,mindWind:14,mindMani:15,mindPalm:11,mindGreat:24,mindSmile:27,
   lotusLight:12,lightRise:11.5,tenLands:12,fruitLight:8,treeMirror:10,skyWell:8,waterPulse:8,
   rainFlowers:9,flowerCanopy:7.5,panorama:8,skyWalk:8,listen:9};
