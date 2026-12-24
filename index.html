@@ -44062,7 +44062,7 @@ function tick() {
 
   if(openingFrame404){openingFrame404=false;arrival404.finish();}
   screen404.frame();
-  part496.start();
+  part496.start();part496.pace(started);
   warm497.step();
   requestAnimationFrame(tick);
 }

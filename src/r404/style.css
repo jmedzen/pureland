@@ -7,6 +7,8 @@
   --glass:rgba(11,26,25,.78);--glass-line:rgba(234,215,167,.27)
 }
 *{box-sizing:border-box}
+/* R510. A sideways swipe over the world must not leave the page. */
+html,body{overscroll-behavior:none}
 button,input{font:inherit;touch-action:manipulation}
 button{color:inherit;cursor:pointer;border:0;background:none;transition:background .24s,color .24s,opacity .24s}
 button:focus-visible,[tabindex]:focus-visible{outline:2px solid #ffe0a4;outline-offset:4px}

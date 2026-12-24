@@ -4,7 +4,7 @@
 // a time while the visitor stands or walks, before a turn of the head asks
 // for them.
 const warm497=(()=>{
-  const T=THREE,SHARE=2.5e6,RANGE=LOW?60:900,NEAR=LOW?22:45,ROOM=LOW?30e6:part496.gentle?0:80e6;
+  const T=THREE,SHARE=2.5e6,RANGE=LOW?60:900,NEAR=LOW?22:45,ROOM=LOW?30e6:part496.gentle?0:40e6;
   const sent=new WeakSet(),point=new T.Vector3(),none=()=>{};
   const stats={programs:0,models:0,bytes:0,touched:0,held:0};
   // R509. This eye sees every layer. The clear things, the canopies of the fruits among them, stand on one
