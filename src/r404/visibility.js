@@ -494,7 +494,18 @@ function visibility404(T,plants){
     active.length=0;
   }
   const underwater=UNDER.render;
-  UNDER.render=()=>{try{begin('below');underwater();}finally{end();}};
+  // R500. While the visitor stands still, only a slow glow moves on the pillars
+  // below. Every other picture of them serves twice. The view breathes by less
+  // than half a pixel from one picture to the next.
+  const calm=(a,b)=>{for(let i=0;i<16;i++)if(Math.abs(a[i]-b[i])>4e-4)return false;return true;};
+  const stood=new T.Matrix4(),lens500=new T.Matrix4(),size500=new T.Vector2();let twice=false;
+  UNDER.render=()=>{
+    renderer.getDrawingBufferSize(size500);
+    const same=UNDER.on.value&&calm(stood.elements,camera.matrixWorld.elements)&&lens500.equals(camera.projectionMatrix)&&UNDER.scr.value.x===1/size500.x;
+    if(same&&!twice){twice=true;return;}
+    twice=false;stood.copy(camera.matrixWorld);lens500.copy(camera.projectionMatrix);
+    try{begin('below');underwater();}finally{end();}
+  };
   function gather(){
     // A run left out for one model would be missing from every other model on
     // the same surface. Those, and the statues lent to 丈六金身, stay whole.

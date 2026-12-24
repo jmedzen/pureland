@@ -87,7 +87,25 @@ function createDaylight403(T,low,oldMat){
   }
   const crown=refractive({CROWN404:1}),enamel=refractive({});
   const center=new T.Vector3(),direction=new T.Vector3();
-  let lastU=Infinity,lastV=Infinity,lastDepth=Infinity;
+  let lastU=Infinity,lastV=Infinity,lastDepth=Infinity,since500=99;
+  // R500. A shadow has no use for carving finer than its own grid.
+  function plain500(source,proxy,limit){
+    const base=proxy.userData.base500??=proxy.geometry,list=lean481.on?lean481.find(base):null;
+    let k=0;
+    if(list){
+      let scale=source.matrixWorld.getMaxScaleOnAxis();
+      if(source.isInstancedMesh){
+        const a=source.instanceMatrix.array;let most=0;
+        for(let i=0,n=16*source.count;i<n;i+=16)most=Math.max(most,Math.hypot(a[i],a[i+1],a[i+2]),Math.hypot(a[i+4],a[i+5],a[i+6]),Math.hypot(a[i+8],a[i+9],a[i+10]));
+        scale*=most;
+      }
+      for(k=list.length;k>0&&list[k-1].error*scale>limit;)k--;
+    }
+    if(!k){proxy.geometry=base;return;}
+    const shapes=proxy.userData.shapes500??=new Map();
+    if(!shapes.has(list[k-1]))shapes.set(list[k-1],lean481.shape(base,list[k-1]));
+    proxy.geometry=shapes.get(list[k-1]);
+  }
   function update(renderer,camera){
     if(atlas.width!==budget404.atlas){
       atlas.setSize(budget404.atlas,budget404.atlas);
@@ -98,7 +116,11 @@ function createDaylight403(T,low,oldMat){
     center.copy(camera.position).addScaledVector(direction,9);
     const u=Math.round(center.dot(right)/step)*step,v=Math.round(center.dot(vertical)/step)*step;
     const depth=camera.position.dot(sun);
-    if(lastU===u&&lastV===v&&Math.abs(depth-lastDepth)<40&&!pair.some(([a,b])=>(a.userData.tree404||a.userData.cull404)&&(a.count!==b.count||a.instanceMatrix.version!==b.userData.drawn404)))return;
+    // R500. When only a model has changed to its nearer or farther form, the
+    // shadow it left is still true. Renew it a little later, not in every picture.
+    since500++;
+    if(lastU===u&&lastV===v&&Math.abs(depth-lastDepth)<40&&(since500<24||!pair.some(([a,b])=>(a.userData.tree404||a.userData.cull404)&&(a.count!==b.count||a.instanceMatrix.version!==b.userData.drawn404))))return;
+    since500=0;
     lastU=u;lastV=v;lastDepth=depth;
     // Snap along both light axes so a slow walk cannot move the grid across stationary carvings.
     center.copy(right).multiplyScalar(u).addScaledVector(vertical,v);
@@ -108,6 +130,7 @@ function createDaylight403(T,low,oldMat){
     for(const [source,proxy] of pair){
       source.updateWorldMatrix(true,false);proxy.matrix.copy(source.matrixWorld);proxy.matrixWorldNeedsUpdate=true;
       proxy.visible=source.visible;if(source.isInstancedMesh){proxy.count=source.count;proxy.userData.drawn404=source.instanceMatrix.version;}
+      if(source.visible&&(!source.isInstancedMesh||source.count))plain500(source,proxy,lean481.shade*span/budget404.atlas);
     }
     const before=renderer.getRenderTarget();
     try{visibility.begin('sun',eye);renderer.setRenderTarget(atlas);renderer.clear();renderer.render(depthScene,eye);}

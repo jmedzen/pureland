@@ -222,6 +222,6 @@ const lean481=(()=>{
     stats.meshes++;
     solos.push({mesh,base:mesh.geometry,list,shapes:[],last:[0,0],used:false});
   }
-  return {open,find,sign,begin,end,split,install,solo,stats,table,solos,twins,scale:1,echo:2.5,
+  return {open,find,shape,sign,begin,end,split,install,solo,stats,table,solos,twins,scale:1,echo:2.5,shade:1,
     get on(){return on;},set on(v){on=v;}};
 })();
