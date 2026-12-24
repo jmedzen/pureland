@@ -185,7 +185,7 @@ function visibility404(T,plants){
   // Preserve all per-instance shader attributes, draw order and animation.
   scene.traverse(m=>{
     if(!m.isInstancedMesh||known.has(m)||m.count<2||m.instanceMatrix.usage!==T.StaticDrawUsage)return;
-    if(!m.visible||m.count*(m.geometry.index?.count||m.geometry.attributes.position.count)<90000)return;
+    if(!m.visible||m.count*(m.geometry.index?.count||m.geometry.attributes.position.count)<20000)return;
     if(Object.values(m.geometry.attributes).some(a=>a.isInstancedBufferAttribute))return;
     if(!m.material.vertexShader?.includes('instanceMatrix')||m.material.vertexShader.includes('gl_InstanceID'))return;
     if(m.frustumCulled&&!m.boundingSphere)m.computeBoundingSphere();
@@ -231,12 +231,15 @@ function visibility404(T,plants){
   // triangles from the same tree in a single instance. Reject complete
   // runs only; keep every vertex, index, material and visible draw order.
   const trees=new Map(),cut=new Set(),local=new T.Frustum(),clip=new T.Matrix4();
-  const block=3*512;
+  const block=3*512,heavy495=60000,ranges495=new WeakMap(),wide495=[],whole495=new WeakSet();
   function clusters(m){
-    if(trees.has(m))return trees.get(m);
-    const g=m.geometry;
-    if(!g.index||g.index.count<300000||g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
-    const idx=g.index.array,pos=g.attributes.position.array,parts=[];
+    const g=m.geometry,known=trees.get(m);
+    // R495. A model may stand on a lighter index at the moment.
+    if(known&&known.g===g&&known.index===g.index)return known;
+    if(!g.index||g.index.count<heavy495||g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
+    const ready=ranges495.get(g.index);
+    const idx=g.index.array,pos=g.attributes.position.array,parts=ready||[];
+    if(!ready){
     for(let start=0;start<idx.length;start+=block){
       const b=new T.Box3(),end=Math.min(idx.length,start+block);
       let x=Infinity,y=x,z=x,u=-x,v=-x,w=-x;
@@ -249,20 +252,22 @@ function visibility404(T,plants){
       }
       b.min.set(x,y,z);b.max.set(u,v,w);parts.push(b);
     }
-    const state={m,g,parts,material:m.material,draw:[m.material],bits:new Uint8Array(parts.length)};
+    ranges495.set(g.index,parts);}
+    const state={m,g,index:g.index,parts,material:m.material,draw:[m.material],bits:new Uint8Array(parts.length)};
     trees.set(m,state);
     return state;
   }
   function trim(m,mirror){
-    if(m.count>3||m.userData.lod404>1)return;
+    const copies=m.isInstancedMesh?m.count:1;
+    if(copies>3||m.userData.lod404>1||whole495.has(m.geometry))return;
     const state=clusters(m);if(!state)return;
     const {parts,bits,g}=state,rigid=shrine.has(m),niche=niches.has(m);
     if(g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count)||Array.isArray(m.material))return;
     state.material=state.draw[0]=m.material;
     bits.fill(0);
     let visible=0;
-    for(let i=0;i<m.count;i++){
-      m.getMatrixAt(i,matrix);matrix.premultiply(m.matrixWorld);
+    for(let i=0;i<copies;i++){
+      if(m.isInstancedMesh){m.getMatrixAt(i,matrix);matrix.premultiply(m.matrixWorld);}else matrix.copy(m.matrixWorld);
       const e=matrix.elements;
       if(mirror){e[1]*=-1;e[5]*=-1;e[9]*=-1;e[13]=WATER_Y-e[13];}
       local.setFromProjectionMatrix(clip.multiplyMatrices(view,matrix));
@@ -276,14 +281,14 @@ function visibility404(T,plants){
       for(let j=0;j<bits.length;j++)if(!bits[j]&&local.intersectsBox(parts[j])){bits[j]=1;visible++;}
       if(visible===bits.length)return;
     }
-    if(!visible){m.visible=false;m.count=0;return;}
+    if(!visible){if(m.isInstancedMesh){m.visible=false;m.count=0;}else g.setDrawRange(0,0),cut.add(state);return;}
     let a=0,b=bits.length;
     while(!bits[a])a++;
     while(!bits[b-1])b--;
     const gaps=[];
     // A range split changes instance order when there are two trees.
     // In that case only trim the leading and trailing unobserved runs.
-    if(m.count===1)for(let j=a;j<b;){
+    if(copies===1)for(let j=a;j<b;){
       if(bits[j]){j++;continue;}
       const from=j;
       while(!bits[j])j++;
@@ -463,10 +468,14 @@ function visibility404(T,plants){
         }
         mesh.instanceMatrix=visible;mesh.instanceColor=colours;
         mesh.count=kept*step;mesh.frustumCulled=false;
-        if(pass!=='sun'&&(mesh.userData.tree404||shrine.has(mesh)||niches.has(mesh)))trim(mesh,mirror);
+        if(pass!=='sun'&&!below&&mesh.count<4&&!Array.isArray(mesh.material))trim(mesh,mirror);
       }
     }
-    if(pass==='eye'||mirror)distant406.begin(cam,mirror);
+    if(pass==='eye'||mirror){
+      // R495. Whole pavilions, canals and halls drawn as one model lose the runs behind the eye too.
+      for(const m of wide495)if(m.visible&&m.parent?.visible)trim(m,mirror);
+      distant406.begin(cam,mirror);
+    }
   }
   function end(){
     if(last492==='eye')turn492++;
@@ -486,6 +495,18 @@ function visibility404(T,plants){
   }
   const underwater=UNDER.render;
   UNDER.render=()=>{try{begin('below');underwater();}finally{end();}};
+  function gather(){
+    // A run left out for one model would be missing from every other model on
+    // the same surface. Those, and the statues lent to 丈六金身, stay whole.
+    const uses=new Map();
+    scene.traverse(o=>{if(o.isMesh)uses.set(o.geometry,(uses.get(o.geometry)||0)+1);});
+    for(const [g,n] of uses)if(n>1)whole495.add(g);
+    for(const h of holy)h.grp.traverse(o=>{if(o.isMesh)whole495.add(o.geometry);});
+    scene.traverse(o=>{
+      if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.geometry.isInstancedBufferGeometry&&!Array.isArray(o.material)&&o.geometry.index?.count>=heavy495
+        &&!o.geometry.groups.length&&o.frustumCulled&&!whole495.has(o.geometry))wide495.push(o);
+    });
+  }
   // Batches outside the static lists: animated flocks, flowers, assemblies.
   function adopt(m){
     if(known.has(m)||m.instanceMatrix.count<1||m.material.vertexShader?.includes('gl_InstanceID')
@@ -493,6 +514,6 @@ function visibility404(T,plants){
       ||Object.values(m.geometry.attributes).some(a=>a.isInstancedBufferAttribute&&(a.count!==m.instanceMatrix.count||a.meshPerAttribute!==1)))return;
     single(m,'eye',.94);
   }
-  return {begin,end,groups,passes,adopt,copy,compact,addAir:m=>single(m,'eye',.94),addWalk:m=>single(m,'eye',.36)};
+  return {begin,end,groups,passes,adopt,gather,copy,compact,addAir:m=>single(m,'eye',.94),addWalk:m=>single(m,'eye',.36)};
 }
 const visibility=visibility404(THREE,waterPlants404);
