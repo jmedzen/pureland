@@ -28,9 +28,24 @@ const liuli455=(()=>{
     versions.set(m,g);return g;
   }
   function paint(fs,test,tint,n,v,w,clear){ // clear: shafts that stand before more coral let more through
-    const i=fs.lastIndexOf('#include <tonemapping_fragment>');
-    return 'uniform float uTime455;varying vec3 vAxis455;\n'+mind441.LIULI+fs.slice(0,i)+`${test}gl_FragColor=liuli455(${tint},normalize(${n}),normalize(${v}),${w},vAxis455,uTime455);${clear?`float a455=gl_FragColor.a;gl_FragColor.a=mix(a455*${clear},a455,smoothstep(.5,.95,a455));`:''}}
-    `+fs.slice(i);
+    const i=fs.lastIndexOf('#include <tonemapping_fragment>'),tail=fs.slice(i),body=fs.lastIndexOf('void main(){')+12;
+    const shaft=`${test}gl_FragColor=liuli455(${tint},normalize(${n}),normalize(${v}),${w},vAxis455,uTime455);${clear?`float a455=gl_FragColor.a;gl_FragColor.a=mix(a455*${clear},a455,smoothstep(.5,.95,a455));`:''}`;
+    // R501. What a point of a shaft shows depends on the shaft alone. Leave
+    // before the light of the solid stone is worked out, which it would only cover.
+    const early=body>12&&!/discard/.test(tail)?`
+    #ifndef CROWN404
+    #ifdef BASE403
+    // Shafts of pure gold keep the metal of the building.
+    if(smoothstep(.06,.24,vTint.r-vTint.b)*smoothstep(.09,.24,vTint.g)+.96*kind404(11.)<.969)
+    #endif
+    ${shaft}
+    ${tail.slice(0,tail.lastIndexOf('}'))}
+      return;
+    }
+    #endif
+`:'';
+    return 'uniform float uTime455;varying vec3 vAxis455;\n'+mind441.LIULI+fs.slice(0,body)+early+fs.slice(body,i)+shaft+`}
+    `+tail;
   }
   // Upright, slender, connected pieces that are not metal.
   function shafts(g,scale,small){
