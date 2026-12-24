@@ -90,14 +90,14 @@ const beryl478=wish442.add((()=>{
       if(!show.end&&(t-show.at>40||Math.hypot(player.x-show.x,player.z-show.z)>30)){show.end=t;for(const f of live)f.end??=t;}if(show.end&&t>show.end+3)show=null;}
     else if(d<2.2&&d>.0004&&dt>0&&roam.ready()&&player.onGround&&!player.flying&&Math.abs(player.feet)<.06){
       const k=1-Math.exp(-6*dt);hx+=(dx/d-hx)*k;hz+=(dz/d-hz)*k;walked+=d;
-      if(walked>STEP){ready();const l=Math.hypot(hx,hz)||1,reach=7.4+1.5*Math.sin(serial*2.1),kind=[0,2,1,3,0,1,2][serial%7]%sets.length;
-        for(const w of [3.1,4.4,6.]){const x=player.x+hx/l*reach-hz/l*w*side,z=player.z+hz/l*reach+hx/l*w*side;if(open(x,z,HIGH[kind])&&!live.some(f=>f.end==null&&Math.hypot(f.x-x,f.z-z)<3)){lay(t,x,z,kind,.92);break;}}
+      if(walked>STEP){ready();const l=Math.hypot(hx,hz)||1,reach=8.6+1.25*Math.min(8,d/dt)+1.2*Math.sin(serial*2.1),kind=[0,2,1,3,0,1,2][serial%7]%sets.length;
+        for(const w of [3.1,4.4,6.]){const x=player.x+hx/l*reach-hz/l*w*side,z=player.z+hz/l*reach+hx/l*w*side;if(open(x,z,HIGH[kind])&&!live.some(f=>f.end==null&&Math.hypot(f.x-x,f.z-z)<3)){lay(t,x,z,kind,.92);live.at(-1).quick=true;break;}}
         side=-side;walked=0;}
     }
     if(!sets){rings.end();return;}
     const n=sets.map(()=>0);
     for(let i=live.length-1;i>=0;i--){const f=live[i],age=t-f.at;if(f.end==null&&(age>f.stay||Math.hypot(player.x-f.x,player.z-f.z)>34))f.end=t;if(f.end!=null&&t>f.end+2.2)live.splice(i,1);}
-    for(const f of live){const age=t-f.at,s=reduceMotion?1:smooth(age,.15,1.9),out=f.end==null?1:1-smooth(t,f.end,f.end+2.1),set=sets[f.kind],i=n[f.kind];if(i>=EACH)continue;n[f.kind]++;
+    for(const f of live){const age=t-f.at,s=reduceMotion?1:smooth(age,f.quick?0:.15,f.quick?.95:1.9),out=f.end==null?1:1-smooth(t,f.end,f.end+2.1),set=sets[f.kind],i=n[f.kind];if(i>=EACH)continue;n[f.kind]++;
       const {at478:A,life478:B,hue478:H}=set.data,c=tones[f.tone],turn=f.kind<2?Math.atan2(player.x-f.x,player.z-f.z):f.turn+t*.03;
       A.setXYZW(i,f.x,f.y,f.z,f.h);B.setXYZW(i,s,turn,f.seed,out);H.setXYZ(i,c.r,c.g,c.b);
       if(age<3)rings.put(f.x,f.y+.01,f.z,2.6,Math.min(1,age/2.6),.7*(1-smooth(age,1.6,3)),f.seed,c);}

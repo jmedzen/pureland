@@ -62,6 +62,19 @@ const scatter442=wish442.add((()=>{
       }`}),[['hang441',3]],6.35,'虛空華蓋 · 垂珠');
   for(let i=0;i<strands;i++)for(let j=0;j<beads;j++)pearl.data.hang441.setXYZ(i*beads+j,i/strands*2*Math.PI,j,j===beads-1?2:j%4===0?1:0);
   pearl.g.instanceCount=strands*beads;
+  /* R480. What the flowers become is a true canopy of blossoms: the corollas, sprays and pearls of the canopy
+     over the Buddha, set out again as one whole, opening from its heart outward. */
+  let bower=null;
+  function weave(){
+    if(bower)return;bower=new T.Group();bower.name='虛空華蓋 · 眾華';bower.visible=false;scene.add(bower);
+    const light=canopyRadiance404(T,daylight403),u=light.uniforms;u.uShow442={value:0};u.uGrow442={value:0};u.lightBudget.value=LOW?.4:.7;
+    light.fragmentShader=light.fragmentShader.replace('uniform float pulseAge','uniform float uShow442,uGrow442,pulseAge')
+      .replace('gl_FragColor=vec4(c,min(1.,alpha));','float grown=1.-smoothstep(uGrow442-2.6,uGrow442,rho);if(grown*uShow442<.01)discard;c=mix(vec3(1.4,1.05,.55),c,smoothstep(0.,.75,grown));gl_FragColor=vec4(c,min(1.,alpha)*grown*uShow442);');
+    for(const {levels,sites,label} of floralRoof404.batches){
+      const g=levels[LOW?2:/珠華|寶華|散蕊|摩尼/.test(label)&&!/七瓣/.test(label)?1:2].geometry,m=new T.InstancedMesh(g,light,sites.length);m.name='虛空華蓋 · '+label;m.frustumCulled=false;m.renderOrder=6.2;
+      m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*sites.length),3);sites.forEach((p,i)=>{m.setMatrixAt(i,p.matrix);m.setColorAt(i,p.tint);});bower.add(m);}
+    bower.light=light;
+  }
   function ringsOf(k){
     const out=[];
     if(!k){out.push([0,0,2.9]);for(const [r,c,s] of [[3.05,7,1.7],[5.35,14,1.22]])for(let i=0;i<c;i++)out.push([r,(i+(c%2)*.5)/c*2*Math.PI,s]);}
@@ -76,7 +89,7 @@ const scatter442=wish442.add((()=>{
     if(!active.length){
       levels=[];serial++;centre.copy(camera.position).addScaledVector(fwd,8.5);base=Math.max(0,player.feet);size=0;height=base+21;drift=t;
     }
-    last=t;
+    last=t;weave();bower.at=t;
     if(active.length>=MAX){veil.material.uniforms.uPulse.value=0;chime(9,.5);
       motes.burst(t,camera.position.x+fwd.x*1.4,camera.position.y-.4,camera.position.z+fwd.z*1.4,60,.5,7,.07,4.5,8);return true;}
     const k=active.length,hands=camera.position.clone().addScaledVector(fwd,1.45).add(new T.Vector3(0,-.27,0));
@@ -89,7 +102,7 @@ const scatter442=wish442.add((()=>{
   function update(t,dt){
     near.begin();high.begin();
     const u=veil.material.uniforms;
-    if(!levels.length){near.end();high.end();veil.visible=pearl.m.visible=false;return;}
+    if(!levels.length){near.end();high.end();veil.visible=pearl.m.visible=false;if(bower)bower.visible=false;return;}
     const active=levels.filter(l=>l.gone==null);
     // In the order they came, a few breaths apart.
     if(active.length&&t-last>STAY){active[0].gone=t;last=t-STAY+2.6;chime(6-active.length,.3,centre.x,centre.z);}
@@ -118,7 +131,7 @@ const scatter442=wish442.add((()=>{
         q0.slerp(q,smooth(e,.15,.95));
         const s=(.15+.09*((f.turn*3)%1))*(1-smooth(e,.05,1))+f.s*smooth(e,.05,1),open=.32+.18*born+.5*smooth(e,.55,1);
         p.y-=out*f.s*.7;
-        (e<.6&&near.count>i?near:high).put(p.x,p.y,p.z,s*(1-.25*out),open*(1-.3*out),born*(1-out),f.turn+t*.05,f.tone,q0,t*.8+f.turn);
+        (e<.6&&near.count>i?near:high).put(p.x,p.y,p.z,s*(1-.25*out),open*(1-.3*out),born*(1-out)*(1-smooth(e,.84,1)),f.turn+t*.05,f.tone,q0,t*.8+f.turn);
         if(gone&&!f.done&&out>.35){f.done=true;motes.burst(t,p.x,p.y,p.z,l.k?3:7,f.s*.6,-.5*Math.sqrt(f.s),.05+.03*f.s,3.2,f.tone);}
       }
     }
@@ -126,7 +139,9 @@ const scatter442=wish442.add((()=>{
     if(!alive){levels=[];return;}
     u.uPulse.value+=dt*.42;u.uSize.value=Math.max(.01,size);
     const show=leaving?1-smooth(t,all.gone+.2,all.gone+2.4):smooth(size,.6,4.4);u.uShow.value=show;
-    veil.position.copy(centre);pearl.m.position.copy(centre);veil.visible=pearl.m.visible=size>.4&&show>.004;
+    if(bower){bower.visible=size>.4&&show>.004;bower.position.copy(centre);bower.scale.setScalar(Math.max(.01,size/16.4));bower.rotation.y=t*.012;const b=bower.light.uniforms;b.uShow442.value=show;
+      b.uGrow442.value=reduceMotion?22:22*smooth(t,levels[0].at+2.4,levels[0].at+6.2);const a=t-bower.at-2.6;b.pulseAge.value=a>=0&&a<8?a:-1;}
+    veil.position.copy(centre);veil.position.y+=.02*size;pearl.m.position.copy(centre);veil.visible=pearl.m.visible=size>.4&&show>.004;
     // The fragrance of the canopy, as slow gold light around the visitor.
     if(size>3&&t>drift&&!leaving){drift=t+(LOW?.5:.2);const a=Math.random()*6.283,r=Math.min(size,18)*Math.sqrt(Math.random());
       const x=centre.x+Math.sin(a)*r,z=centre.z+Math.cos(a)*r;motes.one(t,x,height-drop(r)-.6,z,0,-.95,0,.075,9,[0,8,3,7][serial++%4]);}

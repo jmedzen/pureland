@@ -35,6 +35,9 @@ const smile459=wish442.add((()=>{
         vec3 side=cross(t,v);side/=max(length(side),1e-4);
         float w=max(uBody.w*.034,dist*.006)*(.35+.65*smoothstep(0.,.8,s))*(1.-.7*smoothstep(.94,1.,u))*mix(.5,1.,smoothstep(0.,.1,u));
         p+=side*position.y*w;g=vec2(s,position.y);c=hue459;near=smoothstep(2.,14.,dist)*smoothstep(0.,.012,u)*(1.-smoothstep(.985,1.,u));
+        // R480: light that passes before the body thins to a veil, so the Buddha is always seen through it
+        vec2 toEye=normalize(cameraPosition.xz-uBody.xz+1e-4),off=p.xz-uBody.xz;float ahead=dot(off,toEye),beside=abs(dot(off,vec2(-toEye.y,toEye.x)))/uBody.w,tallness=(p.y-uBody.y)/uBody.w;
+        near*=1.-.86*smoothstep(-.02,.1,ahead/uBody.w)*(1.-smoothstep(.34,.62,beside))*smoothstep(-.12,.06,tallness)*(1.-smoothstep(1.02,1.16,tallness));
         if(head<=0.||head>1.37)near=0.;
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:`uniform float uTime,uShow;varying vec2 g;varying vec3 c;varying float head,near;
