@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r477</title>
+<title>極樂世界 · 寶樹光庭 r480</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -903,7 +903,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R477</span>
+    <span class="release406" data-release>R480</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -966,7 +966,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R477</span>
+  <span class="release406" data-release>R480</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1068,7 +1068,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R477</span>
+      <span class="release406" data-release>R480</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -15227,7 +15227,7 @@ const sights404=[
   {key:'lights',area:'sky',name:'光明臺',desc:'地光化成樓閣',tint:'#d8a557',
     stops:['skyWell','lightRise','skyWalk','lights','skyBell','skyInner','skyMusic']},
   {key:'minds',area:'sky',name:'應念變現',desc:'一念化現，隨心轉變',tint:'#2f9aa0',
-    stops:['mindSumeru','mindForms','mindScatter','mindFeast','mindAbode','mindWind','mindMani','mindPalm','mindSmile','mindGreat','mindPavilion','mindTremor']},
+    stops:['mindSumeru','mindForms','mindScatter','mindFeast','mindAbode','mindWind','mindMani','mindPalm','mindSmile','mindGreat','mindPavilion','mindTremor','mindBeryl']},
   {key:'pilgrims',area:'sky',name:'十方來覲',desc:'乘蓮而來的菩薩',tint:'#ab79a4',
     stops:['procession','pilgrim','posture','tiara','offering','underside','stole','contemplation']}
 ];
@@ -15254,7 +15254,7 @@ function flies404(a,b){
   return [a,b].every(d=>d.skyCourt==null&&!d.mind)&&a.key!=='treeMirror';
 }
 // Stops where something unfolds are given the time to finish.
-const rest404={mindSumeru:18,mindForms:54,mindScatter:12,mindFeast:14,mindAbode:13,mindWind:14,mindMani:15,mindPalm:11,mindGreat:24,mindPavilion:34,mindTremor:26,mindSmile:27,
+const rest404={mindSumeru:18,mindForms:54,mindScatter:12,mindFeast:14,mindAbode:13,mindWind:14,mindMani:15,mindPalm:11,mindGreat:24,mindPavilion:34,mindTremor:26,mindBeryl:16,mindSmile:27,
   lotusLight:12,lightRise:11.5,tenLands:12,fruitLight:8,treeMirror:10,skyWell:8,waterPulse:8,
   rainFlowers:9,flowerCanopy:7.5,panorama:8,skyWalk:8,listen:9};
 // END r404 sights
@@ -40317,6 +40317,19 @@ const scatter442=wish442.add((()=>{
       }`}),[['hang441',3]],6.35,'虛空華蓋 · 垂珠');
   for(let i=0;i<strands;i++)for(let j=0;j<beads;j++)pearl.data.hang441.setXYZ(i*beads+j,i/strands*2*Math.PI,j,j===beads-1?2:j%4===0?1:0);
   pearl.g.instanceCount=strands*beads;
+  /* R480. What the flowers become is a true canopy of blossoms: the corollas, sprays and pearls of the canopy
+     over the Buddha, set out again as one whole, opening from its heart outward. */
+  let bower=null;
+  function weave(){
+    if(bower)return;bower=new T.Group();bower.name='虛空華蓋 · 眾華';bower.visible=false;scene.add(bower);
+    const light=canopyRadiance404(T,daylight403),u=light.uniforms;u.uShow442={value:0};u.uGrow442={value:0};u.lightBudget.value=LOW?.4:.7;
+    light.fragmentShader=light.fragmentShader.replace('uniform float pulseAge','uniform float uShow442,uGrow442,pulseAge')
+      .replace('gl_FragColor=vec4(c,min(1.,alpha));','float grown=1.-smoothstep(uGrow442-2.6,uGrow442,rho);if(grown*uShow442<.01)discard;c=mix(vec3(1.4,1.05,.55),c,smoothstep(0.,.75,grown));gl_FragColor=vec4(c,min(1.,alpha)*grown*uShow442);');
+    for(const {levels,sites,label} of floralRoof404.batches){
+      const g=levels[LOW?2:/珠華|寶華|散蕊|摩尼/.test(label)&&!/七瓣/.test(label)?1:2].geometry,m=new T.InstancedMesh(g,light,sites.length);m.name='虛空華蓋 · '+label;m.frustumCulled=false;m.renderOrder=6.2;
+      m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*sites.length),3);sites.forEach((p,i)=>{m.setMatrixAt(i,p.matrix);m.setColorAt(i,p.tint);});bower.add(m);}
+    bower.light=light;
+  }
   function ringsOf(k){
     const out=[];
     if(!k){out.push([0,0,2.9]);for(const [r,c,s] of [[3.05,7,1.7],[5.35,14,1.22]])for(let i=0;i<c;i++)out.push([r,(i+(c%2)*.5)/c*2*Math.PI,s]);}
@@ -40331,7 +40344,7 @@ const scatter442=wish442.add((()=>{
     if(!active.length){
       levels=[];serial++;centre.copy(camera.position).addScaledVector(fwd,8.5);base=Math.max(0,player.feet);size=0;height=base+21;drift=t;
     }
-    last=t;
+    last=t;weave();bower.at=t;
     if(active.length>=MAX){veil.material.uniforms.uPulse.value=0;chime(9,.5);
       motes.burst(t,camera.position.x+fwd.x*1.4,camera.position.y-.4,camera.position.z+fwd.z*1.4,60,.5,7,.07,4.5,8);return true;}
     const k=active.length,hands=camera.position.clone().addScaledVector(fwd,1.45).add(new T.Vector3(0,-.27,0));
@@ -40344,7 +40357,7 @@ const scatter442=wish442.add((()=>{
   function update(t,dt){
     near.begin();high.begin();
     const u=veil.material.uniforms;
-    if(!levels.length){near.end();high.end();veil.visible=pearl.m.visible=false;return;}
+    if(!levels.length){near.end();high.end();veil.visible=pearl.m.visible=false;if(bower)bower.visible=false;return;}
     const active=levels.filter(l=>l.gone==null);
     // In the order they came, a few breaths apart.
     if(active.length&&t-last>STAY){active[0].gone=t;last=t-STAY+2.6;chime(6-active.length,.3,centre.x,centre.z);}
@@ -40373,7 +40386,7 @@ const scatter442=wish442.add((()=>{
         q0.slerp(q,smooth(e,.15,.95));
         const s=(.15+.09*((f.turn*3)%1))*(1-smooth(e,.05,1))+f.s*smooth(e,.05,1),open=.32+.18*born+.5*smooth(e,.55,1);
         p.y-=out*f.s*.7;
-        (e<.6&&near.count>i?near:high).put(p.x,p.y,p.z,s*(1-.25*out),open*(1-.3*out),born*(1-out),f.turn+t*.05,f.tone,q0,t*.8+f.turn);
+        (e<.6&&near.count>i?near:high).put(p.x,p.y,p.z,s*(1-.25*out),open*(1-.3*out),born*(1-out)*(1-smooth(e,.84,1)),f.turn+t*.05,f.tone,q0,t*.8+f.turn);
         if(gone&&!f.done&&out>.35){f.done=true;motes.burst(t,p.x,p.y,p.z,l.k?3:7,f.s*.6,-.5*Math.sqrt(f.s),.05+.03*f.s,3.2,f.tone);}
       }
     }
@@ -40381,7 +40394,9 @@ const scatter442=wish442.add((()=>{
     if(!alive){levels=[];return;}
     u.uPulse.value+=dt*.42;u.uSize.value=Math.max(.01,size);
     const show=leaving?1-smooth(t,all.gone+.2,all.gone+2.4):smooth(size,.6,4.4);u.uShow.value=show;
-    veil.position.copy(centre);pearl.m.position.copy(centre);veil.visible=pearl.m.visible=size>.4&&show>.004;
+    if(bower){bower.visible=size>.4&&show>.004;bower.position.copy(centre);bower.scale.setScalar(Math.max(.01,size/16.4));bower.rotation.y=t*.012;const b=bower.light.uniforms;b.uShow442.value=show;
+      b.uGrow442.value=reduceMotion?22:22*smooth(t,levels[0].at+2.4,levels[0].at+6.2);const a=t-bower.at-2.6;b.pulseAge.value=a>=0&&a<8?a:-1;}
+    veil.position.copy(centre);veil.position.y+=.02*size;pearl.m.position.copy(centre);veil.visible=pearl.m.visible=size>.4&&show>.004;
     // The fragrance of the canopy, as slow gold light around the visitor.
     if(size>3&&t>drift&&!leaving){drift=t+(LOW?.5:.2);const a=Math.random()*6.283,r=Math.min(size,18)*Math.sqrt(Math.random());
       const x=centre.x+Math.sin(a)*r,z=centre.z+Math.cos(a)*r;motes.one(t,x,height-drop(r)-.6,z,0,-.95,0,.075,9,[0,8,3,7][serial++%4]);}
@@ -40926,8 +40941,8 @@ const feast446=wish442.add((()=>{
   function call(t){
     if(set&&!set.end){set.end=t;return true;}
     const f=v.set(-Math.sin(player.yaw),0,-Math.cos(player.yaw)).clone(),yaw=player.yaw,o=camera.position;
-    set={at:t,end:null,yaw,x:o.x,y:o.y,z:o.z,done:0,list:Array.from({length:N},(_,i)=>{const a=(i-3)*.31,r=1.46-.05*Math.cos(a*2);
-      return {x:o.x-Math.sin(yaw-a)*r,y:o.y-.62+.035*Math.abs(i-3),z:o.z-Math.cos(yaw-a)*r,tone:i,seen:0,taken:null,wait:.25+.17*[3,1,5,0,4,2,6].indexOf(i)};})};
+    set={at:t,end:null,yaw,x:o.x,y:o.y,z:o.z,done:0,list:Array.from({length:N},(_,i)=>{const thin=Math.max(0,Math.min(1,(1.15-camera.aspect)/.6)),a=(i-3)*(.31-.115*thin),r=(1.46-.05*Math.cos(a*2))*(1+.72*thin);
+      return {x:o.x-Math.sin(yaw-a)*r,y:o.y-.62-.2*thin+(.035+.05*thin)*Math.abs(i-3),z:o.z-Math.cos(yaw-a)*r,tone:i,seen:0,taken:null,wait:.25+.17*[3,1,5,0,4,2,6].indexOf(i)};})};
     looked=-1;for(const b of set.list)motes.gather(t+b.wait,b.x,b.y+.1,b.z,12,.6,.026,1.3,jewels[b.tone].c);
     return true;
   }
@@ -41100,7 +41115,7 @@ const abode447=wish442.add((()=>{
     petals.end();plate.end();light.end();
   }
   return {key:'abode',char:'宮',name:'隨念宮殿',colour:'#c23b52',text:'abode447',call,update,floor,inside,get home(){return home;},clear(){home=null;},
-    stop:{key:'mindAbode',name:'隨念宮殿',desc:'一念現，再念高，三念升空',x:62,z:-62,floor:0,yaw:.72,pitch:.16}};
+    stop:{key:'mindAbode',name:'隨念宮殿',desc:'一念現，再念高，三念升空',x:62,z:-62,floor:0,yaw:.42,pitch:.16}};
 })());
 mind441.add(abode447);
 // END r447 abode
@@ -41111,14 +41126,14 @@ mind441.add(abode447);
 // again. One stream comes to the visitor, turns about them, and returns.
 TEXT.mani448={t:'其摩尼水流注華間，尋樹上下。其聲微妙，演說苦、空、無常、無我、諸波羅蜜。',s:'《佛說觀無量壽佛經》第五觀',place:'摩尼水尋樹上下'};
 const manistream448=wish442.add((()=>{
-  const {T,motes,chime,smooth,tones}=mind441,ROWS=LOW?5:8,COLS=96,SEG=LOW?110:220,RAD=LOW?5:7,BRAID=LOW?2:3,LAST=30;
+  const {T,motes,chime,smooth,tones}=mind441,ROWS=LOW?5:8,COLS=96,SEG=LOW?120:330,RAD=LOW?6:9,BRAID=LOW?2:3,LAST=30;
   const data=new Float32Array(ROWS*COLS*4),paths=new T.DataTexture(data,COLS,ROWS,T.RGBAFormat,T.FloatType);
   paths.minFilter=paths.magFilter=T.NearestFilter;paths.needsUpdate=true;
   const geo=(()=>{const p=[],ix=[];for(let i=0;i<=SEG;i++)for(let j=0;j<=RAD;j++)p.push(i/SEG,j/RAD*2*Math.PI,0);
     for(let i=0;i<SEG;i++)for(let j=0;j<RAD;j++){const a=i*(RAD+1)+j,b=a+RAD+1;ix.push(a,a+1,b,a+1,b+1,b);}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);return g;})();
   const water=mind441.pool(ROWS*BRAID,geo,new T.ShaderMaterial({uniforms:{...shared,uPaths:{value:paths}},transparent:true,depthWrite:true,side:T.DoubleSide,
-    vertexShader:`uniform sampler2D uPaths;uniform float uTime;attribute vec4 row448;attribute vec3 tint448;attribute float braid448;varying vec3 nn,vv,tint,w;varying vec2 st;varying float head,tail;
+    vertexShader:`uniform sampler2D uPaths;uniform float uTime;attribute vec4 row448;attribute vec3 tint448;attribute float braid448;varying vec3 nn,vv,tint,w;varying vec2 st;varying float head,tail,full;
       vec4 at(float u){float x=clamp(u,0.,1.)*${COLS-1}.,i=floor(x),f=x-i;int r=int(row448.x+.5);
         vec4 a=texelFetch(uPaths,ivec2(int(max(0.,i-1.)),r),0),b=texelFetch(uPaths,ivec2(int(i),r),0),c=texelFetch(uPaths,ivec2(int(min(${COLS-1}.,i+1.)),r),0),d=texelFetch(uPaths,ivec2(int(min(${COLS-1}.,i+2.)),r),0);
         return .5*((2.*b)+(c-a)*f+(2.*a-5.*b+4.*c-d)*f*f+(3.*b-a-3.*c+d)*f*f*f);}
@@ -41128,11 +41143,12 @@ const manistream448=wish442.add((()=>{
         float L=row448.w,run=u*L,a=position.y;head=row448.y*L-run;tail=run-row448.z*L;
         // beads and hollows travel down the stream; both ends draw to a point
         // strands plait round one another and part again
-        float ph=braid448*6.2832+run*1.15-uTime*1.1,open=(1.05+.55*sin(run*.47+uTime*.5))*smoothstep(0.,.05,u)*smoothstep(1.,.95,u);p.xyz+=(s*cos(ph)+b*sin(ph))*p.w*open;
-        float r=p.w*(.62-.2*braid448)*(1.+.24*sin(run*2.3-uTime*6.)+.16*sin(run*5.1-uTime*9.+a*2.)+.22*sin(a*3.+run*3.2-uTime*4.));
+        // R479: one full body of water, and finer strands that wind about it
+        float body=step(braid448,.01),ph=braid448*6.2832+run*1.15-uTime*1.1,open=mix(1.02+.22*sin(run*.47+uTime*.5),.1,body)*smoothstep(0.,.05,u)*smoothstep(1.,.95,u);p.xyz+=(s*cos(ph)+b*sin(ph))*p.w*open;
+        float r=p.w*mix(.26,1.,body)*(1.+.2*sin(run*1.5-uTime*4.2)+.1*sin(run*3.7-uTime*7.+a*2.)+mix(.2,.13,body)*sin(a*3.+run*1.9-uTime*3.));full=body;
         r*=smoothstep(0.,1.1,head)*smoothstep(0.,1.6,tail);
         vec3 n=s*cos(a)+b*sin(a);vec3 q=p.xyz+n*r;nn=n;tint=tint448;st=vec2(run,a);w=q;vv=cameraPosition-q;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
-    fragmentShader:`uniform float uTime;varying vec3 nn,vv,tint,w;varying vec2 st;varying float head,tail;
+    fragmentShader:`uniform float uTime;varying vec3 nn,vv,tint,w;varying vec2 st;varying float head,tail,full;
       vec3 sky(vec3 d){return mix(vec3(.75,1.15,1.55),vec3(.07,.34,1.),smoothstep(-.1,.8,d.y))+vec3(1.4,1.15,.75)*pow(max(0.,dot(d,normalize(vec3(.35,.8,.5)))),18.);}
       void main(){if(head<=0.||tail<=0.)discard;
         vec3 n=normalize(nn),v=normalize(vv);if(!gl_FrontFacing)n=-n;
@@ -41142,8 +41158,12 @@ const manistream448=wish442.add((()=>{
         vec3 col=sky(t)*mix(vec3(.3,.8,1.05),tint,.5)*.62+sky(r)*(.05+1.*rim)+vec3(.8,1.05,1.15)*pow(rim,1.6)*.6;
         float heart=pow(nv,5.)*(.5+.5*sin(st.x*1.7-uTime*3.4+2.*sin(st.x*.6)));col+=mix(tint,vec3(1.,.97,.9),.45)*heart*.5;
         float web=pow(.50001+.5*sin(st.x*6.-uTime*8.+3.*sin(st.y*2.+st.x)),12.);col+=vec3(.9,1.,1.)*web*.5;
+        // pearls of air carried along in it, each with its own spark
+        vec2 c=vec2(st.x*2.6-uTime*4.4,st.y*1.9);vec2 id=floor(c),q=fract(c)-.5;float h=fract(sin(dot(id,vec2(41.3,289.1)))*43758.5),R=.12+.2*h,b=length(q-vec2(h-.5,fract(h*7.)-.5)*.5),f=fwidth(c.x);
+        float air=step(.62,h)*full*(1.-smoothstep(.1,.45,f)),shell=air*smoothstep(R-.09,R-.02,b)*(1.-smoothstep(R-.01,R+.03,b)),spark=air*(1.-smoothstep(.02,.07,length(q-vec2(h-.5,fract(h*7.)-.5)*.5-vec2(-.35,.35)*R)));
+        col+=vec3(.85,1.05,1.1)*shell*.6+vec3(1.5)*spark;
         col+=vec3(1.)*pow(max(0.,dot(r,normalize(vec3(.35,.8,.5)))),120.)*1.5;
-        gl_FragColor=vec4(col,clamp(.5+.5*rim+.3*heart+.3*web,0.,.97));
+        gl_FragColor=vec4(col,clamp(mix(.5,.44,full)+.5*rim+.3*heart+.3*web+.5*(shell+spark),0.,.97));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`}),[['row448',4],['tint448',3],['braid448',1]],6.9,'摩尼水 · 尋樹上下');
@@ -41170,15 +41190,15 @@ const manistream448=wish442.add((()=>{
       if(gap>5)pts.push(V((ax*2+tx)/3,1.9+.05*gap,(az*2+tz)/3),V((ax+2*tx)/3,1.6+.03*gap,(az+2*tz)/3));
       const turns=1.9,H=4.6*s;for(let k=0;k<=18;k++){const u=k/18,a=start+u*turns*6.2832*(i%2?-1:1),r=R*(1.25-.35*u+.9*Math.max(0,u-.8)*5*.4);pts.push(V(tx+Math.sin(a)*r,ty+.5+H*u,tz+Math.cos(a)*r));}
       // over the crown's edge and down
-      const a=start+turns*6.2832*(i%2?-1:1);for(const [r,h] of [[2.6,5.4],[4.4,5.3],[5.5,3.6],[5.9,1.3],[6,.05]])pts.push(V(tx+Math.sin(a+.12*r)*r*s,ty+h*s,tz+Math.cos(a+.12*r)*r*s));
-      rows.push({...lay(i,pts,.1+.035*Math.min(2,s)),tone:[2,3,8,6,0,7,4][i%7],at:.3*i,foot:false});
+      let g=start+turns*6.2832*(i%2?-1:1);[[2.3,5.05],[3.1,5.35],[3.95,5.4],[4.75,5.],[5.4,3.9],[5.8,1.9],[6,.05]].forEach(([r,h],k)=>{g+=(i%2?-1:1)*.62*Math.exp(-.3*k);pts.push(V(tx+Math.sin(g)*r*s,ty+h*s,tz+Math.cos(g)*r*s));});
+      rows.push({...lay(i,pts,.17+.05*Math.min(2,s)),tone:[2,3,8,6,0,7,4][i%7],at:.3*i,foot:false});
     }
     // the one that comes to the visitor
     {const [ax,az]=near(x+fx*9,z+fz*9),pts=[V(ax,WATER_Y-.3,az),V(ax,WATER_Y+.9,az)],s0=Math.atan2(ax-x,az-z),g=Math.hypot(ax-x,az-z);
       if(g>4)pts.push(V(x+(ax-x)*.62,y+2.6+.04*g,z+(az-z)*.62));
-      for(let k=0;k<=30;k++){const u=k/30,a=s0+u*3.1*6.2832,r=3.1-.5*Math.sin(u*3.14);pts.push(V(x+Math.sin(a)*r,y+.32+2.5*u*u,z+Math.cos(a)*r));}
+      for(let k=0;k<=30;k++){const u=k/30,a=s0+u*2.1*6.2832,r=3.5-.4*Math.sin(u*3.14);pts.push(V(x+Math.sin(a)*r,y+.32+2.5*u*u,z+Math.cos(a)*r));}
       pts.push(V(x+(ax-x)*.35,y+4.2,z+(az-z)*.35),V(x+(ax-x)*.8,y+3.1,z+(az-z)*.8),V(ax+.6,WATER_Y-.2,az+.6));
-      rows.push({...lay(rows.length,pts,.062,.2),tone:3,at:.9,own:true});}
+      rows.push({...lay(rows.length,pts,.105,.2),tone:3,at:.9,own:true});}
     paths.needsUpdate=true;flow={at:t,end:null,rows,rung:0,drip:t};chime(3,.5,x,z);chime(6,.4,x,z,.3);
     return true;
   }
@@ -41662,6 +41682,9 @@ const smile459=wish442.add((()=>{
         vec3 side=cross(t,v);side/=max(length(side),1e-4);
         float w=max(uBody.w*.034,dist*.006)*(.35+.65*smoothstep(0.,.8,s))*(1.-.7*smoothstep(.94,1.,u))*mix(.5,1.,smoothstep(0.,.1,u));
         p+=side*position.y*w;g=vec2(s,position.y);c=hue459;near=smoothstep(2.,14.,dist)*smoothstep(0.,.012,u)*(1.-smoothstep(.985,1.,u));
+        // R480: light that passes before the body thins to a veil, so the Buddha is always seen through it
+        vec2 toEye=normalize(cameraPosition.xz-uBody.xz+1e-4),off=p.xz-uBody.xz;float ahead=dot(off,toEye),beside=abs(dot(off,vec2(-toEye.y,toEye.x)))/uBody.w,tallness=(p.y-uBody.y)/uBody.w;
+        near*=1.-.86*smoothstep(-.02,.1,ahead/uBody.w)*(1.-smoothstep(.34,.62,beside))*smoothstep(-.12,.06,tallness)*(1.-smoothstep(1.02,1.16,tallness));
         if(head<=0.||head>1.37)near=0.;
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader:`uniform float uTime,uShow;varying vec2 g;varying vec3 c;varying float head,near;
@@ -42302,8 +42325,166 @@ const tremor476=wish442.add((()=>{
 mind441.add(tremor476);
 // END r476 tremor
 // BEGIN r478 beryl
+// T0279, scroll 79, 436c20: 又復見彼淨瑠璃地，一一步間，現不思議種種色像。所謂：世界色像、菩薩色像、
+// 如來色像及諸樓閣莊嚴色像。
+// The floor answers every few steps with an image that has nothing standing above it: a Buddha, a
+// bodhisattva, a pavilion, a many-towered land, upright and whole, as if they stood deep in the beryl. The sutra
+// tells it of Maitreya's great pavilion. Where the images rise, and how they ripple, is ours.
+TEXT.beryl478={t:'又復見彼淨瑠璃地，一一步間，現不思議種種色像。所謂：世界色像、菩薩色像、如來色像及諸樓閣莊嚴色像。',s:'《大方廣佛華嚴經》卷七十九',place:'琉璃現像'};
+const beryl478=wish442.add((()=>{
+  const {T,pool,motes,chime,smooth,tones,lapis}=mind441,KIND=4,EACH=LOW?5:9,HIGH=[2.5,2.5,1.75,2.2],TALL=[1.35,1.35,1.75,1.5],STEP=2.7,LIFE=12;
+  let sets=null;const live=[];
+  // Every image is brought to one form: a unit figure standing on the floor, with a colour at each corner.
+  const plain=(g,colour)=>{const o=new T.BufferGeometry(),n=g.attributes.position.count,c=new Float32Array(n*3);colour(c,n);
+    o.setAttribute('position',g.attributes.position);o.setAttribute('normal',g.attributes.normal);o.setAttribute('dye478',new T.BufferAttribute(c,3));o.setIndex(g.index);return o;};
+  // a figure is set upon a pool lotus, before a ring of light
+  const upon=(g,z=-.12)=>{
+    const R=.66,top=.47*R,flower=poollotus468.still(LOW?'tiny':'low',{R,open:.96}),u=flower.attributes.uv,list=[];
+    list.push(plain(flower.index?flower.clone():flower,(c,n)=>{for(let i=0;i<n;i++){const v=u.getY(i);if(v>8)c.set([1.2,.72,.2],3*i);else{const e=Math.abs(u.getX(i)*2-1),f=v%1;c[3*i]=-(.5+.12*Math.floor(v)/5+.42*f);c[3*i+1]=Math.min(.78,.6*f*f*f+.34*e*e*f);}}}));
+    const lift=g.clone();lift.translate(0,top,0);list.push(lift);
+    const gold=(x,k=[1.35,.9,.3])=>{const o=x.toNonIndexed?x:x;o.deleteAttribute('uv');return plain(o,(c,n)=>{for(let i=0;i<n;i++)c.set(k,3*i);});};
+    for(const [r,w,k] of [[.3,.011],[.335,.005],[.4,.0035,[1.1,1.05,.9]]]){const t=new T.TorusGeometry(r,w,5,LOW?30:64);t.translate(0,top+.8,z);list.push(gold(t,k));}
+    const N=LOW?20:36;for(let i=0;i<N;i++){const t=new T.ConeGeometry(.006,.06+.035*(i%2),4,1,true);t.translate(0,.375+.02*(i%2),0);t.rotateZ(i/N*6.28319);t.translate(0,top+.8,z);list.push(gold(t,i%3?[1.35,.9,.3]:[1.1,1.02,.92]));}
+    for(const o of list)for(const key in o.attributes)if(!['position','normal','dye478'].includes(key))o.deleteAttribute(key);
+    return mergeGeometries(list);
+  };
+  function shapes(){
+    const L=emanation408.levels,list=[];
+    if(L.length){const g=L[Math.min(LOW?1:0,L.length-1)],t=g.attributes.tint,N=new Float32Array(t.count*3);for(let i=0;i<t.count;i++)N.set([g.attributes.normal.getX(i),g.attributes.normal.getY(i),g.attributes.normal.getZ(i)],3*i);
+      const f=new T.BufferGeometry();f.setAttribute('position',g.attributes.position);f.setAttribute('normal',new T.BufferAttribute(N,3));f.setIndex(g.index);
+      list.push(upon(plain(f,(c,n)=>{for(let i=0;i<n;i++){c[3*i]=t.getX(i)**2*1.2;c[3*i+1]=t.getY(i)**2*1.14;c[3*i+2]=t.getZ(i)**2;}})));}
+    const m=sangha417.models.listener;if(m){const s=m[LOW?1:0],f=s.attributes.facing,d=s.attributes.dye,N=new Float32Array(f.count*3),b=s.boundingBox,h=b.max.y-b.min.y,P=new Float32Array(f.count*3),q=s.attributes.position;
+      for(let i=0;i<f.count;i++){let x=f.getX(i)*2-1,z=f.getY(i)*2-1,y=1-Math.abs(x)-Math.abs(z),t=Math.max(-y,0);x+=x>=0?-t:t;z+=z>=0?-t:t;const l=Math.hypot(x,y,z)||1;N.set([x/l,y/l,z/l],3*i);P.set([q.getX(i)/h,(q.getY(i)-b.min.y)/h,q.getZ(i)/h],3*i);}
+      const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setIndex(s.index);
+      list.push(upon(plain(g,(c,n)=>{for(let i=0;i<n;i++){const w=f.getW(i),k=.5+.5*f.getZ(i);if(w>.5){c[3*i]=-k*(.55+.6*d.getX(i)**2);c[3*i+1]=.16;}else{c[3*i]=d.getX(i)**2*k*1.1;c[3*i+1]=d.getY(i)**2*k*1.08;c[3*i+2]=d.getZ(i)**2*k*1.05;}}})));}
+    { // the pavilion of R475, drawn by its parts. A negative red marks what takes the colour of each image.
+      const g=pavilion475.model.geometry,t=g.attributes.tag475;list.push(plain(g,(c,n)=>{for(let i=0;i<n;i++){const k=t.getX(i);if(k>.5&&k<2.5){c[3*i]=-(.72+.4*t.getY(i));c[3*i+1]=k<1.5?.3*(1-t.getY(i)):.35;if(k<1.5)c[3*i+2]=10+t.getZ(i);}else if(k>4.5&&k<5.5)c.set([1.1,1.05,1.],3*i);else if(k>2.5&&k<4.5)c.set([.25,.5,1.1],3*i);else c.set([1.15,.68,.16],3*i);}}));
+    }
+    { const {tower,done}=mind441.pagodas(.31,LOW?8:16),teal=[.03,.62,.64],rose=[1,.3,.5],blue=[.12,.34,1.05];
+      tower(0,0,.15,5,teal);for(let i=0;i<8;i++){const a=i*Math.PI/4;tower(Math.sin(a)*.3,Math.cos(a)*.3,.06,i%2?3:2,i%2?rose:blue);}
+      const g=done('dye478'),R=.66,f=poollotus468.still(LOW?'tiny':'low',{R,open:.96}),u=f.attributes.uv,p=plain(f,(c,n)=>{for(let i=0;i<n;i++){const v=u.getY(i);if(v>8)c.set([1.2,.72,.2],3*i);else{const e=Math.abs(u.getX(i)*2-1),f=v%1;c[3*i]=-(.5+.12*Math.floor(v)/5+.42*f);c[3*i+1]=Math.min(.78,.6*f*f*f+.34*e*e*f);}}});
+      const flat=p.index?p.toNonIndexed():p;for(const o of [g,flat])for(const key in o.attributes)if(!['position','normal','dye478'].includes(key))o.deleteAttribute(key);
+      list.push(mergeGeometries([g,flat]));}
+    return list;
+  }
+  const material=i=>new T.ShaderMaterial({uniforms:{...shared,tall478:{value:TALL[i]}},transparent:true,side:T.DoubleSide,
+    vertexShader:`uniform float uTime,tall478;attribute vec3 dye478,hue478;attribute vec4 at478,life478;varying vec3 nn,ee,dye;varying vec2 k;varying float edge,tile;
+      void main(){tile=dye478.x<0.?dye478.z:0.;float s=sin(life478.y),c=cos(life478.y);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);
+        vec3 p=R*position*at478.w;nn=R*normal;float y=p.y;
+        // still water after the ring has passed; before that the image is broken by it
+        float stir=1.-life478.x;p.x+=(.02+.34*stir)*sin(y*5.+uTime*1.7+life478.z)*smoothstep(0.,.8,y);p.z+=(.015+.3*stir)*cos(y*4.3+uTime*1.4+life478.z)*smoothstep(0.,.8,y);
+        float deep=.12+tall478*at478.w-y;vec3 w=vec3(at478.x+p.x,at478.y-deep,at478.z+p.z); // it stands upright, its crown just under the floor
+        
+        dye=dye478.x<0.?mix(hue478*hue478*.35+hue478*.65,vec3(1.,.97,.93),dye478.y)*-dye478.x:dye478;
+        vec3 eye=cameraPosition,d=w-eye;ee=-d;float f=(eye.y-at478.y)/max(.02,eye.y-w.y);vec3 q=eye+d*clamp(f,0.,1.);q.y=at478.y;
+        k=vec2(life478.x*life478.w,deep);edge=smoothstep(.5,2.4,length(q.xz-eye.xz));
+        gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);
+        gl_Position.z+=gl_Position.w*(length(d)-length(q-eye))*2.5e-6-gl_Position.w*4e-5;
+        if(eye.y<at478.y+.05||life478.x<.004)gl_Position=vec4(2.,2.,2.,1.);}`,
+    fragmentShader:`uniform float uTime;varying vec3 nn,ee,dye;varying vec2 k;varying float edge,tile;
+      void main(){vec3 n=normalize(nn),v=normalize(ee);if(dot(n,v)<0.)n=-n;float nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.2);
+        vec3 L=normalize(vec3(.35,.75,.5)),c=max(dye,vec3(.01));float d=.5+.5*dot(n,L);
+        vec3 col=c*(.42+.95*d*d)+c*rim*.5+vec3(.45,.8,1.25)*rim*.38+vec3(1.3,1.15,.9)*pow(max(0.,dot(reflect(-v,n),L)),24.)*.4;
+        if(tile>5.){float f=fwidth(tile),row=.5+.5*cos(tile*75.4);col*=1.-.26*row*(1.-smoothstep(.02,.06,f));col=mix(col,vec3(1.35,.86,.24)*(.6+.6*d),1.-smoothstep(.035,.045+f,abs(fract(tile+.5)-.5)));}
+        col=mix(col,vec3(.16,.5,1.25),clamp(.04+.07*k.y,0.,.4));
+        float a=(.94-.07*k.y)*k.x*edge;if(a<.01)discard;gl_FragColor=vec4(col,clamp(a,0.,.92));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`});
+  const rings=mind441.glows(LOW?10:22,5.75);
+  function ready(){if(sets)return;sets=shapes().map((g,i)=>pool(EACH,g,material(i),[['at478',4],['life478',4],['hue478',3]],5.8+.01*i,'琉璃現像 · '+['如來','菩薩','樓閣','世界'][i]));}
+  let px=0,pz=0,walked=0,serial=0,side=1,first=false,show=null,hx=0,hz=-1;
+  // The image runs from its own feet toward the visitor's, so all of that floor must be open beryl.
+  const open=(x,z,h)=>{const dx=player.x-x,dz=player.z-z,e=1.5*h/(1.5*h+camera.position.y-player.feet);for(const u of [0,.35,.7,1])if(!lapis(x+dx*e*u,z+dz*e*u,.25))return false;return true;};
+  function lay(t,x,z,kind,size=1,stay=LIFE){
+    if(live.filter(f=>f.kind===kind).length>=EACH){const i=live.findIndex(f=>f.kind===kind);live.splice(i,1);}
+    live.push({x,z,y:player.feet+.012,kind,h:HIGH[kind]*size,at:t,stay,tone:[2,8,6,4,7,3,0][serial%7],end:null,seed:serial*1.7,turn:serial*.7});serial++;
+    if(!first){first=true;}
+    if(serial%2)chime((serial*3)%10,.16,x,z);
+  }
+  function call(t){
+    if(show){if(!show.end&&t-show.at>3){show.end=t;for(const f of live)f.end??=t;}return true;}
+    if(player.y>12){tip('回到琉璃地上，低頭看步步色像',2400);return false;}
+    ready();show={at:t,end:null,x:player.x,z:player.z,next:0,list:[]};
+    for(let i=0;i<90&&show.list.length<(LOW?11:21);i++){const r=6.8+16*Math.sqrt(i/90),a=player.yaw+Math.PI+i*2.39996,x=player.x+Math.sin(a)*r,z=player.z+Math.cos(a)*r,kind=[0,1,2,0,3,1][show.list.length%6]%sets.length,h=HIGH[kind];
+      if(!open(x,z,h)||show.list.some(f=>Math.hypot(f.x-x,f.z-z)<4.3))continue;show.list.push({x,z,kind,wait:.2+r*.11});}
+    chime(5,.6);return true;
+  }
+  function update(t,dt){
+    rings.begin();
+    const dx=player.x-px,dz=player.z-pz,d=Math.hypot(dx,dz);px=player.x;pz=player.z;
+    if(show){while(show.next<show.list.length&&!show.end&&t-show.at>show.list[show.next].wait){const f=show.list[show.next++];lay(t,f.x,f.z,f.kind,1,38);}
+      if(!show.end&&(t-show.at>40||Math.hypot(player.x-show.x,player.z-show.z)>30)){show.end=t;for(const f of live)f.end??=t;}if(show.end&&t>show.end+3)show=null;}
+    else if(d<2.2&&d>.0004&&dt>0&&roam.ready()&&player.onGround&&!player.flying&&Math.abs(player.feet)<.06){
+      const k=1-Math.exp(-6*dt);hx+=(dx/d-hx)*k;hz+=(dz/d-hz)*k;walked+=d;
+      if(walked>STEP){ready();const l=Math.hypot(hx,hz)||1,reach=8.6+1.25*Math.min(8,d/dt)+1.2*Math.sin(serial*2.1),kind=[0,2,1,3,0,1,2][serial%7]%sets.length;
+        for(const w of [3.1,4.4,6.]){const x=player.x+hx/l*reach-hz/l*w*side,z=player.z+hz/l*reach+hx/l*w*side;if(open(x,z,HIGH[kind])&&!live.some(f=>f.end==null&&Math.hypot(f.x-x,f.z-z)<3)){lay(t,x,z,kind,.92);live.at(-1).quick=true;break;}}
+        side=-side;walked=0;}
+    }
+    if(!sets){rings.end();return;}
+    const n=sets.map(()=>0);
+    for(let i=live.length-1;i>=0;i--){const f=live[i],age=t-f.at;if(f.end==null&&(age>f.stay||Math.hypot(player.x-f.x,player.z-f.z)>34))f.end=t;if(f.end!=null&&t>f.end+2.2)live.splice(i,1);}
+    for(const f of live){const age=t-f.at,s=reduceMotion?1:smooth(age,f.quick?0:.15,f.quick?.95:1.9),out=f.end==null?1:1-smooth(t,f.end,f.end+2.1),set=sets[f.kind],i=n[f.kind];if(i>=EACH)continue;n[f.kind]++;
+      const {at478:A,life478:B,hue478:H}=set.data,c=tones[f.tone],turn=f.kind<2?Math.atan2(player.x-f.x,player.z-f.z):f.turn+t*.03;
+      A.setXYZW(i,f.x,f.y,f.z,f.h);B.setXYZW(i,s,turn,f.seed,out);H.setXYZ(i,c.r,c.g,c.b);
+      if(age<3)rings.put(f.x,f.y+.01,f.z,2.6,Math.min(1,age/2.6),.7*(1-smooth(age,1.6,3)),f.seed,c);}
+    rings.end();sets.forEach((s,i)=>{s.g.instanceCount=n[i];s.m.visible=n[i]>0;if(n[i])for(const k in s.data)if(k.endsWith('478'))s.data[k].needsUpdate=true;});
+  }
+  return {key:'beryl',char:'影',name:'琉璃現像',colour:'#3f74e8',text:'beryl478',call,update,live,get show(){return show;},clear(){show=null;live.length=0;},
+    stop:{key:'mindBeryl',name:'琉璃現像',desc:'一一步間，現種種色像',x:22,z:-60,floor:0,yaw:.5,pitch:-.36}};
+})());
+mind441.add(beryl478);
 // END r478 beryl
 // BEGIN r479 music
+// T0360, 273c06: 隨心所念，華香、伎樂、繒蓋、幢幡，無數無量供養之具自然化生，應念即至。
+// T0366, 347a07: 彼佛國土，常作天樂。
+// Whatever a thought calls up brings its own music with it: a short phrase of flute, harp or bells that
+// comes from where the vision stands, answers itself, and is let go when the vision goes.
+// The tunes and the instruments are ours. All keep to the scale the pad and the harps already use.
+const music479=mind441.add((()=>{
+  // degrees of D E F# A B; '.' rests. One phrase calls, the other answers.
+  const S=[62,64,66,69,71],hz=n=>440*2**((n-69)/12),note=d=>S[((d%5)+5)%5]+12*Math.floor(d/5);
+  const tunes={
+    scatter:['flute',.62,'2 4 5 . 7 5 4 .','4 5 7 . 5 4 2 .'],
+    sumeru:['bell',1.5,'0 . 2 .','3 . 0 .'],                    great:['bell',1.7,'0 . 3 .','2 . 0 .'],
+    palm:['harp',.42,'5 7 8 10 8 7','7 5 4 2 4 .'],              feast:['harp',.48,'4 5 7 5 8 .','7 5 4 5 2 .'],
+    abode:['flute',.78,'0 2 4 5 . 4','5 7 5 4 2 .'],             mani:['harp',.3,'2 4 5 7 8 7 5 4','4 5 7 9 10 9 7 5'],
+    forms:['harp',.5,'0 4 5 7 9 .','10 9 7 5 4 .'],              wind:['flute',.55,'7 8 7 5 4 .','5 7 5 4 2 .'],
+    smile:['flute',.95,'4 . 5 7 . 5','4 . 2 0 . .'],             pavilion:['bell',.72,'5 7 9 10 . .','12 10 9 7 . .'],
+    tremor:['bell',.9,'0 4 5 . 7 .','7 5 4 . 2 .'],              beryl:['harp',.7,'5 . 7 9 . 7','4 . 5 2 . .']};
+  const alive=w=>{const o=w.show||w.home||w.set||w.flow;if(o)return !o.end;if(w.key==='sumeru')return !!w.root?.visible;if(w.key==='palm')return !!w.active;return !!w.levels?.some(l=>l.gone==null);};
+  const born=new Map();let now=null,step=0,next=0,since=0,out=null;
+  function voice(kind,f,at,gain,len,to){
+    const ac=audio.ctx,g=ac.createGain(),parts=[];g.gain.setValueAtTime(.0001,at);
+    if(kind==='flute'){ // breath first, then the tone, with a slow vibrato that opens late
+      g.gain.linearRampToValueAtTime(gain,at+.16);g.gain.setTargetAtTime(gain*.72,at+.2,.4);g.gain.setTargetAtTime(.0001,at+len,.28);
+      const vib=ac.createOscillator(),depth=ac.createGain();vib.frequency.value=4.6;depth.gain.setValueAtTime(0,at);depth.gain.linearRampToValueAtTime(f*.0055,at+len);vib.connect(depth);parts.push(vib);
+      for(const [m,k] of [[1,1],[2,.2],[3,.055]]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*m;depth.connect(o.frequency);q.gain.value=k;o.connect(q).connect(g);parts.push(o);}
+    }else{
+      const bell=kind==='bell',end=bell?4.6:2.2;g.gain.linearRampToValueAtTime(gain,at+(bell?.02:.006));g.gain.exponentialRampToValueAtTime(.0001,at+end);len=end;
+      for(const [m,k,type] of bell?[[1,1,'sine'],[2.01,.3,'sine'],[2.76,.14,'sine'],[.5,.25,'sine']]:[[1,.8,'triangle'],[2,.24,'sine'],[3,.08,'sine']]){const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f*m;q.gain.value=k;o.connect(q).connect(g);parts.push(o);}
+    }
+    g.connect(to);for(const o of parts){o.start(at);o.stop(at+len+1.4);}
+  }
+  function update(t){
+    // of several visions at once, the one called last is the one that is heard
+    let w=null;for(const x of wish442.items){if(!alive(x)){born.delete(x);continue;}if(!born.has(x))born.set(x,t);if(!w||born.get(x)>=born.get(w))w=x;}
+    const ac=audio.ctx;
+    if(w?.key!==now?.key){now=w||null;step=0;since=t;next=0;}
+    if(!now||!ac||!audio.on||!audio.bus||ac.state!=='running'||document.hidden)return;
+    const tune=tunes[now.key];if(!tune||t-since<1.6)return;
+    const [kind,beat,a,b]=tune;if(next<ac.currentTime-.5)next=ac.currentTime+.05;
+    if(next>ac.currentTime+.12)return;
+    // the pan follows the place of the vision; a breath of rest between the phrases
+    const o=now.show||now.home||now.set,x=o?.x??player.x,z=o?.z??player.z;if(!out||out.x!==x||out.z!==z)out={x,z,to:audio.pan404?audio.pan404(x,z):audio.bus};
+    const A=a.split(' '),B=b.split(' '),rest=kind==='bell'?3:4,round=A.length+B.length+2*rest,i=step%round,turn=Math.floor(step/round);step++;
+    const d=i<A.length?A[i]:i>=A.length+rest&&i<A.length+rest+B.length?B[i-A.length-rest]:'.';
+    if(d!=='.'){const soft=(.75+.25*Math.sin(step*2.4))*Math.min(1,.45+(t-since)/12)*(turn>1?.72:1),n=note(+d)+(kind==='flute'?12:0);
+      voice(kind,hz(n),next,(kind==='flute'?.017:kind==='bell'?.02:.024)*soft,beat*1.05,out.to);}
+    next+=beat;
+  }
+  return {update,tunes,alive,voice,get now(){return now?.key??null;},clear(){now=null;}};
+})());
 // END r479 music
 // BEGIN r404 roam
 // Orbit the installed model in place. The centre of the hands is in front of
@@ -43961,7 +44142,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:477, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:480, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,
