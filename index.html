@@ -11375,6 +11375,9 @@ const holy = [];   // { key, x, z, seat, H, r } for passages
         y += EYE_LIFT * outer * Math.exp(-(((y - 0.774) / 0.013) ** 2)) * fz;
         y += EYE_LIFT * 0.45 * outer * Math.exp(-(((y - 0.792) / 0.01) ** 2)) * fz;
       }
+      // the same closed smile as the painted statues: the ends of the lips rise, the middle rests (src/r408/smile.py)
+      const mx = ax / 0.0225, mk = y > 0.7235 ? 1 - sm(0.7295, 0.7415, y) : sm(0.7, 0.7155, y);
+      y += (bodhi ? 0.0044 : 0.0050) * Math.min(mx, 1.1) ** 2 * Math.exp(-((Math.max(0, mx - 1.1) / 0.6) ** 2)) * mk * fz;
       fp.setXYZ(i, x, y, z); }
     if (nrm) { const n1 = geomN(), v = new THREE.Vector3();
       for (let i = 0; i < fp.count; i++) { v.set(nrm.getX(i) + n1.getX(i) - n0.getX(i), nrm.getY(i) + n1.getY(i) - n0.getY(i), nrm.getZ(i) + n1.getZ(i) - n0.getZ(i)).normalize(); nrm.setXYZ(i, v.x, v.y, v.z); } }

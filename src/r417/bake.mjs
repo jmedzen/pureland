@@ -1,6 +1,8 @@
 // R417. Bakes three light figures for the listening assembly from the sculpted
 // models already chosen for this world: a bodhisattva with joined palms, a
 // teacher with a raised hand and a shaven disciple in meditation.
+// The song-guanyin and buddha-A1 files are first given their smile with
+// python3 src/r408/smile.py --source song|buddha IN OUT. The Maitreya has his own.
 // node bake.mjs <dir with the .glb files> <out.bin> [tools dir with node_modules]
 import fs from 'node:fs';import zlib from 'node:zlib';import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -72,12 +74,15 @@ function occlusion(g){
 const cloth={
   listener:(r,g,b,x,y,z)=>{const hi=Math.max(r,g,b),lo=Math.min(r,g,b);return y<.72?smooth(.6,.72,lo)*(1-smooth(.035,.085,r-g))*(1-smooth(.06,.13,hi-lo)):0;},
   teacher:(r,g,b,x,y,z)=>{const hi=Math.max(r,g,b),lo=Math.min(r,g,b);return y<.74?smooth(.5,.64,lo)*(1-smooth(.06,.1,r-g))*(1-smooth(.14,.22,hi-lo)):0;},
-  disciple:(r,g,b,x,y,z)=>y<.8?smooth(.6,.72,1-b/Math.max(r,.01)):0,
+  disciple:(r,g,b,x,y,z)=>y<.69?smooth(.6,.72,1-b/Math.max(r,.01)):0,
   child:(r,g,b,x,y,z)=>y<.73?smooth(.6,.72,1-b/Math.max(r,.01)):0
 };
 for(const k in poses)cloth[k]=cloth.listener;
 const oct=n=>{const s=Math.abs(n[0])+Math.abs(n[1])+Math.abs(n[2])||1;let x=n[0]/s,y=n[2]/s;if(n[1]<0){const t=x;x=(1-Math.abs(y))*Math.sign(x||1);y=(1-Math.abs(t))*Math.sign(y||1);}return [x,y].map(v=>Math.round(127.5+127.5*Math.min(1,Math.max(-1,v))));};
 globalThis.SKULL={y:.866,z:-.113,rx:.093,ry:.098,rd:.26,rf:.097,rz:.098};
+// The mouth: centre, height and half width. A smile is a small thing, and the
+// simplifier must not spend its triangles.
+const mouth={listener:[0,.7035,.0262],teacher:[.0065,.6915,.0215],disciple:[0,.7435,.03],child:[0,.788,.0262]};
 const list=[['listener','maitreya-smile.glb',17000],['teacher','song-guanyin.glb',22000],['disciple','buddha-A1.glb',13000],
   ['drum','maitreya-smile.glb',12000],['harp','maitreya-smile.glb',12000],['lute','maitreya-smile.glb',12000],['child','buddha-A1.glb',14000]],parts=[],head=[];
 for(const [name,file,goal] of list){
@@ -86,7 +91,7 @@ for(const [name,file,goal] of list){
   const A=occlusion(g),n=g.P.length/3,M=new Float32Array(n),attr=new Float32Array(n*7);
   for(let i=0;i<n;i++){M[i]=g.bare?.[i]?0:cloth[name](...g.C.subarray(i*3,i*3+3),...g.P.subarray(i*3,i*3+3));
     // Features of the face hold their triangles, the broad robe gives them up.
-    const y=g.P[i*3+1],face=y>.74&&g.P[i*3+2]>.0?2.2:1;for(let j=0;j<3;j++){attr[i*7+j]=g.C[i*3+j]*face;attr[i*7+3+j]=g.N[i*3+j]*face;}attr[i*7+6]=M[i];}
+    const y=g.P[i*3+1],[mx,my,mw]=mouth[name]||mouth.listener,face=Math.hypot((g.P[i*3]-mx)/1.5,g.P[i*3+1]-my)<mw&&g.P[i*3+2]>-.07?5:y>.74&&g.P[i*3+2]>.0?2.2:1;for(let j=0;j<3;j++){attr[i*7+j]=g.C[i*3+j]*face;attr[i*7+3+j]=g.N[i*3+j]*face;}attr[i*7+6]=M[i];}
   let [near,e1]=S.simplifyWithAttributes(g.I,g.P,3,attr,7,[.35,.35,.35,.16,.16,.16,.7],null,goal*3,1,[]);
   let [far,e2]=S.simplifyWithAttributes(near,g.P,3,attr,7,[.2,.2,.2,.12,.12,.12,.4],null,2600*3,1,['Permissive']);
   // Order for the vertex cache, then number vertices in the order of use.
