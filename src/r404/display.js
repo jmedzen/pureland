@@ -96,7 +96,7 @@ const screen404=(()=>{
     const b=budget404;
     // A depth texture is only required when a screen-space pass reads it.
     // Free the renderbuffers too when changing MSAA at the same resolution.
-    for(const target of [composer.renderTarget1,composer.renderTarget2,UNDER.rt]){
+    for(const target of [composer.renderTarget2,UNDER.rt]){
       const depth=target!==UNDER.rt&&(b.lens||b.on);
       if(target.samples===b.samples&&!!target.depthTexture===depth)continue;
       target.dispose();target.samples=b.samples;

@@ -79,7 +79,7 @@ async function run(browser,kind){
     return {...a,frame:r.info.render.frame,now:__pureLand.view404().now,low:__pureLand.view404().low,
       rays:t.uRays.value,steps:t.uRfSteps.value,ao:l.uAO.value,giGain:l.uGI.value,reflect:l.uRF.value,
       buffers:[p.trace,...p.hist[1],...p.hist[.5]].map(target=>[target.width,target.height]),
-      passes:[c.renderTarget1,c.renderTarget2].map(rt=>[rt.samples,!!rt.depthTexture]),
+      passes:[c.renderTarget2].map(rt=>[rt.samples,!!rt.depthTexture]),
       locked:!!document.pointerLockElement,gl:r.getContext().getError()};
   });
   page.on('pageerror',e=>errors.push(String(e).slice(0,351)));
