@@ -37,8 +37,9 @@ const wish442=(()=>{
   const ring=make('div','ring');layer.append(ring);document.body.append(button,layer);
   let open=false,relock=false,built=0;
   function build(){
-    if(built===items.length)return;built=items.length;ring.replaceChildren?.();
-    const small=Math.min(innerWidth,innerHeight)<560,n=items.length,d=small?62:86,r=Math.max(small?96:132,n*d*.178);
+    const n=items.length,key=n*1e8+innerWidth*1e4+innerHeight;if(built===key)return;built=key;ring.replaceChildren?.();
+    // As many answers as there are, the wreath stays inside the window.
+    const small=Math.min(innerWidth,innerHeight)<560,fit=Math.min(innerWidth/2,innerHeight*.43)-8,d=Math.max(44,Math.min(small?62:86,fit/(n*.178+.5))),r=Math.max(small?96:132,n*d*.178);
     layer.style.setProperty('--d',d+'px');layer.style.setProperty('--r',r+'px');
     const shut=make('button','shut','×');shut.type='button';shut.setAttribute('aria-label','收起');shut.addEventListener('click',()=>show(false));ring.append(shut);
     items.forEach((w,i)=>{

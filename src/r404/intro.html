@@ -167,37 +167,51 @@
   <button type="button" id="tourStop404">停下</button>
 </div>
 <button id="restore404" type="button" hidden>顯示介面</button>
-<div id="map404" hidden role="img" aria-label="小地圖。中央箭頭指向你面對的方向，青色為寶池，金色蓮花指向阿彌陀佛。">
-  <svg viewBox="-136 -136 272 272" aria-hidden="true" focusable="false">
+<div id="map404" hidden role="img" aria-label="小地圖。上方是你面對的方向，地圖隨你轉動。青色為寶池，金色蓮花指向阿彌陀佛。">
+  <svg viewBox="-180 -166 360 270" aria-hidden="true" focusable="false">
     <defs>
-      <clipPath id="mapFace404"><circle r="124"/></clipPath>
-      <radialGradient id="mapFan404">
-        <stop stop-color="#fff8c9" stop-opacity=".55"/>
-        <stop offset="1" stop-color="#f3fce1" stop-opacity="0"/>
+      <clipPath id="mapFace404"><rect x="-174" y="-160" width="348" height="258" rx="13"/></clipPath>
+      <linearGradient id="mapGlass404" x1="0" y1="0" x2=".7" y2="1">
+        <stop stop-color="#a5ecdf"/><stop offset=".45" stop-color="#4fb4b8"/><stop offset="1" stop-color="#4a8fc0"/>
+      </linearGradient>
+      <linearGradient id="mapLake404" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#5fe0d6"/><stop offset=".55" stop-color="#22a6bd"/><stop offset="1" stop-color="#3f7fd0"/>
+      </linearGradient>
+      <radialGradient id="mapFan404" cx="0" cy="0" r="104" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fffbe0" stop-opacity=".78"/>
+        <stop offset="1" stop-color="#fffbe0" stop-opacity="0"/>
       </radialGradient>
-      <g id="mapHall404" stroke="#102724" stroke-linejoin="round" stroke-width="2.6" fill="#fbe0a1">
-        <path d="M-12 10V-1H12V10Z M-17 0Q-7-4 0-13Q7-4 17 0Z"/>
-        <path d="M0 4V10" stroke-width="5"/>
+      <g id="mapHall404" stroke="#99642a" stroke-linejoin="round" stroke-width="1.5" fill="#fff0c2">
+        <path d="M-11 11V1H11V11Z"/><path d="M-4 11V5H-1V11M4 11V5H1V11" fill="none" stroke-width="1.2"/>
+        <path d="M-19 1Q-13 0-9-6H9Q13 0 19 1Q0 5-19 1Z" fill="#f5b648"/>
+        <path d="M-6-6V-10H6V-6Z"/><path d="M-13-9Q-6-11 0-19Q6-11 13-9Q0-6-13-9Z" fill="#ffcb62"/>
       </g>
-      <g id="mapLotus404" stroke="#382a1c" stroke-width="2.8" stroke-linejoin="round" fill="#ffd778">
+      <g id="mapLotus404" stroke="#96571d" stroke-width="2" stroke-linejoin="round" fill="#ffd05e">
         <path d="M0 11Q-15 11-17-7Q-6-6 0 2Q6-6 17-7Q15 11 0 11Z"/>
-        <path d="M0 10Q-12 1 0-16Q12 1 0 10Z" fill="#fff2bb"/>
+        <path d="M0 10Q-12 1 0-16Q12 1 0 10Z" fill="#fff4bd"/>
       </g>
-      <g id="mapTree404" stroke="#113f39" stroke-width="3" fill="#b8e5ac">
+      <g id="mapTree404" stroke="#23805f" stroke-width="2.2" fill="#b9f5b4">
         <path d="M-3 13V8C-18 9-15-7-8-7Q0-20 8-7C15-7 18 9 3 8V13Z"/>
       </g>
-    </defs>
-    <circle r="133" stroke="#ffe2a6" stroke-width="2" fill="#0b292c" fill-opacity=".82"/>
-    <g clip-path="url(#mapFace404)">
-      <g id="chart404"></g>
-      <g id="lotusPin404"><use href="#mapLotus404"/></g>
-      <g id="bearing404">
-        <path fill="url(#mapFan404)" d="M0 0L-50-80Q0-110 50-80Z"/>
-        <path d="M0-21L15 14L0 8L-15 14Z" fill="#fff5cd" stroke="#162c30" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M0-16L12 11L0 6Z" fill="#f3b246"/>
+      <g id="mapCorner404" stroke="#e9b04c" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M6 31Q7 7 31 6Q24 21 6 31ZM6 31Q6 17 16 16Q17 6 31 6M9 9Q15 11 16 16Q11 15 9 9Z" fill="#fff3c4" fill-opacity=".72"/>
       </g>
-    </g>
-    <circle r="125" fill="none" stroke="#ffe5a9" stroke-opacity=".63" stroke-width="2"/>
+    </defs>
+    <rect x="-176" y="-162" width="352" height="262" rx="15" fill="url(#mapGlass404)" fill-opacity=".8"/>
+    <g clip-path="url(#mapFace404)"><g id="mapZoom404">
+      <g id="chart404"></g>
+      <path fill="url(#mapFan404)" d="M0 0L-62-84Q0-124 62-84Z"/>
+      <g id="lotusPin404"><circle r="21" fill="#fff6cf" fill-opacity=".5"/><use href="#mapLotus404" transform="translate(0 1) scale(1.12)"/></g>
+      <g id="bearing404">
+        <path d="M0-20L14 14L0 7L-14 14Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M0-20L14 14L0 7L-14 14Z" fill="#f08a3c" stroke="#b9541f" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M0-20V7L-14 14Z" fill="#ffc46b"/>
+      </g>
+    </g></g>
+    <rect x="-177.5" y="-163.5" width="355" height="265" rx="16" fill="none" stroke="#efc163" stroke-width="4"/>
+    <rect x="-171" y="-157" width="342" height="252" rx="11" fill="none" stroke="#fff3c9" stroke-opacity=".7" stroke-width="1.3"/>
+    <use href="#mapCorner404" transform="translate(-177 -163)"/><use href="#mapCorner404" transform="translate(177 -163) scale(-1 1)"/>
+    <use href="#mapCorner404" transform="translate(-177 101) scale(1 -1)"/><use href="#mapCorner404" transform="translate(177 101) scale(-1 -1)"/>
   </svg>
 </div>
 <div id="meters404" class="glass" hidden></div>

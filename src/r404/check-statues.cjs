@@ -182,15 +182,21 @@ module.exports=function checkStatues(a){
     }
     preserved(true);
   }
-  // The chart translates in metres. North stays fixed as the viewer turns.
+  // The chart turns about the visitor. Whatever is ahead is drawn upward,
+  // and the lotus of the Buddha stays inside the sheet at every bearing.
   const savedView={x:player.x,z:player.z,yaw:player.yaw},home=a.sanctuarySite404;
-  const transform=id=>w.document.getElementById(id+'404').transform.split('(')[1].slice(0,-1).split(/[,\s]+/).map(Number);
+  const numbers=id=>w.document.getElementById(id+'404').transform.match(/-?[\d.]+(?:e-?\d+)?/g).map(Number);
   a.start();
-  for(const [dx,dz,yaw] of [[0,0,0],[21,-37,-Math.PI/2],[-220,347,Math.PI],[114,-335,1.243]]){
+  const {side,ahead,behind}=minimap404.EDGE;
+  for(const [dx,dz,yaw] of [[0,0,0],[21,-37,-Math.PI/2],[-220,347,Math.PI],[114,-335,1.243],[3,61,5.9],[-400,12,-2.2]]){
     player.x=home.x+dx;player.z=home.z+dz;player.yaw=yaw;minimap404.tick();
-    const [x,z]=transform('chart'),[u,v]=transform('lotusPin'),[angle]=transform('bearing');
-    near(x,-player.x);near(z,-player.z);near(angle,-yaw*180/Math.PI);
-    const k=106/Math.max(106,Math.hypot(dx,dz));near(u,-k*dx);near(v,-k*dz);
+    const [angle,x,z]=numbers('chart'),[u,v]=numbers('lotusPin');
+    near(x,-player.x);near(z,-player.z);near(angle,yaw*180/Math.PI);
+    // Metres to the right of the visitor, and metres ahead.
+    const right=-dx*Math.cos(yaw)+dz*Math.sin(yaw),forth=dx*Math.sin(yaw)+dz*Math.cos(yaw);
+    const k=Math.min(1,side/Math.abs(right),(forth>0?ahead:behind)/Math.abs(forth));
+    near(u,k*right);near(v,-k*forth);
+    assert(Math.abs(u)<side+1e-6&&v<behind+1e-6&&v>-ahead-1e-6);
   }
   Object.assign(player,savedView);minimap404.tick();
   console.log('Triad registry, mounts, 36 + 3 lights and minimap passed');
