@@ -28,7 +28,7 @@ const bind503=(()=>{
   }
   // A stream the model does not have reads one fixed value instead. That value
   // belongs to the whole context, not to the list, so it is set for each draw.
-  const gaps=new WeakMap(),gl=renderer.getContext();
+  const gaps=new WeakMap(),gl=renderer.getContext?.();
   function fill(g,m,o){
     const fixed=m.defaultAttributeValues;if(!fixed)return;
     const program=renderer.properties.get(m).currentProgram;if(!program)return;
@@ -47,7 +47,7 @@ const bind503=(()=>{
       else if(v.length===2)gl.vertexAttrib2fv(n,v);else gl.vertexAttrib1fv(n,v);
   }
   const draw=renderer.renderBufferDirect;
-  renderer.renderBufferDirect=function(c,s,g,m,o,group){
+  if(draw)renderer.renderBufferDirect=function(c,s,g,m,o,group){
     if(g){g=own(g,o);fill(g,m,o);}
     return draw.call(this,c,s,g,m,o,group);
   };

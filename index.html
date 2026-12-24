@@ -44155,6 +44155,9 @@ function tick() {
   RT.update(dt, started && !ritualOn);
   daylight403.update(renderer,camera);
   mind441.settle();
+  // R508. Everything has its place by now. Every picture below used to work
+  // the places of the whole world out again.
+  scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false;
   try{
     poolGallery404.reflect(renderer,camera);
     MIRROR.render();
@@ -44164,6 +44167,7 @@ function tick() {
     composer.render(dt);
   }finally{
     lens404.end();
+    scene.matrixWorldAutoUpdate=true;
     visibility.end();
   }
 
