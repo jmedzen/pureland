@@ -7,7 +7,7 @@ const warm497=(()=>{
   const T=THREE,SHARE=2.5e6,RANGE=LOW?60:900,NEAR=LOW?22:45,ROOM=LOW?46e6:190e6;
   const sent=new WeakSet(),point=new T.Vector3(),none=()=>{};
   const stats={programs:0,models:0,bytes:0,touched:0,held:0};
-  let queue=[],rest=0,wait=40,spent=0,cam=null,small=null;
+  let queue=[],wait=40,spent=0,cam=null,small=null;
   const shown=o=>{for(let q=o.parent;q;q=q.parent)if(!q.visible)return false;return true;};
   const each=(o,f)=>{const l=Array.isArray(o.material)?o.material:[o.material];l.forEach((m,i)=>{if(m)f(m,i);});};
   const paints=o=>o.isMesh||o.isPoints||o.isLine||o.isSprite;
@@ -59,15 +59,16 @@ const warm497=(()=>{
   // Every surface in the world once, in each form it is drawn in.
   function census(){
     const list=[];
-    scene.traverse(o=>{
-      if(!paints(o)||o.userData.lean481)return;
-      each(o,(m,i)=>{
-        const e=mark(m),bit=16<<form(o);
-        if((e.seen||0)&bit)return;
-        e.seen|=bit;list.push({o,m,i,near:shown(o)&&(o.visible||o.isInstancedMesh)});
-      });
-    });
+    scene.traverse(o=>note(o,list));
     return list;
+  }
+  function note(o,list){
+    if(!paints(o)||o.userData.lean481)return;
+    each(o,(m,i)=>{
+      const e=mark(m),bit=16<<form(o);
+      if((e.seen||0)&bit)return;
+      e.seen|=bit;list.push({o,m,i,near:shown(o)&&(o.visible||o.isInstancedMesh)});
+    });
   }
   async function open(){
     if(!document.defaultView)return;
@@ -102,6 +103,7 @@ const warm497=(()=>{
       do await new Promise(r=>setTimeout(r,4));while(gl.getSyncParameter(f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()<end);
       gl.deleteSync(f);if(!calm[0]?.linked)break;
     }
+    look();
     stats.opened=performance.now()-begun;
   }
   // Is the visitor looking at one place? Then small work goes unnoticed.
@@ -178,13 +180,26 @@ const warm497=(()=>{
   // the visitor to come closer are hidden now, and are sent when he is near.
   function look(){
     queue=[];
-    scene.traverse(o=>{
-      if(!o.isMesh||sent.has(o.geometry)||o.userData.lean481||!shown(o)||!o.geometry.attributes.position)return;
-      if(buffers406.waiting(o.geometry))return;
-      const far=reach(o);
-      if(far<(o.visible?RANGE:NEAR))queue.push([far,o]);
-    });
+    scene.traverse(spot);
     queue.sort((a,b)=>b[0]-a[0]);
+  }
+  function spot(o){
+    if(!o.isMesh||sent.has(o.geometry)||o.userData.lean481||!shown(o)||!o.geometry.attributes.position)return;
+    if(buffers406.waiting(o.geometry))return;
+    const far=reach(o);
+    if(far<(o.visible?RANGE:NEAR))queue.push([far,o]);
+  }
+  // R506. Afterwards the scene is gone through a few objects at a time, instead
+  // of all of it in one picture every second.
+  let round=[],place=0;const found=[];
+  function patrol(){
+    if(place>=round.length){round.length=place=0;scene.traverse(o=>{round.push(o);});return;}
+    for(let n=0;n<48&&place<round.length;n++){
+      const o=round[place++];
+      if(spent<ROOM)spot(o);
+      note(o,found);
+    }
+    while(found.length){const e=found.pop();for(const k of [0,1])calm.push({...e,k});}
   }
   // Bind the model once, with the plainest material there is, and draw nothing.
   // Only its vertices and faces travel.
@@ -238,9 +253,7 @@ const warm497=(()=>{
       if(renderer.info.memory.geometries===had)continue;
       const n=size(o.geometry);left-=n;spent+=n;stats.bytes+=n;stats.models++;
     }
-    if(!queue.length&&++rest>45){rest=0;if(spent<ROOM)look();
-      for(const e of census())for(const k of [0,1])calm.push({...e,k});
-    }
+    if(!queue.length)patrol();
   }
   return {open,step,stats,soon,get left(){return calm.length+urgent.length+queue.length;}};
 })();
