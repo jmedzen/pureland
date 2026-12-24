@@ -33,24 +33,29 @@ const sumeru444=wish442.add((()=>{
       for(const [h,q] of [[0,1],[.8,.86]])for(let i=0;i<S;i++){const b=(i+.5)/S*6.28319;e=i%2;put(Math.sin(b)*q*w,h*len,Math.cos(b)*q*w,.1+h*.75);}
       e=.5;put(0,len,0,1);for(let i=0;i<S;i++){const j=(i+1)%S;ix.push(base+i,base+j,base+S+i,base+j,base+S+j,base+S+i,base+S+i,base+S+j,base+2*S);}id++;
     }
-    const ranks=LOW?6:9;
-    for(let k=0;k<ranks;k++){const f=k/(ranks-1),y=.165+.645*f,n=32,r0=waist(y);
-      for(let i=0;i<n;i++){const a=(i+(k%2?0:.5))/n*6.28319,mid=.5+.5*Math.cos(4*a),high=(.15+.105*mid)*(1-.25*f)*(LOW?1.35:1)*(i%2?.93:1),square=Math.pow(plan(a),.82);
-        column(a,PEAK*r0*square*(1+.03*mid),y,HIGH*high,PEAK*r0*square*6.28319/n*(.6+.07*mid),PEAK*(waist(Math.min(.97,y+high))-r0)*square+5+7*f);}}
+    const ranks=LOW?5:6;
+    for(let k=0;k<ranks;k++){const f=k/(ranks-1),y=.165+.6*f,n=16,r0=waist(y);
+      for(let i=0;i<n;i++){const a=(i+(k%2?0:.5))/n*6.28319,mid=.5+.5*Math.cos(4*a),high=(.235+.13*mid)*(1-.2*f)*(LOW?1.12:1)*(i%2?.9:1),square=Math.pow(plan(a),.82);
+        column(a,PEAK*r0*square*(1+.03*mid),y,HIGH*high,PEAK*r0*square*6.28319/n*(.61+.06*mid),PEAK*(waist(Math.min(.97,y+high))-r0)*square+5+7*f);}}
     // a crown of points about the summit, and the four corner peaks
-    for(let i=0;i<M*2;i++){const a=(i+.5)/(M*2)*6.28319,c=Math.pow(Math.abs(Math.sin(2*a)),18);column(a,PEAK*.735*Math.pow(plan(a),.82),.93,HIGH*(.07+.025*(i%2)+.13*c),PEAK*(.038+.02*c),5+5*c);}
+    for(let i=0;i<M;i++){const a=(i+.5)/M*6.28319,c=Math.pow(Math.abs(Math.sin(2*a)),18);column(a,PEAK*.735*Math.pow(plan(a),.82),.93,HIGH*(.07+.025*(i%2)+.13*c),PEAK*(.07+.03*c),5+5*c);}
     return flat(p,[['body444',body],['edge444',edge]],ix);
   }
-  // The seven golden ranges: one unbroken crest each, rising and falling in even measure.
+  // The seven golden ranges. R461: wrought gold. As in the old paintings of Sumeru, each range is a
+  // row of ogee summits, one before the next, with chased contours and a jewel at the heart.
+  // Outward each range is lower than the one within. The pattern of the chasing is ours.
   function ranges(){
-    const p=[],part=[],ix=[];
-    for(let k=0;k<7;k++){const R=292+k*19,H=56*Math.pow(.83,k),big=16+4*(k%2),n=big*(LOW?8:16),base=p.length/3;
-      const rows=[[13,-6,0],[8.5,.2,.35],[4.4,.55,.8],[0,1,0],[-4.4,.5,.8],[-9,-6,0]];
-      for(const [off,h,fold] of rows)for(let i=0;i<n;i++){const a=i/n*6.28319,u=i/n*big,x=Math.abs(((u%1)+1)%1-.5)*2,y=Math.abs((((u*2+.5)%1)+1)%1-.5)*2,z=Math.abs((((u*4)%1)+1)%1-.5)*2;
-        const crest=.34+.5*Math.pow(x,1.5)+.2*Math.pow(y,1.3)*(1-x)+.07*z,f=fold*(i%2?1:-1)*1.5,r=(R+off*(.55+.6*crest)+f)*Math.pow(plan(a),.8);
-        p.push(Math.sin(a)*r,h<0?h:H*h*crest,Math.cos(a)*r);part.push(k,crest*Math.max(0,h),a);}
-      for(let r=0;r<rows.length-1;r++)for(let i=0;i<n;i++){const j=(i+1)%n,a=base+r*n;ix.push(a+i,a+j,a+n+i,a+j,a+n+j,a+n+i);}}
-    return flat(p,[['body444',part]],ix);
+    const p=[],face=[],info=[],ix=[],U=LOW?4:6,V=LOW?6:8;
+    const wide=v=>Math.pow(Math.max(0,1-Math.pow(v,1.7)),.72)*(1+.42*v*(1-v))+.0*v;
+    const summit=(k,a,r,H,W,tone)=>{const base=p.length/3,o=[Math.sin(a),Math.cos(a)];
+      for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const u=i/U*2-1,v=1-Math.pow(1-j/V,1.35),w=wide(v)*W;
+        const x=u*w,out=r+W*.42*(1-u*u)*(1-.75*v)-W*.2*v*v+W*.26*Math.pow(v,4);
+        p.push(o[0]*out+o[1]*x,H*v-5,o[1]*out-o[0]*x);face.push(u,v,wide(v));info.push(k,tone,W);}
+      for(let j=0;j<V;j++)for(let i=0;i<U;i++){const b=base+j*(U+1)+i;ix.push(b,b+1,b+U+1,b+1,b+U+2,b+U+1);}};
+    for(let k=0;k<7;k++){const R=262+k*17,H=96*Math.pow(.88,k),W=H*.5,n=4*Math.round(6.28319*R/(W*1.62)/4),gap=6.28319/n;
+      for(let i=0;i<n;i++)for(const [shift,f,push] of [[0,1,0],[.5,.72,5]]){
+        const a=(i+shift)*gap;summit(k,a,R*Math.pow(plan(a),.8)+push,H*f*(shift?1:1+.13*((i+k)%2)),W*(shift?.86:1),(i*3+shift*4+k)%4);}}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('face461',new T.Float32BufferAttribute(face,3));g.setAttribute('info461',new T.Float32BufferAttribute(info,3));g.setIndex(ix);g.computeVertexNormals();return g;
   }
   const jewel=new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.FrontSide,
     vertexShader:`attribute vec3 body444,edge444;uniform float uRise;varying vec3 w,o,b,nn,g;varying float cut;
@@ -77,7 +82,7 @@ const sumeru444=wish442.add((()=>{
         col=mix(col,deep*1.25+vec3(.02,.03,.12),(1.-key)*.55);
         // Planes inside the stone, seen by parallax through the face.
         vec3 t=refract(-v,n,.66),q=w*.036+t*1.5+id*9.;
-        float veil=.5+.5*sin(q.y*2.1+q.x*3.1+3.*sin(q.z*1.7)),flash=pow(.5+.5*sin(q.y*5.3-q.z*4.1+q.x*3.7),9.);
+        float veil=.5+.5*sin(q.y*1.2+q.x*1.9+2.2*sin(q.z*1.1)),flash=pow(.5+.5*sin(q.y*2.9-q.z*2.3+q.x*2.1),7.);
         col+=tint*(.22*veil+.42*flash)*(.5+.5*b.y);
         col+=sky(r)*(.07+.8*rim)*mix(vec3(1.),vec3(1.,.8,.4),k.w)+vec3(1.5,1.3,1.)*pow(max(0.,dot(r,uSun)),38.);
         col+=mix(tint,vec3(1.,.95,.8),.6)*smoothstep(.86,1.,b.y)*.45*g.y;
@@ -106,21 +111,33 @@ const sumeru444=wish442.add((()=>{
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
-  const range=new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.FrontSide,
-    vertexShader:`attribute vec3 body444;uniform float uRise;varying vec3 w,b,nn,o;
-      void main(){b=body444;o=position;nn=normalize(mat3(modelMatrix)*normal);float k=clamp(uRise*3.2-1.1-b.x*.17,0.,1.);k=k*k*(3.-2.*k);vec3 p=position;p.y=mix(-8.,p.y,k);
+  const range=new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,forceSinglePass:true,
+    vertexShader:`attribute vec3 face461,info461;uniform float uRise;varying vec3 w,nn,f,b,tx;varying float cut;
+      void main(){f=face461;b=info461;nn=normalize(mat3(modelMatrix)*normal);tx=normalize(mat3(modelMatrix)*vec3(position.z,0.,-position.x));
+        float k=clamp(uRise*3.2-1.1-b.x*.17,0.,1.);k=k*k*(3.-2.*k);cut=k;vec3 p=position;p.y-=110.*(1.-k);
         vec4 q=modelMatrix*vec4(p,1.);w=q.xyz;gl_Position=k>0.?projectionMatrix*viewMatrix*q:vec4(2.,2.,2.,1.);}`,
     fragmentShader:`${aurum411}
-      uniform float uShow,uTime;uniform vec3 uSun;varying vec3 w,b,nn,o;
+      uniform float uShow,uTime;uniform vec3 uSun;varying vec3 w,nn,f,b,tx;varying float cut;
+      float groove(float d,float at,float t){float q=(d-at)/t;return exp(-q*q);}
+      float rim461(vec2 p){return (1.-abs(p.x))*max(f.z,.02);}
+      // height of the chasing: contours that follow the edge, then flutes that rise to the point
+      float chase(vec2 p){float edge=rim461(p);
+        float h=-groove(edge,.15,.03)-.7*groove(edge,.27,.02),in0=smoothstep(.3,.4,edge),fan=abs(fract(p.x*2.5+.5)-.5)*2.;
+        return h+in0*(.9*smoothstep(0.,.7,fan)-.45)*(1.-smoothstep(.5,.8,p.y))+.7*smoothstep(0.,.12,edge);}
       void main(){
         vec3 n=normalize(nn),v=normalize(cameraPosition-w);if(dot(n,v)<0.)n=-n;
-        // pleats run down from every point of the crest
-        float a=b.z*112.,fw=fwidth(a),fold=sin(a*6.2832/2.)*(1.-smoothstep(.3,1.2,fw));vec3 along=normalize(vec3(-o.z,0.,o.x));n=normalize(n+along*fold*.3);
-        float key=.5+.5*dot(n,uSun);
-        vec3 r=reflect(-v,n),col=gold411(n,v,w*.03,vec3(.9,.3,.02),.22,.95,1.,.004);
-        // polished faces: amber where they turn away, white fire where they meet the sun
-        col=mix(col*vec3(1.02,.66,.4),col*1.12,smoothstep(.3,.85,key))+vec3(1.5,1.15,.6)*pow(max(0.,dot(r,uSun)),9.)*.7;
-        col+=vec3(1.4,1.,.45)*smoothstep(.6,1.05,b.y)*.6+vec3(1.,.42,.6)*(1.-smoothstep(0.,.34,b.y))*.34;
+        vec2 p=f.xy;float edge=rim461(p),fine=1.-smoothstep(.05,.2,fwidth(edge)),h=chase(p),s=.012;
+        vec2 dh=vec2(chase(p+vec2(s,0.))-chase(p-vec2(s,0.)),chase(p+vec2(0.,s))-chase(p-vec2(0.,s)))/(2.*s);
+        n=normalize(n-(normalize(tx)*dh.x/max(f.z,.25)+vec3(0.,1.,0.)*dh.y*.44)*.085*fine);
+        vec3 r=reflect(-v,n);float key=.5+.5*dot(n,uSun);
+        vec3 col=gold411(n,v,w*.05,vec3(.86,.36,.03),.2,1.,1.,.004)*(.8+.34*key);
+        // pale where it is lifted toward the light, warm red gold in the cuts and at the foot
+        col=mix(col,col*vec3(1.,.72,.5),(.5-.5*clamp(h*1.4,-1.,1.))*.75*fine);
+        col+=vec3(1.5,1.2,.55)*(pow(max(0.,dot(r,uSun)),14.)*.8+groove(edge,.035,.03)*.45*fine)+vec3(1.3,.95,.3)*smoothstep(.55,1.,f.y)*.22;
+        
+        // warm where one summit stands before the next, clear toward the points
+        col*=mix(vec3(.8,.42,.14),vec3(1.02,.84,.5),smoothstep(.02,.66,f.y));
+        col=mix(col,vec3(1.25,.9,.36),(6.-b.x)/6.*.2);col+=vec3(1.,.8,.5)*pow(1.-cut,2.)*1.3;
         gl_FragColor=vec4(col,uShow*.97);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
