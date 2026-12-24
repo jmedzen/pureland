@@ -33,7 +33,8 @@ const jewel465=(()=>{
       float here=smoothstep(0.,.5,a)*(1.-smoothstep(.45,1.,b)),glow=max(1.-smoothstep(.16,1.,a),smoothstep(0.,.55,b));return vec2(here,glow);}`;
   return {ENV,BORN};
 })();
-function adamant465(root,uni){
+// R509. Carved a piece at a time: a generator, so that no picture waits for the whole of it.
+function* adamant465(root,uni){
   const T=THREE,p=[],nr=[],tg=[],uv=[],kd=[],ix=[],E=Math.PI/8,V3=(x,y,z)=>new T.Vector3(x,y,z);
   const oct=a=>Math.cos(E)/Math.cos(((a%(2*E))+2*E)%(2*E)-E);
   // A surface from a grid of points; normals from the grid itself, tangents along u.
@@ -58,7 +59,7 @@ function adamant465(root,uni){
   function lathe(x,z,rows,kind,S=LOW?8:14,seed=0){sheet(S,rows.length-1,(u,v)=>{const f=v*(rows.length-1),i=Math.min(rows.length-2,Math.floor(f+1e-6)),k=f-i,r=rows[i][0]+(rows[i+1][0]-rows[i][0])*k,y=rows[i][1]+(rows[i+1][1]-rows[i][1])*k,a=u*2*Math.PI;return V3(x+Math.sin(a)*r,y,z+Math.cos(a)*r);},kind,(u,v)=>[u,v],seed);}
   // R468. The great lotus beneath and the one at its heart are the pool's own lotus: the terrace stands level on
   // the broad 蓮蓬 as a person would sit there, and the petals open round it.
-  function storey(R,y,k){
+  function* storey(R,y,k){
     const h=k,u=k;
     course(R+.15*u,y-.05,R+.42*u,y+.18*h,0);course(R+.42*u,y+.18*h,R+.42*u,y+.62*h,0);course(R+.42*u,y+.62*h,R+.05*u,y+.8*h,0);
     course(R+.05*u,y+.8*h,R-.75*u,y+2.05*h,1,1.1*k);course(R-.75*u,y+2.05*h,R-.75*u,y+2.3*h,0);course(R-.75*u,y+2.3*h,R-1.35*u,y+2.42*h,0);
@@ -68,11 +69,11 @@ function adamant465(root,uni){
     course(R-.1*u,y+8.02*h,.01,y+8.02*h,6,2.2);
     // petals of the mouldings, turned down below the waist and up above it, two deep
     const side=2*R*Math.sin(E),n=Math.max(4,Math.round(side/(1.35*k)));
-    for(let s=0;s<8;s++)for(let i=0;i<n;i++)for(const lay of [0,1]){const f=((i+(lay?1:.5))/n-.5)*.985;if(lay&&i===n-1)continue;const a=s*2*E,inR=R*Math.cos(E),X=f*side,al=a+Math.atan2(X,inR),rr=Math.hypot(X,inR);
+    for(let s=0;s<8;s++)for(let i=0;i<n;i++)for(const lay of [0,1]){if(!i&&!lay)yield;const f=((i+(lay?1:.5))/n-.5)*.985;if(lay&&i===n-1)continue;const a=s*2*E,inR=R*Math.cos(E),X=f*side,al=a+Math.atan2(X,inR),rr=Math.hypot(X,inR);
       const o=lay?-.05:.06;petal(al,rr-.62*k+o,y+2.02*h,1.42*k,side/n*.53,v=>[.1+.62*Math.pow(v,1.25)+.0,-.05-.86*v+.13*Math.pow(v,5)],2,s+i*.7+lay*3,.22,4,LOW?4:6);
       petal(al,rr-.6*k+o,y+5.47*h,1.42*k,side/n*.53,v=>[.1+.62*Math.pow(v,1.25),.05+.86*v-.12*Math.pow(v,5)],2,s+i*.9+lay*5,.22,4,LOW?4:6);}
     // pilasters and carved panels in the waist, and pearls along every fillet
-    for(let s=0;s<8;s++){const a=s*2*E,inR=(R-1.35*k)*Math.cos(E),L=2*(R-1.35*k)*Math.sin(E),m=Math.max(3,Math.round(L/(3.1*k))),q=(f,o)=>[Math.sin(a)*(inR+o)+Math.cos(a)*f*L,Math.cos(a)*(inR+o)-Math.sin(a)*f*L];
+    for(let s=0;s<8;s++){yield;const a=s*2*E,inR=(R-1.35*k)*Math.cos(E),L=2*(R-1.35*k)*Math.sin(E),m=Math.max(3,Math.round(L/(3.1*k))),q=(f,o)=>[Math.sin(a)*(inR+o)+Math.cos(a)*f*L,Math.cos(a)*(inR+o)-Math.sin(a)*f*L];
       for(let i=0;i<=m;i++){const [x,z]=q((i/m-.5)*.985,.3*k);lathe(x,z,[[.3*k,y+2.42*h],[.34*k,y+2.55*h],[.2*k,y+2.72*h]],0);lathe(x,z,[[.17*k,y+2.7*h],[.2*k,y+3.7*h],[.17*k,y+4.8*h]],3,LOW?8:14,s+i);lathe(x,z,[[.2*k,y+4.78*h],[.33*k,y+4.95*h],[.3*k,y+5.1*h]],0);}
       for(let i=0;i<m;i++){const w=L/m*.36,f0=(i+.5)/m-.5;sheet(1,1,(u,v)=>{const [x,z]=q(f0*.985+(u*2-1)*w/L,.12*k);return V3(x,y+(2.62+2.28*v)*h,z);},4,(u,v)=>[(u*2-1),(v*2-1)],s*3+i);}
       const beads=Math.round(side/(.46*k));for(const [yy,off] of [[.9,.02],[2.17,-.72],[5.33,-.66],[8.02,.62]])for(let i=0;i<beads;i++){const f=((i+.5)/beads-.5),iR=(R+off*k)*Math.cos(E),LL=2*(R+off*k)*Math.sin(E),x=Math.sin(a)*iR+Math.cos(a)*f*LL,z=Math.cos(a)*iR-Math.sin(a)*f*LL,r=.13*k;
@@ -85,15 +86,15 @@ function adamant465(root,uni){
     }
     return y+8.02*h;
   }
-  const y1=storey(23,0,.8),y2=storey(14.6,y1,.95);
+  const y1=yield* storey(23,0,.8),y2=yield* storey(14.6,y1,.95);
   // The four standards, each a tower of small canopies about a clear shaft.
-  for(let i=0;i<4;i++){const a=(i*2+1)*Math.PI/4,r=10.2,x=Math.sin(a)*r,z=Math.cos(a)*r;let y=y2;
+  for(let i=0;i<4;i++){yield;const a=(i*2+1)*Math.PI/4,r=10.2,x=Math.sin(a)*r,z=Math.cos(a)*r;let y=y2;
     lathe(x,z,[[1.05,y],[1.1,y+.3],[.62,y+.55],[.8,y+.8],[.36,y+1.1]],0,16);lathe(x,z,[[.3,y+1.05],[.34,y+5.5],[.28,y+13.4]],3,16,i);
     for(let k=0;k<4;k++){const yy=y+4.2+k*2.55,R=1.95*Math.pow(.86,k);lathe(x,z,[[R*1.16,yy-.12],[R*1.2,yy+.02],[R*.98,yy+.2],[R*.3,yy+.72]],9,LOW?14:24,k+i*2);lathe(x,z,[[R*1.17,yy-.2],[R*1.23,yy-.08],[R*1.17,yy+.05]],0,LOW?14:24);lathe(x,z,[[R*1.1,yy-1.25],[R*1.13,yy-.6],[R*1.12,yy-.1]],10,LOW?14:32,k+i);
       ring(LOW?8:14,b=>{lathe(x+Math.sin(b)*R*1.16,z+Math.cos(b)*R*1.16,[[.001,yy-1.72],[.09,yy-1.6],[.1,yy-1.48],[.03,yy-1.3]],5,6);});}
     lathe(x,z,[[.3,y+13.3],[.55,y+13.6],[.2,y+13.9],[.42,y+14.4],[.46,y+14.8],[.26,y+15.3],[.02,y+16.1]],9,16,i);
     lathe(x,z,[[.6,y+13.36],[.66,y+13.46],[.6,y+13.56]],0,16);}
-  const g=new T.BufferGeometry();for(const [k,v,s] of [['position',p,3],['normal',nr,3],['tan465',tg,3],['uv',uv,2],['kind465',kd,2]])g.setAttribute(k,new T.Float32BufferAttribute(v,s));g.setIndex(ix);
+  yield;const g=new T.BufferGeometry();for(const [k,v,s] of [['position',p,3],['normal',nr,3],['tan465',tg,3],['uv',uv,2],['kind465',kd,2]])g.setAttribute(k,new T.Float32BufferAttribute(v,s));g.setIndex(ix);
   const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...uni},transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:true,
     vertexShader:`attribute vec3 tan465;attribute vec2 kind465;varying vec3 w,nn,tt,o;varying vec2 q,k;
       void main(){o=position;q=uv;k=kind465;mat3 M=mat3(modelMatrix);nn=M*normal;tt=M*tan465;vec4 z=modelMatrix*vec4(position,1.);w=z.xyz;gl_Position=projectionMatrix*viewMatrix*z;}`,

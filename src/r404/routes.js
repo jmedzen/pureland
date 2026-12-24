@@ -27,11 +27,9 @@ const LAIJIN = (() => {
         fromSeat(Math.sin(az+.35)*R*.45,h*.95+30,Math.cos(az+.35)*R*.45));
     } else if (k === 8) { // 上方: straight down out of the deep sky
       origin.push(fromSeat(40,410,-60),fromSeat(20,260,-10));
-    } else {              // 下方: up from below the world, through the glass ground far off
-      // The ground and the gold columns have a separate, fixed grid. Climb
-      // between four capitals in the west garden, then bank past the eaves.
-      origin.push(V7(-258,-248,131.7),V7(-258,-26,131.7),
-        V7(-258,5,131.7),V7(-256.6,24,130.6));
+    } else {              // 下方: R509, never from under the ground. Those of the worlds below come over
+      // the western horizon, high above the trees, and keep the length and the bearing of the old approach.
+      origin.push(V7(-508,176,259),V7(-396,118,205),V7(-296,82,152));
     }
     const c=fromSeat(Math.sin(k*.63)*6,13+Math.cos(k*.9)*3,17);
     c.y+=buddha.y;

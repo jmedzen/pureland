@@ -137,7 +137,7 @@ const texels490=(()=>{
     const k=(renderer.domElement.height||innerHeight*pixelRatio)*.5*camera.projectionMatrix.elements[5];
     e.near=reach(e);
     const share=2*k/(Math.max(1e-6,e.near)*e.density);
-    if(!e.full&&!busy&&!e.failed&&share>.8&&!gone(e))begin(e);
+    if(!e.full&&!busy&&!part496.gentle&&!e.failed&&share>.8&&!gone(e))begin(e);
     else if(e.full&&share<.55)drop(e);
   }
   return {half,watch,also,leave,step,list,get able(){return able;}};

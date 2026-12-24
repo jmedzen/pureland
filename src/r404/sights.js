@@ -56,7 +56,7 @@ const sights404=[
   {key:'lights',area:'sky',name:'光明臺',desc:'地光化成樓閣',tint:'#d8a557',
     stops:['skyWell','lightRise','skyWalk','lights','skyBell','skyInner','skyMusic']},
   {key:'minds',area:'sky',name:'應念變現',desc:'一念化現，隨心轉變',tint:'#2f9aa0',
-    stops:['mindSumeru','mindForms','mindScatter','mindFeast','mindAbode','mindWind','mindMani','mindPalm','mindSmile','mindGreat','mindPavilion','mindTremor','mindBeryl']},
+    stops:['mindSumeru','mindForms','mindScatter','mindFeast','mindAbode','mindWind','mindMani','mindPalm','mindSmile','mindGreat','mindPavilion','mindTremor']},
   {key:'pilgrims',area:'sky',name:'十方來覲',desc:'乘蓮而來的菩薩',tint:'#ab79a4',
     stops:['procession','pilgrim','posture','tiara','offering','underside','stole','contemplation']}
 ];
@@ -83,6 +83,6 @@ function flies404(a,b){
   return [a,b].every(d=>d.skyCourt==null&&!d.mind)&&a.key!=='treeMirror';
 }
 // Stops where something unfolds are given the time to finish.
-const rest404={mindSumeru:18,mindForms:54,mindScatter:12,mindFeast:14,mindAbode:13,mindWind:14,mindMani:15,mindPalm:11,mindGreat:24,mindPavilion:34,mindTremor:26,mindBeryl:16,mindSmile:27,
+const rest404={mindSumeru:18,mindForms:54,mindScatter:12,mindFeast:14,mindAbode:13,mindWind:14,mindMani:15,mindPalm:11,mindGreat:24,mindPavilion:34,mindTremor:26,mindSmile:27,
   lotusLight:12,lightRise:11.5,tenLands:12,fruitLight:8,treeMirror:10,skyWell:8,waterPulse:8,
   rainFlowers:9,flowerCanopy:7.5,panorama:8,skyWalk:8,listen:9};

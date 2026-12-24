@@ -41,7 +41,7 @@ def media(css,w,h,touch):
         while d:d+={'{':1,'}':-1}.get(css[e],0);e+=1
         if any(all(feat(f) for f in re.split(r'\band\b',p)) for p in q.split(',')):out+=media(css[k+1:e-1],w,h,touch)
         i=e
-WISHES=[('風','風吹散華','#6aa'),('花','散花','#e2558f'),('山','欲見須彌','#58a'),('界','掌中世界','#3a9'),('食','七寶應器','#c84'),('宮','隨念宮殿','#a6c'),('水','摩尼寶水','#3ac'),('光','珠光變現','#ca5'),('佛','丈六金身','#d93'),('笑','微笑放光','#e87'),('閣','樓閣重重','#8ab'),('動','地動寶花','#2a9'),('影','琉璃現像','#47e')]
+WISHES=[('風','風吹散華','#6aa'),('花','散花','#e2558f'),('山','欲見須彌','#58a'),('界','掌中世界','#3a9'),('食','七寶應器','#c84'),('宮','隨念宮殿','#a6c'),('水','摩尼寶水','#3ac'),('光','珠光變現','#ca5'),('佛','丈六金身','#d93'),('笑','微笑放光','#e87'),('閣','樓閣重重','#8ab'),('動','地動寶花','#2a9')]
 DEFAULT=dict(E='輕觸寶珠，映光更盛',B=False,orbit=False,sutra=True,full=False,tip='',fly=False,pray=False,mirror=False,ring=False,tour='',meters=False,notch=False,place='上品上生 寶蓮華池',sound=True)
 TEXT='池中蓮華大如車輪，青色青光、黃色黃光、赤色赤光、白色白光，微妙香潔。極樂國土成就如是功德莊嚴。'
 FULL=TEXT*4

@@ -128,15 +128,18 @@ const MIRROR=(()=>{
       const w=Math.max(96,Math.floor(size.x*scale)),h=Math.max(64,Math.floor(size.y*scale));
       const shifted=lastEye.distanceToSquared(camera.position)>.00021 ||
         lastLook.distanceToSquared(dir)>.000028||Math.abs(camera.fov-prevFov)>.15;
-      const stride=shifted?(budget404.quick?3:isWater&&!LOW&&budget404.full?1:2):budget404.quick?10:isWater?4:8;
+      const wet=isWater&&(water.material.uniforms.uWet404?.value.w>0||
+        ripples402.value.some(r=>r.z>shared.uTime.value-3.4));
+      const stride=shifted?(budget404.quick?3:isWater&&!LOW&&budget404.full&&wet?1:2):budget404.quick?10:isWater?4:8;
       // A water-only setup can use the regular mirror lists. Keep an
       // independent list only if the glass required a wider frustum.
       const solo=!budget404.land&&!window.__forceMirror;
-      const wet=isWater&&(water.material.uniforms.uWet404?.value.w>0||
-        ripples402.value.some(r=>r.z>shared.uTime.value-3.4));
       const reusable=!rt.scissorTest||(!wet||lastWet)&&lastEye.distanceToSquared(camera.position)<36
         &&lastLook.distanceToSquared(dir)<.015&&Math.abs(prevFov-camera.fov)<3;
-      if(reusable&&on.value&&last+stride>frame&&w===rt.width&&h===rt.height&&prev===camera.aspect)return;
+      // R504. The glass and the water take turns, one in each picture, instead of
+      // both in every second one. Moving water is still drawn every time.
+      const turn=isWater&&!wet&&land.drawn===frame&&last+3>frame;
+      if(reusable&&on.value&&(turn||last+stride>frame)&&w===rt.width&&h===rt.height&&prev===camera.aspect)return;
 
       rt.setSize(w,h);
       prev=camera.aspect;prevFov=camera.fov;last=frame;
@@ -176,7 +179,7 @@ const MIRROR=(()=>{
         if(trimmed){visibility.end();culled=false;}
       }
     }
-    return {rt,cam,mat,level,draw,uniforms,invalidate(){last=-100;},
+    return {rt,cam,mat,level,draw,uniforms,get drawn(){return last;},invalidate(){last=-100;},
       sleep(){on.value=0;last=-100;rt.setSize(16,16);}};
   }
   const land=reflection(0,false),pond=reflection(WATER_Y,true);

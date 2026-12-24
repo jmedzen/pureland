@@ -93,7 +93,7 @@ function routes(w,space){
   assert(f.target.distanceTo(new T.Vector3(main.x,main.y+.799*main.H,main.z+.115*main.H))<1.e-6);
   const p=new T.Vector3();
   let sky=Infinity,orbit=Infinity;
-  for(const {cu,k} of paths){
+  for(const {cu,k} of w.LAIJIN.paths){
     for(let i=0;i<=3000;i++){
       const u=i/3000;cu.getPointAt(u,p);
       const s=f.size*(2.2+4.2*u*u)*min(1,u/.06)*(1-max(0,(u-.9)/.1)**2);
@@ -169,7 +169,8 @@ module.exports=w=>{
   assert(gap>.5,'Traveller spacing '+gap+' m');
   assert(free>.5,'Tracking envelope '+free+' m');
   f.seek(0);
-  assert(hero.pa.cu.getPointAt(0).y<0&&hero.pa.cu.getPointAt(.639).y>0);
+  // R509. No bodhisattva is ever under the ground, whichever side he comes from.
+  for(const {cu,k} of w.LAIJIN.paths)for(let u=0;u<=1;u+=1/256)assert(cu.getPointAt(u).y>20,'path '+k+' keeps above the ground');
   console.log(N,'travellers, 2400 frames, 30010 route samples. Minimum clearances (m)',
     'between seats',gap.toFixed(2),'to scenery',sky.toFixed(2),'tracking',min(free,orbit).toFixed(2));
 };

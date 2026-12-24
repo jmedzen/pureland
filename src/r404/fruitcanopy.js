@@ -810,6 +810,7 @@ const fruitCanopy404=(()=>{
       e.lens.copy(e.c).add(pose.position).sub(e.p);e.lens.y-=landStage410.DROP*e.r;
       const shown=e.hasLand&&age>1.87&&age<life-.91;
       glow.setX(used,shown?smooth((age-1.87)/(unfold-1.87))*smooth((life-age-.91)/(release-.91)):0);
+      if(e.hasLand&&age>.45&&age<1.8)lands.ahead(e);
       if(shown)lands.paint(e,t,camera,presence*smooth((life-age-.91)/(release-.91)),smooth((age-1.87)/(unfold-1.87+.9)));
       arrival.setXYZW(used,age,life,e.rise/r,e.push/r);
       vessel.setXYZW(used,e.size/r,e.seed,presence,pulse);
