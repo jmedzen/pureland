@@ -85,7 +85,9 @@ const lean481=(()=>{
     pixels=height*.5*Math.abs(cam.projectionMatrix.elements[5]);
     if(mirror)pixels*=budget404.water;
     limit=on&&pixels>0?(budget404.economy?.66:budget404.quick?.57:budget404.balanced?.48:budget404.mode==="high"?.25:.4)/pixels:0;
-    if(limit)limit*=lean481.scale;
+    // R499. A reflection is drawn at half size and then broken up by the water.
+    // One of its own pixels is close enough there.
+    if(limit)limit*=lean481.scale*(mirror?lean481.echo:1);
     eye=cam;view=cam.matrixWorldInverse.elements;
     if(!mirror){stats.saved=0;stats.extra=0;}
     if(!limit||pass==='sun'||pass==='below')return;
@@ -220,6 +222,6 @@ const lean481=(()=>{
     stats.meshes++;
     solos.push({mesh,base:mesh.geometry,list,shapes:[],last:[0,0],used:false});
   }
-  return {open,find,sign,begin,end,split,install,solo,stats,table,solos,twins,scale:1,
+  return {open,find,sign,begin,end,split,install,solo,stats,table,solos,twins,scale:1,echo:2.5,
     get on(){return on;},set on(v){on=v;}};
 })();
