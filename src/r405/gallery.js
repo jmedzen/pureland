@@ -29,7 +29,7 @@ const lotusRoundel405=`
     float r=length(p),a=atan(p.y,p.x+.00001);
     float band=cos(24.*a),lobe=cos(12.*a);
     float close=1.-smoothstep(.032,.136,aa);
-    vec3 lake=vec3(.016,.193,.238),lapis=vec3(.024,.074,.169);
+    vec3 lake=vec3(.045,.46,.53),lapis=vec3(.085,.29,.82);
     vec3 petal=mix(vec3(.521,.927,.841),vec3(.924,.703,.351),.47-.47*lobe);
     float skirt=r-2.041-.046*band;
     float edge=r-2.252-.083*lobe;
@@ -161,7 +161,7 @@ function galleryFinish405(T,day,low,plan,batches){
       if(near405>.01&&abs(at405.y)<.0017&&N.y>.983&&teal>.5){
         c=mix(c,hallGlass405(c,at405.xz,R405,nv,story405,grain,flake),near405);
       }`:'';
-    const fragment=atelierFragment404
+    const fragment=atelierFragment404.replace('#ifndef KEEP424','#if 0')   // these two shape their metal further
       .replace('  void main(){',galleryLighting405+local+'  void main(){')
       .replace('c+=poolLight404(vW,N,base);',`
         float story405=clamp(floor((vW.y-${deck}+.0001)/${storey}),.0,2.);
@@ -171,6 +171,7 @@ function galleryFinish405(T,day,low,plan,batches){
         vec3 N405=vec3(-N.z,N.y,bank405*N.x),R405=vec3(-R.z,R.y,bank405*R.x);
         float near405=1.-smoothstep(32.,69.,d);
         c=mix(c,room405(c,base,N405,R405,at405,metal,light,glass,shell,nv,grain,flake,rough),near405);
+        c=mix(c,gilt411,.86*gild411);
         ${inside}
         c+=poolLight404(vW,N,base);`);
     const material=new T.ShaderMaterial({uniforms:deckMode?{...day.material.uniforms,...maps}:day.material.uniforms,

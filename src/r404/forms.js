@@ -7,7 +7,7 @@ const long404=1.713;
 const scratch406={vertices:[],faces:[],limit:64};
 // Modelling primitives. Metres, Y up, +Z south. Each surface retains its own UV
 // frame, material and wind weight, including the tiny fittings on a pearl thread.
-function atelier404(T,record=false) {
+function atelier404(T,record=false,round=false) {
   let patches=[];
   const {cos,sin,PI}=Math, tau=PI*2, V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
   const P=(a,r,h=0)=>V(sin(a)*r,h,cos(a)*r), up=V(0,1,0);
@@ -86,6 +86,17 @@ function atelier404(T,record=false) {
     },true);
   }
   function bead(q,r,h,c,k=nacre){
+    if(round&&!LOW){
+      // R419. A bead is round: two girdles and two poles instead of a
+      // five-sided spindle, which read as a cut paper lozenge up close.
+      const a=vertex(V(q.x,q.y-h,q.z),c,k),b=vertex(V(q.x,q.y+h,q.z),c,k),n=6;
+      for(const s of [-1,1])for(let j=0;j<n;j++)vertex(P((j+(s>0?.5:0))*tau/n,r*.94).add(V(q.x,q.y+s*h*.42,q.z)),c,k);
+      for(let j=0;j<n;j++){
+        const i=b+1+j,z=b+1+(j+1)%n,u=i+n,v=z+n;
+        quad(a,z,i,b,u,v);quad(i,z,u,z,v,u);
+      }
+      return;
+    }
     const a=vertex(V(q.x,q.y-h,q.z),c,k),b=vertex(V(q.x,q.y+h,q.z),c,k);
     for(let j=0;j<5;j++) vertex(P(j*tau/5,r).add(q),c,k);
     for(let j=0;j<5;j++){const i=b+1+j,z=b+1+(j+1)%5;quad(a,z,i,b,i,z);}

@@ -32,7 +32,7 @@ const walk404=(()=>{
   // gathering. Above the petals the knee, sleeve and crown recede in turn.
   for(const {x,z,H,kind,seatY=0} of assembly404.slots){
     const high=kind==='teach',h=seatY+.02;
-    const top=kind==='bodhi'?1.12:kind==='monk'?1.025:1.055;
+    const top=kind==='monk'?1.034:1.068;   // R417 figures
     barrier(x,z,H*(high?.778:.677),h+H*(high?.338:.27),0,0,0,0,true);
     barrier(x,z,.426*H,h+.411*H);
     barrier(x,z,.345*H,h+.728*H);

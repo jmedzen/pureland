@@ -11,7 +11,7 @@ function overheadGallery404(T,day,low,plan){
     width,rise,steps,run,columns,railings,chimes}=plan;
   const seg=(n,m)=>low?m:n;
   const gold='eda336',light='ffda84',pale='fff4d3',teal='047e7e',river='077aa4',
-    azure='11449c',night='0b366d',turq='25cbb5',ice='cbf6ed',shell='fff2db',
+    azure='1a65e6',night='1569d5',turq='25cbb5',ice='cbf6ed',shell='fff2db',
     red='b23040',coral='e64f46',plum='882444',amber='dc7929',honey='ffc377';
   const batches=[],node=new T.Object3D();
   const emit=(name,where=[site()],range=520,transparent=false,shadow=true)=>{

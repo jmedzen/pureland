@@ -5,8 +5,8 @@ function loggia404(k){
   const {V,P,PI,tau,sin,cos,low,grid,lathe,box,rod,ring,sweep,cubic,ellipsoid,bead,mix,garland,drop,
     site,batch,wall,border,boss,lights,chimes,chandelier,amber,compass,impluvium,
     au,jade,nacre,crystal,cinnabar,marble,silver,lamp,silk,ice,ocean,indigo,ruby,high,moon,gold,turq}=k;
-  const rose='dc4865',blush='ff99a3',peach='ffcaad',berry='ad1757',opal='ffeddf',azure='157eab',
-    violet='752b99',shell='fff3d9',sea='196a93',mint='52d7d6',plum='9c275f';
+  const rose='dc4865',blush='ff99a3',peach='ffe0d0',berry='ad1757',opal='ffeddf',azure='157eab',
+    violet='a463d8',shell='fff3d9',sea='196a93',mint='52d7d6',plum='d2508c';
   const deck=5.34,W=12.6,D=7.2;
   const base=[],tier=[],inner=[],outer=[],side=[],walls=[],middle=[];
   const beam=(x,y,z,w,h,d,c,b=marble,e=.009)=>box(V(x,y,z),w,h,d,c,b,0,e);
@@ -53,8 +53,31 @@ function loggia404(k){
         sweep(t=>P(a,.265-.029*t,.537+(h-1.145)*t),t=>.058-.014*t,top?turq:rose,crystal,2,8);
       }
       const at=(t,w)=>P(a+.325*sin(t*PI)*w,.284+.147*t+.066*sin(t*PI)+.068*t**4,h-.574+.394*t);
-      grid(6,5,(u,t)=>[at(t,u*2-1),mix(amber,high,.492+.415*cos(u*4*PI)),au]);
+      grid(low?6:10,low?5:9,(u,t)=>[at(t,u*2-1).add(P(a,.02*(1-Math.abs(u*2-1))*sin(t*PI))),mix(amber,high,.492+.415*cos(u*4*PI)),au]);
       ellipsoid(at(.721,0),.048,.076,j%2?rose:turq,crystal,8,4);
+    }
+    // R438. Between the jewelled pilasters a gold vine climbs the shaft, with
+    // leaves of green and blue stone and a small ruby flower at every turn.
+    for(let j=0;j<4;j++){
+      const a=PI*(j*2+1)/4,turns=3.5,skin=t=>.268-.031*t;
+      const vine=t=>P(a+.31*sin(t*turns*tau),skin(t)+.004,.63+(h-1.42)*t);
+      sweep(vine,.0075,high,au,low?20:34,3);
+      for(const s of [-1,1])sweep(t=>P(a+PI/4*.62*s,skin(t)+.003,.6+(h-1.36)*t),.006,gold,au,1,3);
+      for(let i=0;i<14;i++){
+        const t=(i+.5)/14,d=i%2?1:-1,q=vine(t),leaf=P(a+.31*sin(t*turns*tau)+d*.17,skin(t)+.006,.63+(h-1.42)*t+.05);
+        sweep(u=>q.clone().lerp(leaf,u),.004,high,au,1,3);
+        ellipsoid(leaf,.019,.045,i%3?'1fae84':'3f97f0',jade,6,4);
+        if(i%4===1){
+          const b=a-.19*sin(t*turns*tau),y=.63+(h-1.42)*t+.012,R=skin(t);
+          const heart=P(b,R+.009,y);
+          sweep(u=>q.clone().lerp(heart,u),.004,high,au,2,3);
+          for(let k=0;k<6;k++){
+            const f=k*tau/6,r=.03;
+            ellipsoid(P(b+r*cos(f)/R,R+.006,y+r*sin(f)),.0185,.0205,k%2?rose:'f4568c',cinnabar,5,3);
+          }
+          ellipsoid(heart,.013,.013,high,au,6,4);
+        }
+      }
     }
     beam(0,h-.096,0,.929,.196,.929,opal,marble,.024);
     beam(0,h-.018,0,.986,.049,.986,high,au,.009);
@@ -184,7 +207,7 @@ function loggia404(k){
   batch('上層寶欄',rails,116,true);
   for(const [x,,z,,a] of rails)wall(x,z,.135,deck+1,1.8*cos(a),-1.8*sin(a),deck-.146);
   for(const s of [-1,1]){
-    beam(s*5.384,deck+.439,7.984,.225,.907,1.553,azure,crystal);
+    beam(s*5.384,deck+.439,7.984,.225,.907,1.553,mint,jade);
     beam(s*5.384,deck+.939,7.984,.279,.089,1.553,high,au);
     wall(s*5.384,7.984,.139,deck+1,0,.776,deck);
   }
@@ -381,10 +404,28 @@ function loggia404(k){
   function pad(y,r,h,d,hue){
     const round=a=>Math.sign(a)*Math.pow(Math.abs(a),.34);
     const p=(a,b)=>bed(r*round(sin(a)*cos(b)),y+h*round(sin(b)),d*round(cos(a)*cos(b)));
-    grid(64,22,(u,t)=>[p(u*tau,(t-.5)*PI),mix(hue,honey,.52*t),silk],true);
+    grid(64,22,(u,t)=>[p(u*tau,(t-.5)*PI),mix(hue,honey,(hue===blush?.12:.52)*t),silk],true);
     for(const a of [-.511,.43])sweep(t=>p(t*tau,a),.014,high,au,96,6);
   }
   pad(.534,1.23,.134,2.732,blush);
+  // R437. A folded coverlet of sea-green silk across the middle, soft ridges
+  // running with the cloth, falling over both sides to a hem of gold and pearls.
+  {
+    const half=1.262,fall=.262,run=2*(half+fall);
+    const drape=(u,t)=>{
+      const s=u*run-run/2,over=Math.max(0,Math.abs(s)-half+.06),w=(t-.5)*1.36;
+      const ridge=.011*sin(w*17+1.3*sin(s*2.1))+.007*sin(w*41+s*3.),k=Math.min(1,over/.09);
+      const x=Math.sign(s)*(Math.min(Math.abs(s),half-.06)+.074*sin(k*PI*.5)+ridge*k*1.6);
+      const y=.681+ridge*(1-k)-.04*(1-Math.cos(k*PI*.5))-Math.max(0,over-.09);
+      return bed(x,y,w*(1-.05*k)+.03*sin(s*1.7));
+    };
+    grid(low?34:68,low?16:34,(u,t)=>[drape(u,t),mix(mint,marine,.2+.16*sin((t-.5)*23)),silk]);
+    for(const t of [0,.045,.955,1])sweep(u=>drape(u,t).add(V(0,.006,0)),t===0||t===1?.011:.006,high,au,64,5);
+    for(const u of [0,1]){
+      sweep(t=>drape(u,t),.011,high,au,24,5);
+      for(let j=0;j<(low?9:17);j++)ellipsoid(drape(u,(j+.5)/(low?9:17)).add(V(0,-.028,0)),.018,.028,j%2?high:shell,j%2?au:nacre,7,5);
+    }
+  }
   pad(3.986,1.193,.076,2.769,rose);
   for(const dir of [-1,1])for(let j=0;j<3;j++){
     const path=t=>bed(dir*(1.012+.054*sin(t*tau*14+.47*j)),.672,(t-.5)*4.86);

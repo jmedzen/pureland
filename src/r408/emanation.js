@@ -69,5 +69,30 @@ const emanation408=(()=>{
     o.name='圓光化佛';poses.forEach((pose,i)=>o.setMatrixAt(i,pose));o.renderOrder=order;
     return o;
   }
+  // R435. 見佛菩薩滿虛空中. The Buddhas who fill the sky at the tenth recitation
+  // are the enthroned Amitabha, and the bodhisattvas between them these same
+  // figures. Each keeps its place and size, and the vision fades as before.
+  if(typeof S6!=='undefined'&&S6.host){
+    const {skyBud,skyBod,bud,bod}=S6.host;
+    const veil=(source,fade,extra)=>{
+      return new T.ShaderMaterial({
+        name:source.name+' · 虛空',defines:{...source.defines},uniforms:{...source.uniforms,uFade435:fade},
+        vertexShader:source.vertexShader,
+        fragmentShader:'uniform float uFade435;\n'+source.fragmentShader.replace('#include <tonemapping_fragment>',extra+'\n#include <tonemapping_fragment>'),
+        transparent:true,depthWrite:true
+      });
+    };
+    if(levels.length){
+      skyBud.geometry=levels[Math.min(LOW?2:1,levels.length-1)];
+      skyBud.material=veil(material,bud.uniforms.uFade,'gl_FragColor.rgb*=1.08;gl_FragColor.a=uFade435;');
+    }
+    const {models,body,robes,material:silk}=sangha417;
+    if(models.listener){
+      const n=skyBod.count,g=body(models.listener[1],n,'虛空菩薩');scene.remove(g);
+      for(let i=0;i<n;i++)g.geometry.attributes.robe.setXYZ(i,...robes[(i*3+1)%robes.length]);
+      skyBod.geometry=g.geometry;
+      skyBod.material=veil(silk,bod.uniforms.uFade,'gl_FragColor.rgb=gl_FragColor.rgb*1.06+.03;gl_FragColor.a=uFade435;');
+    }
+  }
   return {ring,update,levels};
 })();

@@ -79,6 +79,14 @@ function makeRealm(T, low, pools, halls, trees, terraces, towers, onRoad, toBudd
     const n=low?4:6;
     const a=point(p.clone().add(v(0,-r*sy,0)),mix(c,gold,.15),b);
     const z=point(p.clone().add(v(0,r*sy,0)),mix(c,pearl,.52),b);
+    // R419. Rounded shoulders above and below the girdle: a polished drop.
+    if(!low){
+      const m=8,row=(f,h)=>Array.from({length:m},(_,k)=>point(polar(r*f,h*r*sy,TAU*k/m).add(p),mix(c,pearl,h>0?.3*h:0),b));
+      const u=row(.66,-.74),v0=row(.97,-.22),w=row(.93,.34),x=row(.55,.82);
+      for(let k=0;k<m;k++){const q=(k+1)%m;idx.push(a,u[q],u[k],z,x[k],x[q]);}
+      join(u,v0);join(v0,w);join(w,x);
+      return;
+    }
     const mid=Array.from({length:n},(_,k)=>point(polar(r,0,TAU*k/n).add(p),c,b));
     for(let k=0;k<n;k++) idx.push(a,mid[(k+1)%n],mid[k],z,mid[k],mid[(k+1)%n]);
   }

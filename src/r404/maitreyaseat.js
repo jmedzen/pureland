@@ -14,7 +14,7 @@ function maitreyaSeat404(T,day,model){
   const colours={
     light:'ffe097',gold:'efa53b',amber:'f18b32',ivory:'fff6df',moon:'e2f6fa',
     pearl:'fff0eb',coral:'ee5352',wine:'b71c40',ruby:'d9204a',aquamarine:'37d6c8',
-    teal:'039592',blue:'0d5fb0',lapis:'143b8c',periwinkle:'a6d5fc'
+    teal:'039592',blue:'0d5fb0',lapis:'1f5cdb',periwinkle:'a6d5fc'
   };
   const {light,gold,ivory,moon,pearl,coral,ruby,teal,blue,lapis,aquamarine}=colours;
   const plane=lecture404.platform;

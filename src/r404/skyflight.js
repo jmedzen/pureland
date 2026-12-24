@@ -28,7 +28,7 @@ async function pilgrims404(T,day,route,blob){
   const buddha=holy.find(fig=>fig.key==='buddha');
   const target=new T.Vector3(buddha.x,buddha.y+.799*buddha.H,buddha.z+.115*buddha.H);
   material.uniforms.uAmitabha404={value:target};
-  const labels=['近觀','衣冠','飛行','天際'];
+  const labels=['近觀','衣冠','飛行','天際'],api={};   // R423: api.dress fits the sculpted body
   function model(lod){
     const field=lights[lod],geo=portraits404.take('pilgrim',lod,field)??pilgrimModel404(T,lod);
     if(field){
@@ -42,7 +42,7 @@ async function pilgrims404(T,day,route,blob){
     m.frustumCulled=false;
     scene.add(m);
     if(!lod)visibility.addAir(m);
-    const b={m,lod,ids:[]};batches.push(b);return b;
+    const b={m,lod,ids:[]};batches.push(b);api.dress?.(b);return b;
   }
   // Keep the lower levels resident. Attach the close-up to the scene only
   // when needed, even if a desktop has already prepared it in the background.
@@ -100,5 +100,5 @@ async function pilgrims404(T,day,route,blob){
   // useful on compact hardware, which has half the travelling seats.
   const pensive=travellers[per-1],arrival=(.75-pensive.ph)/pensive.sp;
   sample(0);
-  return {batches,tiers,travellers,pensive,arrival,hero,size,target,seek,sample,draw,aim};
+  return Object.assign(api,{batches,tiers,travellers,pensive,arrival,hero,size,target,seek,sample,draw,aim});
 }

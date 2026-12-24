@@ -1,12 +1,12 @@
 // A reusable kit for three separate architectural plans. Each detail is a
 // prototype with local transforms, used by rasterisation, Metal and Blender.
 function palaceKit404(T,kind,low){
-  const f=atelier404(T,true);
+  const f=atelier404(T,true,true);
   const {V,P,PI,tau,cos,sin,grid,lathe,cubic,sweep,rod,ring,ellipsoid,bead,geometry,box,mix,
     au,crystal,marble,crystal:glass,nacre,lamp,jade,silver,cinnabar,bright,snow}=f;
   const batches=[],walls=[],lights=[],chimes=[],seats=[];
   const gold='edaa42',amber='dc7626',high='ffd989',ice='cff4fd',moon='ffeac2',pearl='fff3d5',
-    indigo='154299',ocean='07839f',turq='08bfb5',amethyst='943a9d',ruby='ca204d';
+    indigo='2062e0',ocean='07839f',turq='08bfb5',amethyst='943a9d',ruby='ca204d';
   const site=(x=0,y=0,z=0,s=1,a=0)=>[x,y,z,s,a];
   const wheel=(n,r=0,y=0,s=1,offset=0)=>Array.from({length:n},(_,i)=>{
     const a=(i+offset)*tau/n;

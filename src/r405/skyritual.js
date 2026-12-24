@@ -106,7 +106,7 @@ function skyPlatform405(k){
 // are a single continuous surface. Its eye faces +Z, in the XY plane.
 function skyBell405(k){
   const {V,P,PI,tau,sin,cos,up,detail,near,lod,seg,part,au,jade,mix,
-    grid,lathe,sweep,set,rim,gold,ochre,emerald,lake}=k;
+    grid,lathe,sweep,set,ruby,rim,gold,ochre,emerald,lake}=k;
   const bronze='c7772d',honey='eca245',light='ffcf71',shade='a34a20';
   const N=seg(96,36,24,12),tube=seg(7,5,4,3);
   part(0);
@@ -188,6 +188,38 @@ function skyBell405(k){
       });
       if(detail)for(const u of [0,1])sweep(t=>tooth(u,t,.001),.0097,rim,au,12,4);
     }
+    // R439. Between the medallions, framed fields of nine bosses as on the old
+    // temple bells; around the skirt a garland of lotus panels and a gem band.
+    const body=(a,y,h)=>{
+      let i=21;
+      while(i<section.length-2&&section[i+1][1]<y)i++;
+      const [r,b]=section[i],[x,t]=section[i+1];
+      return cast(a,r+(x-r)*(y-b)/(t-b)+h,y);
+    };
+    for(const a of [PI*.5,PI*1.5])for(const s of [-1,1]){
+      const m=a+s*.43,w=.36,lo=-.33,hi=.37;
+      const loop=[[-w,lo],[w,lo],[w,hi],[-w,hi],[-w,lo]];
+      for(const [q,g] of (detail?[[1,.0125],[.87,.006]]:[[1,.0125]]))for(let i=0;i<4;i++){
+        const [x,y]=loop[i],[X,Y]=loop[i+1],mid=(lo+hi)/2;
+        sweep(t=>body(m+q*(x+(X-x)*t),mid+q*(y+(Y-y)*t-mid),.004),g,rim,au,i%2?6:8,4);
+      }
+      for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+        const A=m+(i-1)*.215,y=.02+(j-1)*.215,R=.8;
+        grid(seg(14,8),detail?5:3,(u,t)=>{
+          const f=u*tau,r=.066*(1-t);
+          return [body(A+r*cos(f)/R,y+r*sin(f),t<.25?.002+.06*t:.017+.05*Math.sqrt(Math.max(0,1-(1-t)*(1-t)*1.78))),t<.3?gold:light,au];
+        },true);
+      }
+    }
+    const petals=20;
+    for(let i=0;i<petals;i++){
+      const a=tau*i/petals,span=PI/petals*.93;
+      const leaf=(u,t,h=0)=>body(a+(2*u-1)*span*Math.pow(1-t*t,.55),-.9+.33*t,h+.03*sin(PI*u)*Math.sqrt(1-t*.8));
+      grid(seg(6,4),seg(6,3),(u,t)=>[leaf(u,t,-.004),mix(ochre,rim,.25+.7*sin(PI*u)*(1-.4*t)),au]);
+      if(detail)sweep(t=>leaf(t<.5?0:1,t<.5?t*1.96:(1-t)*1.96,.003),.007,light,au,16,4);
+      set(body(a+PI/petals,-.965,.012),.034,i%2?lake:ruby,.9,P(a+PI/petals+PI/2,1),up);
+    }
+    wire(.938,-.6,.013,light,N,4);
     // A small cast lotus medallion on each broad face of the bell.
     for(const a of [0,PI]){
       const face=(x,y,h=0)=>outer(a+x/.802,y,h);

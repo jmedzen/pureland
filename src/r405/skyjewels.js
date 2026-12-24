@@ -6,7 +6,7 @@
 // reflections and the strike animation all read the same pigments.
 const courtStones405={
   gold:'eea63f',rim:'ffda81',ochre:'bb5621',copper:'9c3620',
-  blue:'1068d1',moss:'008b88',lake:'08c8b9',emerald:'176376',indigo:'143b7d',
+  blue:'1068d1',moss:'008b88',lake:'08c8b9',emerald:'176376',indigo:'2263d3',
   violet:'833bad',garnet:'d32646',coral:'fb5f37',ruby:'bb173c',ice:'42b1ed'
 };
 const skyStones407={
@@ -15,7 +15,7 @@ const skyStones407={
   violet:'a36fca',garnet:'db607a',coral:'fb9474',ruby:'d66a73',ice:'6cc0eb'
 };
 function skyJewels405(T,lod,airborne=false){
-  const f=atelier404(T);
+  const f=atelier404(T,false,true);
   const {V,P,PI,sin,cos,tau,part,mix,rod,ring,grid,cubic,sweep,box,ellipsoid,lathe,bead,
     au,crystal,jade,nacre,lamp,silver,cinnabar,silk}=f;
   const detail=lod===0,near=lod<2,far=lod>1;

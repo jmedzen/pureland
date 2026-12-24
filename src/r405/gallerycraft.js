@@ -6,7 +6,7 @@ function galleryLantern405(A,low,lights,emit){
     garland,bright,au,jade,crystal,nacre,lamp,cinnabar}=A;
   const seg=(a,b)=>low?b:a;
   const q=V(),pale='fff2c8',gold='f3af41',brass='bf6b2a',rose='da4365',peach='ffb890',
-    lake='0e7c82',sea='1db6ab',blue='164989',ivory='ffefd5',cloud='b2f2e8',ruby='af2247';
+    lake='0e7c82',sea='1db6ab',blue='2373d8',ivory='ffefd5',cloud='b2f2e8',ruby='af2247';
   const m=seg(48,24);
   // Flaring brackets and six external suspension stays.
   lathe(q,[[.003,.158],[.147,.238],[.093,.376],[.108,.449],[.074,.51],
@@ -93,7 +93,7 @@ function galleryCarving405(A,low,posts,roses,emit){
   const {V,P,tau,PI,sin,cos,mix,lathe,rod,ring,sweep,ellipsoid,grid,bead,
     au,bright,jade,nacre,cinnabar,crystal}=A;
   const gold='ffc45a',pearl='fff5d8',lake='096c7a',sea='3dd4c1',
-    coral='fb845a',deep='113e74',rose='cf4451',pale='e5f6e7';
+    coral='fb845a',deep='1f70d1',rose='cf4451',pale='e5f6e7';
   const seg=(n,k)=>low?k:n;
   const q=V();
   // Two ranks of leaves are tightly folded over the shaft. The little

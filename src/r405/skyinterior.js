@@ -50,13 +50,23 @@ const skyLanternRoom405=`
       body+=.039*reflection;
     }else if(role==18.){
       float coffer=.5+.5*cos(16.*angle+1.67*r);
-      body=mix(body,vec3(.023,.163,.246),.517);
-      body+=amberLight*(.09+.14*coffer)*(.47+.638*petal);
-      body+=roomLight*beam*(.117+.396*petal);
+      // R430. The dome over the lamp is a painted sky of rose and turquoise
+      // lotus petals with gold between them, lit through from above.
+      float aa=max(.001,.596*length(fwidth(p)));
+      vec3 enamel=mix(vec3(.13,.52,.62),vec3(.93,.46,.52),smoothstep(.25,.8,petal))*(.8+.25*smoothstep(.2,1.9,r));
+      body=mix(roundel405(p*.93,enamel,vec3(1.35,.93,.3),aa*.93),enamel,.22)+.05*reflection;
+      body+=amberLight*(.02+.05*coffer)*(.47+.638*petal);
+      body+=roomLight*beam*(.06+.16*petal);
       body+=(.373*roomLight+glint)*swell*(.14+.643*petal);
     }else{
       float uplift=exp(-68.*(r-.289)*(r-.289));
       float fiery=role==6.?1.:.0;
+      if(glass>.5&&role!=6.&&role!=15.&&role!=5.){
+        float tip=clamp(vTex.y,0.,1.),pet=sin(clamp(vTex.x,0.,1.)*3.141593);
+        vec3 silk=mix(base*.62,mix(base,vec3(1.,.84,.74),.5),smoothstep(.1,.95,tip))*(.62+.36*pet);
+        silk+=mix(base,vec3(1.,.9,.72),.6)*(.5*pow(1.-nv,2.5)+.2*pow(.5+.5*cos(31.4*vTex.x),8.)*tip);
+        body=mix(body,silk+.04*reflection,.62);
+      }
       if(role==15.){
         float pet=sin(vTex.x*3.141593);
         float blush=pow(clamp(vTex.y,.0,1.),1.71);

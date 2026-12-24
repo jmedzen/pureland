@@ -30,7 +30,7 @@ function skyTower405(k,n,width){
     const open=n===7&&(first||j%2===0);
     if(!open){
       part(2);
-      oct([[door,y],[door,base+.298]],first?moon:'ffb958',nacre);
+      oct([[door,y],[door,base+.298]],first?moon:'fff0dc',nacre);
       part(0);
     }else skyShrine405(k,j,r,y,base);
     if(first&&near&&!open){
@@ -136,7 +136,7 @@ function skyTower405(k,n,width){
       part(3);
       grid(slices,seg(3,2,1,1),(u,t)=>{
         const p=locate(u,0,-.111).lerp(here((u*2-1)*cell*r*.71,outer*.71*r,base+.079),t);
-        return [p,t?ruby:ochre,cinnabar];
+        return [p,t?coral:emerald,t?cinnabar:jade];
       });
       part(0);
       grid(slices,seg(3,2,1,1),(u,t)=>[locate(u,0,-.118+.129*t),

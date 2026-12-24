@@ -77,6 +77,10 @@ for key in ('buddha','guanyin','shizhi'):
         raw=base64.b64encode((here.parent/'r408'/'triad'/(key+'.glb')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
+if '// SANGHA 417' in result:
+    raw=base64.b64encode((here.parent/'r417'/'sangha.bin').read_bytes()).decode()
+    a,b='// SANGHA 417\n','\n// END SANGHA 417'
+    result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// DISTANCE 406' in result:
     raw=base64.b64encode((here.parent/'r406'/'distance.bin').read_bytes()).decode()
     a,b='// DISTANCE 406\n','\n// END DISTANCE 406'

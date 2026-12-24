@@ -7617,10 +7617,15 @@ function lotusGeometry() {
 const REF_RINGS = [[22, 100, 46, 14, 4, 26, 0], [19, 95, 62, 18, 12, 32, 0.2], [16, 90, 80, 24, 20, 38, 0.4], [14, 85, 100, 30, 28, 50, 0.6], [12, 81, 120, 36, 34, 58, 0.8], [10, 78, 138, 42, 40, 64, 1]]
   .map(([n, r0, L, hw, t0, bend, tone], ri) => ({ n, r0: r0 / 146, L: L / 146, hw: hw / 146, tilt: t0 * Math.PI / 180, bend: bend * Math.PI / 180, tone, ri }));
 const REF_PETALS = REF_RINGS.reduce((a, r) => a + r.n, 0);
+// R411. Light that reaches each side of a petal inside the open flower, traced once
+// from the whole flower on its leaf: six whorls, inner and outer side, 9 across by 15 along.
+const PETAL_AO411 = (() => { const b = atob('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'); return (ri, side, u, v) => {
+  const x = u * 8, y = v * 14, i = Math.min(7, x | 0), j = Math.min(13, y | 0), f = x - i, g = y - j, o = (ri * 2 + side) * 135, at = (a, c) => b.charCodeAt(o + c * 9 + a) / 255;
+  return Math.pow((at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g, 0.62); }; })();
 // one petal in its own frame: grows along +z from the origin and bends up (+y) by r.bend; uv.y = ring index + s, so one material knows the ring's tone
 function cupPetalGeometry(r, sx = 6, sy = 10) {
   let fmax = 0; for (let k = 0; k <= 50; k++) { const s = k / 50; fmax = Math.max(fmax, Math.pow(0.06 + s, 0.85) * Math.pow(1 - s, 0.55)); }
-  const pos = [], uv = [], idx = [];
+  const pos = [], uv = [], idx = [], ao = [];
   let y = 0, z = 0; const ds = r.L / sy;
   for (let i = 0; i <= sy; i++) {
     const s = i / sy, ph = r.bend * Math.pow(s, 1.3);
@@ -7630,12 +7635,13 @@ function cupPetalGeometry(r, sx = 6, sy = 10) {
       const u = j / sx * 2 - 1, cup = 0.62 * w * u * u * (1 - 0.25 * s);
       pos.push(u * w, y + nY * cup, z + nZ * cup);
       uv.push((u + 1) / 2, r.ri + Math.min(s, 0.999));
+      ao.push(PETAL_AO411(r.ri, 0, (u + 1) / 2, s), PETAL_AO411(r.ri, 1, (u + 1) / 2, s));
     }
     y += Math.sin(ph) * ds; z += Math.cos(ph) * ds;
   }
   for (let i = 0; i < sy; i++) for (let j = 0; j < sx; j++) { const a = i * (sx + 1) + j, b = a + sx + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('ao411', new THREE.Float32BufferAttribute(ao, 2)); g.setIndex(idx);
   g.computeVertexNormals(); return g;
 }
 const REF_GEOS = REF_RINGS.map(r => cupPetalGeometry(r, LOW ? 5 : 8, LOW ? 8 : 14));   // on a phone, a little lighter: no one sees the ninth step of a petal across a pool
@@ -7652,11 +7658,11 @@ function refPetalMatrix(base, r, i, o, spin = 0) {
   return _pm.premultiply(base);
 }
 function refPetalMat({ tip = '#e8849c', opacity = 0.62, depthWrite = false, glow = 1 } = {}) {
-  return new THREE.ShaderMaterial({
+  const petal411 = new THREE.ShaderMaterial({
     uniforms: { ...shared, uTip: { value: C(tip, 1) }, uOpacity: { value: opacity }, uFade: { value: 1 }, uGlow: { value: glow }, uPhase: { value: Math.random() * 6.28 } },
-    vertexShader: VS_COMMON,
+    vertexShader: VS_COMMON.replace('void main(){', 'attribute vec2 ao411; varying vec2 vAo411;\n  void main(){ vAo411 = ao411;'),
     fragmentShader: FS_HEAD + /* glsl */`
-      uniform vec3 uTip; uniform float uOpacity; uniform float uFade; uniform float uGlow; uniform float uPhase;
+      uniform vec3 uTip; uniform float uOpacity; uniform float uFade; uniform float uGlow; uniform float uPhase; varying vec2 vAo411;
       void main(){
         vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n;
         float f = ((1.0 - abs(dot(n, normalize(vViewDir))))*(1.0 - abs(dot(n, normalize(vViewDir)))));
@@ -7666,37 +7672,82 @@ function refPetalMat({ tip = '#e8849c', opacity = 0.62, depthWrite = false, glow
         vec3 pk = mix(mix(tipC, vec3(1.0, 0.6, 0.48), 0.3 * (1.0 - tone)), tipC, 0.5);
         vec3 c0 = vec3(0.96, 0.66, 0.22), c1 = vec3(1.0, 0.86, 0.52), c2 = mix(vec3(1.0, 0.9, 0.78), pk, 0.5);
         vec3 col = s < 0.12 ? mix(c0, c1, s / 0.12) : s < 0.36 ? mix(c1, c2, (s - 0.12) / 0.24) : s < 0.7 ? mix(c2, pk, smoothstep(0.36, 0.7, s)) : pk * (1.0 - 0.1 * (s - 0.7) / 0.3);
-        // deeper rose along each petal's edges and its tip, so the petals read one from another
-        col = mix(col, pk * 0.82, smoothstep(0.28, 0.5, abs(x)) * smoothstep(0.3, 0.85, s) * 0.6);
-        // soft light from above, and the cup's inside a little shaded
-        vec3 L = normalize(vec3(0.35, 1.0, 0.45));
-        float dif = max(dot(n, L), 0.0), wrap = 0.5 + 0.5 * dot(n, L);
-        col *= 0.72 + 0.22 * wrap + 0.14 * dif;
-        // veins: a soft midrib and fine parallel veins fanning out toward the tip, lighter than the petal, as in a real lotus held to the light
-        float vx = x / (0.3 + 0.7 * s);
-        float vein = pow(abs(cos(vx * 3.14159 * 11.0)), 18.0) * smoothstep(0.04, 0.3, s) * (1.0 - smoothstep(0.78, 0.98, s));
-        float rib = exp(-pow(x / 0.022, 2.0)) * smoothstep(0.03, 0.2, s) * (1.0 - smoothstep(0.6, 0.9, s));
-        col = mix(col, mix(col, vec3(1.0, 0.97, 0.9), 0.5), 0.3 * vein + 0.34 * rib);
-        col *= 0.88 + 0.16 * cos(x * 3.14159 * 1.7);
-        col = mix(col, mix(pk, vec3(1.0, 0.95, 0.9), 0.45) * 1.08, smoothstep(0.41, 0.5, abs(x)) * smoothstep(0.12, 0.4, s) * 0.55);
-        col *= 1.0 - 0.06 * pow(abs(sin(vx * 3.14159 * 11.0)), 10.0) * smoothstep(0.1, 0.5, s);
-        // light passing through the thin petal from the far side: its own colour, brighter and purer
-        float thru = pow(max(dot(-n, L), 0.0), 1.4) * (0.4 + 0.6 * s);
-        col += mix(pk, vec3(1.0, 0.94, 0.86), 0.35) * thru * 0.34;
-        // a fine silky sheen across the surface
-        vec3 hv = normalize(L + normalize(vViewDir));
-        col += vec3(1.0, 0.97, 0.92) * pow(max(dot(n, hv), 0.0), 40.0) * 0.12;
-        // the warm light from within: strongest at the base of each petal
-        col += vec3(1.0, 0.86, 0.5) * uGlow * 0.55 * pow(max(1.0 - s, 0.0), 1.7);
-        col += mix(pk, vec3(1.0), 0.6) * f * 0.2;
-        col += vec3(1.0, 0.92, 0.78) * 0.035 * (0.5 + 0.5 * sin(uTime * 0.7 + uPhase + vWPos.x * 0.3));
-        float a = clamp(uOpacity + 0.2 * f + 0.08 * (1.0 - s), 0.0, 1.0) * uFade;
+        // R411. A thin living petal held to the light. The shaded side keeps its
+        // luminance and gains chroma; veins, edge and throat carry light of their own.
+        vec3 V = normalize(vViewDir), L = normalize(vec3(0.35, 1.0, 0.45));
+        float ax = abs(x) * 2.0, bodyS = smoothstep(0.1, 0.55, s);
+        float vx = x / (0.3 + 0.7 * s), far = smoothstep(14.0, 46.0, vDepth);
+        vec3 deepC = pow(max(pk, vec3(0.012)), vec3(1.38)) * 1.06;            // the same hue, thicker
+        // each petal pools colour toward its shoulders and heart, and thins to light at the lip
+        col = mix(col, mix(pk, deepC, 0.45), bodyS * (0.16 + 0.34 * smoothstep(0.25, 0.8, ax)) * (1.0 - smoothstep(0.86, 1.0, s) * 0.7));
+        float key = smoothstep(-0.35, 0.95, dot(n, L));
+        float open411 = gl_FrontFacing ? vAo411.x : vAo411.y;
+        // Shade inside the flower is the flower's own colour bounced between petals: deeper
+        // and purer, never dark. A white lotus holds a cool pearl shade with a breath of rose.
+        float white = 1.0 - smoothstep(0.1, 0.32, max(tipC.r, max(tipC.g, tipC.b)) - min(tipC.r, min(tipC.g, tipC.b)));
+        vec3 shadeC = pow(max(col, vec3(0.01)), vec3(1.45)) * 0.86;
+        shadeC = mix(shadeC, mix(vec3(0.52, 0.56, 0.78), vec3(0.86, 0.56, 0.6), smoothstep(0.75, 0.1, s)), white * 0.75);
+        col = mix(col, vec3(1.04, 1.0, 0.98) * dot(col, vec3(0.34)), white * 0.6 * bodyS);
+        float lit411 = open411 * (0.42 + 0.58 * key) + 0.12 * key;
+        col = mix(shadeC, col * 1.16 + 0.025, smoothstep(0.04, 0.78, lit411));
+        // veins fan from the claw and branch once; filtered before they alias
+        float fv = fwidth(vx) * 34.0;
+        float vein = pow(abs(cos(vx * 3.14159 * 11.0)), 22.0) * smoothstep(0.05, 0.3, s) * (1.0 - smoothstep(0.8, 0.98, s)) * (1.0 - smoothstep(0.35, 1.1, fv));
+        float hair = pow(abs(cos(vx * 3.14159 * 33.0)), 14.0) * smoothstep(0.3, 0.6, s) * (1.0 - smoothstep(0.86, 0.99, s)) * (1.0 - smoothstep(0.15, 0.5, fv));
+        float rib = exp(-pow(x / 0.02, 2.0)) * smoothstep(0.03, 0.2, s) * (1.0 - smoothstep(0.62, 0.92, s));
+        vec3 veinC = mix(pk, vec3(1.0, 0.95, 0.84), 0.55);
+        col = mix(col, veinC, 0.26 * vein + 0.1 * hair + 0.28 * rib);
+        // the lip: one fine line of light, not a painted outline
+        float lipW = max(0.03, fwidth(ax) * 1.4), tipW = max(0.018, fwidth(s) * 1.4);
+        float lip = max(smoothstep(1.0 - 2.2 * lipW, 1.0 - 0.4 * lipW, ax), smoothstep(1.0 - 2.4 * tipW, 1.0, s)) * smoothstep(0.1, 0.35, s);
+        col += mix(pk, vec3(1.0, 0.96, 0.88), 0.6) * lip * (0.3 + 0.3 * key) * (1.0 - 0.7 * far);
+        // light passing through from the far side, purest where the petal is thin
+        float thru = pow(max(dot(-n, L), 0.0), 1.2) * (0.35 + 0.65 * s) + 0.5 * pow(max(dot(-V, L), 0.0), 3.0);
+        col += pow(max(pk, vec3(0.01)), vec3(1.25)) * thru * 0.62;
+        // R422. The petal is thin enough to hold daylight: the upper half glows from
+        // within, the sky and the neighbouring petals show softly through the lip.
+        float thin422 = smoothstep(0.3, 0.95, s) * (1.0 - 0.35 * smoothstep(0.0, 0.09, 0.09 - abs(x)));
+        vec3 airy422 = mix(pk, vec3(1.0, 0.97, 0.95), 0.42);
+        col = mix(col, airy422 * (0.72 + 0.42 * open411), 0.2 * thin422 * (1.0 - 0.5 * white));
+        col += pow(max(pk, vec3(0.01)), vec3(1.12)) * (0.07 + 0.1 * thin422) * (0.4 + 0.6 * open411) * (1.0 - 0.8 * white);
+        // satin, and the sky on the turned-away edge
+        vec3 hv = normalize(L + V);
+        float nh = max(dot(n, hv), 0.0);
+        col += vec3(1.0, 0.97, 0.92) * (pow(nh, 26.0) * 0.17 + pow(nh, 140.0) * 0.34 * (1.0 - far));
+        col += mix(pk, vec3(0.62, 0.84, 1.0), 0.42) * f * 0.3;
+        // drops of clear water rest on the open petals
+        vec2 dq = vec2(x * 7.0 / (0.35 + s), s * 9.0), di = floor(dq), df = fract(dq) - 0.5;
+        float dh = fract(sin(dot(di + floor(vUv.y) * 7.1, vec2(12.99, 78.23))) * 43758.5);
+        df -= (vec2(dh, fract(dh * 7.3)) - 0.5) * 0.5;
+        float dr = 0.06 + 0.11 * fract(dh * 13.7), dd = length(df) / dr;
+        float drop = step(0.83, dh) * (1.0 - smoothstep(0.86, 1.04, dd)) * smoothstep(0.25, 0.4, s) * (1.0 - smoothstep(4.0, 8.0, vDepth));
+        if (drop > 0.0) {
+          float spec = 1.0 - smoothstep(0.1, 0.24, length(df / dr - vec2(-0.32, 0.36)));
+          float glowD = smoothstep(0.1, 0.95, dot(df / dr, vec2(0.55, -0.62)) + 0.35);
+          col = mix(col, col * (0.86 + 0.5 * glowD) + vec3(0.9, 0.95, 1.0) * (spec * 1.6 + 0.06 + 0.2 * smoothstep(0.7, 1.0, dd)), drop);
+        }
+        // the warm light from within, strongest at the throat
+        col += vec3(1.0, 0.8, 0.4) * uGlow * 0.6 * pow(max(1.0 - s, 0.0), 2.3);
+        col += vec3(1.0, 0.92, 0.78) * 0.03 * (0.5 + 0.5 * sin(uTime * 0.7 + uPhase + vWPos.x * 0.3));
+        // R426. From the air a lotus keeps its own colour and the edge of every whorl,
+        // where it used to melt into a pale disc around a yellow centre.
+        float away426 = smoothstep(26.0, 62.0, vDepth) * smoothstep(0.25, 0.75, V.y);
+        if (away426 > 0.0) {
+          vec3 dyed426 = mix(pow(max(pk, vec3(0.01)), vec3(1.5)), pk, 0.35 + 0.65 * smoothstep(0.1, 0.7, s)) * (0.66 + 0.5 * smoothstep(0.2, 0.95, s) * key);
+          dyed426 = mix(dyed426, vec3(0.95, 0.9, 0.92) * (0.62 + 0.42 * smoothstep(0.15, 0.85, s)), white);
+          dyed426 += mix(pk, vec3(1.0), 0.6) * smoothstep(0.84, 1.0, s) * 0.34;
+          dyed426 = mix(dyed426, vec3(1.0, 0.72, 0.22), 0.4 * (1.0 - smoothstep(0.0, 0.3, s)));
+          col = mix(col, dyed426, 0.88 * away426);
+        }
+        float a = clamp(uOpacity + 0.2 * f + 0.08 * (1.0 - s) - 0.1 * thin422 * (1.0 - far), 0.0, 1.0) * uFade;
         gl_FragColor = vec4(applyFog(col), a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
     transparent: true, side: THREE.DoubleSide, depthWrite,
   });
+  petal411.defaultAttributeValues.ao411 = [0.8, 0.8];
+  return petal411;
 }
 // a set of lotuses drawn as six instanced rings (one draw per ring for all of them); set() places one lotus, opened by o
 function lotusSet(count, { mat, tips = null, renderOrder = 3, rings = REF_RINGS } = {}) {
@@ -7795,7 +7846,7 @@ function refLotusMerged(R = 1.7, yScale = 1) {
   return mergeGeometries(parts);
 }
 const LOTUS_GEO = refLotusMerged(1.7);
-function petalMat(color) { return refPetalMat({ tip: color, opacity: 0.78, depthWrite: true }); }
+function petalMat(color) { return refPetalMat({ tip: color, opacity: 0.9, depthWrite: true }); }
 const LOTUS_KINDS = [
   { name: '青', color: '#86a8f2', light: '#8fc0ff' },
   { name: '黃', color: '#f2b84a', light: '#ffd877' },
@@ -7822,18 +7873,19 @@ const padMat = new THREE.ShaderMaterial({
       float net = smoothstep(0.55, 0.5, abs(vn(q * 26.0) - 0.5) + 0.36) * smoothstep(0.2, 0.5, r) * 0.35;
       float mott = vn(q * 5.0 + vec2(vCol.r * 9.0)) * 0.6 + vn(q * 13.0) * 0.4;
       // a living leaf: blue-green with a pale bloom of wax, a little yellower toward the rim; the navel pale
-      vec3 deep = vec3(0.07, 0.36, 0.26), lite = vec3(0.36, 0.72, 0.5), rimC = vec3(0.62, 0.78, 0.36);
+      vec3 deep = vec3(0.012, 0.3, 0.2), lite = vec3(0.09, 0.62, 0.36), rimC = vec3(0.34, 0.74, 0.24);
       vec3 base = mix(lite, deep, smoothstep(0.05, 0.8, r) * 0.65 + (mott - 0.5) * 0.25);
       base = mix(base, rimC, smoothstep(0.78, 1.0, r) * 0.45) * mix(vec3(1.0), vCol, 0.5);
       base = mix(base, vec3(0.75, 0.92, 0.68), vein * 0.4 + net * 0.25);
       base = mix(base, vec3(0.85, 0.95, 0.7), 1.0 - smoothstep(0.03, 0.08, r));
-      base = mix(base, vec3(0.95, 0.85, 0.45), smoothstep(0.965, 1.0, r) * 0.55);              // the thin golden edge
+      base = mix(base, vec3(1.0, 0.76, 0.44), smoothstep(24.0, 60.0, vDepth) * (1.0 - smoothstep(0.24, 0.36, r)));   // R426: the heart of the flower, not leaf, shows between the petals from the air
+      base = mix(base, vec3(0.95, 0.85, 0.45), smoothstep(0.972, 1.0, r) * 0.7);              // the thin golden edge
       vec3 L = normalize(vec3(0.15, 0.6, -1.0));
       float lam = 0.5 + 0.5 * max(dot(n, normalize(vec3(0.3, 1.0, 0.4))), 0.0);
       float trans = pow(max(dot(-v, L), 0.0), 3.0) * 0.55;
       float fres = pow(1.0 - abs(dot(n, v)), 4.0);
       vec3 col = base * lam + base * vec3(1.15, 1.3, 0.7) * trans;
-      col += vec3(0.72, 0.85, 1.0) * fres * 0.4 + vec3(0.75, 0.88, 0.85) * 0.08;             // the bloom of wax holds the sky's light
+      col += vec3(0.5, 0.78, 1.0) * fres * 0.5 + vec3(0.2, 0.5, 0.42) * 0.05;             // the bloom of wax holds the sky's light
       // beads of water roll on the leaf and gather at the navel, each a bright point of light
       vec2 cell = floor(q * 9.0), fq = fract(q * 9.0) - 0.5; float hb = h21(cell + floor(vCol.g * 17.0));
       float bead = (1.0 - smoothstep(0.08, 0.16, length(fq - (vec2(h21(cell + 3.1), h21(cell + 7.7)) - 0.5) * 0.5))) * step(0.86, hb) * smoothstep(0.95, 0.6, r);
@@ -7846,7 +7898,7 @@ const padMat = new THREE.ShaderMaterial({
     }`,
   transparent: true, side: THREE.DoubleSide, depthWrite: true,
 });
-const padGeo = (() => { const g = new THREE.RingGeometry(0.02, 1, 72, 10, 0.25, Math.PI * 2 - 0.5); g.rotateX(-Math.PI / 2);
+const padGeo = (() => { const g = new THREE.RingGeometry(0.02, 1, LOW ? 72 : 144, 6, 0.25, Math.PI * 2 - 0.5); g.rotateX(-Math.PI / 2);
   // a shallow dish with its navel a little sunk, the rim lifting and rippling in long soft waves
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x);
     p.setY(i, r * r * 0.1 - 0.02 * Math.exp(-r * 12) + Math.sin(a * 7.0 + 0.6) * 0.05 * r * r * r * r + Math.sin(a * 17.0) * 0.016 * r * r * r + Math.pow(Math.max(r - 0.82, 0), 2) * 0.9); } g.computeVertexNormals(); return g; })();
@@ -8005,7 +8057,7 @@ function roofMat({ opacity = 0.86, tile = 0.17 } = {}) {
           float paint = (1.0 - smoothstep(0.03, 0.08, t)) * raf;
           col = mix(col, vec3(0.35, 0.6, 1.0), paint * 0.55);
           col = mix(col, vec3(1.0, 0.76, 0.36), (1.0 - smoothstep(0.04, 0.1, hipD)) * 0.8);
-          col *= 0.86 - 0.2 * smoothstep(0.2, 0.9, t);                 // the shade deepening in toward the hall
+          col = mix(col, mix(vec3(1.0, 0.9, 0.82), mix(vec3(0.98, 0.56, 0.62), vec3(0.4, 0.86, 0.9), step(0.5, fract(floor(along / (uTile * 3.0)) * 0.5))), smoothstep(0.16, 0.42, 0.5 - length(cc) + 0.09 * cos(atan(cc.y, cc.x) * 8.0))), smoothstep(0.38, 0.46, t) * (1.0 - frame) * 0.72);   // R432: a pastel lotus in every coffer
           col += vec3(1.0, 0.85, 0.6) * 0.05 + base * 0.04;   // light from the gold ground below, faintly coloured by the glaze above
           a = 0.95;
         }
@@ -8020,7 +8072,7 @@ function roofMat({ opacity = 0.86, tile = 0.17 } = {}) {
 // panel (枋心) of deep blue in its middle; the bracket blocks blue and green by turns. Every edge of the timber catches a fine
 // line of light, so the beams read as worked wood under gold leaf and not as flat painted boxes
 function frameMat({ opacity = 0.93 } = {}) {
-  return new THREE.ShaderMaterial({
+  const timber = new THREE.ShaderMaterial({
     uniforms: { ...shared, uOpacity: { value: opacity } },
     vertexShader: VS_COMMON,
     fragmentShader: FS_HEAD + /* glsl */`
@@ -8067,7 +8119,12 @@ function frameMat({ opacity = 0.93 } = {}) {
         float sp = pow(max(dot(R, L), 0.0), 30.0) * (1.0 - band * 0.7) * (1.0 - midIn * 0.5 * (1.0 - ring));
         // the gold leaf is never one flat sheet: a slow mottle where the leaves were laid
         float mott = 0.93 + 0.07 * sin(u.x * 23.0 + sin(u.y * 13.0) * 2.0) * sin(u.y * 7.0 + u.x * 5.0);
-        vec3 c = col * dl * mott + vec3(1.0, 0.9, 0.65) * sp * 0.55;
+        // R432: true gold on the timber. It mirrors a pale sky and the bright land,
+        // so its shaded sides are amber light and never brown wood
+        float leaf432 = clamp(1.0 - max(band * 0.78, midIn * 0.85 * (1.0 - ring * 0.55)), 0.0, 1.0);
+        float sky432 = 0.42 + 0.34 * smoothstep(-0.25, 0.5, R.y) + 0.3 * smoothstep(0.25, 0.0, abs(R.y - 0.06)) + 0.2 * bev;
+        vec3 goldC = mix(vec3(0.95, 0.6, 0.16), vec3(1.55, 1.2, 0.5), smoothstep(0.35, 1.15, sky432)) * mott;
+        vec3 c = mix(col * (0.62 + 0.55 * dl) * mott, goldC, leaf432 * 0.86) + vec3(1.0, 0.9, 0.65) * sp * 0.55;
         c += vec3(1.0, 0.86, 0.55) * fillet * (1.0 - midIn);
         c += mix(vec3(1.0, 0.9, 0.7), col, 0.6) * pow(1.0 - abs(dot(n, V)), 3.0) * 0.25;
         gl_FragColor = vec4(applyFog(c), uOpacity);
@@ -8076,6 +8133,10 @@ function frameMat({ opacity = 0.93 } = {}) {
       }`,
     transparent: true, side: THREE.DoubleSide, depthWrite: true,
   });
+  // R440: chased gold with enamel borders (aurum.js); read when first drawn, once the whole page is there
+  timber.transparent = false;
+  timber.onBeforeCompile = shader => { shader.fragmentShader = FS_HEAD + timber440(); };
+  return timber;
 }
 // the timber of a hall: beams with painted bands, a row of bracket sets under the eaves (斗栱), and the jewel finial on top
 function hallFrame({ w, colH, eaveY, upper = null, cols = null }) {
@@ -13066,6 +13127,12 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
       const golden = 2.39996, az = i * golden + 0.4, el = 0.12 + Math.pow(i / SKYN, 0.85) * 1.05, R = 30 + (i * 37 % 41);
       const p = V(MY.x + Math.cos(el) * Math.sin(az) * R, SEAT_EYE + Math.sin(el) * R * 0.9 + 3, MY.z + Math.cos(el) * Math.cos(az) * R);
       const H = 3.2 + (i % 5) * 0.35;
+      // R435: none of them may sit in front of the three holy ones; whoever would is moved aside, at the same distance
+      for (const h of holy) {
+        const eye = V(MY.x, SEAT_EYE, MY.z), a = p.clone().sub(eye), far = a.length(), b = V(h.x, h.y + 0.6 * h.H, h.z).sub(eye), hold = Math.atan(0.72 * h.H / b.length()) + 0.5 * H / far + 0.03;
+        a.normalize(); b.normalize(); const now = a.angleTo(b);
+        if (now < hold) { const axis = V(0, 1, 0); let g = 0; while (a.angleTo(b) < hold && g++ < 90) a.applyAxisAngle(axis, V(0, 0, 0).crossVectors(b, a).y >= 0 ? 0.02 : -0.02); p.copy(eye).addScaledVector(a, far); }
+      }
       o.position.copy(p); o.rotation.set(0, Math.atan2(MY.x - p.x, MY.z - p.z), 0); o.scale.setScalar(H); o.updateMatrix();
       const isBod = i % 3 === 1 && io < nBod;
       if (isBod) skyBod.setMatrixAt(io++, o.matrix); else if (ib < nBud) skyBud.setMatrixAt(ib++, o.matrix); else skyBod.setMatrixAt(io++, o.matrix);
@@ -13249,6 +13316,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
     return null;
   };
   S6.test = { nine, startPuguan, MY, BT };
+  S6.host = { skyBud, skyBod, bud, bod };   // dressed anew once the figures are read (sangha.js)
 }
 
 // BEGIN r404 assembly
@@ -13488,27 +13556,16 @@ const ASSEMBLY = assembly404.groups; window.__ASM = ASSEMBLY;
       mat: refPetalMat({ opacity: 0.72, depthWrite: true, glow: 1.05 }), renderOrder: 3,
       tips: (k, r) => slots[k].kind === 'teach' ? (r.ri % 2 ? '#e8849c' : '#f0a0b2') : (['#f6c0cc', '#ffd9a8', '#c8dcff', '#f3b2c4'][k % 4]),
     });
-    const o = new THREE.Object3D(), lights = [];
-    const MONK = { robe: '#ffb347', face: '#ffd08a', hair: '#ffd08a', orn: '#fff0c4', skin: '#ffc98e', scarf: '#ffd68a', kasaya: 1, opacity: 0.74 };   // 聲聞: the shaven head, the saffron robe
-    const count = { teach: 0, bodhi: 0, monk: 0 }; slots.forEach(s => count[s.kind]++);
-    const mk = (geo, col, n) => { const m = new THREE.InstancedMesh(geo, HOLY_KIT.holyMat({ ...col, opacity: col.opacity ?? 0.74 }), Math.max(1, n)); m.count = n; m.renderOrder = 7; m.frustumCulled = false; scene.add(m); return m; };
-    const meshOf = {
-      teach: mk(HOLY_KIT.figureGeo('guanyin', !LOW), { ...HOLY_KIT.BODHI_COL, opacity: 0.8 }, count.teach),
-      bodhi: mk(HOLY_KIT.figureGeo('shizhi', false), HOLY_KIT.BODHI_COL, count.bodhi),
-      monk: mk(HOLY_KIT.miniGeo, MONK, count.monk),
-    };
-    const at = { teach: 0, bodhi: 0, monk: 0 };
+    const lights = [];
+    // R417. The guests themselves are sculpted figures: see src/r417/sangha.js.
     slots.forEach((st, k) => {
       const fy = st.seatY + 0.02 + st.H * 0.09, R = st.H * 0.62;
       if (st.kind === 'teach') {   // the 師子座: a taller lotus on a short stem
         seats.set(k, new THREE.Matrix4().makeTranslation(st.x, fy - st.H * 0.07, st.z).multiply(new THREE.Matrix4().makeScale(R * 1.15, R * 0.6, R * 1.15)), 1, k * 0.37);
       } else seats.set(k, new THREE.Matrix4().makeTranslation(st.x, fy - st.H * 0.07, st.z).multiply(new THREE.Matrix4().makeScale(R, R * 0.46, R)), 1, k * 0.37);
-      o.position.set(st.x, fy, st.z); o.rotation.set(0, st.yaw, 0); o.scale.setScalar(st.H); o.updateMatrix();
-      meshOf[st.kind].setMatrixAt(at[st.kind]++, o.matrix);
       lights.push({ p: V7(st.x, fy + st.H * 0.8, st.z), c: C(st.kind === 'monk' ? '#ffe0a0' : '#ffe6d0', st.kind === 'teach' ? 0.6 : 0.38), s: st.H * (st.kind === 'teach' ? 1.9 : 1.3) });
     });
-    assembly404.meshes = {seats:seats.meshes,meshOf};
-    Object.values(meshOf).forEach(m => { m.instanceMatrix.needsUpdate = true; });
+    assembly404.meshes = {seats:seats.meshes};
     // the teacher's seat stands on a little stem of gold
     const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.26, 0.46, 1.24, 14, 1, true), glowMat({ color: '#ffd68a', k: 1.0, opacity: 0.78, rim: 1.2 }), ASSEMBLY.length);
     ASSEMBLY.forEach((g, i) => stem.setMatrixAt(i, new THREE.Matrix4().makeTranslation(g.x, 0.62, g.z)));
@@ -15465,6 +15522,8 @@ const residenceLight404=`
   }
 `;
 // END r404 rooms
+// BEGIN r411 aurum
+// END r411 aurum
 // BEGIN r404 radiance
 // Periodic, linear data. The large vein, roughness, pore and slope signals are
 // independent of the direction of illumination. One atlas shared by all surfaces.
@@ -18185,7 +18244,7 @@ async function treeRenderer408(payload,prepared){
     .replace('vec3 p=vec3(2.*vTex-1.,vGemX.w);','vec3 p=bakedPoint408;')
   if(!program.includes('vec3 p=bakedPoint408'))throw Error('找不到寶葉材質')
   const pVS=baseMaterial.vertexShader.replace('gl_Position=projectionMatrix*viewMatrix*w;',"// Conservative convex hull over the six faces of each hanging strand.\n// The attached, camera-independent sphere field is evaluated per visible pixel.\nif(gemAxisX.w<-.73&&organ404<-.5){\n float tier=floor(gemAxisY.w*7.+.5);\n int li=clamp(int(tier),0,6);\n float radius=float[7](5.126,5.024,4.65,4.056,3.52,2.464,1.132)[li];\n float top=float[7](3.864,4.979,6.248,7.196,8.035,8.906,9.623)[li];\n float chord=.390180644*radius,dip=.367-.037*tier;\n vec3 X=normalize(gemAxisX.xyz),Z=normalize(gemAxisY.xyz);\n vec3 Y=vec3(0.,1.,0.);\n float u=3.*uv.x,t=uv.y;\n vec2 lo=vec2(0.,-.123-.25*dip),l=vec2(-.079,.046),r=vec2(.079,.046);\n vec2 off=u<1.?mix(lo,l,u):u<2.?mix(l,r,u-1.):mix(r,lo,u-2.);\n vec3 p=vec3((t-.5)*chord,off.y-4.*dip*t*(1.-t),off.x);\n vec3 xyz=X*p.x+Y*(top+p.y)+Z*(.98078528*radius+p.z);\n w=basis*vec4(xyz,1.);\n vObj=p;vW=w.xyz;\n vGemX=vec4(normalize(mat3(basis)*X),tier);\n vGemY=vec4(normalize(mat3(basis)*Z),chord);\n vStone=vec2(-9.);\n}\n"+'\ngl_Position=projectionMatrix*viewMatrix*w;')
-  const pFS=program.replace('if(!cut)c+=tint',"// A thin, two-sided pink quartz lamina. Its engraved fan and rolled gold\n// lip stay in petal coordinates as the wind moves the supporting branches.\nif(abs(organ-5.)<.45){\n float t=clamp(vTex.y,0.,1.),x=vTex.x*2.-1.;\n float upper=vGemY.w,offset=vGemX.w;\n float curve=sin(3.14159265*t);\n float b=abs(x);\n float width=max(.01,pow(max(.001,curve),.733));\n float gap=min((1.-b)*width,min(3.4*t,2.9*(1.-t)));\n float footprint=clamp(fwidth(gap),.001,.11);\n float lip=1.-smoothstep(.005,.011+footprint,gap);\n float thin=1.-smoothstep(.014,.36,gap);\n float roll=pow(max(0.,1.-b),3.)*curve;\n float strand=x*(.748+.274*t)+.014*sin(9.*t+offset)*curve;\n float phase=3.14159*strand;\n float falloff=1.-smoothstep(.015,.121,fwidth(strand));\n float ribs=(1.-smoothstep(.023,.142+min(.42,8.*fwidth(strand)),abs(sin(phase*4.))))*falloff;\n float heart=(1.-smoothstep(.01,.061+footprint,b))*curve;\n float sheen=pow(.5+.5*cos(phase*17.+.6*curve),4.)*falloff;\n float open=smoothstep(.28,1.02,t+.051*thin+.036*upper+.038*offset);\n vec3 root=mix(vec3(.51,.013,.047),vec3(.65,.021,.073),upper);\n vec3 blush=mix(vec3(1.02,.096,.323),vec3(1.02,.132,.267),upper);\n vec3 rim=mix(vec3(1.01,.741,1.04),vec3(1.186,.868,.691),upper);\n vec3 stone=mix(root,blush,smoothstep(.075,.597,t));\n stone=mix(stone,rim,open*.864);\n stone=mix(stone,base*(.286+.844*t),.66*(1.-ice));\n float edgeLight=.32+.48*abs(nl)+.16*max(0.,N.y)+.16*vis;\n float shaded=.58+.42*smoothstep(-.8,.4,x+.18);\n float scatterLight=(.68+.39*open+.28*roll+.06*thin)*shaded;\n vec3 shell=stone*(edgeLight*scatterLight+.085*scatter);\n vec3 warm=vec3(1.,.743,.417);\n vec3 caustic408=vec3(.35,.73,.93)*(.218+.65*flash)*open;\n float gleam=pow(max(0.,dot(R,normalize(vec3(.18,.64,-.63)))),22.);\n vec3 opal=mix(vec3(1.3,.75,.345),vec3(.46,1.06,1.15),.5+.5*cos(nv*8.7+5.7*t-1.91*x));\n float arch=abs(sin(3.*atan(R.x,R.z+.0001)+.27*R.y+.64));\n float lightbox=pow(max(0.,1.-arch),4.)*(.23+.77*smoothstep(.0,.94,abs(R.y)));\n vec3 highlight=reflected*(.177+.44*flash)+.34*min(sun,vec3(3.))+vec3(.58,.45,.411)*gleam;\n highlight+=opal*(.48*lightbox+.083*flash+.042*open);\n vec3 innerLight=mix(transmission*stone,stone,.14)*(.25+.17*open);\n vec3 threads=warm*(.149*ribs+.216*heart+.062*sheen)*curve*(.48+.81*nv);\n c=shell+innerLight+highlight+threads+caustic408;\n c+=warm*(.055+.078*upper)*pow(1.-t,2.);\n c*=.67+.33*smoothstep(.068,.535,t+.096*x);\n vec3 filament=vec3(1.36,.645,.112)*(.59+.38*vis+.32*abs(nl))+vec3(.91,.687,.367)*flash;\n c=mix(c,filament,lip*(.89-.42*smoothstep(.025,.15,footprint))*closeup);\n}\n\nif(organ>5.5){\n float h=vaseHeight408;\n vec3 a=normalize(vaseAxis408+vec3(.00001));\n float th=atan(a.x,a.z);\n float aa=clamp(fwidth(h),.0003,.007);\n float along=clamp((h-.066)/.283,0.,1.);\n float wave=4.*th-.292*sin(3.14159265*along);\n float section=abs(sin(wave));\n float footprint=min(.145,fwidth(section));\n float ringD=min(abs(h-.069),min(abs(h-.348),abs(h-.401)));\n float band=1.-smoothstep(.0046,.0056+aa,ringD);\n float neck=1.-smoothstep(.0013,.0021+aa,abs(h-.365));\n float wire=(1.-smoothstep(.037,.064+footprint,section))*smoothstep(.061,.086,h)*(1.-smoothstep(.321,.342,h));\n float archD=abs(h-(.263+.066*pow(section,.68)));\n float scallopD=abs(h-(.253+.066*pow(section,.68)));\n float crownTrim=1.-smoothstep(.0018,.0027+aa,min(archD,scallopD));\n float jewelD=length(vec2(section*.032,h-.263));\n float jewel=1.-smoothstep(.007,.009+aa,jewelD);\n float setting=1.-smoothstep(.011,.012+aa,jewelD);\n float pin=pow(max(0.,dot(R,normalize(vec3(.45,.78,-.61)))),10.);\n float lintel=pow(max(0.,dot(R,normalize(vec3(-.401,.79,.44)))),24.);\n float spec=pin+lintel;\n vec3 gild=vec3(.97,.347,.028)*(.51+.20*vis+.52*max(0.,nl)+.28*abs(R.y))\n          +vec3(2.59,1.68,.436)*(.23*flash+.78*spec)+.19*reflected;\n float cap=decor408<0.?smoothstep(.405,.419,h):float(decor408==2.);\n float foot=decor408<0.?1.-smoothstep(.038,.068,h):float(decor408==5.);\n if(foot>0.){\n   float scallop=.5+.5*cos(16.*th+3.*sin(23.*h));\n   gild*=.565+.44*scallop+.035*cos(92.*th)+.52*pow(scallop,6.);\n }\n float metal=max(max(foot,max(max(band,wire),max(neck,crownTrim))),float(decor408==1.||decor408>=3.));\n vec3 glass=mix(vec3(.322,.006,.037),vec3(1.19,.069,.036),.5+.5*R.y);\n glass=mix(glass,base,(1.-red)*.61);\n glass*=.63+.27*vis+.25*abs(nl);\n float edgeGlow=pow(1.-nv,1.3);\n float window408=pow(max(0.,1.-abs(sin(2.*atan(R.x,R.z+.0001)+1.09))),12.);\n glass+=transmission*.241+reflected*(.083+.36*flash)+spec*vec3(1.75,.75,.36);\n glass+=window408*smoothstep(.06,.55,abs(R.y))*vec3(.82,.51,.321);\n glass+=vec3(.49,.10,.03)*exp(-abs(h-.233)*19.)*edgeGlow;\n if(decor408<1.)metal=max(metal,setting);\n c=mix(glass,gild,metal);\n vec3 nacre408=vec3(1.02,.852,.613)*(.79+.32*flash+.69*spec+.51*max(nl,0.))+.28*reflected;\n if(decor408<1.)c=mix(c,vec3(.019,.587,.64)*(.69+.79*nv)+vec3(.39,.88,.94)*spec,jewel);\n if(decor408==4.)c=mix(gild,nacre408*1.25,.67+.23*max(0.,N.y));\n c=mix(c,nacre408,cap);\n}\n"+'if(!cut)c+=tint').replace('if(vStone.x>-.5){',"if(vStone.x< -8.){\n if(!gl_FrontFacing)discard;\n mat3 frame408=mat3(vGemX.xyz,vec3(0.,1.,0.),vGemY.xyz);\n vec3 D=normalize(transpose(frame408)*V);\n float tier=floor(vGemX.w+.5),len=vGemY.w;\n float count=14.-tier,dip=.367-.037*tier;\n vec3 rayN=vec3(0.,1.,0.);\n float closest=-1.e3;\n // Intersect the exact original pearls, even at grazing incidence.\n for(int j=1;j<14;j++){\n   if(float(j)>=count)break;\n   float t=float(j)/count;\n   vec3 delta=vObj-vec3((t-.5)*len,-4.*t*(1.-t)*dip,0.);\n   float z=dot(delta,D);\n   vec3 r=delta-D*z;\n   float h=.000576-dot(r,r);\n   if(h>=0.){\n     float hit=sqrt(h)-z;\n     if(hit>closest){closest=hit;rayN=delta+hit*D;}\n   }\n }\n // Minimise the ray-to-spline distance for the golden thread between beads.\n float t=clamp(vObj.x/len+.5,0.,1.);\n for(int it=0;it<3;it++){\n   vec3 diff=vec3((t-.5)*len,-4.*dip*t*(1.-t),0.)-vObj;\n   vec3 tangent=vec3(len,4.*dip*(2.*t-1.),0.);\n   vec3 g=tangent-D*dot(tangent,D);\n   t=clamp(t-dot(diff,g)/max(.00005,dot(g,g)),0.,1.);\n }\n vec3 delta=vObj-vec3((t-.5)*len,-4.*dip*t*(1.-t),0.);\n vec3 side=delta-D*dot(delta,D);\n float h=.000064-dot(side,side);\n bool bead=closest> -500.;\n if(h>=0.&&sqrt(h)-dot(delta,D)>closest){\n   rayN=side+D*sqrt(h);bead=false;\n }else if(!bead)discard;\n n=normalize(frame408*rayN);\n if(bead){\n   base=vec3(.966,.927,.822);\n   amber=0.;shell=1.;silver=.045;\n }else base=vec3(.981,.664,.212);\n}\n"+'\nif(vStone.x>-.5){')
+  const pFS=program.replace('if(!cut)c+=tint',"// A thin, two-sided pink quartz lamina. Its engraved fan and rolled gold\n// lip stay in petal coordinates as the wind moves the supporting branches.\nif(abs(organ-5.)<.45){\n float t=clamp(vTex.y,0.,1.),x=vTex.x*2.-1.;\n float upper=vGemY.w,offset=vGemX.w;\n float curve=sin(3.14159265*t);\n float b=abs(x);\n float width=max(.01,pow(max(.001,curve),.733));\n float gap=min((1.-b)*width,min(3.4*t,2.9*(1.-t)));\n float footprint=clamp(fwidth(gap),.001,.11);\n float lip=1.-smoothstep(.005,.011+footprint,gap);\n float thin=1.-smoothstep(.014,.36,gap);\n float roll=pow(max(0.,1.-b),3.)*curve;\n float strand=x*(.748+.274*t)+.014*sin(9.*t+offset)*curve;\n float phase=3.14159*strand;\n float falloff=1.-smoothstep(.015,.121,fwidth(strand));\n float ribs=(1.-smoothstep(.023,.142+min(.42,8.*fwidth(strand)),abs(sin(phase*4.))))*falloff;\n float heart=(1.-smoothstep(.01,.061+footprint,b))*curve;\n float sheen=pow(.5+.5*cos(phase*17.+.6*curve),4.)*falloff;\n float open=smoothstep(.28,1.02,t+.051*thin+.036*upper+.038*offset);\n vec3 root=mix(vec3(.51,.013,.047),vec3(.65,.021,.073),upper);\n vec3 blush=mix(vec3(1.02,.096,.323),vec3(1.02,.132,.267),upper);\n vec3 rim=mix(vec3(1.01,.741,1.04),vec3(1.186,.868,.691),upper);\n vec3 stone=mix(root,blush,smoothstep(.075,.597,t));\n stone=mix(stone,rim,open*.864);\n stone=mix(stone,base*(.286+.844*t),.66*(1.-ice));\n float edgeLight=.32+.48*abs(nl)+.16*max(0.,N.y)+.16*vis;\n float shaded=.58+.42*smoothstep(-.8,.4,x+.18);\n float scatterLight=(.68+.39*open+.28*roll+.06*thin)*shaded;\n vec3 shell=stone*(edgeLight*scatterLight+.085*scatter);\n vec3 warm=vec3(1.,.743,.417);\n vec3 caustic408=vec3(.35,.73,.93)*(.218+.65*flash)*open;\n float gleam=pow(max(0.,dot(R,normalize(vec3(.18,.64,-.63)))),22.);\n vec3 opal=mix(vec3(1.3,.75,.345),vec3(.46,1.06,1.15),.5+.5*cos(nv*8.7+5.7*t-1.91*x));\n float arch=abs(sin(3.*atan(R.x,R.z+.0001)+.27*R.y+.64));\n float lightbox=pow(max(0.,1.-arch),4.)*(.23+.77*smoothstep(.0,.94,abs(R.y)));\n vec3 highlight=reflected*(.177+.44*flash)+.34*min(sun,vec3(3.))+vec3(.58,.45,.411)*gleam;\n highlight+=opal*(.48*lightbox+.083*flash+.042*open);\n vec3 innerLight=mix(transmission*stone,stone,.14)*(.25+.17*open);\n vec3 threads=warm*(.149*ribs+.216*heart+.062*sheen)*curve*(.48+.81*nv);\n c=shell+innerLight+highlight+threads+caustic408;\n c+=warm*(.055+.078*upper)*pow(1.-t,2.);\n c*=.67+.33*smoothstep(.068,.535,t+.096*x);\n vec3 filament=vec3(1.36,.645,.112)*(.59+.38*vis+.32*abs(nl))+vec3(.91,.687,.367)*flash;\n c=mix(c,filament,lip*(.89-.42*smoothstep(.025,.15,footprint))*closeup);\n}\n\nif(organ>5.5){\n float h=vaseHeight408;\n vec3 a=normalize(vaseAxis408+vec3(.00001));\n float th=atan(a.x,a.z);\n float aa=clamp(fwidth(h),.0003,.007);\n float along=clamp((h-.066)/.283,0.,1.);\n float wave=4.*th-.292*sin(3.14159265*along);\n float section=abs(sin(wave));\n float footprint=min(.145,fwidth(section));\n float ringD=min(abs(h-.069),min(abs(h-.348),abs(h-.401)));\n float band=1.-smoothstep(.0046,.0056+aa,ringD);\n float neck=1.-smoothstep(.0013,.0021+aa,abs(h-.365));\n float wire=(1.-smoothstep(.037,.064+footprint,section))*smoothstep(.061,.086,h)*(1.-smoothstep(.321,.342,h));\n float archD=abs(h-(.263+.066*pow(section,.68)));\n float scallopD=abs(h-(.253+.066*pow(section,.68)));\n float crownTrim=1.-smoothstep(.0018,.0027+aa,min(archD,scallopD));\n float jewelD=length(vec2(section*.032,h-.263));\n float jewel=1.-smoothstep(.007,.009+aa,jewelD);\n float setting=1.-smoothstep(.011,.012+aa,jewelD);\n float pin=pow(max(0.,dot(R,normalize(vec3(.45,.78,-.61)))),10.);\n float lintel=pow(max(0.,dot(R,normalize(vec3(-.401,.79,.44)))),24.);\n float spec=pin+lintel;\n vec3 gild=vec3(.97,.347,.028)*(.51+.20*vis+.52*max(0.,nl)+.28*abs(R.y))\n          +vec3(2.59,1.68,.436)*(.23*flash+.78*spec)+.19*reflected;\n gild=mix(gild,gold411(N,V,vW,vec3(1.62,.9,.36),.15,.92,vis,aa)+spec*vec3(1.2,.8,.3),.8);\n float cap=decor408<0.?smoothstep(.405,.419,h):float(decor408==2.);\n float foot=decor408<0.?1.-smoothstep(.038,.068,h):float(decor408==5.);\n if(foot>0.){\n   float scallop=.5+.5*cos(16.*th+3.*sin(23.*h));\n   gild*=.565+.44*scallop+.035*cos(92.*th)+.52*pow(scallop,6.);\n }\n float metal=max(max(foot,max(max(band,wire),max(neck,crownTrim))),float(decor408==1.||decor408>=3.));\n vec3 glass=mix(vec3(.322,.006,.037),vec3(1.19,.069,.036),.5+.5*R.y);\n glass=mix(glass,base,(1.-red)*.61);\n glass*=.63+.27*vis+.25*abs(nl);\n float edgeGlow=pow(1.-nv,1.3);\n float window408=pow(max(0.,1.-abs(sin(2.*atan(R.x,R.z+.0001)+1.09))),12.);\n glass+=transmission*.241+reflected*(.083+.36*flash)+spec*vec3(1.75,.75,.36);\n glass+=window408*smoothstep(.06,.55,abs(R.y))*vec3(.82,.51,.321);\n glass+=vec3(.49,.10,.03)*exp(-abs(h-.233)*19.)*edgeGlow;\n {\n  // R436. One cut ruby, not a painted flask: the round body breaks into\n  // facets, and each looks through to a different fire.\n  // Lozenges on the vessel's own bearing and height.\n  vec2 uv=vec2(th*2.2281692,(h-.18)*21.),cell=floor(vec2(uv.x+uv.y,uv.x-uv.y))+.5;\n  float thF=(cell.x+cell.y)*.5/2.2281692,yF=clamp((cell.x-cell.y)*.5/21./.19,-.92,.92);\n  vec3 F=normalize(mat3(vGemX.xyz,vec3(0.,1.,0.),vGemY.xyz)*vec3(sin(thF),yF*1.2,cos(thF))+.12*N),into=refract(-V,F,.57),off=reflect(-V,F);\n  vec3 pure=mix(vec3(.93,.012,.055),base,(1.-red)*.4);\n  vec3 maze=cos(into.zxy*vec3(9.3,12.9,8.1)+F*5.3+into*4.);\n  float fire=clamp(.5+.5*(maze.x*maze.y+maze.z*.6),0.,1.),nc=max(0.,dot(F,V));\n  vec3 gem=pure*(.46+1.6*fire*fire+.5*max(0.,dot(F,vec3(-.4,.7,-.5))));\n  gem+=mix(pure,vec3(1.,.66,.3),.45)*pow(fire,7.)*1.5;\n  gem+=vec3(.95,1.,1.08)*studio411(off,.05)*(.045+.95*pow(1.-nc,4.));\n  gem+=mix(pure,vec3(1.,.5,.6),.4)*.45*pow(1.-nv,2.2)+spec*.5;\n  glass=mix(glass,gem,.86);\n }\n if(decor408<1.)metal=max(metal,setting);\n c=mix(glass,gild,metal);\n vec3 nacre408=vec3(1.02,.852,.613)*(.79+.32*flash+.69*spec+.51*max(nl,0.))+.28*reflected;\n if(decor408<1.)c=mix(c,vec3(.019,.587,.64)*(.69+.79*nv)+vec3(.39,.88,.94)*spec,jewel);\n if(decor408==4.)c=mix(gild,nacre408*1.25,.67+.23*max(0.,N.y));\n c=mix(c,nacre408,cap);\n}\n"+'if(!cut)c+=tint').replace('if(vStone.x>-.5){',"if(vStone.x< -8.){\n if(!gl_FrontFacing)discard;\n mat3 frame408=mat3(vGemX.xyz,vec3(0.,1.,0.),vGemY.xyz);\n vec3 D=normalize(transpose(frame408)*V);\n float tier=floor(vGemX.w+.5),len=vGemY.w;\n float count=14.-tier,dip=.367-.037*tier;\n vec3 rayN=vec3(0.,1.,0.);\n float closest=-1.e3;\n // Intersect the exact original pearls, even at grazing incidence.\n for(int j=1;j<14;j++){\n   if(float(j)>=count)break;\n   float t=float(j)/count;\n   vec3 delta=vObj-vec3((t-.5)*len,-4.*t*(1.-t)*dip,0.);\n   float z=dot(delta,D);\n   vec3 r=delta-D*z;\n   float h=.000576-dot(r,r);\n   if(h>=0.){\n     float hit=sqrt(h)-z;\n     if(hit>closest){closest=hit;rayN=delta+hit*D;}\n   }\n }\n // Minimise the ray-to-spline distance for the golden thread between beads.\n float t=clamp(vObj.x/len+.5,0.,1.);\n for(int it=0;it<3;it++){\n   vec3 diff=vec3((t-.5)*len,-4.*dip*t*(1.-t),0.)-vObj;\n   vec3 tangent=vec3(len,4.*dip*(2.*t-1.),0.);\n   vec3 g=tangent-D*dot(tangent,D);\n   t=clamp(t-dot(diff,g)/max(.00005,dot(g,g)),0.,1.);\n }\n vec3 delta=vObj-vec3((t-.5)*len,-4.*dip*t*(1.-t),0.);\n vec3 side=delta-D*dot(delta,D);\n float h=.000064-dot(side,side);\n bool bead=closest> -500.;\n if(h>=0.&&sqrt(h)-dot(delta,D)>closest){\n   rayN=side+D*sqrt(h);bead=false;\n }else if(!bead)discard;\n n=normalize(frame408*rayN);\n if(bead){\n   base=vec3(.966,.927,.822);\n   amber=0.;shell=1.;silver=.045;\n }else base=vec3(.981,.664,.212);\n}\n"+'\nif(vStone.x>-.5){')
   if(!pVS.includes('Conservative convex hull')||!pFS.includes('Intersect the exact original'))throw Error('找不到瓔珞材質')
   const material=new T.ShaderMaterial({vertexShader:pVS,fragmentShader:pFS,uniforms:{...baseMaterial.uniforms,uQFacet408:{value:atlas}},defines:{...baseMaterial.defines},side:baseMaterial.side})
   material.defaultAttributeValues=baseMaterial.defaultAttributeValues
@@ -27518,6 +27577,15 @@ function greatHalls404(T,low,day){
 const lectureCraft404=greatHalls404(THREE,LOW,daylight403);
 // END r404 lecturecraft
 assembly404.mount();
+// BEGIN r419 canopybells
+// END r419 canopybells
+const sanghaBlob417=
+// SANGHA 417
+''
+// END SANGHA 417
+;
+// BEGIN r417 sangha
+// END r417 sangha
 // BEGIN r404 maitreyaface
 // Maitreya, blue hall. The four views supplied for this figure share the
 // same horizontal datums. Work in their 1020 intervals from diadem to hem,
@@ -38485,7 +38553,7 @@ function tick() {
   fruitCanopy404.update(t,camera);
   lotusLight407.update(t);
   lectureCraft404.update(camera.position);portraits404.update();
-  maitreya404.update(camera.position);guanyin404.update(camera.position);
+  sangha417.update(camera.position);maitreya404.update(camera.position);guanyin404.update(camera.position);
   court.update(camera.position);poolGallery404.update(camera.position);
   gates404.update(camera.position);
   houses404.update(camera.position);canals404.update(camera.position);lilies404.update(camera.position);streams404.update(camera.position);

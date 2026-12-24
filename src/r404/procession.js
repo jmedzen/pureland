@@ -93,7 +93,7 @@ function homage404(T,flight){
   function cleanup(){
     if(!state.stage)return;
     if(stopRain)stopRain();stopRain=null;
-    for(const a of actors){a.tr.vow=0;a.done=false;a.bow=a.lift=0;a.rise=-1;}
+    for(const a of actors){a.tr.vow=a.tr.bow=0;a.done=false;a.bow=a.lift=0;a.rise=-1;}
     gifts.clear();flight.sample(simT);
     Object.assign(state,{stage:'',age:0,paused:false,chosen:0,offered:0,wind:0});
     document.body.classList.remove('dedication404');
@@ -220,7 +220,7 @@ function homage404(T,flight){
       tr.s=(i?6.64:7.56)*bearer;
       tr.vow=i+1;
       const offering=k==='giving'&&i===chosen;
-      a.bow=offering?smooth(age/1.86)*(1-smooth((age-3.73)/2.46)):
+      tr.bow=a.bow=offering?smooth(age/1.86)*(1-smooth((age-3.73)/2.46)):
         k==='return'?smooth(age/1.46)*(1-smooth((age-2.44)/1.75)):0;
       a.attention=offering?smooth(age/.721)*(1-smooth((age-3.92)/1.45)):
         k==='return'?smooth(age/.89)*(1-smooth((age-2.12)/1.64)):0;

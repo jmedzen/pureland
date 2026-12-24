@@ -7,8 +7,8 @@ function flowerStem404(side,t){
   return [side*(.101+1.861*t),-.117+.144*s-.067*t,.613*Math.sin(1.589*Math.PI*t)-.146*t];
 }
 const floretSockets404=[.55,.743,1];
-function floralGoldsmith404(T,lod){
-  const {V,P,tau,PI,sin,cos,grid,lathe,ring,sweep,ellipsoid,bead,geometry}=atelier404(T);
+function floralGoldsmith404(T,lod,round=false){
+  const {V,P,tau,PI,sin,cos,grid,lathe,ring,sweep,ellipsoid,bead,geometry}=atelier404(T,false,round);
   const fine=lod===0,far=lod===2;
   const gold='e3a244',sun='ffdf96',pale='fff0da',rose='f795a2',honey='ffc581';
   const jade='75d9c5',sapphire='88b9ee',iris='aa95e7';

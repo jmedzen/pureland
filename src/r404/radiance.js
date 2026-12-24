@@ -188,7 +188,8 @@ const sunlight404=atmosphere404+`
   vec3 poolLight404(vec3 w,vec3 N,vec3 base){
     vec3 delta=uTouch404.xyz-w;
     float dd=dot(delta,delta)+.06,inc=max(.0,dot(N,delta)*inversesqrt(dd));
-    return uTouch404.w*uTint404*(.18+.82*inc)*sqrt(max(base,vec3(.01)))/(.26+dd);
+    vec3 pool=uTouch404.w*uTint404*(.18+.82*inc)*sqrt(max(base,vec3(.01)))/(.26+dd);
+    return pool/(1.+.62*max(pool.r,max(pool.g,pool.b)));
   }
   vec3 sunlit403(vec3 c,vec3 w,vec3 N,float shadow){
     float f=max(0.,dot(N,uSun403));
@@ -301,7 +302,7 @@ const atelierVertex404=`
     #endif
     gl_Position=projectionMatrix*viewMatrix*w;
   }`;
-const atelierFragment404=sunlight404+`
+const atelierFragment404=sunlight404+aurum411+`
   #ifdef CROWN404
     uniform vec4 uMirrorAnchor405,uMirrorPulse405;
     uniform vec3 uMirrorTone405;
@@ -349,6 +350,41 @@ const atelierFragment404=sunlight404+`
     return min(vec3(14.),(f0+(1.-f0)*fifth404(1.-vh))*D*G*nl);
   }
   ${jewelOptics404}
+  // Worked gold and silver, shared by the quick path and by mixed materials.
+  vec3 leaf424(vec3 N,vec3 V,vec3 n,vec3 vObjAt,vec4 textureA,vec4 micro,float rough,float silver,float amber,
+      float openSky,float visibility,vec3 refl,vec3 shine,float d){
+      vec2 dent=textureA.ga*.7+micro.gb*.3-.5;
+      float px=length(fwidth(vW));
+      vec3 M=normalize(N+(dent.x*vec3(.62,.21,-.75)+dent.y*vec3(-.4,.86,.31))*.115*(1.-smoothstep(.006,.05,px)));
+      float r411=clamp(rough*.62+px*1.6,.07,.6);
+      // A broad flat plate is brushed, so the sun spreads along it.
+      float plate422=1.-smoothstep(.02,.15,length(fwidth(n))/max(px,.00005));
+      r411=mix(r411,max(r411,.5),plate422);
+      float still422=1.-.7*plate422;   // the sun lies on a chased floor as sparks, not as one round spot
+      vec3 leafGold;
+      // R440. Beams, plinths and door panels of plain gold are chased with the
+      // same rosettes as the roads. Fades out before the lines can shimmer.
+      float cut440=0.;
+      if(amber>.5&&plate422>.5&&px<.022){
+        vec2 q=vW.xz;
+        if(abs(n.y)<.72){vec2 along=normalize(vec2(-n.z,n.x)+vec2(1.e-5));q=vec2(dot(vW.xz,along),vW.y);}
+        q*=1.9;
+        float unit=px*1.9,w0=max(.016,unit*1.4),near=(plate422*2.-1.)*(1.-smoothstep(.009,.022,px));
+        float h=chase411(q,w0);
+        M=perturb404(M,vW,h*near*max(.0013,.4*px));
+        cut440=h*near;r411=mix(r411,.3,near*.7);
+      }
+      if(amber>.5&&abs(n.y)>.9&&vObjAt.y<0.&&vW.y<.1&&vW.y>-1.4){
+        still422=.16;
+        leafGold=goldFloor411(vW,vW.xz/1.6,N,V,refl*.8,visibility,px,d);
+      }else leafGold=silver>.5?silver411(M,V,vW,r411,openSky,px):
+        gold411(M,V,vW,vTint,r411,openSky,visibility,px);
+      // Neighbouring jewels, water and roofs still show in the metal.
+      vec3 seen=min(refl,vec3(1.6))*still422;
+      leafGold*=.9+.18*seen/(.35+dot(seen,vec3(.333)));
+      leafGold*=1.+.3*cut440-.09*step(.0001,cut440);
+      return leafGold+min(shine,vec3(1.1))*vec3(.6,.56,.42)*still422;
+  }
   void main(){
     vec3 V=normalize(cameraPosition-vW);
     vec3 n=normalize(vNor+vec3(1e-8));
@@ -359,7 +395,7 @@ const atelierFragment404=sunlight404+`
     float leaf=kind404(12.),pad=kind404(4.),petal=kind404(5.),shell=kind404(6.),light=kind404(7.);
     float glass=kind404(2.),teal=kind404(1.),lacquer=kind404(3.);
     #ifdef BASE403
-      amber=smoothstep(.15,.5,base.r-base.b)*smoothstep(.16,.44,base.g);
+      amber=smoothstep(.06,.24,base.r-base.b)*smoothstep(.09,.24,base.g);   // R420: lattices are gilt, not brown timber
       marble=smoothstep(.43,.85,min(base.g,base.b));
       lacquer=smoothstep(.14,.6,base.r-base.g)*(1.-amber);
       teal=smoothstep(.05,.18,base.g-base.r)*(1.-marble);
@@ -409,7 +445,11 @@ const atelierFragment404=sunlight404+`
     float vein=textureA.r,grain=textureA.g-.5,flake=micro.b-.5;
     float polish=sat404(.952*lacquer+.898*marble+.956*glass+.87*teal+.73*bark+.77*shell);
     float height=(.00022*micro.a+.00049*micro.b+.00061*textureA.g-.00015*vein)*edge*(1.-polish);
-    float metal=sat404(amber+silver+.52*stem);
+    #ifdef CROWN404
+      float metal=sat404(amber+silver+.52*stem);
+    #else
+      float metal=sat404(amber+silver+.96*stem);
+    #endif
     float rough=clamp(.298-.094*metal-.059*glass+.041*leaf+.093*petal-.078*polish+
               (.073*grain+.065*flake-.028*vein)*(1.-.788*polish)+.031*(1.-edge),.115,.57);
     float x=abs(2.*vTex.x-1.),h=clamp(vTex.y,0.,1.);
@@ -417,6 +457,27 @@ const atelierFragment404=sunlight404+`
     float filament=pow(.5+.5*cos(110.*x+sin(17.*x)*2.7+6.*h),6.)*(1.-smoothstep(.009,.051,fwidth(x)));
     base*=1.+grain*(.14-.092*polish+.11*stem)+.077*flake*(1.-.8*polish)+.05*metal*vein;
     base=mix(base,vec3(1.,.856,.54),edge*(pad+petal)*(.044*filament+.12*rib));
+    // R411. Broad flat panels of enamel are inlaid with flowers in gold wire.
+    float wire411=0.;
+    #if !defined(RAIL404)&&!defined(CHANNEL404)
+    {
+      float pane411=sat404(lacquer+teal+.8*bark+.9*glass*step(.96,abs(n.y)))+.5*marble,px=length(fwidth(vW));
+      float level411=1.-smoothstep(.02,.1,length(fwidth(n))/max(px,.00005));
+      float under425=marble*step(.96,-n.y);   // R425: white ceilings carry the flower too
+      float size411=n.y>.96?2.9:n.y<-.5?2.2:1.16;   // floors carry the larger flower
+      px*=1.16/size411;
+      float see411=level411*pane411*(1.-smoothstep(.016,.05,px));
+      if(see411>.01){
+        vec2 q=vW.xz;
+        if(an.y<.8){vec2 along=normalize(vec2(-n.z,n.x));q=vec2(dot(vW.xz,along),vW.y);}
+        vec2 inlay=cloison411(q/size411,max(.0085,px*.95));
+        base*=mix(1.,.86+.5*inlay.y,see411*(1.-.7*marble));
+        base+=inlay.y*see411*(1.-marble)*vec3(.03,.035,.03);
+        base=mix(base,mix(vec3(1.,.93,.86),mod(floor(q.x/size411+.5)+floor(q.y/size411+.5),2.)<.5?vec3(1.,.56,.66):vec3(.42,.86,.96),inlay.y*.55),under425*see411);
+        wire411=inlay.x*see411*max(1.-marble,under425)*mix(1.,.5,smoothstep(.006,.05,px));
+      }
+    }
+    #endif
     vec3 N=perturb404(n,vW,height+edge*.00026*filament*petal);
     float nv=clamp(dot(N,V),.0005,1.),f=fifth404(1.-nv);
     float varN=length(fwidth(n));
@@ -456,6 +517,20 @@ const atelierFragment404=sunlight404+`
     }
     vec3 env=refl*F*(1.16-.49*rough);
     vec3 shine=highlight404(N,V,uSun403,F0,rough)*lightColor*visibility*2.15;
+    // R424. Pure metal needs none of the glass, cloth and enamel below. It is
+    // most of the ornament on screen, so finish it here.
+    #ifndef KEEP424
+    #if !defined(RAIL404)&&!defined(CHANNEL404)
+    if(metal>.97&&uArrival404.z<=.0001){
+      vec3 done424=leaf424(N,V,n,vObj,textureA,micro,rough,silver,amber,openSky,visibility,refl,shine,d);
+      if(d<65.&&vW.y<.48&&vW.y>.0)done424*=.728+.272*smoothstep(.0,.279,vW.y);
+      gl_FragColor=vec4(max(vec3(.001),done424+poolLight404(vW,N,base).rgb),1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      return;
+    }
+    #endif
+    #endif
     vec3 c=diffuse+env*mix(.588,1.,sqrt(openSky))*(1.-.186*shadow)+shine;
     c+=base*metal*(.027+.175*visibility*nl0+.391*lum404(bounce));
     float fresnel=pow(1.-nv,2.2);
@@ -470,6 +545,8 @@ const atelierFragment404=sunlight404+`
     vec3 luminousEdge=mix(vec3(.052,.256,.553),vec3(.779,.287,.057),sat404(lacquer+metal+bark));
     c+=luminousEdge*(.042+.213*fresnel)*polish;
     c+=petal*(vec3(.112,.052,.011)+vec3(.09,.112,.094)*fresnel);
+    // R411. Keep the touch response apart from the resting metal.
+    vec3 before411=c;
     if(uArrival404.z>.0001){
       float age=uTime-uArrival404.x;
       vec3 loc=(vW-uPulse404.xyz)/max(.1,uPulse404.w);
@@ -496,12 +573,25 @@ const atelierFragment404=sunlight404+`
         c+=vec3(1.,.624,.223)*exp(-.483*d*d)*uArrival404.z*(.28*glass+.57*metal+.21*fresnel);
       }
     }
+    vec3 pulse411=c-before411;
     #ifdef LATTICE404
       if(vType>1.5&&vType<2.5){
         vec2 xy=vec2(vObj.x,vObj.y-2.819);
         float v=pow(max(.0,dot(V,-uSun403)),4.);
         vec3 cut=windowColour404(xy,.001,0.);
-        c+=cut*(.817+1.3*v+.11*grain);
+        // R411. Antique glass: drawn streaks, seeds of air and a colour that
+        // runs from amber at the heart through rose to ruby at each tip.
+        float r9=length(xy),a9=atan(xy.x,xy.y+.00001);
+        vec4 reed=texture2D(uMineral404,vec2(a9*1.91,r9*.21));
+        vec4 seed9=texture2D(uMineral404,xy*.83);
+        float warm9=smoothstep(.0,.25,cut.r-cut.b),run9=sat404((r9-.4)/1.4);
+        vec3 rose9=mix(vec3(1.75,.74,.08),mix(vec3(1.36,.13,.09),vec3(.94,.008,.13),smoothstep(.45,1.,run9)),smoothstep(.0,.5,run9));
+        vec3 cool9=mix(vec3(.0,.12,.86),vec3(.0,.5,.52),run9);
+        vec3 pane9=mix(cool9,rose9,warm9);
+        if(r9<.41)pane9=mix(vec3(3.6,2.9,1.5),vec3(1.7,.72,.12),smoothstep(.12,.4,r9));
+        pane9*=.3+.95*reed.g*reed.g+.62*pow(reed.r,2.)+.4*pow(seed9.b,3.);
+        vec3 glass9=pane9*(.72+1.1*v+.35*sat404(nv))+refl*(.03+.3*f)+shine*.4;
+        c=mix(c*.35+cut*.5,glass9,.96);
       }
     #endif
     // A compact second reflection lobe from the bright openings. Use its
@@ -513,9 +603,18 @@ const atelierFragment404=sunlight404+`
     vec3 edgeLight=mix(vec3(.327,.77,1.),vec3(1.32,.92,.411),sat404(.87*metal+.63*lacquer+.39*bark));
     c+=edgeLight*lobe*(.941*metal*base+.188*polish*(.316+.71*base));
     if(shell>.5){
-      vec3 pearl=base*(.176+.48*sat404(dot(N,normalize(vec3(-.53,.83,.28))))+.46*nl0*visibility);
+      base=mix(base,vec3(1.,.95,.9),.3*smoothstep(.5,.2,lum404(base)));
+      vec3 pearl=base*(.27+.48*sat404(dot(N,normalize(vec3(-.53,.83,.28))))+.46*nl0*visibility);
       pearl+=vec3(.047,.112,.216)*pow(1.-nv,1.4)+.286*refl;
       pearl+=vec3(2.39,1.942,1.341)*pow(sat404(dot(R,normalize(vec3(-.557,.754,.37)))),38.);
+      // R436. Nacre: a deep soft glow, rose at the heart and sea green toward the
+      // rim, one crisp window and the gold of the string caught from below.
+      float turn436=nv*4.6+.9*N.y+dot(vW,vec3(.7,.3,.5));
+      vec3 orient=.86+.14*cos(turn436+vec3(.2,2.4,4.4));
+      vec3 lustre=mix(base,vec3(1.),.35)*orient*(.5+.42*sat404(.5+.5*dot(N,normalize(vec3(-.53,.75,-.4))))+.3*nl0*visibility);
+      lustre+=vec3(1.,.72,.4)*.2*sat404(-N.y)+vec3(.55,.8,1.)*.2*pow(1.-nv,2.);
+      lustre+=vec3(1.05,1.02,.96)*studio411(R,.08)*(.16+.5*pow(1.-nv,3.));
+      pearl=mix(pearl,lustre,.75);
       c=mix(c,pearl+shine,.824);
     }
     // A luminous interior on the shaded side, with clear air between objects.
@@ -587,6 +686,10 @@ const atelierFragment404=sunlight404+`
         c=mix(c,c*.41+base*(.196+.454*nl0+.237*trail)+base*reflection*.497+shine,.854);
         c+=vec3(.216,.349,.391)*max(-N.y,0.)+vec3(.39,.201,.018)*(crest+drop)*.572;
         c=mix(c,c*vec3(1.26,.671,.227)+vec3(.238,.113,.044),ink);
+        // R434. The lips of the streams are burnished, not painted orange.
+        vec3 M434=normalize(N+vec3(.0,.3,.0)*sin(run*41.+turns*3.)*(1.-smoothstep(.01,.06,fwidth(run)*41.)));
+        vec3 lip434=gold411(M434,V,vW,vec3(1.62,.9,.36),.16,openSky,visibility,length(fwidth(vW)));
+        c=mix(c,lip434*(1.-.32*ink)+vec3(.3,.19,.05)*crest,.88);
       }
     #endif
     #ifdef RAIL404
@@ -603,6 +706,7 @@ const atelierFragment404=sunlight404+`
         vec3 b=base*(mix(.098,.62,skyBand)*refl+catchRail+.517*shine+.343*nl0*visibility);
         b+=base*(.195+.279*openSky)*(.42+.58*sat404(N.y*.7+.5));
         c=mix(.67*c+.446*b,.31*c+.752*b,edge)*(.295+.81*occlusion);
+        if(base.r>base.b*1.25)c=mix(c,gold411(N,V,vW,vec3(1.62,.9,.36),.18,openSky,visibility,length(fwidth(vW))),.7*metal);
       }else if(glass+teal>.05){
         float edgeRail=pow(1.-nv,2.);
         vec3 rev=refract(-V,N,.624);
@@ -617,6 +721,72 @@ const atelierFragment404=sunlight404+`
           body=.386*body+.742*prism+.049*refl+catchRail*.107+shine;
         }
         c=mix(c,body,edge*.867)*(.311+.741*occlusion);
+      }
+    #endif
+    vec3 gilt411=c;
+    float gild411=min(1.,metal);
+    #if !defined(RAIL404)&&!defined(CHANNEL404)
+    if(metal>.02){
+      gilt411=pulse411+leaf424(N,V,n,vObj,textureA,micro,rough,silver,amber,openSky,visibility,refl,shine,d);
+      c=mix(c,gilt411,min(1.,metal)*.95);
+    }
+    #endif
+    #if !defined(RAIL404)&&!defined(CHANNEL404)
+    {
+      float gem411=sat404(lacquer+teal+.8*bark+.62*marble+.34*glass);
+      if(gem411>.03){
+        // Steeper views look further into the stone.
+        vec3 into=refract(-V,n,.64);
+        vec2 slip=an.y>max(an.x,an.z)?into.xz:an.x>an.z?into.zy:into.xy;
+        // R430. Two looks into the stone beside the visitor, one shared from afar.
+        vec4 inside=textureA,deeper=micro;
+        if(d<34.){
+          inside=texture2D(uMineral404,st*.27+slip*.09+vObj.yx*.011);
+          deeper=texture2D(uMineral404,st*.61+slip*.33+.37);
+        }
+        vec3 jewel411=stone411(N,V,mix(base,vec3(.8,.028,.05),.42*lacquer),vec2(inside.g,deeper.r),openSky,visibility,rough,
+          sat404(lacquer+.7*teal+.8*bark+glass));
+        jewel411+=min(refl,vec3(1.8))*(.035+.4*f)+shine*.35+pulse411;
+        c=mix(c,jewel411,max(gem411*.74,.93*lacquer));
+      }
+      // R429. Light from the gold and water below fills every soffit and stair.
+      c+=base*vec3(.34,.44,.46)*sat404(teal+lacquer+.6*glass)*smoothstep(.4,.95,-n.y);
+      if(wire411>.02){
+        gilt411=gold411(N,V,vW,vec3(1.62,.9,.36),.2,openSky,visibility,length(fwidth(vW)))+pulse411;
+        gild411=max(gild411,wire411);
+        c=mix(c,gilt411,wire411);
+      }
+      if(petal>.5){
+        vec2 q=vW.xz;
+        if(an.y<.75){vec2 along=normalize(vec2(-n.z,n.x)+vec2(1.e-5));q=vec2(dot(vW.xz,along),vW.y);}
+        float px=1.41*sqrt(length(dFdx(vW))*length(dFdy(vW)));   // R437: seen along the cloth the flowers stay clear
+        // R433. Brocade that still shows its flowers from across the room.
+        vec2 loom=cloison411(q/.44,.03+px*2.);float held=1.-smoothstep(.012,.05,px);
+        c=mix(c,silk411(N,V,base,mix(.2,loom.y*1.5,held),openSky,visibility)+pulse411,.9);
+        c=mix(c,gold411(N,V,vW,vec3(1.62,.9,.36),.34,openSky,visibility,px),loom.x*held*.5);
+      }
+      if(light>.5){
+        float grain411=.5+.5*micro.b-.3*vein;
+        c=lantern411(base,sat404(nv),h,grain411)+pulse411;
+      }
+    }
+    #endif
+    // White jade never turns to grey plaster in a room: it glows from within.
+    #if !defined(RAIL404)&&!defined(CHANNEL404)
+      if(marble>.5){
+        // R438. Living stone: soft clouds and long branching veins of rose and
+        // gold drift through columns and arches. They fade before they shimmer.
+        float px438=length(fwidth(st));
+        if(px438<.032){
+          vec4 fine=texture2D(uMineral404,st*vec2(.13,.081)+(textureA.rg-.5)*.03);
+          float main438=smoothstep(.34,.86,fine.r),thin438=.55*smoothstep(.5,.86,textureA.r)*smoothstep(.4,.62,fine.g);
+          float hold438=1.-smoothstep(.01,.032,px438);
+          vec3 warm438=mix(vec3(1.,.70,.56),vec3(.74,.84,1.),smoothstep(.3,.7,fine.g));
+          c*=mix(vec3(1.),mix(vec3(1.06),warm438,smoothstep(.2,.5,abs(fine.g-.5)*2.)*.5),hold438);
+          c=mix(c,c*mix(vec3(.98,.55,.46),vec3(1.14,.78,.36),fine.b),max(main438,thin438)*hold438*.72);
+        }
+        float grey425=1.-smoothstep(.5,1.3,lum404(c));
+        c+=base*mix(vec3(1.,.8,.66),vec3(.74,.93,1.08),.5+.5*n.y)*grey425*.5;
       }
     #endif
     // Soft contact on the structural footing, with a luminous outer rim.

@@ -7,9 +7,9 @@ function devaKit404(T,lod){
   const smooth=(a,b,x)=>{let t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
   const g=(d,r)=>exp(-(d*d)/(r*r));
   const skin=13,hair=14,lip=15,satin=16,lace=17,paint=18,velvet=19,eye=20,gem=21;
-  const hue={sun:'ffcc69',gold:'e39939',fine:'ffe19a',amber:'bc610f',ink:'142048',deep:'101433',
-    coral:'c82a3f',wine:'821640',silk:'ce3548',rose:'ed7675',ice:'86ecdb',lake:'01989e',king:'037388',
-    lapis:'113676',clay:'eea169',peach:'ffbc87',ivory:'fff2d3',pearl:'fff1d3',ruby:'e81739',teal:'0fd8cb'};
+  const hue={sun:'ffcc69',gold:'e39939',fine:'ffe19a',amber:'bc610f',ink:'2446bb',deep:'2232b2',
+    coral:'c82a3f',wine:'d42468',silk:'ce3548',rose:'ed7675',ice:'86ecdb',lake:'01989e',king:'037388',
+    lapis:'1e60d2',clay:'eea169',peach:'ffbc87',ivory:'fff2d3',pearl:'fff1d3',ruby:'e81739',teal:'0fd8cb'};
   const h=lod===0,mid=lod===1,nr=lod<2,far=lod>2;
   const seg=(n,m,l=4,d=3)=>h?n:mid?m:far?d:l;
   // Monotone cubic profiles retain vertical cheek tangents and the lips of

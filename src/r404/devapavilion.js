@@ -3,8 +3,8 @@
 function devaPavilion404(f){
   const {V,P,PI,tau,cos,sin,g,hue:c,oval,profile,grid,seg,part,mix,path,section,sweep,ring,box,rod,
     ellipsoid,lathe,smooth,clamp,skin,satin,lace,paint,au,nacre,florets,chain,jewel,gem,lamp,h,nr,far}=f;
-  const {abs,sqrt,pow,max,min}=Math,pearl='fff0c8',sea='067489',shade='143870',king='0cb6bb',
-    jasper='ce3541',vermilion='e85233',ink='192851',indigo='153988',gold='f7b84c',edge='ffdc82';
+  const {abs,sqrt,pow,max,min}=Math,pearl='fff0c8',sea='067489',shade='2465cb',king='0cb6bb',
+    jasper='ce3541',vermilion='e85233',ink='244ec0',indigo='215bd8',gold='f7b84c',edge='ffdc82';
   const threshold=.022;
   const N=seg(20,12,8,5);
   const circle=(q,r,w,hue=gold,k=au)=>ring(q,r,w,hue,k,N,seg(6,5,4));
@@ -203,7 +203,7 @@ function devaRoof404(f){
   const {V,P,PI,tau,cos,sin,hue:c,grid,seg,part,mix,path,sweep,ring,box,rod,ellipsoid,lathe,
     smooth,clamp,paint,au,nacre,chain,jewel,gem,lamp,h,nr,far}=f;
   const {abs,pow}=Math;
-  const gold='f1ac40',edge='ffd679',sea='036780',king='09a3a4',lapis='143582',scarlet='d03531',verm='fa683a';
+  const gold='f1ac40',edge='ffd679',sea='036780',king='09a3a4',lapis='2157d6',scarlet='d03531',verm='fa683a';
   part(24);
   box(V(0,.707,0),.581,.141,.581,scarlet,paint,0);
   for(const [y,r,w,col,k] of [[.651,.64,.027,gold,au],[.69,.61,.057,sea,paint],[.746,.618,.012,gold,au]])

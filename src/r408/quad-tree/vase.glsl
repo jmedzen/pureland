@@ -22,6 +22,7 @@ if(organ>5.5){
  float spec=pin+lintel;
  vec3 gild=vec3(.97,.347,.028)*(.51+.20*vis+.52*max(0.,nl)+.28*abs(R.y))
           +vec3(2.59,1.68,.436)*(.23*flash+.78*spec)+.19*reflected;
+ gild=mix(gild,gold411(N,V,vW,vec3(1.62,.9,.36),.15,.92,vis,aa)+spec*vec3(1.2,.8,.3),.8);
  float cap=decor408<0.?smoothstep(.405,.419,h):float(decor408==2.);
  float foot=decor408<0.?1.-smoothstep(.038,.068,h):float(decor408==5.);
  if(foot>0.){
@@ -37,6 +38,22 @@ if(organ>5.5){
  glass+=transmission*.241+reflected*(.083+.36*flash)+spec*vec3(1.75,.75,.36);
  glass+=window408*smoothstep(.06,.55,abs(R.y))*vec3(.82,.51,.321);
  glass+=vec3(.49,.10,.03)*exp(-abs(h-.233)*19.)*edgeGlow;
+ {
+  // R436. One cut ruby, not a painted flask: the round body breaks into
+  // facets, and each looks through to a different fire.
+  // Lozenges on the vessel's own bearing and height.
+  vec2 uv=vec2(th*2.2281692,(h-.18)*21.),cell=floor(vec2(uv.x+uv.y,uv.x-uv.y))+.5;
+  float thF=(cell.x+cell.y)*.5/2.2281692,yF=clamp((cell.x-cell.y)*.5/21./.19,-.92,.92);
+  vec3 F=normalize(mat3(vGemX.xyz,vec3(0.,1.,0.),vGemY.xyz)*vec3(sin(thF),yF*1.2,cos(thF))+.12*N),into=refract(-V,F,.57),off=reflect(-V,F);
+  vec3 pure=mix(vec3(.93,.012,.055),base,(1.-red)*.4);
+  vec3 maze=cos(into.zxy*vec3(9.3,12.9,8.1)+F*5.3+into*4.);
+  float fire=clamp(.5+.5*(maze.x*maze.y+maze.z*.6),0.,1.),nc=max(0.,dot(F,V));
+  vec3 gem=pure*(.46+1.6*fire*fire+.5*max(0.,dot(F,vec3(-.4,.7,-.5))));
+  gem+=mix(pure,vec3(1.,.66,.3),.45)*pow(fire,7.)*1.5;
+  gem+=vec3(.95,1.,1.08)*studio411(off,.05)*(.045+.95*pow(1.-nc,4.));
+  gem+=mix(pure,vec3(1.,.5,.6),.4)*.45*pow(1.-nv,2.2)+spec*.5;
+  glass=mix(glass,gem,.86);
+ }
  if(decor408<1.)metal=max(metal,setting);
  c=mix(glass,gild,metal);
  vec3 nacre408=vec3(1.02,.852,.613)*(.79+.32*flash+.69*spec+.51*max(nl,0.))+.28*reflected;

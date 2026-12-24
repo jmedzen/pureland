@@ -28,6 +28,8 @@ function installTransmission404(T,main){
   const mounts=railLight405(T,daylight403.enamel);
   for(const {o} of gates404.batches){
     o.layers.set(layer);o.material=o.userData.rail405?mounts:railing;
+    // Broad treads and curbs keep the world's own gold, silver and jade.
+    if(/階$/.test(o.name))o.material=daylight403.enamel;
   }
   for(const o of [MIRROR.land,MIRROR.pond])o.cam.layers.enable(layer);
   const back=new T.WebGLRenderTarget(4,4,{type:colourType404,depthBuffer:false,

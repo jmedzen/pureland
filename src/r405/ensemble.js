@@ -9,7 +9,15 @@ function galleryEnsemble405(T,day,low,plan,finishes){
     {key:'konghou',label:'箜篌',at:[-.131,.449,.345],turn:[0,-.39,-.071],size:.263},
     {key:'pipa',label:'琵琶',at:[.009,.465,.283],turn:[0,.083,.891],size:.255}
   ];
+  // R431. Sculpted players, each with hands posed for one instrument.
+  const cast=['drum','harp','lute'].map(k=>sangha417?.models?.[k]);
+  if(cast[0]){
+    Object.assign(frame[0],{at:[0,.352,.262],size:.165});
+    Object.assign(frame[1],{at:[-.012,.45,.3],turn:[0,-1.2,-.05],size:.27});
+    Object.assign(frame[2],{at:[.02,.43,.118],turn:[0,.05,-.62],size:.27});
+  }
   const seatY=deck+.262*scale;
+  const seat=new T.Matrix4(),sit=new T.Matrix4().makeScale(.98,.98,.98).setPosition(0,.012,0);
   const anchor=new T.Object3D(),color=new T.Color(),levels=[];
   const source=flight404.tiers[1].m.material;
   const cloth=devaLight404(T,day,true);
@@ -70,11 +78,13 @@ function galleryEnsemble405(T,day,low,plan,finishes){
     scene.add(mesh);return mesh;
   }
   function make(lod){
-    const original=flight404.tiers[lod].m.geometry,g=new T.BufferGeometry();
+    const shown=flight404.tiers[lod].m.geometry,original=shown.userData.full??shown,g=new T.BufferGeometry();
     for(const [key,attr] of Object.entries(original.attributes))g.setAttribute(key,attr);
+    const xyz=g.attributes.position.array,over=i=>xyz[3*i+2]>-.115&&xyz[3*i+1]>.43;
     const parts=g.attributes.organ404.array,id=original.index.array,indices=[];
     for(let i=0;i<id.length;i+=3){
       const k=parts[id[i]];
+      if(cast[0]&&k!==15&&(k!==11||over(id[i])||over(id[i+1])||over(id[i+2])))continue;
       if(k!==13&&k!==16)indices.push(id[i],id[i+1],id[i+2]);
     }
     g.setIndex(indices);g.boundingSphere=original.boundingSphere.clone();g.boundingSphere.radius+=.24;
@@ -88,7 +98,11 @@ function galleryEnsemble405(T,day,low,plan,finishes){
       g.applyMatrix4(obj.matrix);
       return batch(g,finishes.walls,label+' · '+lod);
     });
-    return levels[lod]={body,instruments,meshes:[body,...instruments]};
+    const statues=cast[0]?cast.map((s,k)=>{
+      const m=sangha417.body(s[lod<3?0:1],models.length,'天人奏樂 · 身相 · '+frame[k].label+lod);
+      m.layers.enable(finishes.layer);return m;
+    }):[];
+    return levels[lod]={body,instruments,statues,meshes:[body,...instruments,...statues]};
   }
   function update(eye){
     const limit=budget404.distance*Math.min(3.8,.685/Math.tan(camera.fov*Math.PI/360));
@@ -101,11 +115,17 @@ function galleryEnsemble405(T,day,low,plan,finishes){
     if(!dirty)return;
     for(const l of levels)if(l)for(const mesh of l.meshes)mesh.count=0;
     for(const {lod,k,i,matrix} of models)if(lod){
-      const {body,instruments}=levels[lod]??make(lod),instrument=instruments[k];
+      const {body,instruments,statues}=levels[lod]??make(lod),instrument=instruments[k],figure=statues[k];
       const j=body.count++;
       body.setMatrixAt(j,matrix);
       body.setColorAt(j,color.setRGB((i+Math.floor(i/2))%4,k*8+i*.719,.179));
       instrument.setMatrixAt(instrument.count++,matrix);
+      if(figure){
+        const j=figure.count++;
+        figure.setMatrixAt(j,seat.multiplyMatrices(matrix,sit));
+        figure.geometry.attributes.robe.setXYZ(j,...sangha417.robes[(i*3+k)%sangha417.robes.length]);
+        figure.geometry.attributes.robe.needsUpdate=true;
+      }
     }
     for(const l of levels)if(l)for(const m of l.meshes){
       m.visible=m.count>0;

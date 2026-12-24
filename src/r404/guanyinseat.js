@@ -10,7 +10,7 @@ function guanyinSeat404(T,day,model){
     uRobeTurn:{value:new T.Vector2(cos(yaw),sin(yaw))}};
   const materials=[false,true].map(far=>maitreyaSeatLight404(T,uniforms,compact,far));
   const palette={sea:'008477',malachite:'15ad96',celadon:'74dfca',ice:'bbf5e3',
-    lapis:'134483',opal:'b7d9ff',pearl:'fff4ed',red:'c62b47',
+    lapis:'1f70d7',opal:'b7d9ff',pearl:'fff4ed',red:'c62b47',
     gold:'efa744',wire:'ffe9ae',honey:'f9c16b'};
   function build(level){
     const f=atelier404(T),{V,P,lathe,ring,sweep,grid,part,ellipsoid,bead,geometry,mix,

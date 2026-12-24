@@ -248,6 +248,48 @@ function lotusRadiance407(T,source){
   }),4.51);
   rays.material.forceSinglePass=true;
 
+  // R435. When the visitor's own Amitabha is enthroned, it is he who appears in
+  // the flower: the same statue and the same painting, turned to violet gold.
+  let own=null;
+  function enthroned(){
+    const statue=typeof holy==='undefined'?null:holy.find(h=>h.key==='buddha')?.body,map=statue?.material?.uniforms?.uMap?.value;
+    if(!map)return null;
+    if(own?.map===map)return own;
+    own?.material.dispose();
+    const material=new T.ShaderMaterial({
+      name:'紫金色 · 彩塑金身',transparent:true,depthWrite:false,
+      uniforms:{...shared,...uniforms,uMap:{value:map},uLit435:{value:1}},
+      vertexShader:`
+        varying vec2 st;varying vec3 n4,e4;varying float h4;
+        void main(){
+          vec4 w=modelMatrix*vec4(position,1.);
+          st=uv;h4=position.y;n4=mat3(modelMatrix)*normal;e4=cameraPosition-w.xyz;
+          gl_Position=projectionMatrix*viewMatrix*w;
+        }`,
+      fragmentShader:common+aurum411+`
+        uniform sampler2D uMap;uniform float uLit435;
+        varying vec2 st;varying vec3 n4,e4;varying float h4;
+        void main(){
+          vec3 c=texture2D(uMap,st).rgb,N=normalize(n4),V=normalize(e4);
+          if(dot(N,V)<0.)N=-N;
+          float y=dot(c,vec3(.25,.65,.1)),rim=pow(1.-max(0.,dot(N,V)),2.6);
+          float key=.5+.5*dot(N,normalize(vec3(-.36,.62,.71)+V*.35));
+          // Skin and robe stay as painted; polished gold lies over them, with
+          // violet gathering where the folds turn away from the light.
+          vec3 gold=auric411(.14+.62*studio411(reflect(-V,N),.42)*(.35+.65*key));
+          vec3 violet=mix(vec3(.62,.24,.62),uHue407,.25);
+          vec3 col=c*(.66+.80*key)+violet*(.2*(1.-key)+.05);
+          col=mix(col,gold*(.42+1.3*y),.34*smoothstep(.06,.4,y));
+          col+=mix(uHue407,vec3(1.,.76,.42),.55)*rim*(.42+.5*uPhase407.w);
+          float mist=1.-smoothstep(.18,1.,uPhase407.z);
+          col=mix(col,mix(uHue407,vec3(1.,.8,.5),.5)*(1.25+.4*rim)+.2,mist*.87);
+          gl_FragColor=vec4(col,uLit435);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    });
+    return own={map,material,geometry:statue.geometry};
+  }
   function draw(f,yaw,base,height,seconds,lit,rise,formed,returning){
     root.visible=lit>.0008;
     root.position.set(f.x,base,f.z);root.rotation.y=yaw;root.scale.setScalar(height);
@@ -262,7 +304,17 @@ function lotusRadiance407(T,source){
     core.visible=budget404.lens&&!rear&&formed*lit>.72;
     rays.visible=rise>.012;
     body.visible=depth.visible=lit*formed>.002;
-    if(body.visible){
+    const statue=body.visible&&enthroned();
+    if(statue){
+      depth.geometry=body.geometry=statue.geometry;body.material=statue.material;
+      statue.material.uniforms.uLit435.value=Math.min(1,lit*formed);
+      depth.position.z=body.position.z=.02;
+      mandorla.position.z=core.position.z=-.3;nimbus.position.set(0,.842,-.262);
+    }else if(body.visible){
+      if(body.material!==gold){
+        body.material=gold;depth.position.z=body.position.z=0;
+        mandorla.position.z=core.position.z=-.241;nimbus.position.set(0,.779,-.174);
+      }
       const pixels=.5*renderer.domElement.height*Math.abs(camera.projectionMatrix.elements[5]);
       const range=camera.position.distanceTo(root.position)/height;
       const projected=pixels/Math.max(.1,range-.36);

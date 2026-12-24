@@ -111,7 +111,7 @@ function skyFinish405(T,day){
         vTint=mix(jewel,tint*((organ404==1.?.311:.468)+1.92*value),organ404==1.?.824:.772);
       }
       vNor=mat3(basis)*normal405;`);
-  const fragment=atelierFragment404
+  const fragment=atelierFragment404.replace('#ifndef KEEP424','#if 0')   // these two shape their metal further
     .replace('  void main(){',lotusRoundel405+'  varying vec4 vInterior405;\n  void main(){')
     .replace('varying vec3 vW,vNor,vTint,vObj;','varying vec3 vW,vNor,vTint,vObj;\n  varying vec4 vMusic405;\n  varying vec2 vArrival405;')
     .replace('vec3 V=normalize(cameraPosition-vW);',`
@@ -146,6 +146,12 @@ function skyFinish405(T,day){
       c=mix(body405,alloy+.179*body405,.783*metal);
       c+=polish405*reflection*(metal*base*.831+(.086+.237*wrap405)*(1.-.879*metal));
       c+=pow(1.-nv,3.)*mix(vec3(.136,.331,.394),vec3(.367,.223,.087),metal)*polish405;
+      if(metal>.5){
+        // R430. The fittings of the sky palace are the same true gold.
+        vec3 leaf430=leaf424(N,V,n,vObj,textureA,micro,rough,silver,amber,openSky,visibility,refl,shine,d);
+        c=mix(c,leaf430*(.8+.2*shape405)+.05*reflection,.82*metal);
+      }
+      c=mix(c,gilt411,.9*gild411);
       if(role==1.){
         // Repeating glazed ridges, lap joints and the shade cast by the next bay.
         float tile=vTex.x;
@@ -161,8 +167,12 @@ function skyFinish405(T,day){
         float lattice=min(abs(fract(tile.x+tile.y)-.5),abs(fract(tile.x-tile.y)-.5));
         float frame=1.-smoothstep(.019,.063+length(fwidth(tile))*.392,lattice);
         float kick=pow(sat404(sin(3.142*vTex.y)),.706);
-        c=(.18*c+.51*vec3(1.31,.522,.199)+vec3(1.54,.927,.348)*kick)
-          *(1.-.77*jamb)*(1.-.623*frame);
+        // R439. Shell panes in a gilt lattice, pearl white and sea green by
+        // turns, in place of one flat orange wall.
+        float bay439=step(.5,fract(vTex.x*4.+.125));
+        vec3 pane439=mix(vec3(1.16,.98,.86),vec3(.46,1.02,.98),bay439*.8+.1);
+        pane439*=.42+.62*kick+.16*grain;
+        c=mix(.2*c+pane439+.12*reflection,gold411(N,V,vW,vec3(1.62,.9,.36),.26,openSky,visibility,length(fwidth(vW))),max(frame*.85,jamb*.6));
       }else if(role==3.){
         float joist=pow(.5+.5*cos(vTex.x*56.5486),5.)*(1.-smoothstep(.011,.094,fwidth(vTex.x)));
         c=c*(.54+.347*(1.-vTex.y))+.192*base;

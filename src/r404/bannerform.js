@@ -334,7 +334,7 @@ function bannerLight404(stones,position,normal,range,light){
 // the same sites, colours and open intervals between individual strands.
 function bannerGeometry404(T,plan,level,low){
   const {PI,sin,cos,max}=Math;
-  const f=atelier404(T),tau=PI*2;
+  const f=atelier404(T,false,true),tau=PI*2;
   for(const {path,width,steps,c,detail} of plan.threads){
     if(level>detail)continue;
     const n=max(1,Math.round(steps*(level===0?1:level===1?.724:.49)));

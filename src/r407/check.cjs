@@ -29,9 +29,12 @@ function check(a){
   light.update(t+8.4);
   const model=light.model;
   assert(s.formed===1&&s.returned===1&&model.body.visible);
-  assert.equal(model.body.geometry,model.depth.geometry);
-  assert.equal(model.body.geometry.attributes.position,geo.attributes.position);
-  assert.notEqual(model.body.material,other);
+  assert(model.body.geometry===model.depth.geometry);
+  // R435. The visitor's own Amitabha appears once he is enthroned; the golden
+  // set keeps its own sculpture. Identity only: a diff of a mesh fills memory.
+  const own=world.statues404.selected==='painted'?a.holy.find(q=>q.key==='buddha').body.geometry:geo;
+  assert(model.body.geometry.attributes.position===own.attributes.position,'The enthroned Buddha appears in the flower');
+  assert(model.body.material!==other);
   assert.equal(s.site,roam.touch.query()?.site);
   assert(lilies.sites.some(f=>f!==s.site&&f.lake===0&&f.gold407>0));
   light.focus(s.site);light.update(t+35);
@@ -97,7 +100,7 @@ function check(a){
     }
   }
   assert.equal(colours.size,4);
-  assert.equal(original.material,other);assert.equal(original.geometry,geo);
+  assert(original.material===other);assert(original.geometry===geo);
   const far=travel(roam.stops.find(d=>d.key==='panorama'));
   light.update(far+24);
   assert(!s.site&&!model.root.visible&&model.body.parent===model.root);

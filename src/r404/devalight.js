@@ -264,7 +264,7 @@ function devaLight404(T,day,pilgrim=false){
               }
             }
           }
-          if(vPart==15.&&finish==6.){
+          if(abs(vPart-15.)<.5&&finish==6.){
             vec3 dye=tone<.5?jewel:tone<1.5?vec3(jewel.b*.67,jewel.r*.69,jewel.r):
               tone<2.5?vec3(jewel.r,.421*jewel.r+.578*jewel.g,jewel.g*.289):vec3(jewel.r*.689,jewel.g*.82,jewel.r);
             vPigment=mix(dye,vec3(1.,.977,.91),smoothstep(.45,.97,jewel.g)*.844);
@@ -272,7 +272,7 @@ function devaLight404(T,day,pilgrim=false){
         #endif
         gl_Position=projectionMatrix*viewMatrix*p;
       }`,
-    fragmentShader:atmosphere404+`
+    fragmentShader:atmosphere404+aurum411+`
       uniform float uGI404,uTime;
       varying float vPeal;
       uniform vec4 uPulse404,uArrival404;
@@ -423,12 +423,12 @@ function devaLight404(T,day,pilgrim=false){
           vec2 fw=fwidth(st);
           float w=sin(st.x*159.)*sin(st.y*123.)*exp(-84.*length(fw));
           albedo*=1.+.11*w;
-          if(vPart==9.&&silk>.5){
+          if(abs(vPart-9.)<.5&&silk>.5){
             float b=stitched(vTex);
             albedo=mix(albedo,vec3(1.,.613,.277),.764*b);
             metal+=.83*b;
           }
-          if(vPart==11.&&silk>.5){
+          if(abs(vPart-11.)<.5&&silk>.5){
             // Repeating waves of gilt thread at the selvedge. Filtered
             // together with the silk as the viewer returns to the garden.
             float water=abs(vTex.x-.5);
@@ -449,6 +449,33 @@ function devaLight404(T,day,pilgrim=false){
             float filigree=(1.-smoothstep(-.047,.055+a,min(k,flower)))*exp(-a*.55);
             float hem=trim*(1.-smoothstep(.037,.086,min(vTex.y,1.-vTex.y)));
             float b=max(hem,filigree*mix(.269,.844,trim));
+            {
+              // R428. A woven eight-petal flower in every lozenge, held round
+              // wherever the cloth is stretched over a knee or a shoulder.
+              vec3 px=dFdx(vPos),py=dFdy(vPos);
+              vec2 cx=vec2(dFdx(n),dFdx(d)),cy=vec2(dFdy(n),dFdy(d));
+              float det=cx.x*cy.y-cy.x*cx.y;det=abs(det)<1.e-12?1.e-12:det;
+              vec3 tn=(px*cy.y-py*cx.y)/det,td=(py*cx.x-px*cy.x)/det;
+              vec2 ab=fract(vec2(n+d,n-d)/TAU+.5)-.5;
+              vec3 off=.5*TAU*((ab.x+ab.y)*tn+(ab.x-ab.y)*td);
+              vec3 e1=normalize(tn+1.e-9),e2=normalize(td-e1*dot(td,e1)+1.e-9);
+              float size=2.22*sqrt(max(length(cross(tn,td)),1.e-9)),r=length(off)/size;
+              float turn=atan(dot(off,e2),dot(off,e1)+1.e-6),soft=clamp(length(vec2(length(px),length(py)))/size,.012,1.);
+              float bloom=.34+.2*sqrt(abs(cos(4.*turn))),heart=.15;
+              float fill=1.-smoothstep(-soft,soft,r-bloom);
+              float wire=max(1.-smoothstep(.018,.03+soft,abs(r-bloom)),1.-smoothstep(heart,heart+soft*1.4+.02,r));
+              wire=max(wire,.75*(1.-smoothstep(.0,.03+soft,abs(r-.24))));
+              wire=max(wire,.8*(1.-smoothstep(-.02,.045+fwidth(k),k)));
+              float seen=1.-smoothstep(.12,.55,soft);
+              if(brocade>.5){
+                albedo=mix(albedo,mix(albedo,vec3(1.,.87,.74),.46),fill*seen);
+                b=mix(.13,wire*.92,seen);
+              }else{
+                // On cuffs and bodices the same lozenges hold a round bead of gold.
+                float bead=max(1.-smoothstep(.2,.24+soft,r),1.-smoothstep(.0,.05+fwidth(k),k));
+                b=max(hem,mix(.24,bead*.86,seen));
+              }
+            }
             albedo=mix(albedo,vec3(1.,.57,.161),b);metal=max(metal,b*.86);
           }
         }
@@ -472,7 +499,7 @@ function devaLight404(T,day,pilgrim=false){
           float visible=mix(1.,vLight.b,baked);
           open=.061+1.066*pow(max(openSky,.001),1.61);
         #elif defined(PILGRIM404)
-          if(vPart<4.){
+          if(vPart<3.5){
             open=.131+1.084*pow(max(openSky,.001),1.877);
             L=normalize(local*vec3(-.891,.776,.46));
           }
@@ -503,15 +530,15 @@ function devaLight404(T,day,pilgrim=false){
         #endif
         c+=albedo*light*(1.54+.091*sin(uTime*1.6));
         #if defined(PILGRIM404) && !defined(MAITREYA404)
-          if(vPart<4.&&skinlike>0.){
+          if(vPart<3.5&&skinlike>0.){
             c*=mix(vec3(.638,.709,.79),vec3(1.09,1.033,.976),pos(.42+.649*dot(N,L)));
             c+=vec3(.162,.096,.041)*pow(pos(dot(N,normalize(L+V))),21.)*open;
           }
         #endif
         vec3 R=reflect(-V,N);
-        float zone=vPart>=21.?2.:vPart>=12.&&vPart<=13.?0.:1.;
+        float zone=vPart>20.5?2.:vPart>11.5&&vPart<13.5?0.:1.;
         #ifdef PILGRIM404
-          zone=vPart==15.?2.:zone;
+          zone=abs(vPart-15.)<.5?2.:zone;
         #endif
         vec3 env=canopy(R*local,rough,zone);
         float glow=glint(N,V,L,rough)+.72*glint(N,V,key2,rough)+.69*glint(N,V,uSun403,rough);
@@ -522,7 +549,7 @@ function devaLight404(T,day,pilgrim=false){
           vec3 polished=(env+.046)*(.098+.246*grazing);
           float footing=1.-smoothstep(.016,.085,vPos.y);
           c=c*(1.-.32*footing)+open*(polished*(.33+sqrt(albedo))+.014*highlight);
-          c+=albedo*(.087+.13*open);
+          c+=albedo*(.19+.2*open)+.22*pow(albedo,vec3(.8))*(1.-smoothstep(.03,.3,dot(c,vec3(.25,.65,.1))));
         }
         if(pearl>.5){
           float shell=.5+.5*sin(5.*nh+4.87*dot(N,key2));
@@ -531,7 +558,11 @@ function devaLight404(T,day,pilgrim=false){
         if(metal>0.){
           vec3 conductor=pow(albedo,vec3(.8))*(.062+1.29*env+.388*highlight+.247*key);
           conductor+=env*grazing*vec3(.43,.312,.227);
-          c=mix(c,conductor*(.126+.874*open),metal);
+          // R428. Crowns, collars and bracelets are the same true gold as the
+          // halls: pale at the light, amber in the hollow, never orange enamel.
+          vec3 leaf428=gold411(N,V,vPos*1.4,vec3(1.62,.9,.36),.2,min(1.,.35+.65*open),.8,length(fwidth(vPos))*1.4);
+          leaf428=mix(leaf428,leaf428*vec3(.93,1.02,1.32),kind(10.));
+          c=mix(c,mix(conductor,leaf428,.9)*(.3+.7*min(1.,open)),metal);
         }
         if(crystal>0.){
           vec3 inner=refract(-V,N,.614)*local;
@@ -547,7 +578,7 @@ function devaLight404(T,day,pilgrim=false){
           float fr=.046+.949*pow(1.-nh,5.);
           c=mix(core,env,fr)+open*(highlight*.104+vec3(.003,.069,.081));
         }
-        if(vPart<15.){
+        if(vPart<14.5){
           // Short-range spill from the cupped jewel. The blue-green light
           // catches knuckles, the underside of the chin and the gold hems.
           #ifdef PADMA404
@@ -671,12 +702,20 @@ function devaLight404(T,day,pilgrim=false){
               +(.003+.016*grazing)*env*(.147+.647*arch);
             #endif
           }
-          if(vPart==15.){
+          if(abs(vPart-15.)<.5){
             float vein=pow(.5+.5*cos(vTex.x*TAU*9.),7.)*exp(-27.*fwidth(vTex.x));
             c+=albedo*pearl*(.167+.147*grazing+.147*vein+.192*pos(-V.y));
+            // R427. Smooth living petals: seen from the garden below, daylight
+            // comes down through them instead of lying in a grainy shade.
+            vec3 G=normalize(vNormalW);if(dot(G,V)<0.)G=-G;
+            vec3 own=max(vPigment,vec3(.008)),pure=pow(own,vec3(1.35));
+            float up=.5+.5*dot(G,normalize(vec3(-.42,.78,-.46))),bend=1.-pos(dot(G,V));
+            vec3 petal=mix(pure*.72,own*1.12,up)*(.74+.4*open)+pure*(.2+.5*pos(-V.y))*(1.-.4*bend);
+            petal+=mix(own,vec3(1.,.95,.9),.5)*(.3*bend*bend*bend+.12*vein);
+            c=mix(c,petal,.86*pearl);
           }
-          if(vPart==16.)c+=vec3(.537,.259,.073)*(.87+1.64*light);
-          if(vPart==13.)c+=vec3(.165,.068,.021)*pearl;
+          if(abs(vPart-16.)<.5)c+=vec3(.537,.259,.073)*(.87+1.64*light);
+          if(abs(vPart-13.)<.5)c+=vec3(.165,.068,.021)*pearl;
           // At long range, keep a luminous, coloured silhouette in the sky.
           float away=smoothstep(16.,84.,length(vWorld-cameraPosition));
           c+=away*(1.-kind(23.))*(.238*sqrt(albedo)+.064*vec3(1.,.67,.37));

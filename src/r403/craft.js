@@ -5,7 +5,7 @@ function sanctuaryCraft(T,low,realm,material){
   const {sin,cos,PI,sqrt,pow}=Math, tau=2*PI, oct=tau/8;
   const P=(a,r,y)=>V(sin(a)*r,y,cos(a)*r);
   const gold=0,jade=1,glaze=2,coral=3,leaf=4,petal=5,pearl=6,light=7;
-  const au='e9b558', fil='ffe09b', jadeite='40c4ad', celadon='bcf4e8', sea='065969', pearlWhite='fffaea';
+  const au='e9b558', fil='ffe09b', jadeite='40c4ad', celadon='bcf4e8', sea='10b6d6', pearlWhite='fffaea';
   const gems=['4494ec','71ebd7','e76f69','fff4c8','9159df','ffb647','c0f7ff'];
   let seed=73013;
   const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -40,9 +40,17 @@ function sanctuaryCraft(T,low,realm,material){
     });
   }
   function gem(p,r,h,c,k=pearl,n=8){
+    if(!low&&r>.06){
+      // R419. A rounded drop with a clear shoulder in place of a spindle.
+      const light=mix(c,pearlWhite,.4);
+      profile(p,[[.004*r,-h,c],[.46*r,-.86*h,c],[.8*r,-.58*h,c],[r,-.02*h,c],
+        [.8*r,.5*h,mix(c,pearlWhite,.2)],[.44*r,.8*h,light],[.01*r,h,light]],k,Math.max(n,7));
+      return;
+    }
     profile(p,[[.004*r,-h,c],[.78*r,-.49*h,c],[r,0,c],[.84*r,.54*h,mix(c,pearlWhite,.18)],[.01*r,h,mix(c,pearlWhite,.42)]],k,n);
   }
   function roundGem(p,r,h,c,k=pearl,sides=12,steps=7){
+    if(!low){sides=Math.max(sides,r>.06?9:7);steps=Math.max(steps,r>.06?6:4);}
     grid(sides,steps,(u,v)=>{
       const t=.006+(PI-.012)*v;
       return [P(u*tau,r*sin(t),-h*cos(t)).add(p),mix(c,pearlWhite,.19*v*v),k];

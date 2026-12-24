@@ -103,8 +103,9 @@ const flowerTiles409=(()=>{
       vec3 n=normalize(vec3(relief.x,1.,relief.z)*vec3(laid,1.,laid)),r=reflect(-V,n);
       float sky=.5+.5*r.y,warm=.5+.5*dot(r,normalize(uSun403+vec3(0.,.25,0.)));
       float band=smoothstep(.18,.92,.45*sky+.55*warm*warm);
-      vec3 c=mix(vec3(.74,.36,.045),vec3(1.12,.76,.24),band);
-      c=mix(c,vec3(1.42,1.20,.72),pow(warm,9.)*.75);
+      // R434. The cords in the glass are the same gold as the roads: amber in
+      // the turn of the rope, pale where it faces the sky.
+      vec3 c=.86*auric411(.16+.5*band+.42*pow(warm,7.)+.16*(1.-laid));
       c*=(.62+.42*dot(lit,vec3(.24,.6,.16)))*(1.+.45*relief.y*laid);
       return c+vec3(1.5,1.32,.92)*(pow(max(dot(r,uSun403),0.),90.)*.8+pow(sat4(1.-abs(r.y-.62)*5.),6.)*.16)*laid;
     }

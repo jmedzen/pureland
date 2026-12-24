@@ -1,7 +1,7 @@
 // Floor, jewel sands, and the pool share the same sun, contact shadows and
 // photometric scale. All distances including wavelengths of the ripples are metres.
 function stone404(T,daylight){
-  const optics=sunlight404+FS_HEAD+`
+  const optics=sunlight404+FS_HEAD+aurum411+`
   uniform sampler2D uRefl;
   uniform mat4 uReflMat;
   uniform float uReflOn;
@@ -244,6 +244,12 @@ function stone404(T,daylight){
           inner+=fire*spread*(.792+.253*jewel)/(1.+.361*dot(inner,vec3(.24,.59,.17)));
         }
       }
+      // R421. Beryl holds light of its own. Where no pillar or jewel shines
+      // through, the plate is a clear sky blue instead of deep water; what is
+      // already bright keeps its strength, so the pillars stand out as before.
+      float dim421=1.-smoothstep(.0,.36,dot(inner,vec3(.24,.62,.14)));
+      vec3 clear421=mix(jewel,vec3(.05,.56,1.5),.7*smoothstep(.1,.7,jewel.b-jewel.r));
+      inner+=clear421*dim421*(.46+.18*sun)*(1.-.5*salon);
       inner+=jewel*((.028+.039*sun)*(1.-.733*see)+.185*facet);
       float glint=pow(sat4(dot(normalize(V+uSun403),N)),969.)*sun;
       vec3 gold=golden*(.126+.42*diffuse+.858*refl)+vec3(1.5,.82,.22)*glint;
@@ -251,7 +257,10 @@ function stone404(T,daylight){
       vec3 col=mix(inner,refl*(.653+.39*jewel),phase);
       col+=jewel*facet*.08+vec3(1.,.818,.49)*glint*.47;
       // The central way carries a suspended gold foil under the clear face.
+      // R411. Solid polished gold, chased with rosettes 3.2 m apart. A little
+      // of the light of the pillars still comes through beneath the visitor.
       vec3 path=mix(gold,inner*(.526+.626*golden),.585*see);
+      if(rd>.001)path=mix(goldFloor411(w,p/3.2,N,V,refl,sun,length(fwidth(p)),d),path,.2*see);
       if(p.x>225.&&p.x<271.&&p.y< -94.){
         // Suspended gold with an iris-coloured back. Its optical depth
         // changes with the bevel rather than hiding the glass below.
@@ -333,7 +342,7 @@ function stone404(T,daylight){
       float localSwell=mix(1.,.615,nearField);
       vec2 slope=slope4(p,t)*localSwell;
       vec2 fine=texture2D(uMineral404,p*.867+vec2(t*.023,t*.014)).gb-.5;
-      slope+=fine*.022*(1.-smoothstep(6.,27.,d));
+      slope+=fine*.016*(1.-smoothstep(3.,12.,d));
       float wave=0.;
       for(int i=0;i<4;i++){
         vec3 drop=uRipple402[i];
@@ -370,13 +379,21 @@ function stone404(T,daylight){
       vec3 absorption=exp(-vec3(1.712,.541,.394)*path);
       float volume=1.-exp(-mix(.529,.961,nearField)*path);
       vec3 waterLight=irradiance4(w,up404,nearField,sun);
-      vec3 lagoon=mix(vec3(.009,.237,.624),vec3(.004,.47,.677),smoothstep(.14,1.,nv));
+      // R411. Clear jewel water: lapis towards the far bank, aquamarine
+      // where the eye looks down. Chroma stays high, so sand never greys it.
+      vec3 lagoon=mix(vec3(.004,.262,.86),vec3(.0,.63,.8),smoothstep(.1,.86,nv));
       float focus=caustic4(p+under.xz*path,t);
       vec3 energy=lagoon*(waterLight*.58+vec3(.059,.102,.177))+absorption*.023;
-      energy+=vec3(.048,.142,.195)*(focus-.91)*sun;
+      float web411=smoothstep(1.05,2.6,focus)*(1.-smoothstep(12.,44.,d));
+      energy+=vec3(.0,.09,.12)*(min(focus,1.5)-.91)*sun+vec3(.62,1.02,.86)*web411*(.4+.6*sun)*(.3+.7*nv);
       float foam=.185*wave;
       float h=sat4(dot(normalize(V+uSun403),N));
-      vec3 sparkle=day404*sun*(3.95*pow(h,1427.)+.129*pow(h,112.));
+      // No disc of a sun lies on the water: its light breaks into points.
+      float px411=length(fwidth(p));
+      float path424=pow(h,34.)*sun,fleck424=0.;
+      if(path424>.002)fleck424=path424*step(.35,texture2D(uMineral404,p*.31+t*.01).b)*
+        (glitter411(w,up404,V,px411*.42)+.5*glitter411(w+3.7,up404,V,px411*.8)*smoothstep(.02,.004,px411));
+      vec3 sparkle=day404*(2.3*fleck424+sun*.012*pow(h,112.));
       vec3 c=energy*volume*(1.-fresnel)+rf*fresnel+sparkle+vec3(.63,1.21,1.26)*foam;
       c+=vec3(.124,.657,1.079)*wake+vec3(.911,.384,.061)*wake*wave;
       c+=poolLight404(w,N,vec3(.529,.849,.865))*.61;
@@ -419,9 +436,16 @@ function stone404(T,daylight){
       float grain=1.+(sand.a-.5)*.548+(bed.b-.5)*.33;
       vec3 base=uSand402*vec3(.866,.791,.778);
       vec3 col=base*grain*(k*(.123+.579*mix(.709,c,falloff)*sun)+.143);
-      col+=pow(sand.a,23.)*c*c*sun*.268;
+      // Two crossing nets of light, thin and bright, lie on the gold sand.
+      float c2=caustic4(p*1.83+vec2(3.1,1.7),t*1.21);
+      float net=smoothstep(1.2,3.2,c)+.62*smoothstep(1.35,3.3,c2);
+      col*=.86+.14*falloff;
+      col+=uSand402*vec3(1.,.9,.72)*net*falloff*(.22+.5*sun);
+      // All of the bed is seen through the water. Red is absorbed first.
+      col*=vec3(.47,.95,1.1);
+      col+=vec3(.0,.052,.072)+pow(sand.a,23.)*c*sun*falloff*.2;
       vec3 gem=sandFacet404(p,normalize(cameraPosition-w),uSun403,t);
-      col+=gem*(.12+.867*sun*c)*falloff;
+      col+=gem*(.12+.7*sun*min(c,1.8))*(1.-smoothstep(4.,15.,distance(w,cameraPosition)));
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

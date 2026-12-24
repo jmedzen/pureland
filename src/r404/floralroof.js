@@ -157,7 +157,7 @@ const floralRoof404=(()=>{
   const root=new T.Group(),batches=[],clusters=[],petals=[[],[],[]];
   root.name='空中化成華蓋';root.position.set(TX,ptop,TZ);canIn.add(root);
   const light=canopyRadiance404(T,daylight403);
-  const kits=[0,1,2].map(l=>floralGoldsmith404(T,l));
+  const kits=[0,1,2].map(l=>floralGoldsmith404(T,l,l<2));
   const form=new T.Object3D();
   function site(a,r,y,size,tilt,tint){
     form.position.set(sin(a)*r,y,cos(a)*r);form.rotation.set(tilt,a,0,'YXZ');

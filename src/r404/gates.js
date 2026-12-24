@@ -2,7 +2,7 @@
 // The seven outer rings keep the same gaps, road crossings and bird perches.
 function balustrades404(T,low,daylight,ringPlan,ponds){
   const {V,P,PI,tau,cos,sin,grid,lathe,ellipsoid,bead,rod,ring,sweep,box,geometry,vertexCount,
-    au,jade,crystal,marble,silver,nacre,lamp,gold,bright}=atelier404(T);
+    au,jade,crystal,marble,silver,nacre,lamp,gold,bright}=atelier404(T,false,true);
   const g=new T.Group(),posts=[],panels=[],ends=[],cuts=[],batches=[],gates=[[],[],[],[]];
   g.name='四寶欄楯 · 四邊階道';
   const ivory='c0f4fa';
@@ -64,7 +64,7 @@ function balustrades404(T,low,daylight,ringPlan,ponds){
   // Each post still ends just under the perches at 1.388 m.
   const cut=low?8:12,medium=low?25:44,far=low?86:151;
   const goldLeaf='eca137',saffron='ffbf52',glint='ffe6a5',warm='c16b1b',white='e3f2ff',
-    indigo='112769',blue='1050cc',tint='02bab7',beryl='0ce9cc',clear='a9eaff',pale='98bde0',
+    indigo='214bca',blue='1050cc',tint='02bab7',beryl='0ce9cc',clear='a9eaff',pale='98bde0',
     ruby='e8184a',honey='ff7524',pearl='ffeed8',aqua='02acc7',king='0b6380';
   const {path,mix}=devaKit404(T,1);
   const rad=(r,y,w,c=goldLeaf,k=au,n=24,m=5)=>ring(V(0,y),r,w,c,k,n,m);

@@ -1,6 +1,7 @@
 // Byte-level protection for the verified R407 sculpture and assembly.
 // The replaceable routes and walkers must match their editable modules.
-// The rest is pinned to the published game in Git commit a96792d.
+// The rest is pinned to the published game in Git commit a96792d, but for the
+// seated guests, which R417 moved to src/r417/sangha.js.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const digest=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
@@ -21,6 +22,6 @@ module.exports=source=>{
     assert.equal(actors.split(embedded).length,2,'Re-embed '+name);
     actors=actors.replace(embedded,'// '+name);
   }
-  assert.equal(digest(actors),'806c377f9ae3c6c1fe10e638287540e913c4ced28081ca9f884e2a2729a72776',
+  assert.equal(digest(actors),'46e43daef8f37beeb2b80101ef2bae46c834350d2ab7c3269d03ba652aa9a8e9',
     'Protected water, assembly or actor section changed');
 };

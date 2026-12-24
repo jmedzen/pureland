@@ -1,7 +1,7 @@
 // 寶樹光庭. The court, columns and inlays are original spatial studies of
 // T0360's palace ponds and T0365's tree contemplation. No human geometry here.
 function court404(T,low,daylight){
-  const f=atelier404(T);
+  const f=atelier404(T,false,true);
   const {V,P,PI,tau,cos,sin,mix,cubic,lathe,grid,ellipsoid,bead,rod,ring,sweep,box,geometry,
     au,jade,crystal,cinnabar,foliage,silk,nacre,lamp,marble,wood,silver,gold,bright,snow,malachite,lake,garnet}=f;
   const centre=V(248,0,-64),g=new T.Group(),batches=[],lamps=[],pillars=[];

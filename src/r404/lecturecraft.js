@@ -3,11 +3,11 @@
 // All positions below are in metres in a single master hall facing local +Z.
 function greatHalls404(T,low,day){
   const [hx,hz]=window.__HALLS,{scale,steps,run,rise,columns,drop}=lecture404;
-  const f=atelier404(T,true),seg=(n,m)=>low?m:n;
+  const f=atelier404(T,true,true),seg=(n,m)=>low?m:n;
   const {V,P,PI,tau,cos,sin,mix,grid,box,rod,ring,lathe,ellipsoid,sweep,cubic,
     geometry,au,crystal,jade,silk,nacre,lamp,gold,bright}=f;
   const {abs,max,min}=Math;
-  const pale='fff1c7',leaf='ffb53c',ruby='db2445',azur='1463bc',sea='039d9e',lapis='0b417a',
+  const pale='fff1c7',leaf='ffb53c',ruby='db2445',azur='1463bc',sea='039d9e',lapis='1475dc',
     ice='79f3e0',peach='ff9580',beryl='20cfbd',garnet='a82b40',pearl='fcf0e5';
   const pos=(x=0,y=0,z=0,a=0,s=1)=>[x,y,z,s,a];
   const batches=[],plans=[],model=new T.Object3D();
@@ -370,7 +370,7 @@ function greatHalls404(T,low,day){
       const r=(.657+3.026*t)*.91;
       return P(th,r,16.631-.733*t**1.766-.249*b*sin(PI*u));
     };
-    grid(seg(11,7),seg(13,7),(u,t)=>[petal(u,t),mix(leaf,j%2?pale:ice,sin(u*PI)**.443),nacre]);
+    grid(seg(11,7),seg(13,7),(u,t)=>[petal(u,t),mix(leaf,j%2?pale:ice,sin(u*PI)**.443),silk]);
     const p=P(a,4.15,15.825);
     ellipsoid(p,.091,.152,pearl,nacre,10,6);
     if(j%3===0){
@@ -389,7 +389,7 @@ function greatHalls404(T,low,day){
     };
     grid(seg(13,7),seg(19,10),(u,t)=>{
       const glow=.31+.456*sin(PI*u)+.224*sin(PI*t);
-      return [at(t,u),mix(k%2?sea:lapis,k%2?ice:'ffbd87',glow),nacre];
+      return [at(t,u),mix(k%2?'078f9a':'d21f62',k%2?ice:'ffb3c6',glow*glow*1.25),silk];
     });
     sweep(t=>at(t,0),t=>.023+.023*t,leaf,au,seg(20,12),6);
     for(const v of [.871,.931,.991])

@@ -98,7 +98,7 @@ function figure(a){
     const hall=t.halls[kid.hall];
     eps(kid.sz,.42*hall.s);
     eps(kid.p.y-hall.p.y,.02*hall.s);
-    eps(kid.mani.distanceTo(kid.p),Math.hypot(.408,.266)*kid.sz);
+    eps(kid.mani.distanceTo(kid.p),Math.hypot(.329,.204)*kid.sz);
     eps(Math.hypot(kid.p.x-hall.p.x,kid.p.z-hall.p.z),.5*hall.s);
   }
   for(const {m,lod,palace} of t.batches){
@@ -115,7 +115,9 @@ function figure(a){
       }
     }
     if(!lod){
-      assert(m.geometry.index.count/3>500000,m.name);
+      // R431. The bodies of the children are drawn by the sangha block. Here
+      // stay the lotus seat, the aureole and the jewel.
+      assert(m.geometry.index.count/3>(palace?500000:60000),m.name+' '+m.geometry.index.count/3);
       assert(position.array.every(Number.isFinite));
       if(!palace){
         const parts=new Set(organ404.array);

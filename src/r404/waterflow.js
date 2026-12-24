@@ -18,7 +18,7 @@ function diamondSand404(){
       float grain=max(d.x,d.y)+.418*min(d.x,d.y);
       float edge=.003+min(.31,.34*px);
       float radius=.102+.242*seed.z;
-      float w=(1.-smoothstep(radius-edge,radius+edge,grain))*(1.-smoothstep(.52,2.19,px));
+      float w=step(.58,s.y)*(1.-smoothstep(radius-edge,radius+edge,grain))*(1.-smoothstep(.52,2.19,px));
       vec3 tint=.48+.47*cos(vec3(.0,2.21,4.29)+seed.x*21.6);
       vec2 f=sign(q)*mix(vec2(.21,1.),vec2(1.,.21),step(d.y,d.x));
       vec2 tilt=(seed.xy-.5)*.874+f*mix(.073,.513,smoothstep(.37,.5,grain/radius));

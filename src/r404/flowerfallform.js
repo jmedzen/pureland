@@ -6,7 +6,7 @@ function corolla404(T,kind,lod){
   const fine=lod===0,far=lod===2,n=kind?7:6;
   const ivory='ffeabf',honey='ffc44e';
   const lengths=kind?[1,.741,.48]:[1,.758,.445];
-  const widths=kind?[.247,.204,.122]:[.307,.247,.139];
+  const widths=kind?[.325,.262,.155]:[.385,.31,.175];
   for(let row=0;row<3;row++){
     const steps=far?(row===2?2:3):fine?11:6;
     for(let i=0;i<n;i++){
@@ -18,7 +18,7 @@ function corolla404(T,kind,lod){
       grid(fine?16:far?2:4,steps,(u,t)=>{
         const x=fine?-sin(u*tau):u*2-1;
         const a=x*x,v=sin(PI*t);
-        const w=width*(.018+Math.pow(v,kind?.81:.539)*(.747+.533*t));
+        const w=width*(.018+Math.pow(v,kind?.68:.5)*(.66+.56*t));
         const tip=kind?.071*t*t*t*(1-a):.039*t*t*t*a;
         const anchor=.078+row*.031;
         const r=anchor+(length-anchor)*t+tip-.145*a*t*w;
@@ -132,28 +132,32 @@ function flowerLight404(T,day){
           c=base*(.516+.996*max(nl,.0)*sun+.423*rim+.309*N.y)+sky*base*.305;
           c+=key*f*4.7+pearl*spec*1.84;
         }else{
-          // Warm transmitted core, champagne ridges and a saturated body.
-          // Screen derivatives stop the fine lines shimmering in flight.
+          // R418. A living petal: pale at the heart, full colour through the
+          // blade, a thin bright lip. Light passes through it, so the side
+          // away from the sun glows in a deeper hue and never turns brown.
           bool below=kind>4.5;
           float band=below?.0:kind;
-          float wave=x*(17.-3.5*t)+1.07*t;
-          float etched=(.5+.5*cos(wave))*max(0.,1.-fwidth(wave)*.271);
-          float flute=pow(etched,5.)*(1.-t*.86);
-          float border=smoothstep(.842,.99,x);
-          float vein=1.-smoothstep(.009,.033+min(.055,fwidth(x)),x);
-          float root=1.-smoothstep(.05,.62,t);
-          vec3 base=mix(hue,vec3(1.08,.311,.047),.344*root);
-          float glow=smoothstep(.74,1.,t);
-          base=mix(base,pearl,.091*glow+.102*border+.047*flute);
-          float fill=max(.0,dot(N,light));
-          float ao=.533+.42*smoothstep(.14,.91,t)+.072*band;
-          float diffuse=ao*(.48+.441*fill+.77*max(nl,0.)*sun);
-          float transmit=(.261*max(-nl,0.)*sun+.474*forward)*(.48+.47*t);
-          c=base*(diffuse+transmit+rim*.404);
-          c+=sqrt(base)*(.129*glow+.167*flute+.114*vein+.152*rim);
-          c+=sky*(.015+.124*rim)+pearl*(1.82*f+.641*spec);
-          c+=key*(.74*border+.336*vein*root)*(.57+sun*.61);
-          if(below)c=mix(c,key*(.31+sun*.49)+.316*hue,.30+border*.63);
+          vec3 H=hue/max(.2,max(hue.r,max(hue.g,hue.b)));
+          float cream=smoothstep(.55,.9,min(H.r,min(H.g,H.b)));
+          vec3 pure=pow(max(H,vec3(.012)),vec3(1.35)),pale=mix(H,vec3(1.,.95,.86),.72);
+          float wave=x*(21.-5.*t)+1.9*t;
+          float line=(1.-smoothstep(.08,.2+fwidth(wave)*.5,abs(fract(wave/3.1416)-.5)))*max(0.,1.-fwidth(wave)*.42);
+          float vein=1.-smoothstep(.012,.05+min(.06,fwidth(x)),x);
+          float border=smoothstep(.8,.99,x),glow=smoothstep(.8,1.,t);
+          float tier=band*.5,heart=1.-smoothstep(.1,.5,t+.04*band);
+          vec3 deep=mix(pure,H,.3+.5*cream);
+          vec3 base=mix(deep,pale,heart*.9);
+          base=mix(base,mix(H,pale,.5),smoothstep(.55,1.,t)*.55);
+          base*=1.-.2*line*(1.-border)*smoothstep(.02,.2,t);
+          // Each whorl rests in the soft shade of the one above it.
+          float ao=mix(.4,1.,smoothstep(.3-.26*tier,.78-.4*tier,t))*mix(.86,1.,x*x);
+          float wrap=.5+.5*nl;
+          c=base*ao*(.3+.66*wrap*wrap*mix(.7,1.,sun)+.12*N.y);
+          c+=pure*(1.-ao)*.2+pure*(.06+.42*max(-nl,0.)+.7*forward)*(.4+.6*t)*(1.-.6*cream);
+          c+=vec3(1.,.66,.24)*heart*.1;
+          c+=mix(H,vec3(1.),.72)*border*smoothstep(.1,.5,t)*(.34+.3*sun);
+          c+=mix(sky,vec3(.8,.95,1.15),.4)*(.02+.42*rim)+pearl*(1.5*f+.62*spec);
+          if(below)c=mix(c,vec3(.24,.46,.1)*(.5+.6*wrap)+.12*H,.55*(1.-smoothstep(.3,.9,t)));
           alpha=.974-.09*glow-.054*border+.076*rim;
           distanceFromHeart=below?.36*t:(1.-.21*band)*t;
         }
