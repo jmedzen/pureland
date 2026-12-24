@@ -12,6 +12,9 @@ const mind441=(()=>{
   /* 琉璃柱. A round shaft of beryl: the eye's ray is bent at the face and followed through the body,
      past a lit core and threads of gold that wind about it, to the far wall. ax: axis x, z and radius. */
   const LIULI=`
+    #ifndef SOLID464
+    #define SOLID464 .42
+    #endif
     vec4 liuli455(vec3 tint,vec3 n,vec3 v,vec3 w,vec3 ax,float time){
       if(dot(n,v)<0.)n=-n;
       vec3 L=normalize(vec3(.4,.8,.45));float m=max(max(tint.r,max(tint.g,tint.b)),.05),R=max(ax.z,.02);
@@ -31,7 +34,10 @@ const mind441=(()=>{
       col+=mix(soft,vec3(1.),.38)*fr*.62+mix(vec3(.55,.85,1.25),vec3(1.2,1.05,.8),smoothstep(.3,-.2,r.y))*(.04+.3*fr);
       float gleam=pow(hv,90.)*.55*(1.-abs(n.y))+pow(max(0.,dot(r,L)),70.)*.9;col+=vec3(1.,.985,.95)*gleam;
       float a=.4+.5*fr+.2*core+.1*veil+.12*wall+.16*tube+.5*thread+.6*gleam;
-      return vec4(col,clamp(a,0.,.97));
+      // R464, the visitor's word: 太透了，加入一點不透明. A shaft that carries a roof has a body: what stands
+      // behind it is a soft hint, the carving and colour are its own, and its edges are denser than its middle.
+      a=mix(clamp(a,0.,1.),1.,SOLID464);
+      return vec4(col,clamp(a,0.,.98));
     }`;
   /* a petal with light passing through it. u runs from heart to tip, e from edge to edge (-1..1). */
   const PETAL=`

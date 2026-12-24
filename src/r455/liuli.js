@@ -15,13 +15,13 @@ const liuli455=(()=>{
     const head='attribute vec3 axis455;varying vec3 vAxis455;\n',at='\n    vAxis455=vec3(';
     if(vs.includes('vObj=position;')){ // the atelier's material and those made from it
       vs=head+vs.replace('vObj=position;','vObj=position;'+at+'(w.xyz-mat3(basis)*vec3(position.x-axis455.x,0.,position.z-axis455.y)).xz,axis455.z*length(basis[0].xyz));');
-      fs=paint(fs,'if(abs(vType)>.5&&abs(vType-10.)>.5&&vAxis455.z>.001){','vTint','vNor','cameraPosition-vW','vW',m===lecture404.core.columns.material?'.5':'');
+      fs=paint(fs,'if(abs(vType)>.5&&abs(vType-10.)>.5&&vAxis455.z>.001){','vTint','vNor','cameraPosition-vW','vW',m===lecture404.core.columns.material?'.7':'');
     }else if(vs.includes('vGem=position;')){ // the octagonal pavilions
       vs=head+vs.replace('vGem=position;','vGem=position;'+at+'(w.xyz-mat3(modelMatrix)*mat3(instanceMatrix)*vec3(position.x-axis455.x,0.,position.z-axis455.y)).xz,axis455.z*length(instanceMatrix[0].xyz));');
       fs=paint(fs,'if(vJ.g<.42&&vAxis455.z>.001){','vJ','vN402','vEye','cameraPosition-vEye');
     }else if(vs.includes('vPigment=jewel;')){ // the palaces among the jewel trees
       vs=head+vs.replace('vPigment=jewel;','vPigment=jewel;'+at+'(w*vec4(axis455.x,0.,axis455.y,1.)).xz,axis455.z*length(w[0].xyz));');
-      fs=paint(fs,'if(vKind>.5&&vAxis455.z>.0001){','vPigment','vNormalW','cameraPosition-vWorld','vWorld','.45');
+      fs=paint(fs,'if(vKind>.5&&vAxis455.z>.0001){','vPigment','vNormalW','cameraPosition-vWorld','vWorld','.7');
     }else return null;
     g=new T.ShaderMaterial({name:(m.name||'宮殿')+' · 琉璃柱',uniforms:{...m.uniforms,uTime455:shared.uTime},defines:{...m.defines},vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:true,side:m.side===T.DoubleSide?T.DoubleSide:T.FrontSide,forceSinglePass:true});
     Object.assign(g.defaultAttributeValues,m.defaultAttributeValues);g.defaultAttributeValues.axis455=[0,0,0];
