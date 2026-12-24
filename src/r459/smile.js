@@ -58,7 +58,7 @@ const smile459=wish442.add((()=>{
     vertexShader:'varying vec2 q;void main(){q=position.xy;vec4 v=modelViewMatrix*vec4(0.,0.,0.,1.);v.xy+=position.xy*length(modelMatrix[0].xyz);gl_Position=projectionMatrix*v;}',
     fragmentShader:`uniform float uPower,uRays,uTime;varying vec2 q;
       void main(){float r=length(q),a=atan(q.y,q.x);if(r>1.)discard;
-        float glow=exp(-r*r*16.)+.35*exp(-r*r*3.8),beam=(pow(.5+.5*cos(a*9.+uTime*.21),12.)+.6*pow(.5+.5*cos(a*14.-uTime*.17),16.))*exp(-r*2.4)*smoothstep(.03,.2,r)*uRays;
+        float glow=exp(-r*r*16.)+.35*exp(-r*r*3.8),beam=(pow(.50001+.5*cos(a*9.+uTime*.21),12.)+.6*pow(.50001+.5*cos(a*14.-uTime*.17),16.))*exp(-r*2.4)*smoothstep(.03,.2,r)*uRays;
         vec3 seven=.5+.5*cos(6.2832*(r*1.3-uTime*.06+vec3(.02,.36,.68)));
         float ring=exp(-pow((r-.56)/.035,2.))*uRays*.4,f=1.-smoothstep(.6,1.,r);
         gl_FragColor=vec4(mix(vec3(1.5,1.16,.6),vec3(1.5,1.35,1.),glow)+seven*ring*.9,clamp((glow*.95+beam*.7+ring)*f*uPower,0.,.96));

@@ -11,7 +11,7 @@ const palm445=wish442.add((()=>{
   const CENTRE=[0,95]; // the plan reaches from the holy ones in the west to the ninth pool
   const RISE=`uniform float uGrow,uSpin;
     vec3 unfold(vec3 p,vec2 at){float k=clamp(uGrow*2.1-length(at)*1.9,0.,1.);k=k*k*(3.-2.*k);return vec3(p.x,p.y*k,p.z);}`;
-  const LIT=`vec3 lit(vec3 tint,vec3 n,vec3 v){vec3 L=normalize(vec3(.35,.8,.5));if(dot(n,v)<0.)n=-n;float key=.5+.5*dot(n,L),rim=pow(1.-max(0.,dot(n,v)),3.);
+  const LIT=`vec3 lit(vec3 tint,vec3 n,vec3 v){vec3 L=normalize(vec3(.35,.8,.5));if(dot(n,v)<0.)n=-n;float key=.5+.5*dot(n,L),rim=pow(1.-clamp(dot(n,v),0.,.99999),3.);
     vec3 r=reflect(-v,n);return tint*(.5+.66*key)+mix(tint,vec3(1.,.95,.85),.5)*(rim*.35+.75*pow(max(0.,dot(r,L)),22.));}`;
   let ready=false,at=-1e3,end=-1e3,focus=null,named='',figures=null;
   const places=[];
@@ -89,7 +89,7 @@ const palm445=wish442.add((()=>{
     // The three holy ones, in light. Seat flowers are drawn with the other flowers.
     figures=new T.InstancedMesh(HOLY_KIT.miniGeo,new T.ShaderMaterial({uniforms:uni,transparent:true,
       vertexShader:`varying vec3 nn,vv;varying float h;void main(){h=position.y;nn=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vv=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader:aurum411+`uniform float uShow,uGrow;varying vec3 nn,vv;varying float h;void main(){vec3 n=normalize(nn),v=normalize(vv);vec3 c=gold411(n,v,nn,vec3(.86,.34,.032),.34,.85,1.,.004)*1.1+vec3(.3,.5,.9)*.2*pow(1.-max(0.,dot(n,v)),3.);gl_FragColor=vec4(c,uShow*smoothstep(.62,.9,uGrow));
+      fragmentShader:aurum411+`uniform float uShow,uGrow;varying vec3 nn,vv;varying float h;void main(){vec3 n=normalize(nn),v=normalize(vv);vec3 c=gold411(n,v,nn,vec3(.86,.34,.032),.34,.85,1.,.004)*1.1+vec3(.3,.5,.9)*.2*pow(1.-clamp(dot(n,v),0.,.99999),3.);gl_FragColor=vec4(c,uShow*smoothstep(.62,.9,uGrow));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`}),3);

@@ -65,7 +65,7 @@ function lotusRadiance407(T,source){
   // translucent robe. The prepass is disabled along with the last trace.
   const depth=mount('蓮華化佛 · 深度',detailed,new T.MeshBasicMaterial({
     transparent:true,colorWrite:false,depthWrite:true,polygonOffset:true,
-    polygonOffsetFactor:2,polygonOffsetUnits:8
+    polygonOffsetFactor:2,polygonOffsetUnits:32
   }),6.7);
   const body=mount('蓮華化佛 · 紫金身',detailed,gold,6.8);
 

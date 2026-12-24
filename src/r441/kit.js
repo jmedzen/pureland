@@ -17,13 +17,13 @@ const mind441=(()=>{
       vec3 L=normalize(vec3(.4,.8,.45));float m=max(max(tint.r,max(tint.g,tint.b)),.05),R=max(ax.z,.02);
       vec3 pure=pow(max(tint/m,vec3(.02)),vec3(1.7)),soft=mix(pure,vec3(1.,.985,.96),.24);
       float seed=fract(sin(dot(floor(ax.xy*2.+.5),vec2(12.99,78.23)))*4375.85),turn=seed>.5?1.:-1.;
-      float nv=max(0.,dot(n,v)),fr=pow(1.-nv,2.4),px=fwidth(w.y)/R,fine=1.-smoothstep(.12,.5,px);
+      float nv=clamp(dot(n,v),0.,.99999),fr=pow(1.-nv,2.4),px=fwidth(w.y)/R,fine=1.-smoothstep(.12,.5,px);
       vec3 t=refract(-v,n,.72);vec2 p=(w.xz-ax.xy)/R,d=t.xz;float dl=max(length(d),.1);d/=dl;p*=min(1.,1./max(length(p),.001));
       float s=-dot(p,d),rise=t.y/dl,y=w.y/R;vec2 c=p+d*s;float miss=length(c);
       float core=exp(-miss*miss*26.),tube=exp(-pow((miss-.44)/(.028+px*.1),2.))*fine,thread=0.,veil=0.;
       if(miss<.46){vec2 h=p+d*(s-sqrt(.2116-miss*miss));float a=atan(h.x,h.y)/6.28319+turn*(y+rise*(s-.46))*.085+seed-time*.01*turn,f=abs(fract(a*2.)-.5);float k=max(0.,.5-f);thread=(exp(-pow(k/(.017+px*.12),2.))+.16*exp(-k*k*260.))*fine;}
-      if(miss<.8){float q=s+sqrt(.64-miss*miss);vec2 h=p+d*q;float a=atan(h.x,h.y)/6.28319-turn*(y+rise*q)*.05+seed*3.+time*.006;veil=pow(.5+.5*cos(a*18.85),4.);}
-      float q=s+sqrt(max(0.,1.-miss*miss));vec2 b=p+d*q;float wall=pow(.5+.5*cos(atan(b.x,b.y)*14.),4.)*fine;
+      if(miss<.8){float q=s+sqrt(.64-miss*miss);vec2 h=p+d*q;float a=atan(h.x,h.y)/6.28319-turn*(y+rise*q)*.05+seed*3.+time*.006;veil=pow(.50001+.5*cos(a*18.85),4.);}
+      float q=s+sqrt(max(0.,1.-miss*miss));vec2 b=p+d*q;float wall=pow(.50001+.5*cos(atan(b.x,b.y)*14.),4.)*fine;
       // each shaft brightens and pales along its height in its own measure
       float tide=.5+.5*sin(y*.55+seed*17.+.6*sin(y*.21+seed*9.)-time*.16);
       vec3 col=mix(pure*.6,soft*.82,.1+.3*tide)+soft*(.42*core+.12*veil+.34*tube)+pure*.3*wall+vec3(1.25,.8,.24)*thread*.85;
@@ -37,7 +37,7 @@ const mind441=(()=>{
   const PETAL=`
     vec4 petal441(vec3 tint,float u,float e,vec3 n,vec3 v){
       vec3 L=normalize(vec3(.35,1.,.45)),soft=mix(tint,vec3(1.,.985,.96),.2),deep=pow(max(tint,vec3(.02)),vec3(1.35));
-      float nv=abs(dot(n,v)),rim=pow(1.-nv,2.2),wrap=.5+.5*dot(n,L),through=.5+.5*dot(-v,L);
+      float nv=min(.99999,abs(dot(n,v))),rim=pow(1.-nv,2.2),wrap=.5+.5*dot(n,L),through=.5+.5*dot(-v,L);
       // thick and pure low down, a thin lit skin toward the lip
       float thin=smoothstep(.12,.95,u)*(.72+.28*e*e);
       vec3 col=mix(deep,mix(soft,vec3(1.),.24),thin)*(.76+.34*wrap);
@@ -133,7 +133,7 @@ const mind441=(()=>{
         void main(){
           if(show<.004)discard;
           vec3 n=normalize(nn),v=normalize(vv);if(!gl_FrontFacing)n=-n;
-          float nv=abs(dot(n,v)),rim=(1.-nv)*(1.-nv),s=fract(st.y),u=abs(st.x-.5)*2.;
+          float nv=min(.99999,abs(dot(n,v))),rim=(1.-nv)*(1.-nv),s=fract(st.y),u=abs(st.x-.5)*2.;
           vec3 L=normalize(vec3(.35,1.,.45)),h=normalize(L+v);
           vec3 pure=pow(max(tint,vec3(.004)),vec3(1.32));
           vec3 col;float a;

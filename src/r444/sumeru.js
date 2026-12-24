@@ -74,7 +74,7 @@ const sumeru444=wish442.add((()=>{
         float a=b.x;vec4 k=pow(max(vec4(cos(a),sin(a),-cos(a),-sin(a)),0.),vec4(3.2));k/=dot(k,vec4(1.));
         float id=.5+.35*sin(b.z*2.4);
         vec3 tint=k.x*mix(vec3(.74,.76,.98),vec3(.6,.74,1.05),id)+k.y*mix(vec3(.04,.16,1.),vec3(.02,.44,1.1),id)+k.z*mix(vec3(.03,.62,.82),vec3(.16,.84,.98),id)+k.w*mix(vec3(1.,.54,.03),vec3(1.12,.76,.1),id);
-        float nv=max(0.,dot(n,v)),rim=pow(1.-nv,3.),key=.5+.5*dot(n,uSun);
+        float nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,3.),key=.5+.5*dot(n,uSun);
         vec3 deep=pow(max(tint,vec3(.02)),vec3(1.5)),r=reflect(-v,n);
         // Light enters at the point and pools toward the foot of each prism.
         vec3 col=mix(deep*1.02,tint*1.22,smoothstep(.15,.95,key))*mix(1.,.5+.72*b.y+.13*g.z,g.y);
@@ -82,7 +82,7 @@ const sumeru444=wish442.add((()=>{
         col=mix(col,deep*1.25+vec3(.02,.03,.12),(1.-key)*.55);
         // Planes inside the stone, seen by parallax through the face.
         vec3 t=refract(-v,n,.66),q=w*.036+t*1.5+id*9.;
-        float veil=.5+.5*sin(q.y*1.2+q.x*1.9+2.2*sin(q.z*1.1)),flash=pow(.5+.5*sin(q.y*2.9-q.z*2.3+q.x*2.1),7.);
+        float veil=.5+.5*sin(q.y*1.2+q.x*1.9+2.2*sin(q.z*1.1)),flash=pow(.50001+.5*sin(q.y*2.9-q.z*2.3+q.x*2.1),7.);
         col+=tint*(.22*veil+.42*flash)*(.5+.5*b.y);
         col+=sky(r)*(.07+.8*rim)*mix(vec3(1.),vec3(1.,.8,.4),k.w)+vec3(1.5,1.3,1.)*pow(max(0.,dot(r,uSun)),38.);
         col+=mix(tint,vec3(1.,.95,.8),.6)*smoothstep(.86,1.,b.y)*.45*g.y;
@@ -90,7 +90,7 @@ const sumeru444=wish442.add((()=>{
         col+=mix(tint,vec3(1.,.98,.92),.7)*ridge*.5;
         // light wells up from within, where each rank springs from the one below
         col+=mix(tint,vec3(1.1,.9,.55),.35)*(1.-smoothstep(.1,.34,b.y))*g.y*.5;
-        col+=(tint+vec3(1.,.8,.5))*pow(1.-cut,2.)*1.6;
+        col+=(tint+vec3(1.,.8,.5))*pow(max(0.,1.-cut),2.)*1.6;
         col+=tint*pow(max(0.,sin(o.y*9.-uTime*.55)),14.)*.45;
         gl_FragColor=vec4(col,(.84+.16*rim)*uShow*smoothstep(.02,.2,cut));
         #include <tonemapping_fragment>
@@ -104,7 +104,7 @@ const sumeru444=wish442.add((()=>{
       uniform float uShow;uniform vec3 uSun;varying vec3 w,tint,nn;
       void main(){
         vec3 n=normalize(nn),v=normalize(cameraPosition-w);if(dot(n,v)<0.)n=-n;
-        float key=.5+.5*dot(n,uSun),rim=pow(1.-max(0.,dot(n,v)),3.);vec3 r=reflect(-v,n);
+        float key=.5+.5*dot(n,uSun),rim=pow(1.-clamp(dot(n,v),0.,.99999),3.);vec3 r=reflect(-v,n);
         vec3 col=tint*(.62+.62*key)+vec3(1.3,1.1,.8)*pow(max(0.,dot(r,uSun)),20.)*.5+vec3(.3,.6,1.)*rim*.25;
         if(tint.r>1.02)col=gold411(n,v,w*.02,vec3(.86,.34,.032),.26,.9,1.,.004)*1.12;
         gl_FragColor=vec4(col,uShow);
@@ -137,7 +137,7 @@ const sumeru444=wish442.add((()=>{
         
         // warm where one summit stands before the next, clear toward the points
         col*=mix(vec3(.8,.42,.14),vec3(1.02,.84,.5),smoothstep(.02,.66,f.y));
-        col=mix(col,vec3(1.25,.9,.36),(6.-b.x)/6.*.2);col+=vec3(1.,.8,.5)*pow(1.-cut,2.)*1.3;
+        col=mix(col,vec3(1.25,.9,.36),(6.-b.x)/6.*.2);col+=vec3(1.,.8,.5)*pow(max(0.,1.-cut),2.)*1.3;
         gl_FragColor=vec4(col,uShow*.97);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

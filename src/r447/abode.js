@@ -15,7 +15,7 @@ const abode447=wish442.add((()=>{
         nn=normalize(vec3(normal.x,normal.y*at447.w/h,normal.z));vec4 w=vec4(q+at447.xyz,1.);w0=w.xyz;vv=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader:aurum411+mind441.LIULI+`uniform float uTime;varying vec3 nn,vv,tint,p,w0,ax;varying vec2 st;varying float show,cut;
       void main(){if(cut<0.||show<.01)discard;
-        vec3 n=normalize(nn),v=normalize(vv),L=normalize(vec3(.4,.8,.5)),R=reflect(-v,n);float a=st.x*6.2832,h=p.y,nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.2);
+        vec3 n=normalize(nn),v=normalize(vv),L=normalize(vec3(.4,.8,.5)),R=reflect(-v,n);float a=st.x*6.2832,h=p.y,nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.2);
         // clear beryl, with a wire of gold leaves climbing it and light running up inside the stone
         vec4 glass=liuli455(tint,n,v,w0,ax,uTime);vec3 col=glass.rgb+tint*.34*exp(-pow((h-fract(uTime*.16)*1.3)/.07,2.));
         float turn=a*2.-h*34.,s=sin(turn),vine=1.-smoothstep(.012,.05+fwidth(turn)*.5,abs(s)),leaf=smoothstep(.62,.7,sin(turn*3.+1.)*cos(h*61.))*(1.-smoothstep(.2,.5,abs(s)));
@@ -36,7 +36,7 @@ const abode447=wish442.add((()=>{
       }`}),[['at447',4],['run447',4]],6.35,'隨念宮殿 · 金環');
   const S=LOW?16:32,B=LOW?7:13,pearls=pool(S*B,new T.SphereGeometry(1,LOW?6:10,LOW?5:8),new T.ShaderMaterial({uniforms:{...shared},transparent:true,
     vertexShader:`attribute vec4 at447;attribute vec3 tint447;attribute float show447;varying vec3 nn,vv,tint;varying float show;void main(){nn=normal;tint=tint447;show=show447;vec4 w=vec4(position*at447.w+at447.xyz,1.);vv=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader:`varying vec3 nn,vv,tint;varying float show;void main(){vec3 n=normalize(nn),v=normalize(vv),L=normalize(vec3(.4,.8,.5));float f=pow(1.-max(0.,dot(n,v)),2.4);
+    fragmentShader:`varying vec3 nn,vv,tint;varying float show;void main(){vec3 n=normalize(nn),v=normalize(vv),L=normalize(vec3(.4,.8,.5));float f=pow(1.-clamp(dot(n,v),0.,.99999),2.4);
         vec3 c=tint*(.74+.3*n.y)+.32*f*(.6+.4*cos(6.28*(f+vec3(0.,.33,.67))))+vec3(1.)*pow(max(0.,dot(reflect(-v,n),L)),50.);gl_FragColor=vec4(c,show);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

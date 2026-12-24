@@ -7,16 +7,21 @@ const greatbody458=wish442.add((()=>{
   const {T,flowers,motes,chime,smooth,tones}=mind441,uni={...shared,uShow:{value:0},uGrow:{value:0},uCall:{value:0},uMap:{value:null},tall0:{value:1},foot0:{value:0}};
   const root=new T.Group();root.name='丈六像 · 大身滿虛空';root.visible=false;scene.add(root);
   const SMALL=4.85,GREAT=94,NEAR=17,FAR=70;
-  const vertex=painted=>`${painted?'':'attribute vec3 tint;'}varying vec3 n0,e0,t0,o0;varying vec2 st;
+  const vertex=painted=>`invariant gl_Position;${painted?'':'attribute vec3 tint;'}varying vec3 n0,e0,t0,o0;varying vec2 st;
     void main(){vec4 w=modelMatrix*vec4(position,1.);o0=position;n0=normalize(mat3(modelMatrix)*normal);e0=cameraPosition-w.xyz;${painted?'st=uv;t0=vec3(1.);':'st=vec2(0.);t0=tint*tint;'}gl_Position=projectionMatrix*viewMatrix*w;}`;
-  const light=painted=>new T.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,depthFunc:T.LessEqualDepth,vertexShader:vertex(painted),
-    fragmentShader:`uniform sampler2D uMap;uniform float uShow,uGrow,uTime,tall0,foot0;varying vec3 n0,e0,t0,o0;varying vec2 st;
+  // R463. The body is drawn twice, first its depth and then its light, and the second must agree with the
+  // first to the last bit. Two different programs may round differently on a graphics card, and the body
+  // then falls to pieces. So both passes are now one program, and the first is set back by a little as well.
+  const light=(painted,first=false)=>new T.ShaderMaterial({uniforms:{...uni,uFirst:{value:first?1:0}},transparent:!first,colorWrite:!first,depthWrite:true,depthFunc:T.LessEqualDepth,
+    polygonOffset:first,polygonOffsetFactor:2,polygonOffsetUnits:32,vertexShader:vertex(painted),
+    fragmentShader:`uniform sampler2D uMap;uniform float uFirst,uShow,uGrow,uTime,tall0,foot0;varying vec3 n0,e0,t0,o0;varying vec2 st;
       void main(){
+        if(uFirst>.5){gl_FragColor=vec4(1.);return;}
         vec3 c=${painted?'texture2D(uMap,st).rgb':'t0'},n=normalize(n0),v=normalize(e0);if(dot(n,v)<0.)n=-n;
         float l=dot(c,vec3(.3,.55,.15)),robe=${painted?"(1.-smoothstep(.1,.26,c.b/max(c.r,.01)))*(1.-smoothstep(.66,.72,(o0.y-foot0)/tall0))":"0."},hair=${painted?"smoothstep(1.,1.5,c.b/max(c.r,.01))":"0."};
         // R462. The painted folds are cut into the gold as well: their own light and shade bend the surface.
-        ${painted?`vec2 px=dFdx(st),py=dFdy(st);float lx=dot(texture2D(uMap,st+px*1.5).rgb-texture2D(uMap,st-px*1.5).rgb,vec3(.4,.5,.1)),ly=dot(texture2D(uMap,st+py*1.5).rgb-texture2D(uMap,st-py*1.5).rgb,vec3(.4,.5,.1));\n        vec3 tx=normalize(dFdx(e0)),ty=normalize(dFdy(e0));n=normalize(n+(tx*lx+ty*ly)*(1.6+7.*robe));`:""}
-        float nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.4);
+        ${painted?`vec2 px=dFdx(st),py=dFdy(st);float lx=dot(texture2D(uMap,st+px*1.5).rgb-texture2D(uMap,st-px*1.5).rgb,vec3(.4,.5,.1)),ly=dot(texture2D(uMap,st+py*1.5).rgb-texture2D(uMap,st-py*1.5).rgb,vec3(.4,.5,.1));\n        vec3 tx=dFdx(e0),ty=dFdy(e0);tx/=max(length(tx),1e-6);ty/=max(length(ty),1e-6);// where the painting is cut into sheets a sample can fall outside its sheet: no fold is that steep, so leave it out\n        lx*=1.-smoothstep(.03,.07,abs(lx));ly*=1.-smoothstep(.03,.07,abs(ly));float near0=1.-smoothstep(.0005,.0013,max(length(px),length(py)));n=normalize(n+(tx*lx+ty*ly)*(1.6+9.*robe)*near0);`:""}
+        float nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.4);
         vec3 L=normalize(vec3(-.45,.75,.3)+v*.55),r=reflect(-v,n);
         float d=.5+.5*dot(n,L),low=.5+.5*dot(n,normalize(vec3(.6,-.35,.2)+v*.3));
         // skin of pale gold, robe of red gold, and light that lives under both
@@ -24,7 +29,7 @@ const greatbody458=wish442.add((()=>{
         vec3 skin=mix(vec3(.94,.42,.04),mix(vec3(1.06,.6,.08),vec3(1.36,.98,.3),smoothstep(.45,1.,tone)),smoothstep(.05,.55,tone));
         vec3 cloth=mix(vec3(.72,.17,.004),mix(vec3(.92,.33,.006),vec3(1.2,.66,.04),smoothstep(.5,1.,tone)),smoothstep(.1,.7,tone));
         vec3 gold=mix(mix(skin,cloth,robe),vec3(.95,.5,.06)+.35*skin,hair*.8);
-        vec3 col=gold*(.7+.38*d)+vec3(1.1,.34,.2)*pow(low,5.)*.22;
+        vec3 col=gold*(.7+.38*d)+vec3(1.1,.34,.2)*pow(max(0.,low),5.)*.22;
         float sun=max(0.,dot(r,L));col+=vec3(1.5,1.2,.65)*(pow(sun,9.)*.15+pow(sun,40.)*.62)+vec3(1.45,.95,.35)*rim*.8;
         // 截金: hair-fine leaf laid on the robe, a lattice of six-sided jewels within a ring
         vec3 P=(o0-vec3(0.,foot0,0.))/tall0;vec2 h=vec2(P.x*.92+P.z*.4,P.y+P.z*.62)*mix(12.,62.,uGrow);
@@ -38,16 +43,16 @@ const greatbody458=wish442.add((()=>{
         vec3 g0=(o0-vec3(0.,foot0,0.))/tall0*mix(46.,170.,uGrow),cell=floor(g0),at=fract(g0)-.5;
         float h0=fract(sin(dot(cell,vec3(12.99,78.23,37.72)))*43758.55),wide=fwidth(g0.x)+fwidth(g0.y)+fwidth(g0.z);
         at-=(vec3(h0,fract(h0*17.3),fract(h0*91.7))-.5)*.6;
-        float pore=exp(-dot(at,at)*42.)*pow(.5+.5*sin(uTime*(.5+h0)+h0*40.),3.)*(1.-smoothstep(.5,1.6,wide))*step(.35,h0);
+        float pore=exp(-dot(at,at)*42.)*pow(.50001+.5*sin(uTime*(.5+h0)+h0*40.),3.)*(1.-smoothstep(.5,1.6,wide))*step(.35,h0);
         col+=vec3(1.7,1.4,.8)*pore*.75;
         // light rises through the body, breath after breath
-        float wave=pow(.5+.5*sin((o0.y-foot0)/tall0*9.4-uTime*.55),8.);col+=vec3(.9,.62,.25)*wave*.2;
+        float wave=pow(.50001+.5*sin((o0.y-foot0)/tall0*9.4-uTime*.55),8.);col+=vec3(.9,.62,.25)*wave*.2;
         float born=1.-smoothstep(0.,.9,uShow);col=mix(col,vec3(1.7,1.35,.75),born);
         gl_FragColor=vec4(col,uShow*mix(.95,.89,uGrow)*mix(1.,.93+.07*rim,uGrow));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`});
-  const mask=painted=>new T.ShaderMaterial({uniforms:uni,colorWrite:false,vertexShader:vertex(painted),fragmentShader:'void main(){gl_FragColor=vec4(1.);}'});
+  const mask=painted=>light(painted,true);
   // the round light behind, with its rays and turning rings
   const halo=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,side:T.DoubleSide,
     vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -56,7 +61,7 @@ const greatbody458=wish442.add((()=>{
         #define ring(R,T) exp(-pow((r-(R))/((T)+w),2.))
         vec3 seven=.5+.5*cos(6.2832*(r*2.1-uTime*.03+vec3(.02,.36,.68)));
         float petals=ring(.74+.035*abs(cos(a*16.)),.004)+ring(.69+.028*abs(cos(a*16.+1.5708)),.003);
-        float rays=pow(.5+.5*cos(a*48.),7.)*.6+pow(.5+.5*cos(a*24.+uTime*.12),14.);
+        float rays=pow(.50001+.5*cos(a*48.),7.)*.6+pow(.50001+.5*cos(a*24.+uTime*.12),14.);
         float body=(1.-smoothstep(.2,.8,r)),lines=ring(.62,.004)+ring(.645,.0025)+ring(.835,.005)+ring(.86,.003);
         vec3 col=vec3(1.25,.88,.4)*body*.75+mix(vec3(1.3,1.,.55),seven,.55)*(.16+.3*smoothstep(.62,.84,r)*(1.-smoothstep(.84,.86,r)))*step(r,.86);
         col+=vec3(1.5,1.1,.5)*(lines+petals*.8);
@@ -89,8 +94,8 @@ const greatbody458=wish442.add((()=>{
           nn=normalize(mat3(modelMatrix)*cross(a,b));vec4 z=modelMatrix*vec4(p,1.);w=z.xyz;gl_Position=projectionMatrix*viewMatrix*z;}`,
       fragmentShader:`uniform float uShow,uTime;varying vec2 q;varying vec3 w,c,nn;varying float row;
         void main(){vec3 n=normalize(nn),v=normalize(cameraPosition-w);if(dot(n,v)<0.)n=-n;
-          float edge=1.-abs(q.x),fw=fwidth(q.x)+.004,nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.);vec3 L=normalize(vec3(-.45,.75,.3)+v*.4),r=reflect(-v,n);
-          float d=.5+.5*dot(n,L),vein=pow(.5+.5*cos(q.x*26.*(1.15-.45*q.y)),7.)*smoothstep(1.,.2,q.y);
+          float edge=1.-abs(q.x),fw=fwidth(q.x)+.004,nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.);vec3 L=normalize(vec3(-.45,.75,.3)+v*.4),r=reflect(-v,n);
+          float d=.5+.5*dot(n,L),vein=pow(.50001+.5*cos(q.x*26.*(1.15-.45*q.y)),7.)*smoothstep(1.,.2,q.y);
           vec3 col=mix(c*1.12,mix(c,vec3(1.35,.98,.86),.62),smoothstep(.15,1.,1.-q.y)*.8)*(.66+.46*d);
           col+=c*vein*.22+vec3(1.3,1.05,.9)*rim*.28+vec3(1.4,1.25,1.05)*pow(max(0.,dot(r,L)),26.)*.55;
           // gold laid along the edge, brightest at the point

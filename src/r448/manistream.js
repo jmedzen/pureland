@@ -30,11 +30,11 @@ const manistream448=wish442.add((()=>{
       void main(){if(head<=0.||tail<=0.)discard;
         vec3 n=normalize(nn),v=normalize(vv);if(!gl_FrontFacing)n=-n;
         float k=st.x*4.-uTime*7.;n=normalize(n+.2*vec3(sin(k+st.y*3.),sin(k*1.3+1.),cos(k*.8+st.y*2.))+.1*vec3(sin(k*3.1),cos(k*2.7+st.y*5.),0.));
-        float nv=abs(dot(n,v)),rim=pow(1.-nv,2.1);vec3 r=reflect(-v,n),t=refract(-v,n,.75);
+        float nv=min(.99999,abs(dot(n,v))),rim=pow(1.-nv,2.1);vec3 r=reflect(-v,n),t=refract(-v,n,.75);
         // clear water: the sky bent through it, a line of light down its heart, seven colours in its depth
         vec3 col=sky(t)*mix(vec3(.3,.8,1.05),tint,.5)*.62+sky(r)*(.05+1.*rim)+vec3(.8,1.05,1.15)*pow(rim,1.6)*.6;
         float heart=pow(nv,5.)*(.5+.5*sin(st.x*1.7-uTime*3.4+2.*sin(st.x*.6)));col+=mix(tint,vec3(1.,.97,.9),.45)*heart*.5;
-        float web=pow(.5+.5*sin(st.x*6.-uTime*8.+3.*sin(st.y*2.+st.x)),12.);col+=vec3(.9,1.,1.)*web*.5;
+        float web=pow(.50001+.5*sin(st.x*6.-uTime*8.+3.*sin(st.y*2.+st.x)),12.);col+=vec3(.9,1.,1.)*web*.5;
         col+=vec3(1.)*pow(max(0.,dot(r,normalize(vec3(.35,.8,.5)))),120.)*1.5;
         gl_FragColor=vec4(col,clamp(.5+.5*rim+.3*heart+.3*web,0.,.97));
         #include <tonemapping_fragment>

@@ -14,7 +14,7 @@ const feast446=wish442.add((()=>{
     fragmentShader:aurum411+`varying vec3 nn,vv,p,tint;varying vec4 state;
       void main(){
         vec3 n=normalize(nn),v=normalize(vv);if(!gl_FrontFacing)n=-n;if(dot(n,v)<0.)n=-n;
-        float a=atan(p.x,p.z),h=p.y/.193,r=length(p.xz),nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.6);vec3 L=normalize(vec3(.4,.9,.35)),R=reflect(-v,n);
+        float a=atan(p.x,p.z),h=p.y/.193,r=length(p.xz),nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.6);vec3 L=normalize(vec3(.4,.9,.35)),R=reflect(-v,n);
         // two rows of lotus petals in relief about the wall
         float f=fract(a*12./6.2832+.5*step(.52,h))-.5,g=h<.52?(h-.16)/.36:(h-.52)/.36,edge=.5*sqrt(max(0.,1.-g*g))-abs(f),fw=fwidth(f)+.01;
         float line=(1.-smoothstep(.02,.03+fw,abs(edge)))*step(.0,g)*step(g,1.),fill=smoothstep(0.,.12,edge)*step(0.,g);
@@ -51,7 +51,7 @@ const feast446=wish442.add((()=>{
     fragmentShader:`uniform float uTime;varying vec3 nn,vv,tint,o,lv,ln;varying vec2 show;
       vec3 sky(vec3 d){return mix(vec3(1.05,1.1,1.2),vec3(.25,.6,1.3),smoothstep(-.1,.8,d.y));}
       void main(){
-        vec3 n=normalize(nn),v=normalize(vv);if(dot(n,v)<0.)n=-n;vec3 L=normalize(vec3(.4,.9,.35)),R=reflect(-v,n);float k=show.y,nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.4),wrap=.5+.5*dot(n,L);
+        vec3 n=normalize(nn),v=normalize(vv);if(dot(n,v)<0.)n=-n;vec3 L=normalize(vec3(.4,.9,.35)),R=reflect(-v,n);float k=show.y,nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.4),wrap=.5+.5*dot(n,L);
         vec3 soft=mix(tint,vec3(1.,.99,.96),.3),deep=pow(max(tint,vec3(.02)),vec3(1.5));
         // light crosses the body and gathers on the far side from the sun
         vec3 lt=normalize(lv),ray=refract(-lt,normalize(ln),.74);float along=max(0.,-dot(ray,normalize(ln)));

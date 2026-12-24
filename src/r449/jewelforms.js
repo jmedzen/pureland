@@ -49,7 +49,7 @@ const forms449=wish442.add((()=>{
         vec3 sky(vec3 d){return mix(vec3(.75,1.12,1.5),vec3(.08,.36,1.),smoothstep(-.1,.8,d.y))+vec3(1.5,1.2,.8)*pow(max(0.,dot(d,normalize(vec3(.35,.8,.5)))),16.);}
         void main(){if(born<.01)discard;
           vec3 v=normalize(cameraPosition-w),f=normalize(cross(dFdx(w),dFdy(w))),n=normalize(mix(f,normalize(nn),form.y*.96));if(dot(n,v)<0.)n=-n;
-          vec3 L=normalize(vec3(.35,.8,.5)),r=reflect(-v,n);float nv=max(0.,dot(n,v)),rim=pow(1.-nv,2.8),key=.5+.5*dot(n,L);
+          vec3 L=normalize(vec3(.35,.8,.5)),r=reflect(-v,n);float nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.8),key=.5+.5*dot(n,L);
           vec3 gold=vec3(1.25,.8,.24);
           // adamant: white fire with a breath of the spectrum
           vec3 fire=.5+.5*cos(6.2832*(dot(r,vec3(.9,.7,.5))*1.2+vec3(0.,.33,.67)));

@@ -53,7 +53,7 @@ const scatter442=wish442.add((()=>{
         p.xz+=vec2(cos(a),-sin(a))*uSize*.0045*i*sin(uTime*.9+a*5.)*.4;
         nn=normal;vec4 w=modelMatrix*vec4(p+position*s,1.);vv=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader:`uniform float uShow;varying vec3 nn,vv;varying float k;
-      void main(){vec3 n=normalize(nn),v=normalize(vv);float nv=max(0.,dot(n,v)),f=pow(1.-nv,2.4);
+      void main(){vec3 n=normalize(nn),v=normalize(vv);float nv=clamp(dot(n,v),0.,.99999),f=pow(1.-nv,2.4);
         vec3 tone=k<.5?vec3(1.,.95,.9):k<1.5?vec3(1.2,.72,.2):vec3(.2,.75,1.1);
         vec3 c=tone*(.72+.3*n.y)+.35*f*(.6+.4*cos(6.28*(f+vec3(0.,.33,.67))))+vec3(1.)*pow(max(0.,dot(n,normalize(v+vec3(.3,1.,.4)))),40.)*.8;
         gl_FragColor=vec4(c,uShow*.96);
