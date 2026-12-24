@@ -1,148 +1,88 @@
 // T0365, 343a05: 一一寶珠有八萬四千光，一一光作八萬四千異種金色，一一金色遍其寶土，處處變化，
 // 各作異相；或為金剛臺，或作真珠網，或作雜花雲，於十方面隨意變現，施作佛事。
-// The same nine hundred lights become a terrace of adamant, then a net of pearls across the
-// sky, then clouds of flowers. Nothing is swapped: every light keeps its identity throughout.
+// R465: made again from the beginning. One jewel shines first. Its light reaches out over the land and the
+// forms gather out of that light one after another: a terrace of adamant, a net of pearls overhead, a sea of
+// flowers. Each goes back into light before the next one comes. The jewel itself never leaves.
 TEXT.forms449={t:'一一寶珠有八萬四千光，一一光作八萬四千異種金色，一一金色遍其寶土，處處變化，各作異相；或為金剛臺，或作真珠網，或作雜花雲，於十方面隨意變現，施作佛事。',s:'《佛說觀無量壽佛經》第七觀',place:'珠光變現'};
 const forms449=wish442.add((()=>{
-  const {T,motes,chime,smooth,tones}=mind441,N=LOW?420:960,uni={...shared,uAge:{value:0},uOut:{value:0},uForm:{value:new T.Vector4()},uFrom:{value:new T.Vector3()},uNet:{value:0},uFrom2:{value:new T.Vector4()}},TIER=[[12.5,0],[9.6,2.1],[6.9,4.2]];
+  const {T,chime,smooth}=mind441,uni={...shared,uJewel:{value:new T.Vector3()}},DIST=58;
   const root=new T.Group();root.name='珠光變現';root.visible=false;scene.add(root);
-  const rnd=(i,k)=>{const s=Math.sin(i*127.1+k*311.7)*43758.5453;return s-Math.floor(s);};
-  // One body with three shapes: a cut octahedron, a pearl, and a lotus of twelve petals. It is
-  // twelve leaves from the start: closed edge to edge they are the sphere, opened they are petals.
-  function body(){
-    const U=LOW?4:6,V=LOW?2:4,ball=[],A=[],C=[],leaf=[],ix=[],v=new T.Vector3();
-    for(let k=0;k<12;k++){const up=k<6?1:-1,az=(k%6+(up<0?.5:0))/6*6.28319,b=ball.length/3;
-      for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){const u=i/U,e=j/V*2-1,th=u*Math.PI/2,a=az+e*Math.PI/6;
-        v.set(Math.sin(a)*Math.sin(th),up*Math.cos(th),Math.cos(a)*Math.sin(th));ball.push(v.x,v.y,v.z);
-        const o=1/(Math.abs(v.x)+Math.abs(v.y)*.72+Math.abs(v.z)),c=Math.min(o,.86/Math.max(Math.abs(v.x)+Math.abs(v.z),.001)*.92);A.push(v.x*c,v.y*c*1.12,v.z*c);
-        // the inner six stand, the outer six spread
-        const L=up>0?.86:1.22,W=(up>0?.33:.45)*(.3+.7*Math.min(1,u*2.6)),r=.05+u*L*(1-.12*u),h=(up>0?.92:.42)*Math.pow(u,1.5)+(up>0?.02:-.06)+.16*e*e*W*u,x=e*W;
-        C.push(Math.sin(az)*r+Math.cos(az)*x,h-.12,Math.cos(az)*r-Math.sin(az)*x);leaf.push(u,e);}
-      for(let i=0;i<U;i++)for(let j=0;j<V;j++){const q=b+i*(V+1)+j,t=q+V+1;ix.push(q,q+1,t,q+1,t+1,t);}}
-    const open=new T.BufferGeometry();open.setAttribute('position',new T.Float32BufferAttribute(C,3));open.setIndex(ix);open.computeVertexNormals();
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(ball,3));g.setAttribute('cut449',new T.Float32BufferAttribute(A,3));
-    g.setAttribute('bloom449',new T.Float32BufferAttribute(C,3));g.setAttribute('face449',open.attributes.normal);g.setAttribute('leaf449',new T.Float32BufferAttribute(leaf,2));g.setIndex(ix);return g;
-  }
-  let ready=false,show=null,strings=null,adamant=null;
+  let ready=false,show=null,forms=[],STEP=[],jewel,rays,field;
+  const quad=(vertex,fragment,extra,order,name)=>{const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{...uni,...extra},transparent:true,depthWrite:false,vertexShader:vertex,fragmentShader:fragment+`
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`}));m.frustumCulled=false;m.renderOrder=order;m.name=name;root.add(m);return m;};
+  const face='uniform float uSize;varying vec2 q;varying vec3 w;void main(){q=position.xy;vec4 c=viewMatrix*vec4((modelMatrix*vec4(0.,0.,0.,1.)).xyz,1.);c.xy+=q*uSize;w=(vec4(c.xyz-viewMatrix[3].xyz,0.)*viewMatrix).xyz;gl_Position=projectionMatrix*c;}';
   function build(){
     ready=true;
-    const fields=[['a449',4],['b449',4],['c449',4],['hue449',4]],lights=mind441.pool(N,body(),new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,
-      vertexShader:mind441.GLSL+`uniform float uAge,uOut,uTime;uniform vec4 uForm;uniform vec3 uFrom;attribute vec3 cut449,bloom449,face449;attribute vec2 leaf449;attribute vec4 a449,b449,c449,hue449;
-        varying vec3 w,nn,o,pn;varying vec2 leaf;varying vec4 hue;varying vec3 form;varying float born;
-        void main(){
-          hue=hue449;leaf=leaf449;float d=hue449.w;
-          // each light sets out in its own time
-          float ab=ease441(uForm.x*1.5-.5*d),bc=ease441(uForm.y*1.5-.5*d),in0=ease441(uAge*.34-.7*d),out0=ease441(uOut*1.5-.5*d);
-          form=vec3((1.-ab),ab*(1.-bc),bc);born=in0*(1.-out0);
-          vec3 A=a449.xyz,B=b449.xyz,D=c449.xyz;
-          vec3 p=mix(mix(A,B,ab),D,bc);
-          // on the way they swing wide, as birds do
-          float move=ab*(1.-ab)+bc*(1.-bc)+in0*(1.-in0);vec3 swirl=vec3(sin(d*40.+uTime*.7),.6*cos(d*23.+uTime*.5),cos(d*31.-uTime*.6));p+=swirl*move*7.;
-          p=mix(uFrom+swirl*3.,p,in0);p+=vec3(0.,1.,0.)*out0*9.+.05*swirl*(1.-ab*(1.-bc));
-          float size=mix(mix(a449.w,b449.w,ab),c449.w,bc)*(.25+.75*in0)*(1.-.8*out0);
-          vec3 q=cut449*form.x+position*form.y+bloom449*form.z;float t=d*40.+uTime*.12*(form.z+.2*form.x),c=cos(t),s=sin(t);
-          // flowers of the cloud lean to every side; diamonds stand upright
-          float tilt=form.z*(sin(d*91.)*1.1),ct=cos(tilt),st=sin(tilt);
-          mat3 turn=mat3(1.,0.,0.,0.,ct,st,0.,-st,ct)*mat3(c,0.,-s,0.,1.,0.,s,0.,c);q=turn*q;pn=turn*face449;
-          o=q;nn=normalize(position);p+=q*size;vec4 g=modelMatrix*vec4(p,1.);w=g.xyz;gl_Position=projectionMatrix*viewMatrix*g;}`,
-      fragmentShader:aurum411+mind441.PETAL+`uniform float uTime;varying vec3 w,nn,o,pn;varying vec2 leaf;varying vec4 hue;varying vec3 form;varying float born;
-        vec3 sky(vec3 d){return mix(vec3(.75,1.12,1.5),vec3(.08,.36,1.),smoothstep(-.1,.8,d.y))+vec3(1.5,1.2,.8)*pow(max(0.,dot(d,normalize(vec3(.35,.8,.5)))),16.);}
-        void main(){if(born<.01)discard;
-          vec3 v=normalize(cameraPosition-w),f=normalize(cross(dFdx(w),dFdy(w))),n=normalize(mix(f,normalize(nn),form.y*.96));if(dot(n,v)<0.)n=-n;
-          vec3 L=normalize(vec3(.35,.8,.5)),r=reflect(-v,n);float nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.8),key=.5+.5*dot(n,L);
-          vec3 gold=vec3(1.25,.8,.24);
-          // adamant: white fire with a breath of the spectrum
-          vec3 fire=.5+.5*cos(6.2832*(dot(r,vec3(.9,.7,.5))*1.2+vec3(0.,.33,.67)));
-          vec3 gem=mix(vec3(.5,.78,1.08),gold,.28)*(.42+.5*key)+sky(r)*(.22+.6*rim)+fire*.36*pow(max(0.,1.-abs(dot(r,L)-.6)),4.)+vec3(1.4)*pow(max(0.,dot(r,L)),60.);
-          vec3 pearl=mix(vec3(1.05,.86,.94),vec3(1.06,1.04,.98),key)*(.86+.26*key)+.42*rim*(.6+.4*cos(6.28*(rim+vec3(0.,.33,.67))))+vec3(1.)*pow(max(0.,dot(r,L)),50.);
-          // the leaf's outline draws in as it opens, and light goes through it
-          float u=clamp(leaf.x,.02,1.),wide=mix(1.2,pow(max(0.,1.-pow(abs(u-.6)/(u<.6?.72:.405),2.3)),.6),smoothstep(.25,.9,form.z)),e=leaf.y/max(wide,.02);
-          float aa=max(fwidth(leaf.y)/max(wide,.05),.01),keep=1.-smoothstep(1.-aa,1.+aa*.5,abs(e));if(keep<.02)discard;
-          vec3 m=normalize(pn);if(dot(m,v)<0.)m=-m;vec4 petal=petal441(hue.rgb,u,clamp(e,-1.,1.),m,v);
-          vec3 col=gem*form.x+pearl*form.y+petal.rgb*form.z;
-          float glow=1.-smoothstep(.0,1.,born)+2.2*(form.x*form.y+form.y*form.z);col=mix(col,vec3(1.6,1.15,.5),clamp(glow,0.,.82));
-          gl_FragColor=vec4(col,smoothstep(0.,.3,born)*mix(mix(.9,.98,form.y),petal.a,form.z)*keep);
+    // 八萬四千光: beams of many golds, drawn as one fan, fine near the jewel and wide where they end.
+    rays=quad(face,`uniform float uTime,uPower,uReach;varying vec2 q;varying vec3 w;
+      float h1(float n){return fract(sin(n*91.7)*43758.5);}
+      float beams(float a,float n,float turn,float r){float x=(a/6.28318+.5)*n+turn,i=floor(x),f=fract(x)-.5,h=h1(mod(i,n)+n);float len=.3+.7*h;return exp(-f*f*(14.+60.*h1(i+3.)))*(.25+.75*h)*(1.-smoothstep(len*.35,len,r))*(.7+.3*sin(uTime*(.3+h)+h*30.));}
+      void main(){float r=length(q),a=atan(q.y,q.x);if(r>1.)discard;
+        float out0=1.-smoothstep(uReach-.3,uReach,r);
+        float b=beams(a,42.,uTime*.006,r)+.8*beams(a+.02,97.,-uTime*.009,r*1.1)+.55*beams(a,211.,uTime*.012,r*1.25);
+        vec3 gold=mix(vec3(1.5,.98,.36),vec3(1.5,1.32,.92),h1(floor((a/6.28318+.5)*42.)));vec3 seven=.62+.4*cos(6.28318*(a*.9549+r*.6+vec3(0.,.33,.67)));
+        float core=exp(-r*r*900.)*.0+exp(-r*20.)*1.1,al=(b*.34*exp(-r*1.7)*smoothstep(.0,.045,r)+core)*out0*(1.-smoothstep(.7,1.,r))*uPower;
+        if(al<.003)discard;gl_FragColor=vec4(mix(gold,seven*1.35,.28*smoothstep(.1,.8,r)),clamp(al,0.,.9));`,{uSize:{value:58},uPower:{value:0},uReach:{value:0}},6.44,'寶珠 · 八萬四千光');
+    // The jewel: a clear sphere with a flame of gold in it. It is worked out in the shader, so its edge is perfect.
+    jewel=quad(face,jewel465.ENV+`uniform float uTime,uPower,uSize;varying vec2 q;varying vec3 w;
+      void main(){float r2=dot(q,q),px=fwidth(q.x);if(r2>1.)discard;
+        vec3 c=(viewMatrix*vec4(0.)).xyz;vec3 v=normalize(cameraPosition-w);vec3 X=vec3(viewMatrix[0].x,viewMatrix[1].x,viewMatrix[2].x),Y=vec3(viewMatrix[0].y,viewMatrix[1].y,viewMatrix[2].y);
+        float z=sqrt(1.-r2);vec3 n=normalize(X*q.x+Y*q.y+v*z),sun=normalize(vec3(.35,.8,.5));float fr=.06+.94*pow(1.-clamp(z,0.,.9999),4.);
+        vec3 t=refract(-v,n,.66),P=n+t*(-2.*dot(n,t));vec3 back=env465(refract(t,-normalize(P),1.52)==vec3(0.)?reflect(t,-P):refract(t,-normalize(P),1.52));
+        // three-sided flame turning slowly inside
+        vec3 C=n+t*(-dot(n,t));float m=length(C),ang=atan(C.x,C.z)+uTime*.25,up=C.y;float fl=exp(-pow(m/(.42*(1.-.55*smoothstep(-.4,.75,up))*(1.+.16*cos(ang*3.+up*4.))),2.)*1.6);
+        vec3 seven=.6+.42*cos(6.2832*(dot(n,vec3(.5,.7,.3))+uTime*.04+vec3(0.,.33,.67)));
+        vec3 col=back*mix(vec3(1.),seven,.35)*.85+mix(vec3(1.7,.95,.22),vec3(1.8,1.6,1.1),fl)*fl*2.1+vec3(1.4,.95,.4)*.22;
+        col=mix(col,env465(reflect(-v,n)),fr)+vec3(2.)*pow(max(0.,dot(reflect(-v,n),sun)),220.)+vec3(1.3,1.1,.8)*pow(max(0.,dot(reflect(-v,n),normalize(vec3(-.6,.5,-.3)))),60.)*.6;
+        gl_FragColor=vec4(col,(1.-smoothstep(1.-px*3.,1.,sqrt(r2)))*uPower);`,{uSize:{value:2.7},uPower:{value:0}},6.62,'寶珠');
+    // 遍其寶土: what the light does on the ground, different for every form.
+    field=new T.Mesh(new T.CircleGeometry(1,LOW?48:96),new T.ShaderMaterial({uniforms:{...uni,uPower:{value:0},uKind:{value:new T.Vector3()},uWave:{value:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+      vertexShader:'varying vec3 w;varying vec2 q;void main(){q=position.xy;vec4 z=modelMatrix*vec4(position,1.);w=z.xyz;gl_Position=projectionMatrix*viewMatrix*z;}',
+      fragmentShader:`uniform float uTime,uPower,uWave;uniform vec3 uKind;varying vec3 w;varying vec2 q;
+        vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
+        // the bright net that light makes when it comes through moving clear things
+        float net(vec2 p,float t){float a=9.,b=9.;vec2 i=floor(p),f=fract(p);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=.5+.42*sin(t+6.2831*h2(i+g));float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
+        void main(){float r=length(q);if(r>1.)discard;vec2 p=w.xz;
+          vec3 c1;for(int i=0;i<3;i++){float k=float(i);vec2 s=p*(.34)+.05*k*normalize(q+.001)*3.;float e=net(s+.13*vec2(sin(uTime*.2+p.y*.2),cos(uTime*.17+p.x*.2)),uTime*.35);float v=pow(1.-smoothstep(0.,.2,e),2.);if(i==0)c1.r=v;else if(i==1)c1.g=v;else c1.b=v;}
+          vec3 terrace=c1*vec3(1.1,1.,1.1)*.55+vec3(.16,.12,.05);
+          vec2 g=p*.42,i0=floor(g);vec2 o=.5+.34*sin(uTime*.4+6.28*h2(i0));float d=length(fract(g)-o);vec3 pearl=vec3(.95,.8,.88)*exp(-d*d*38.)*.7+vec3(.12,.1,.12);
+          vec2 fp=p*.16+.3*vec2(sin(uTime*.13+p.y*.09),cos(uTime*.11+p.x*.08));float a1=sin(fp.x*3.)*sin(fp.y*3.4+1.)*.5+.5;vec3 petals=(.55+.45*cos(6.2832*(fp.x*.35+fp.y*.27+vec3(.95,.25,.6))))*mix(.2,.62,a1*a1);
+          vec3 c=terrace*uKind.x+pearl*uKind.y+petals*uKind.z;float ring=exp(-pow((r-uWave)/.05,2.));c+=vec3(1.2,.8,.3)*ring*.6*(1.-smoothstep(.7,1.,uWave));
+          gl_FragColor=vec4(c,(1.-smoothstep(.35,1.,r))*uPower);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
-        }`}),fields,6.6,'珠光變現 · 諸光');
-    scene.remove(lights.m);root.add(lights.m);lights.m.visible=true;lights.g.instanceCount=N;
-    const D=lights.data,net=[],segs=[];
-    // the net: a shallow vault of diamonds of thread, a pearl at every knot
-    const RING=LOW?12:19,ARC=Math.floor(N/RING);
-    for(let i=0;i<RING;i++)for(let j=0;j<ARC;j++){const r=(i+1)/RING,a=(j+.5*(i%2))/ARC*6.2832,R=24*Math.pow(r,.92);net.push([Math.sin(a)*R,15.5-7.6*r*r+.0,Math.cos(a)*R]);}
-    for(let i=0;i<RING-1;i++)for(let j=0;j<ARC;j++){const k=i*ARC+j;segs.push(...net[k],...net[(i+1)*ARC+j],...net[k],...net[(i+1)*ARC+(i%2?(j+1)%ARC:(j+ARC-1)%ARC)]);}
-    // the terrace: eight-sided, three steps; the lights stud its edges and crown its corners
-    const oct=x=>Math.cos(Math.PI/8)/Math.cos(((x%(Math.PI/4)+Math.PI/4)%(Math.PI/4))-Math.PI/8);
-    const stage=i=>{if(i===0)return [0,10.4,0,3.1];if(i<9){const p=i/8*6.2832;return [Math.sin(p)*(TIER[2][0]-.9),8.3,Math.cos(p)*(TIER[2][0]-.9),1.15];}const u=rnd(i,1),k=rnd(i,2),tier=i%3,R=TIER[tier][0],y=TIER[tier][1];
-      if(u<.7){const n=[88,72,56][tier],b=Math.floor(k*n)/n*6.2832,up=rnd(i,4)<.6;return [Math.sin(b)*(R+.12)*oct(b),y+(up?2.02:.34),Math.cos(b)*(R+.12)*oct(b),up?.24:.17];}
-      const p=Math.floor(k*48)/48*6.2832,h=i%2;return [Math.sin(p)*(h?5:3.4),h?10.4:10.4+1.1*Math.sin(p*4),Math.cos(p)*(h?5:3.4),h?.2:.28];};
-    {const pos=[],a=[],ix=[],ring=(r,y,part)=>{const s=pos.length/3;for(let i=0;i<=8;i++){const t=i/8*6.2832;pos.push(Math.sin(t)*r,y,Math.cos(t)*r);a.push(i,part);}return s;};
-      const prof=[[0,-5.6,1],[5.4,-3,1],[11.4,-.5,1]];TIER.forEach(([R,y],k)=>prof.push([R,y,0],[R,y+.3,0],[R-.12,y+.36,1],[R-.55,y+.6,1],[R-.55,y+1.5,1],[R-.1,y+1.8,1],[R,y+1.86,0],[R,y+2.1,0],[k<2?TIER[k+1][0]:0,y+2.1,2]));
-      for(let i=0;i<prof.length-1;i++){const [r0,y0,m]=prof[i],[r1,y1,m1]=prof[i+1],q=y0===y1?2:Math.max(m,m1),A=ring(r0,y0,q),B=ring(r1,y1,q);for(let k=0;k<8;k++)ix.push(A+k,A+k+1,B+k,A+k+1,B+k+1,B+k);}
-      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('part449',new T.Float32BufferAttribute(a,2));g.setIndex(ix);
-      adamant=new T.Mesh(g,new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,
-        vertexShader:'attribute vec2 part449;varying vec3 w,o;varying vec2 part;void main(){o=position;part=part449;vec4 g=modelMatrix*vec4(position,1.);w=g.xyz;gl_Position=projectionMatrix*viewMatrix*g;}',
-        fragmentShader:aurum411+`uniform float uTime;uniform vec4 uFrom2;varying vec3 w,o;varying vec2 part;
-          vec3 sky(vec3 d){return mix(vec3(.8,1.15,1.5),vec3(.1,.4,1.05),smoothstep(-.1,.8,d.y))+vec3(1.5,1.2,.8)*pow(max(0.,dot(d,normalize(vec3(.35,.8,.5)))),16.);}
-          void main(){
-            // it is laid from the ground up by a rising line of light, and goes the same way
-            float line=uFrom2.x*14.-6.,edge=line-o.y;if(edge<0.)discard;
-            vec3 v=normalize(cameraPosition-w),n=normalize(cross(dFdx(w),dFdy(w)));if(dot(n,v)<0.)n=-n;
-            float a=atan(o.x,o.z),sec=6.2832/8.,la=mod(a,sec)-sec*.5,rad=length(o.xz),y=mod(o.y,2.1);
-            vec2 uv=part.y>1.5?vec2(la*rad,rad):vec2(tan(la)*rad*cos(la),y*1.0);
-            // brilliant-cut facets over the whole body
-            vec2 c=uv*vec2(.95,1.15),g0=vec2(c.x+c.y,c.x-c.y),f=fract(g0)-.5,id=floor(g0);float side=abs(f.x)>abs(f.y)?sign(f.x):2.*sign(f.y);
-            vec3 T0=normalize(cross(vec3(0.,1.,0.)+n*.01,n)),B0=cross(n,T0);vec3 cut=abs(side)<1.5?T0*side:B0*side*.5;vec3 m=normalize(n+.42*cut);
-            vec3 L=normalize(vec3(.35,.8,.5)),r=reflect(-v,m),t=refract(-v,m,.55);float nv=max(0.,dot(m,v)),rim=pow(1.-nv,2.6);
-            vec3 fire=.5+.5*cos(6.2832*(dot(t,vec3(1.1,.8,.6))*1.4+dot(id,vec2(.13,.21))+vec3(0.,.33,.67)));
-            vec3 hue=.5+.5*cos(6.2832*(floor(a/sec+.5)*.125+o.y*.035+vec3(.08,.42,.75)));
-            vec3 col=mix(sky(t),hue*vec3(1.05,1.,1.15),.5)*.66+sky(r)*(.16+.7*rim)+fire*(.16+.4*pow(max(0.,dot(t,-L)),2.))+vec3(1.3)*pow(max(0.,dot(r,L)),40.);
-            col+=vec3(1.,.95,.85)*(1.-smoothstep(0.,.035,abs(abs(f.x)-abs(f.y))))*.22;
-            float gold=part.y<.5?1.:0.;if(part.y>1.5){float k=abs(fract(rad*.5)-.5);gold=max(gold,1.-smoothstep(.03,.06,k));float pet=abs(sin(a*8.))*1.1+ .35;gold=max(gold,1.-smoothstep(.04,.1,abs(rad-3.2-pet*1.3)));}
-            if(gold>.01)col=mix(col,gold411(n,v,o,vec3(.86,.34,.032),.22,.95,1.,.003),gold);
-            float lip=exp(-edge*2.2)*(1.-smoothstep(.96,1.,uFrom2.x));col+=vec3(1.7,1.2,.55)*lip;
-            gl_FragColor=vec4(col,clamp(.7+.28*rim+gold*.3+lip,0.,1.));
-            #include <tonemapping_fragment>
-            #include <colorspace_fragment>
-          }`}));adamant.renderOrder=6.5;adamant.name='金剛臺';adamant.frustumCulled=false;root.add(adamant);}
-    for(let i=0;i<N;i++){
-      const A=stage(i),B=net[(i*7)%net.length]||net[i%net.length],c=Math.floor(rnd(i,6)*9),t=c*2.39996,cr=5+15*Math.sqrt((c+.5)/9),x=Math.sin(t)*cr,z=Math.cos(t)*cr,y=9+4*rnd(c,7);
-      // heaps of blossom: rounder below, piled above, each cloud its own two colours
-      const q=rnd(i,8)*6.2832,h=rnd(i,9)*2-1,s=Math.sqrt(1-h*h),R=3.4+1.9*rnd(c,10),bump=.8+.3*Math.sin(q*3+c)*s;
-      const M=[x+s*Math.sin(q)*R*1.35*bump,y+(h>0?h:h*.42)*R*.95*bump,z+s*Math.cos(q)*R*1.35*bump,.62+.62*rnd(i,11)];
-      D.a449.setXYZW(i,...A);D.b449.setXYZW(i,...B,i%11===0?.3:.2);D.c449.setXYZW(i,...M);const C0=tones[[8,3,7,0,4,8,2,5,6][c]],C1=tones[[4,6,8,5,0,7,3,8,0][c]],C2=rnd(i,12)<.66?C0:C1;D.hue449.setXYZW(i,C2.r,C2.g,C2.b,rnd(i,13));
-    }
-    for(const k in D)D[k].needsUpdate=true;
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(segs,3));
-    strings=new T.LineSegments(g,new T.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,
-      vertexShader:'varying float r;void main(){r=length(position.xz)/24.;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}',
-      fragmentShader:'uniform float uNet,uTime;varying float r;void main(){float a=uNet*(.55+.45*sin(r*26.-uTime*1.8));gl_FragColor=vec4(vec3(1.35,1.,.5),a*.85*step(r,uNet*1.1));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
-    strings.frustumCulled=false;strings.renderOrder=6.55;strings.name='真珠網 · 金縷';root.add(strings);
+        }`}));
+    field.rotation.x=-Math.PI/2;field.renderOrder=4.45;field.frustumCulled=false;field.name='寶珠 · 遍其寶土';root.add(field);
+    const list=[typeof adamant465==='function'?[adamant465,15,0]:0,typeof pearlnet466==='function'?[pearlnet466,17,1]:0,typeof flowersea467==='function'?[flowersea467,20,2]:0].filter(Boolean);let at=3.2;
+    forms=list.map(([make,stay,kind])=>{const born={value:new T.Vector4(0,0,60,0)},f=make(root,{...uni,uBorn:born});born.value.z=f.reach;const s={f,born,kind,from:at,to:at+stay};at+=stay-2.2;return s;});STEP=forms.map(f=>f.from);
   }
-  const STEP=[0,13.5,27.5,42]; // terrace, net, flowers, return
   function call(t){
     if(!ready)build();
-    if(show){ // the same thought again moves it on
-      const age=t-show.at;for(const s of STEP.slice(1))if(age<s-.2&&age>s-9.5){show.at-=s-age;return true;}return true;}
+    if(show){const age=t-show.at,next=forms.find(f=>f.from>age+.3);if(next&&age>4)show.at-=next.from-age;return true;} // the same thought again moves it on
     const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);let a=Math.atan2(fx,fz);
     // Keep the holy ones in clear view: if they are ahead, form to one side of them.
     const west=holy.map(h=>{let d=Math.atan2(h.x-player.x,h.z-player.z)-a;return Math.atan2(Math.sin(d),Math.cos(d));}).filter(()=>player.z>-200);
-    if(west.length){const lo=Math.min(...west)-.92,hi=Math.max(...west)+.92;if(lo<0&&hi>0)a+=-lo<hi?lo:hi;}
-    show={at:t,turn:a,rung:0};root.position.set(player.x+Math.sin(a)*34,Math.max(0,player.feet)+4.6,player.z+Math.cos(a)*34);
-    const seat=holy.find(h=>h.key==='buddha');uni.uFrom.value.set(seat.x,20,seat.z+40).sub(root.position);
+    if(west.length){const lo=Math.min(...west)-1.02,hi=Math.max(...west)+1.02;if(lo<0&&hi>0)a+=-lo<hi?lo:hi;}
+    show={at:t,rung:-1,a};root.position.set(player.x+Math.sin(a)*DIST,Math.max(0,player.feet),player.z+Math.cos(a)*DIST);root.rotation.y=a+Math.PI;root.updateMatrixWorld(true);
     [0,4,7].forEach((s,i)=>chime(s,.5,root.position.x,root.position.z,.3*i));
     return true;
   }
   function update(t){
     if(!show){root.visible=false;return;}
-    const age=t-show.at;if(age>STEP[3]+7||Math.hypot(player.x-root.position.x,player.z-root.position.z)>150){show=null;root.visible=false;return;}
-    root.visible=true;uni.uAge.value=reduceMotion?9:age;const S=(a,b)=>Math.max(0,Math.min(1,(age-a)/b));
-    uni.uForm.value.set(S(STEP[1],5.2),S(STEP[2],5.2),0,0);uni.uOut.value=S(STEP[3],6.5);
-    uni.uNet.value=smooth(age,STEP[1]+3.6,STEP[1]+7)*(1-smooth(age,STEP[2],STEP[2]+1.8));strings.visible=uni.uNet.value>.01;
-    uni.uFrom2.value.x=smooth(age,2.6,7)*(1-smooth(age,STEP[1]-.6,STEP[1]+2.6));adamant.visible=uni.uFrom2.value.x>.01;
-    const k=STEP.findIndex((s,i)=>i>show.rung&&age>s);if(k>0){show.rung=k;[[2,5,8],[3,6,9],[7,4,0]][k-1].forEach((s,i)=>chime(s,.5,root.position.x,root.position.z,.28*i));}
+    const age=t-show.at,last=forms[forms.length-1].to;if(age>last+4||Math.hypot(player.x-root.position.x,player.z-root.position.z)>170){show=null;root.visible=false;return;}
+    root.visible=true;
+    const on=smooth(age,0,1.8)*(1-smooth(age,last+1,last+3.6)),turn=forms.reduce((m,f)=>Math.max(m,Math.exp(-(((age-f.from-1.6)/2.1)**2))),0),top=forms[0].f.top||32;
+    jewel.position.set(0,top+.25*Math.sin(t*.7),0);uni.uJewel.value.copy(jewel.position).applyMatrix4(root.matrixWorld);rays.position.copy(jewel.position);field.position.y=.12;
+    jewel.material.uniforms.uPower.value=on;rays.material.uniforms.uPower.value=on*(.55+.9*turn);rays.material.uniforms.uReach.value=.15+1.2*smooth(age,.6,3.8);
+    const k=field.material.uniforms.uKind.value.set(0,0,0);
+    for(const f of forms){const b=f.born.value;b.x=reduceMotion?(age>f.from?1:0):smooth(age,f.from-.4,f.from+4.8)*.0+Math.max(0,Math.min(1,(age-f.from)/5.4));b.y=smooth(age,f.to-3,f.to+.4);
+      const mesh=f.f.mesh;mesh.visible=b.x>0&&b.y<1;if(mesh.visible)f.f.update(t,age-f.from,b);k.setComponent(f.kind,smooth(age,f.from+.8,f.from+4)*(1-smooth(age,f.to-2.6,f.to)));}
+    field.scale.setScalar(74);field.material.uniforms.uPower.value=on;field.material.uniforms.uWave.value=((age-1)*.16)%1.6;
+    const r=STEP.findLastIndex(s=>age>s);if(r>show.rung){show.rung=r;[[2,5,8],[3,6,9],[7,4,0]][r%3].forEach((s,i)=>chime(s,.5,root.position.x,root.position.z,.28*i));}
   }
-  return {key:'forms',char:'光',name:'珠光變現',colour:'#d9a520',text:'forms449',call,update,root,get show(){return show;},clear(){show=null;},
-    stop:{key:'mindForms',name:'珠光變現',desc:'金剛臺、真珠網、雜花雲',x:-20,z:-58,floor:0,yaw:2.2,pitch:.24}};
+  return {key:'forms',char:'光',name:'珠光變現',colour:'#d9a520',text:'forms449',call,update,root,get show(){return show;},get forms(){return forms;},clear(){show=null;},
+    stop:{key:'mindForms',name:'珠光變現',desc:'金剛臺、真珠網、雜花雲',x:-20,z:-58,floor:0,yaw:2.2,pitch:.2,rise:[.4,1,5]}};
 })());
 mind441.add(forms449);
