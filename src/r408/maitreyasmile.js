@@ -31,19 +31,16 @@ async function readMaitreya408(T,payload){
   base.flipY=false;base.wrapS=base.wrapT=T.RepeatWrapping;
   base.colorSpace=T.SRGBColorSpace;
   const blob=new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType});
-  if(document.defaultView){
+  async function read(){
     const soft=await texels490.half(blob);
-    if(soft)base.image=soft;
-    else if(typeof createImageBitmap==='function'){
-      base.image=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
-    }else{
-      const url=URL.createObjectURL(blob);
-      try{
-        const img=new Image();img.src=url;await img.decode();base.image=img;
-      }finally{URL.revokeObjectURL(url);}
-    }
-    base.needsUpdate=true;
+    if(soft)return soft;
+    if(typeof createImageBitmap==='function')
+      return createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
+    const url=URL.createObjectURL(blob);
+    try{const img=new Image();img.src=url;await img.decode();return img;}
+    finally{URL.revokeObjectURL(url);}
   }
+  if(document.defaultView)packed408.later(base,read);
   return {g,base,blob,rough:pbr.roughnessFactor??1,metal:pbr.metallicFactor??1};
 }
 function maitreyaMaterial408(T,day,asset){

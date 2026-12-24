@@ -90,6 +90,8 @@ function lakePlan404(poolID){
     for(let i=-13;i<=13;i++)for(let j=-13;j<=13;j++){
       const x=bounds(f.x+i*.159),z=bounds(f.z+j*.159);
       const [d,b]=distance(x,z);
+      // R493. A place already worse than the best is not measured further.
+      if(min(2.141,d-(b?b[2]:0),hypot(x,z)-3.532)-.00071*(i*i+j*j)<=best)continue;
       let clearance=99;
       for(const g of near)clearance=min(clearance,hypot(g.x-x,g.z-z)-(g.birth?1.49:0));
       const merit=min(clearance-3.221,min(2.141,d-(b?b[2]:0)),hypot(x,z)-3.532)-.00071*(i*i+j*j);
@@ -148,6 +150,7 @@ function lakePlan404(poolID){
     for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++){
       const x=bounds(f.x+i*.189),z=bounds(f.z+j*.189);
       const [d,b]=distance(x,z);
+      if(min(1.63,d-(b?b[2]:0)-.141,hypot(x,z)-3.871)-.00139*(i*i+j*j)<=best)continue;
       let space=99;
       for(const v of near)space=min(space,hypot(x-v.x,z-v.z)-(v.birth?1.49:0));
       const room=min(1.63,d-(b?b[2]:0)-.141,space-3.054,hypot(x,z)-3.871);

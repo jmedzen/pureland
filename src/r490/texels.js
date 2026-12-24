@@ -42,7 +42,13 @@ const texels490=(()=>{
     return 0;
   }
   function watch(map,blob,geometry,meshes){
-    if(!able||!map.image?.width||map.image.width>2048)return;
+    if(!able)return;
+    // The picture may still be on its way.
+    if(!map.image?.width){
+      const wait=()=>{map.removeEventListener('ready493',wait);watch(map,blob,geometry,meshes);};
+      map.addEventListener('ready493',wait);return;
+    }
+    if(map.image.width>2048)return;
     if(!geometry.boundingBox)geometry.computeBoundingBox();
     const side=map.image.width*2;
     list.push({map,blob,side,box:geometry.boundingBox,density:density(geometry,side),meshes,near:Infinity,full:null,small:null});

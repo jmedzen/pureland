@@ -22,9 +22,9 @@ const buffers406=(()=>{
       const signed=key==='normal',low=signed?-1:0,max=signed?32767:65535;
       // UVs can be world-space or repeated. Never clamp extended colours,
       // wrapped coordinates or attributes outside the representable range.
-      for(let j=0;j<source.length;j++)if(!(source[j]>=low&&source[j]<=1))return a;
+      for(let j=0,n=source.length;j<n;j++){const v=source[j];if(!(v>=low&&v<=1))return a;}
       data=signed?new Int16Array(source.length):new Uint16Array(source.length);
-      for(let j=0;j<source.length;j++)data[j]=Math.round(source[j]*max);
+      for(let j=0,n=source.length;j<n;j++)data[j]=Math.floor(source[j]*max+.5);
       normalized=true;
     }else return a;
     const out=new THREE.BufferAttribute(data,a.itemSize,normalized);

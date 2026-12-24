@@ -53,6 +53,14 @@ const packed408=(()=>{
     ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,copy.width,copy.height);
     image.close?.();return copy;
   }
+  // R493. The pictures are decoded beside the building of the world, not in
+  // between. ready() is awaited once, just before the first frame.
+  const waits=[];
+  function later(map,read){
+    const job=read().then(image=>{if(image){map.image=image;map.needsUpdate=true;map.dispatchEvent({type:'ready493'});}});
+    job.catch(()=>{});waits.push(job);
+  }
+  const ready=()=>Promise.all(waits);
   // An index, compact attributes and the sRGB colour map, ready to draw.
   async function mesh(T,payload){
     const {position,normal,uv,index,limb,lods,blob}=parse(payload),g=new T.BufferGeometry();
@@ -61,9 +69,10 @@ const packed408=(()=>{
     g.setAttribute('normal',new T.BufferAttribute(normal,3,true));
     g.setAttribute('uv',new T.BufferAttribute(uv,2,true));
     if(limb)g.setAttribute('limb',new T.BufferAttribute(limb,4,true));
-    const image=await decode(blob),map=new T.Texture(image);
-    map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=LOW?2:8;map.needsUpdate=!!image;
+    const map=new T.Texture();
+    map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=LOW?2:8;
+    later(map,()=>decode(blob));
     return {g,map,lods,blob};
   }
-  return {parse,decode,mesh};
+  return {parse,decode,mesh,later,ready};
 })();

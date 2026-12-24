@@ -18,10 +18,10 @@ const painted408=(()=>{
   async function load(){
     if(assets)return;
     const next={};
-    for(const key of Object.keys(fit)){
+    await Promise.all(Object.keys(fit).map(async key=>{
       const {blob,...mesh}=packed408.parse(paintedGLB408[key]);
       next[key]={...mesh,blob,image:await packed408.decode(blob)};
-    }
+    }));
     assets=next;
   }
   function finish(map,glow,lift){
