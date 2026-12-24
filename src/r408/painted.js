@@ -20,7 +20,7 @@ const painted408=(()=>{
     const next={};
     for(const key of Object.keys(fit)){
       const {blob,...mesh}=packed408.parse(paintedGLB408[key]);
-      next[key]={...mesh,image:await packed408.decode(blob)};
+      next[key]={...mesh,blob,image:await packed408.decode(blob)};
     }
     assets=next;
   }
@@ -76,7 +76,7 @@ const painted408=(()=>{
     if(!assets)throw Error('彩塑三聖尚未載入');
     const result={},owned=[];
     for(const {key} of anchors){
-      const {position,normal,uv,index,image}=assets[key],{size,z:forward,face,halo:[wide,lift,depth]}=fit[key];
+      const {position,normal,uv,index,image,blob}=assets[key],{size,z:forward,face,halo:[wide,lift,depth]}=fit[key];
       const origin=original.figures.find(f=>f.key===key);
       const g=new T.BufferGeometry();
       g.setIndex(new T.BufferAttribute(index,1));
@@ -87,7 +87,7 @@ const painted408=(()=>{
       const map=new T.Texture(image);
       map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=LOW?2:8;map.needsUpdate=!!image;
       const central=key==='buddha',body=new T.Mesh(g,finish(map,central?'#ffe0a4':'#ffe3cf',central?1.2:1.03));
-      body.name=title+' · '+key;
+      body.name=title+' · '+key;texels490.watch(map,blob,g,[body]);
       body.scale.setScalar(size);body.position.z=forward;
       // The same golden nimbus, its rays and its ring of emanations. Only
       // move them up to the new head and behind the deeper back.
@@ -106,7 +106,7 @@ const painted408=(()=>{
       for(const {key,x} of anchors)result[key].body.material.uniforms.uGlow.value=1+.06*Math.sin(t*.7+x);
     };
     // The decoded maps go with the figures. Choosing them again decodes anew.
-    result.dispose=()=>{for(const o of owned)o.dispose();assets=null;};
+    result.dispose=()=>{for(const o of owned){if(o.isTexture)texels490.leave(o);o.dispose();}assets=null;};
     return result;
   }
   return {id,title,fit,load,make,get ready(){return !!assets;}};

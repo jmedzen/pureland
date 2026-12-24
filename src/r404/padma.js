@@ -19,7 +19,7 @@ const padma404=(function(T){
       mesh.visible=false;mesh.count=0;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       mesh.boundingSphere=new T.Sphere();
-      scene.add(mesh);tiers[lod]=mesh;batches.push(mesh);
+      scene.add(mesh);tiers[lod]=mesh;if(lod<2)model.near.push(mesh);batches.push(mesh);
       visibility.addWalk(mesh);
       return mesh;
     }

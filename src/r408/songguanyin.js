@@ -55,7 +55,7 @@ function songMaterial408(T,day,map){
 }
 async function installSongGuanyin408(T,day,payload,model){
   const {x,y,z,H,yaw}=model,seat=guanyinSeat404(T,day,model);
-  const {g,map}=await packed408.mesh(T,payload);
+  const {g,map,blob}=await packed408.mesh(T,payload);
   // Seat-local metres. The crossed legs rest .37 m above the lowest tip of
   // the scarf in the supplied pose. Let the loose ends settle on the flower
   // around them: a cubic takes that height up within the lowest .7 m, and
@@ -86,7 +86,7 @@ async function installSongGuanyin408(T,day,payload,model){
   const m=new T.InstancedMesh(g,songMaterial408(T,day,map),1),pose=new T.Object3D();
   pose.rotation.y=yaw;pose.position.set(x,y,z);pose.scale.setScalar(H);pose.updateMatrix();
   m.name='觀世音菩薩 · 宋式';m.setMatrixAt(0,pose.matrix);m.computeBoundingSphere();
-  scene.add(m);day.cast(m);
+  scene.add(m);day.cast(m);texels490.watch(map,blob,g,[m]);
   const heart=glowSprite('#ffe9c4',.71,.82,.07);
   heart.position.set(-.0064,.441,.146).applyMatrix4(pose.matrix);
   scene.add(heart);

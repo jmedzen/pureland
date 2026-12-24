@@ -30,9 +30,11 @@ async function readMaitreya408(T,payload){
   const base=new T.Texture();
   base.flipY=false;base.wrapS=base.wrapT=T.RepeatWrapping;
   base.colorSpace=T.SRGBColorSpace;
+  const blob=new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType});
   if(document.defaultView){
-    const blob=new Blob([data.subarray(start,start+v.byteLength)],{type:image.mimeType});
-    if(typeof createImageBitmap==='function'){
+    const soft=await texels490.half(blob);
+    if(soft)base.image=soft;
+    else if(typeof createImageBitmap==='function'){
       base.image=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
     }else{
       const url=URL.createObjectURL(blob);
@@ -42,7 +44,7 @@ async function readMaitreya408(T,payload){
     }
     base.needsUpdate=true;
   }
-  return {g,base,rough:pbr.roughnessFactor??1,metal:pbr.metallicFactor??1};
+  return {g,base,blob,rough:pbr.roughnessFactor??1,metal:pbr.metallicFactor??1};
 }
 function maitreyaMaterial408(T,day,asset){
   // The R407 day atlas, warm side window, cool sky return and floor light
@@ -107,7 +109,7 @@ async function installSmilingMaitreya408(T,day,payload,model){
   const pose=new T.Object3D();
   pose.rotation.y=yaw;pose.position.set(x,y,z);pose.scale.setScalar(H);pose.updateMatrix();
   m.name='彌勒菩薩 · 微笑';m.setMatrixAt(0,pose.matrix);m.computeBoundingSphere();
-  scene.add(m);day.cast(m);
+  scene.add(m);day.cast(m);texels490.watch(asset.base,asset.blob,asset.g,[m]);
   const heart=glowSprite('#ffe194',1.17,2.08,.47);
   heart.position.set(0,.506,.11).applyMatrix4(fit).applyMatrix4(pose.matrix);
   scene.add(heart);

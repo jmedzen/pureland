@@ -36,6 +36,8 @@ const packed408=(()=>{
   }
   async function decode(blob){
     if(!document.defaultView)return null;
+    // R490. A desktop starts with the second level and fetches the first when near.
+    const soft=await texels490.half(blob);if(soft)return soft;
     let image;
     if(typeof createImageBitmap==='function')
       image=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
@@ -61,7 +63,7 @@ const packed408=(()=>{
     if(limb)g.setAttribute('limb',new T.BufferAttribute(limb,4,true));
     const image=await decode(blob),map=new T.Texture(image);
     map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=LOW?2:8;map.needsUpdate=!!image;
-    return {g,map,lods};
+    return {g,map,lods,blob};
   }
   return {parse,decode,mesh};
 })();

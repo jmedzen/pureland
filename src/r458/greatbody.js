@@ -84,7 +84,7 @@ const greatbody458=wish442.add((()=>{
     const g=source?source.geometry:emanation408.levels[0];if(body&&body.geometry===g)return true;if(!g)return false;
     if(body){root.remove(body,depth);body.material.dispose();depth.material.dispose();}
     uni.uMap.value=source?source.material.uniforms.uMap.value:null;
-    body=new T.Mesh(g,light(!!source));depth=new T.Mesh(g,mask(!!source));depth.renderOrder=-3.12;body.renderOrder=-3.1;body.frustumCulled=depth.frustumCulled=false;body.name='丈六金身';
+    body=new T.Mesh(g,light(!!source));depth=new T.Mesh(g,mask(!!source));depth.renderOrder=-3.12;body.renderOrder=-3.1;body.frustumCulled=depth.frustumCulled=false;body.name='丈六金身';if(source)texels490.also(uni.uMap.value,body);
     g.computeBoundingBox();const b=g.boundingBox;body.userData={y:b.min.y,h:b.max.y-b.min.y};uni.tall0.value=body.userData.h;uni.foot0.value=b.min.y;root.add(depth,body);return true;
   }
   function call(t){
