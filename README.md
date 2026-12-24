@@ -1,6 +1,10 @@
-# 極樂世界 · 寶樹光庭 R409 開發版
+# 極樂世界 · 寶樹光庭 R460
 
-R409 版的[遊戲檔](index.html) 在蓮池後方立起東西相對的兩座觀池寶樓，琉璃地改為整齊的重瓣寶蓮花磚。R408 已換上新的預設三聖、兩尊經行觀音、左講堂宋式觀音與[右講堂微笑彌勒](shots-r408/maitreya.webp)，寶樹改用四邊形曲面模型。本頁的經行觀音圖片仍是 R406 的舊像。後續目標見 [R408 開發計畫](PLAN.md)。下方 GitHub Pages 連結目前指向 R407 正式版。
+R460 版的[遊戲檔](index.html)加入應念化現的景象，並重修全境的造像、樓閣與寶幢。R411 到 R440 逐一精細化樓閣簷角、寶幢、諸天童子與垂珠。R441 到 R460 依經文加入變現：足下生蓮、散花成蓋、念佛光攝、丈六金身、佛微笑放光、寶樹與花蓋中的十方佛土。宮殿的柱子全部改為透光琉璃，「遊境」改為選一處主景後自動巡看。
+
+按 **X** 或在手機點「應念」，選一個字即可化現：花、山、界、食、宮、水、光、風、佛、笑。按 **R** 直接散花，按 **N** 念佛。
+
+後續目標見 [R408 開發計畫](PLAN.md)。本頁部分圖片仍是 R406 到 R408 的畫面。
 
 [**進入極樂世界**](https://jmedzen.github.io/pureland/)　·　[省電入口](https://jmedzen.github.io/pureland/?lite=1)　·　[寶蓮放光](https://jmedzen.github.io/pureland/#view=lotusLight)　·　[道上望樓](https://jmedzen.github.io/pureland/#view=skyWalk)　·　[清風寶鈴](https://jmedzen.github.io/pureland/#view=skyBell)　·　[雙尊經行](https://jmedzen.github.io/pureland/#view=padmaPair)　·　[選擇西方三聖](https://jmedzen.github.io/pureland/#view=statues)
 
