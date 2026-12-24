@@ -377,6 +377,7 @@ function motion(a){
     require('./check-homage.cjs')(world);
     require('./check-classic.cjs')(world);require('./check-water.cjs')(world);require('./check-softness.cjs')(world);motion(world);visibility(world);await require('./check-journey.cjs')(world);
     require('../r405/check-rails.cjs')(world);
+    require('./check-positions.cjs')(world);
     require('./check-padma.cjs')(world);
     require('./check-statues.cjs')(world);
   }

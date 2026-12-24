@@ -76,7 +76,7 @@ function exportScene(){
   }
   const rails=Function('T',['forms','devakit','gates']
     .map(x=>read(file('../'+x+'.js'),'utf8')).join('\n')+
-    '\nconst estates404={canals:[]}; return balustrades404(T,false,{cast:()=>{},material:new T.MeshBasicMaterial()},{posts:[],rails:[]},[{x:0,z:0}]).batches;')(T);
+    '\nconst estates404={canals:[],back:0}; return balustrades404(T,false,{cast:()=>{},material:new T.MeshBasicMaterial()},{posts:[],rails:[]},[{x:0,z:0}]).batches;')(T);
   for(const i of [0,1]){
     const post=rails[i].o.geometry,bar=rails[i+3].o.geometry;
     meshScene(3+i,[[post,1,true,-1.25,0,0],[bar,1,true,0,0,0],[post,1,false,1.25,0,0],[bar,1,false,-2.5,0,0]]);

@@ -126,6 +126,6 @@ const greatbody458=wish442.add((()=>{
     if(g>.9&&!f.end&&Math.random()<dt*14){const a=Math.random()*6.283,r=3+9*Math.random();motes.one(t,player.x+Math.sin(a)*r,player.feet+7+4*Math.random(),player.z+Math.cos(a)*r,0,-1.1,0,.07,5,2);}
   }
   return {key:'great',char:'佛',name:'丈六金身',colour:'#e8a317',text:'great458',call,update,root,get show(){return show;},clear(){show=null;},
-    stop:{key:'mindGreat',name:'丈六金身',desc:'像在池水上，注視即滿虛空',x:-11,z:-40.6,floor:0,yaw:Math.PI,pitch:.1,rise:[.52,4,15]}};
+    stop:{key:'mindGreat',name:'丈六金身',desc:'像在池水上，注視即滿虛空',x:-11,z:-38.2,floor:0,yaw:Math.PI,pitch:.1,rise:[.52,4,15]}};
 })());
 mind441.add(greatbody458);

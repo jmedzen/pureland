@@ -53,7 +53,7 @@ function sidePools404(T,low,daylight,waterMaterial){
       (detail?limit*limit:210*210);
   }
   function depth(x,z){
-    if(Math.abs(Math.abs(x-248)-21)>3.31||z> -129||z< -242)return 0;
+    if(Math.abs(Math.abs(x-248)-21)>3.31||z> -129+estates404.back||z< -242+estates404.back)return 0;
     for(const [cx,cz,w,h] of estates404.canals){
       const d=Math.min(w-Math.abs(x-cx),h-Math.abs(z-cz));
       if(d>.173)return d;

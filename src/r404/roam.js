@@ -127,16 +127,18 @@ const roam=(()=>{
   const hall=(u,v,a=0)=>{
     const q=poolTower404.sites[0],[x,z]=q.point(u,v);return {x,z,yaw:q.yaw(a)};
   };
+  // The eastern houses were surveyed before their court moved off the road.
+  const court404z=estates404.back;
   const palaceStops=[
-    {key:'rotunda',name:'明月圓殿',desc:'羅馬柱廊',sel:'palace404',x:231.91,z:-125.6,yaw:-.581,pitch:.258},
-    {key:'oculus',name:'穹頂天光',desc:'仰觀藻井',sel:'vista404',x:248,z:-142.04,yaw:0,pitch:.893},
-    {key:'pearl',name:'明月摩尼',desc:'池畔聽音',sel:'pearl404',x:245.66,z:-144.19,yaw:-.383,pitch:.292},
-    {key:'loggia',name:'瓔珞水邸',desc:'臨池雙廊',sel:'palace404',x:248,z:-166.492,yaw:0,pitch:.205},
-    {key:'alcove',name:'水榭憩席',desc:'珠簾與華蓋',sel:'palace404',x:243.74,z:-192.29,yaw:1.116,pitch:.124},
-    {key:'upper',name:'花窗樓廊',desc:'樓上望池',sel:'vista404',x:254.52,floor:5.34,z:-193.26,yaw:1.27,pitch:.179},
-    {key:'petal',name:'水精華館',desc:'八瓣彩璃',sel:'palace404',x:248,z:-204.976,yaw:0,pitch:.239},
-    {key:'harp',name:'懸空箜篌',desc:'撥弦聽音',sel:'music',x:247.958,z:-224.647,yaw:-.011,pitch:.232},
-    {key:'vault',name:'孔雀金穹',desc:'仰望珠網',sel:'pearl404',x:248,z:-223.142,yaw:0,pitch:.955},
+    {key:'rotunda',name:'明月圓殿',desc:'羅馬柱廊',sel:'palace404',x:231.91,z:-125.6+court404z,yaw:-.581,pitch:.258},
+    {key:'oculus',name:'穹頂天光',desc:'仰觀藻井',sel:'vista404',x:248,z:-142.04+court404z,yaw:0,pitch:.893},
+    {key:'pearl',name:'明月摩尼',desc:'池畔聽音',sel:'pearl404',x:245.66,z:-144.19+court404z,yaw:-.383,pitch:.292},
+    {key:'loggia',name:'瓔珞水邸',desc:'臨池雙廊',sel:'palace404',x:248,z:-166.492+court404z,yaw:0,pitch:.205},
+    {key:'alcove',name:'水榭憩席',desc:'珠簾與華蓋',sel:'palace404',x:243.74,z:-192.29+court404z,yaw:1.116,pitch:.124},
+    {key:'upper',name:'花窗樓廊',desc:'樓上望池',sel:'vista404',x:254.52,floor:5.34,z:-193.26+court404z,yaw:1.27,pitch:.179},
+    {key:'petal',name:'水精華館',desc:'八瓣彩璃',sel:'palace404',x:248,z:-204.976+court404z,yaw:0,pitch:.239},
+    {key:'harp',name:'懸空箜篌',desc:'撥弦聽音',sel:'music',x:247.958,z:-224.647+court404z,yaw:-.011,pitch:.232},
+    {key:'vault',name:'孔雀金穹',desc:'仰望珠網',sel:'pearl404',x:248,z:-223.142+court404z,yaw:0,pitch:.955},
     // A wide screen takes in both halls and the open way. A narrow one turns
     // to the east hall, seen across its front corner.
     {key:'gallery',name:'觀池寶樓',desc:'東西兩樓相對',sel:'tower',y:5.52,

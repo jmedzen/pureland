@@ -45,7 +45,8 @@ function courtRows404(){
     for(const z of [-21,0,21])rows.push([248+s*33,.01,-64+z,1.193,0,0]);
   }
   for(let i=2;i<7;i++)for(const x of [-12,12]){
-    rows.push([248+x,.01,-22+14*i,1.193,0,[2,6,4,3,5][i-2]]);
+    // The last two pairs stand beyond the gold road at 48 m.
+    rows.push([248+x,.01,-22+14*i+(i>4?10:0),1.193,0,[2,6,4,3,5][i-2]]);
   }
   return rows;
 }

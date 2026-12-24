@@ -1,5 +1,5 @@
 // Openwork balustrades. Four ceremonial flights stay open at every pond.
-// The seven outer rings keep the same gaps, road crossings and bird perches.
+// The seven outer rings come from ringrails.js, a post at every bay.
 function balustrades404(T,low,daylight,ringPlan,ponds){
   const {V,P,PI,tau,cos,sin,grid,lathe,ellipsoid,bead,rod,ring,sweep,box,geometry,vertexCount,
     au,jade,crystal,marble,silver,nacre,lamp,gold,bright}=atelier404(T,false,true);
@@ -52,12 +52,11 @@ function balustrades404(T,low,daylight,ringPlan,ponds){
     }
   }
   for(const s of [-1,1])for(const z of [-132.671,-166.58,-182.98,-205.79,-216.39,-240.1]){
-    ends.push(put(V(248+s*16.556,0,z)));
+    ends.push(put(V(248+s*16.556,0,z+estates404.back)));
   }
   for(const r of ringPlan.posts)posts.push([r.x,0,r.z,1,0]);
   for(const {a,b} of ringPlan.rails){
-    const p=V(a.x,0,a.z),q=V(b.x,0,b.z),m=p.clone().lerp(q,.5);
-    posts.push(put(m));connect(p,m);connect(m,q);
+    connect(V(a.x,0,a.z),V(b.x,0,b.z));
   }
   // Xuanzang, T0367. Interlace gold, silver, vaiḍūrya and crystal. The
   // coral, agate and pearl settings are accents, mainly in the shaded seats.

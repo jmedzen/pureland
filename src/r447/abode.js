@@ -70,7 +70,8 @@ const abode447=wish442.add((()=>{
     if(!home){
       if(player.flying||!player.onGround){tip('在平地上應念，宮殿即現',2400);return false;}
       let x=player.x,z=player.z;
-      home={x,z,at:t,stage:0,since:t,grow:0,y:player.feet,base:player.feet,end:null,open:0};
+      // Turned so that the middle of a bay, never a pillar, stands toward the Buddha.
+      home={x,z,turn:Math.atan2(THRONE.x-x,THRONE.z-z),at:t,stage:0,since:t,grow:0,y:player.feet,base:player.feet,end:null,open:0};
       motes.gather(t,x,player.feet+2.4,z,110,7,.08,2.2,0);[0,2,4,5].forEach((s,i)=>chime(s,.5,x,z,.32*i));
       setTimeout(()=>home&&home.stage===0&&tip('再應一念，宮殿即高即大',3200),7600);
       return true;
@@ -104,7 +105,7 @@ const abode447=wish442.add((()=>{
     const R=wide(h),show=1-go,tall=5.6+2.2*h.grow,breath=.02*Math.sin(t*.8);
     // The floor rests level on the 蓮蓬. On the ground the flower lies low and open like a lily on water; in the air it stands full.
     {const U=R*.99/.8,tallness=.17+.55*smooth(up,.4,9);plate.put(0,0,0,U/.78,.1+.9*smooth(age,0,2.4),smooth(age,0,.9)*show,t*.04,3,null,t*.3);plate.mesh.scale.set(1,tallness,1);plate.mesh.position.set(h.x,h.y-.03-.482*U*tallness,h.z);}
-    slab.visible=true;slab.position.set(h.x,h.y,h.z);slab.scale.setScalar(R*.97);slab.material.uniforms.uShow.value=smooth(age,.1,.8)*show;slab.material.uniforms.uOpen.value=smooth(age,.4,2.8);
+    slab.visible=true;slab.position.set(h.x,h.y,h.z);slab.rotation.y=h.turn;slab.scale.setScalar(R*.97);slab.material.uniforms.uShow.value=smooth(age,.1,.8)*show;slab.material.uniforms.uOpen.value=smooth(age,.4,2.8);
     light.put(h.x,h.y+.02,h.z,R*1.25,smooth(age,1,4)*.99,.55*show*(1-smooth(up,2,20)*.4),t*.1,0);
     // Roofs: lotuses turned over, closing down like eaves. Two more stand above when it grows.
     const roofs=[[tall,R*1.66,8,1],[tall+3.95,R*1.2,2,h.grow],[tall+7.1,R*.84,0,smooth(h.grow,.45,1)]];
@@ -115,7 +116,7 @@ const abode447=wish442.add((()=>{
     let n=0;const D=posts.data;
     for(let k=0;k<TIERS;k++){
       const lift=k===1?tall+.55:k===2?tall+4.35:0,height=k===1?3.5:k===2?2.85:tall+.15,r=k===0?R*.83:k===1?R*.56:R*.36,K=k===0?1:k===1?h.grow:smooth(h.grow,.4,1);if(K<.02)continue;
-      for(let i=0;i<POSTS;i++){const a=(i+.5)/POSTS*6.2832,c=tones[[2,4,3,7][(i+k)%4]];
+      for(let i=0;i<POSTS;i++){const a=h.turn+(i+.5)/POSTS*6.2832,c=tones[[2,4,3,7][(i+k)%4]];
         D.at447.setXYZW(n,h.x+Math.sin(a)*r,h.y+lift,h.z+Math.cos(a)*r,(k?.72:1.18)+.22*h.grow);D.run447.setXYZW(n,show*K,height,smooth(age,.9+.13*i+.8*k,2.7+.13*i+.8*k)*K,0);D.tint447.setXYZ(n,c.r,c.g,c.b);n++;}
     }
     for(const k in D)D[k].needsUpdate=true;posts.g.instanceCount=n;posts.m.visible=n>0;
@@ -123,7 +124,7 @@ const abode447=wish442.add((()=>{
     for(const [y,r,w,k] of [[tall-.05,R*.83,.14,1],[.86,R*.83,.055,1],[.16,R*.83,.08,1],[tall+3.95,R*.56,.1,h.grow],[tall+7.05,R*.36,.09,smooth(h.grow,.5,1)]]){if(k<.05)continue;G.at447.setXYZW(m,h.x,h.y+y,h.z,r);G.run447.setXYZW(m,ring*k,w,0,0);m++;}
     G.at447.needsUpdate=G.run447.needsUpdate=true;beam.g.instanceCount=m;beam.m.visible=ring>.01;
     const Z=pearls.data;let q=0;const hang=smooth(age,3.2,5.4);
-    if(hang>0){for(let i=0;i<S;i++){const a=i/S*6.2832,r=R*.83,long=i%4===0?B:i%2?B-5:B-3;for(let j=0;j<long;j++){
+    if(hang>0){for(let i=0;i<S;i++){const a=h.turn+i/S*6.2832,r=R*.83,long=i===0?3:i%4===0?B:i%2?B-5:B-3;for(let j=0;j<long;j++){
         const d=.17*(j+1)*hang,sway=.012*j*Math.sin(t*1.1+i*.9),c=j===long-1?tones[[4,2,6,0][i%4]]:j%5===4?tones[0]:null;
         Z.at447.setXYZW(q,h.x+Math.sin(a)*(r+sway),h.y+tall-.1-d,h.z+Math.cos(a)*(r+sway),j===long-1?.082:j%5===4?.055:.044);Z.tint447.setXYZ(q,...(c?[c.r,c.g,c.b]:[1,.94,.9]));Z.show447.setX(q,hang*show);q++;}}
       for(const k in Z)Z[k].needsUpdate=true;}

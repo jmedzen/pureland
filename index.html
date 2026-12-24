@@ -9089,6 +9089,8 @@ function treeForm404(T,lod,sandal=false) {
 }
 // END r404 rows
 
+// BEGIN r404 ringrails
+// END r404 ringrails
 const ringPlan404={};
 await arrival404.stage(14,'鋪設七重欄楯');
 /* ---------- 第二階段：七重欄楯、七重羅網（與七重行樹同繞）、光明臺、眾鳥 ---------- */
@@ -9100,24 +9102,14 @@ const birds = [], RAIL_PERCH = [], HALL_PERCH = [];
   const UP = new THREE.Vector3(0, 1, 0), XAX = new THREE.Vector3(1, 0, 0);
   const SI = ['#ffbc3a', '#d9e3f8', '#3f7fff', '#9fe6ff'];      // 四寶：金、銀、琉璃、頗梨
 
-  // 七重欄楯: seven rings of railing, one inside each row of trees, open on the four paths
-  const posts = [], rails = [];
-  RAIL_RINGS.forEach((R, ri) => {
-    for (let side = 0; side < 4; side++) {
-      const a = side * Math.PI / 2, dx = Math.sin(a), dz = Math.cos(a), tx = Math.cos(a), tz = -Math.sin(a);
-      let prev = null;
-      for (let t = -R; t < R - 0.01; t += 5) {
-        if (Math.abs(t) < 3.5 || nearThrone(dx * R + tx * t, dz * R + tz * t) || (Math.abs(dx * R + tx * t) < 58 && dz * R + tz * t < -27 && dz * R + tz * t > sanctuarySite404.z) || inFrame(dx * R + tx * t, dz * R + tz * t, 0.6) || onRoad(dx * R + tx * t, dz * R + tz * t, 0.8) || toBuddha(dx * R + tx * t, dz * R + tz * t, 6)) { prev = null; continue; }
-        const pt = { x: dx * R + tx * t, z: dz * R + tz * t, ri, j: (ri + Math.round(t / 5)) & 3 };
-        if (poolTower404.lot(pt.x,pt.z,3.1) || lecture404.reserved(pt.x, pt.z) || (pt.z<-132&&onRoad(pt.x,pt.z,2.85))) { prev = null; continue; }
-        posts.push(pt);
-        if (prev) rails.push({ a: prev, b: pt, ri });
-        prev = pt;
-      }
-    }
-  });
+  // 七重欄楯: seven rings of railing, one inside each row of trees. Nothing stands on a road, in the way to the
+  // Buddha, before the three seats, or across the walk from the upper pools to them.
+  const {posts,rails}=ringRails404(RAIL_RINGS,(x,z)=>
+    Math.min(Math.abs(x),Math.abs(z))<3.5||onRoad(x,z,1)||inFrame(x,z,.6)||nearThrone(x,z)||toBuddha(x,z,6)||
+    Math.abs(x)<139&&z<-139||Math.abs(x)<106&&z<-88||Math.abs(x)<58&&z<-27||
+    z<-132&&onRoad(x,z,2.85)||poolTower404.lot(x,z,3.1)||lecture404.reserved(x,z));
   ringPlan404.posts=posts;ringPlan404.rails=rails;
-  posts.forEach((pt,i)=>{if(i%4===0&&pt.ri<4)RAIL_PERCH.push(new THREE.Vector3(pt.x,1.388,pt.z));});
+  posts.forEach((pt,i)=>{if(i%8===0&&pt.ri<4)RAIL_PERCH.push(new THREE.Vector3(pt.x,1.388,pt.z));});
 
   // 七重羅網: jewel-nets hung from crown to crown along every row; they sway and ring when the breeze blows
   const net = [];

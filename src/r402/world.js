@@ -183,6 +183,8 @@ function makeRealm(T, low, pools, halls, trees, terraces, towers, onRoad, toBudd
       groves.push([tx,.01,tz,1.06,0]);
   }
 
+  // The houses keep their whole field. No outer tree grows through a colonnade.
+  for(let i=groves.length;i--;)if(estates404.all.some(d=>Math.hypot(d.x-groves[i][0],d.z-groves[i][2])<17*d.s+3.4))groves.splice(i,1);
   // Keep a long sightline from the gallery to the eastern avenue. Rows
   // outside the cloister are also used as secondary-ray occluders.
   const galleryRows=courtRows404();

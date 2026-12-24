@@ -91,6 +91,6 @@ const manistream448=wish442.add((()=>{
   }
   function lotusSplash(p){const out=[];for(let i=0;i<14;i++){const a=i/14*6.283;out.push([p.x,p.y+.1,p.z,Math.sin(a)*.9,.9+.5*Math.random(),Math.cos(a)*.9,.05,1.3,3]);}return out;}
   return {key:'mani',char:'水',name:'摩尼寶水',colour:'#17a5d6',text:'mani448',call,update,get flow(){return flow;},clear(){flow=null;},
-    stop:{key:'mindMani',name:'摩尼寶水',desc:'流注華間，尋樹上下',x:-22,z:42.4,floor:0,yaw:.72,pitch:.12}};
+    stop:{key:'mindMani',name:'摩尼寶水',desc:'流注華間，尋樹上下',x:-22,z:44.6,floor:0,yaw:.72,pitch:.12}};
 })());
 mind441.add(manistream448);
