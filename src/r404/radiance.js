@@ -175,12 +175,18 @@ const sunlight404=atmosphere404+`
       float c=texture(uDepth403,q);
       if(r<=uPixel403*1.12&&c==1.&&blockers<.01)return 0.;
       // A low-discrepancy disc, with a slightly higher density at the centre.
-      float a=6.28318*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      // R498. Walk it from the rim inwards. When the centre and five points of
+      // the rim agree, the whole disc is in light or in shade.
+      float a=6.28318*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+35.99945;
       dir=vec2(cos(a),sin(a));
-      for(int i=0;i<16;i++){
+      for(int i=15;i>=0;i--){
         vec2 o=dir*(r*sqrt((float(i)+.5)*.0625));
         c+=texture(uDepth403,q+vec3(o,dot(slope,o)-.000021));
-        dir=turn*dir;
+        if(i==11){
+          if(c==6.)return 0.;
+          if(c==0.)break;
+        }
+        dir=dir*turn;
       }
       return (1.-c/17.)*(1.-partial/avg)*(1.-smoothstep(.38,.493,edge));
     #endif

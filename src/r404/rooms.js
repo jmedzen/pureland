@@ -3,7 +3,7 @@
 // Volumes fade smoothly outside each house. None overlap another interior.
 const residenceFrame404=(()=>{
   const fmt=x=>x.toFixed(7);
-  return estates404.all.map(({x,z,c,n,s,kind})=>{
+  const test=({x,z,c,n,s,kind})=>{
     const a=kind===1?17:kind===0?20.8:15.4;
     return `
     d=w.xz-vec2(${fmt(x)},${fmt(z)});
@@ -15,7 +15,19 @@ const residenceFrame404=(()=>{
       roomKind404=${kind};
       return 1.-smoothstep(${fmt(a-2.64)},${fmt(a)},max(abs(roomQ404.x),abs(roomQ404.z)));
     }`;
-  }).join('');
+  };
+  // R498. A point only asks the houses of its own quarter. A house that
+  // reaches over the parting line stands on both sides of it.
+  const half=o=>o.s*(o.kind===1?17:o.kind===0?20.8:15.4);
+  function part(list,axes){
+    if(!axes.length||list.length<3)return list.map(test).join('');
+    const [k,at]=axes[0],rest=axes.slice(1);
+    return `
+    if(w.${k}>${fmt(at)}){${part(list.filter(o=>o[k]+half(o)>=at),rest)}
+    }else{${part(list.filter(o=>o[k]-half(o)<=at),rest)}
+    }`;
+  }
+  return part(estates404.all,[['x',0],['z',0]]);
 })();
 const residenceLight404=`
   vec3 roomQ404=vec3(0.);
