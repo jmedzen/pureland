@@ -5,7 +5,8 @@
 function visibility404(T,plants){
   const sphere=new T.Sphere(),box=new T.Box3(),frustum=new T.Frustum(),view=new T.Matrix4();
   const projection=new T.PerspectiveCamera(),matrix=new T.Matrix4();
-  const groups=[],active=[],known=new Set();
+  const groups=[],active=[],known=new Set(),planes492=new Float64Array(24);
+  let turn492=0,last492='';
   const passes={eye:groups,mirror:[],pond:[],sun:[],below:[]};
   // Create an independent upload buffer only when a batch first enters this view.
   const copy=a=>a&&new T.InstancedBufferAttribute(new a.array.constructor(a.array.length),a.itemSize,a.normalized).setUsage(T.DynamicDrawUsage);
@@ -22,16 +23,16 @@ function visibility404(T,plants){
     }
     return {mesh,mat,col,step,visible:null,colours:null,lastMatrix:-1,lastColour:-1,extras};
   }
-  function register(items,bounds,pass,prepare=null,tight=null){
+  function register(items,bounds,pass,prepare=null,tight=null,data=null,runs=null){
     const source=items[0].mesh,n=source.instanceMatrix.count/items[0].step;
     if(!Number.isInteger(n))throw Error('Incomplete instance group '+source.name);
-    passes[pass].push({items,source,n,bounds,prepare,tight,index:new Uint32Array(n),size:-1});
+    passes[pass].push({items,source,n,bounds,prepare,tight,data,runs,index:new Uint32Array(n),size:-1});
     if(pass!=='eye')return;
     for(const item of items)known.add(item.mesh);
     const mirror=items.map(i=>stream(i.mesh,i.step));
-    register(mirror,bounds,'mirror',prepare,tight);
+    register(mirror,bounds,'mirror',prepare,tight,data,runs);
     // No extra buffers until the first high, downward pond view.
-    passes.pond.push({pending:items,bounds,prepare,tight});
+    passes.pond.push({pending:items,bounds,prepare,tight,data,runs});
   }
   if(plants.sites){
     const a=plants.sites;
@@ -47,7 +48,9 @@ function visibility404(T,plants){
     // the edge of a mirror even when no part of the model can be seen.
     const prev=new T.Matrix4(),data=new Float32Array(10*mesh.instanceMatrix.count);
     const extent=new T.Vector3(),center=new T.Vector3(),p=new T.Vector3(),abs=Math.abs;
-    let version=-1,count=0,g,pos,idx,pv,iv;
+    let version=-1,count=0,g,pos,idx,pv,iv,stamp=-1;
+    // R492. One wider sphere for every 32 neighbours: a whole run is left out at once.
+    const runs=mesh.instanceMatrix.usage===T.StaticDrawUsage&&mesh.instanceMatrix.count>=64?new Float32Array(4*Math.ceil(mesh.instanceMatrix.count/32)):null;
     function syncShape(){
       // Quick startup can share the middle tier's attributes. A later
       // upgrade keeps the mesh and sometimes even the geometry object.
@@ -72,7 +75,8 @@ function visibility404(T,plants){
     const batch=mesh.instanceMatrix.usage===T.StaticDrawUsage&&mesh.instanceMatrix.count>=24?new T.Box3():null;
     function prepare(mirror){
       syncShape();
-      mesh.updateWorldMatrix(true,false);
+      // Nothing moves between the passes of one picture.
+      if(stamp!==turn492){mesh.updateWorldMatrix(true,false);stamp=turn492;}
       if(count>=mesh.count&&version===mesh.instanceMatrix.version&&prev.equals(mesh.matrixWorld)){
         if(!batch||count<24)return;
         box.copy(batch);
@@ -85,40 +89,40 @@ function visibility404(T,plants){
       }
       if(batch)batch.makeEmpty();
       version=mesh.instanceMatrix.version;prev.copy(mesh.matrixWorld);count=mesh.count;
-      const {x,y,z}=extent;
+      const {x,y,z}=extent,{x:X,y:Y,z:Z}=center,{center:{x:sx,y:sy,z:sz},radius}=g.boundingSphere;
+      // Read in place while the batch itself stands at the origin.
+      const own=prev.elements.every((v,k)=>v===(k%5?0:1)),source=mesh.instanceMatrix.array;
       for(let i=0,j=0;i<count;i++,j+=10){
-        mesh.getMatrixAt(i,matrix);matrix.premultiply(mesh.matrixWorld);
-        sphere.copy(g.boundingSphere).applyMatrix4(matrix);
-        sphere.center.toArray(data,j);data[j+3]=sphere.radius+margin;
+        let e=source,o=i*16;
+        if(!own){mesh.getMatrixAt(i,matrix);matrix.premultiply(prev);e=matrix.elements;o=0;}
+        const a0=e[o],a1=e[o+1],a2=e[o+2],a4=e[o+4],a5=e[o+5],a6=e[o+6],a8=e[o+8],a9=e[o+9],a10=e[o+10],u=e[o+12],v=e[o+13],w=e[o+14];
+        const r=radius*Math.sqrt(Math.max(a0*a0+a1*a1+a2*a2,a4*a4+a5*a5+a6*a6,a8*a8+a9*a9+a10*a10))+margin;
+        const cx=a0*sx+a4*sy+a8*sz+u,cy=a1*sx+a5*sy+a9*sz+v,cz=a2*sx+a6*sy+a10*sz+w;
+        data[j]=cx;data[j+1]=cy;data[j+2]=cz;data[j+3]=r;
         if(batch){
-          sphere.radius+=margin+.002;
-          batch.union(sphere.getBoundingBox(box));
+          const k=r+.002;
+          box.min.set(cx-k,cy-k,cz-k);box.max.set(cx+k,cy+k,cz+k);batch.union(box);
         }
         // The support of the oriented box on the three world axes.
-        p.copy(center).applyMatrix4(matrix);
-        const e=matrix.elements;
-        const rx=x*abs(e[0])+y*abs(e[4])+z*abs(e[8])+margin;
-        const ry=x*abs(e[1])+y*abs(e[5])+z*abs(e[9])+margin;
-        const rz=x*abs(e[2])+y*abs(e[6])+z*abs(e[10])+margin;
-        data[j+4]=p.x-rx;data[j+5]=p.y-ry;data[j+6]=p.z-rz;
-        data[j+7]=p.x+rx;data[j+8]=p.y+ry;data[j+9]=p.z+rz;
+        const px=a0*X+a4*Y+a8*Z+u,py=a1*X+a5*Y+a9*Z+v,pz=a2*X+a6*Y+a10*Z+w;
+        const rx=x*abs(a0)+y*abs(a4)+z*abs(a8)+margin;
+        const ry=x*abs(a1)+y*abs(a5)+z*abs(a9)+margin;
+        const rz=x*abs(a2)+y*abs(a6)+z*abs(a10)+margin;
+        data[j+4]=px-rx;data[j+5]=py-ry;data[j+6]=pz-rz;
+        data[j+7]=px+rx;data[j+8]=py+ry;data[j+9]=pz+rz;
+      }
+      if(runs)for(let k=0,a=0;a<count;k+=4,a+=32){
+        const e=Math.min(count,a+32);let X=Infinity,Y=X,Z=X,U=-X,V=-X,W=-X,R=0;
+        for(let j=a*10;j<e*10;j+=10){
+          if(data[j]<X)X=data[j];if(data[j]>U)U=data[j];if(data[j+1]<Y)Y=data[j+1];if(data[j+1]>V)V=data[j+1];if(data[j+2]<Z)Z=data[j+2];if(data[j+2]>W)W=data[j+2];}
+        X=(X+U)/2;Y=(Y+V)/2;Z=(Z+W)/2;
+        for(let j=a*10;j<e*10;j+=10)R=Math.max(R,Math.hypot(data[j]-X,data[j+1]-Y,data[j+2]-Z)+data[j+3]);
+        runs[k]=X;runs[k+1]=Y;runs[k+2]=Z;runs[k+3]=R*1.0001+.001;
       }
     }
     register([stream(mesh,1)],(i,b)=>{
       b.center.fromArray(data,i*10);b.radius=data[i*10+3];
-    },pass,prepare,(i,mirror,covers)=>{
-      const j=i*10;
-      box.min.fromArray(data,j+4);box.max.fromArray(data,j+7);
-      if(mirror){
-        if(box.max.y<WATER_Y)return false;
-        // Keep the full mirrored frustum for independently moving tiers
-        // near a bank. Their coarse boxes do not track the reflected tip
-        // of every ornament when the view just skims the surface.
-        if(covers&&!mesh.userData.cull404&&!covers(box))return false;
-        box.min.y=2*WATER_Y-data[j+8];box.max.y=-data[j+5];
-      }
-      return frustum.intersectsBox(box);
-    });
+    },pass,prepare,null,data,runs);
   }
   // Each niche has a continuous, opaque backing from z=.24 to z=.353
   // across the arch (devaPavilion404). Test the complete silhouette,
@@ -324,6 +328,7 @@ function visibility404(T,plants){
     }
   }
   function begin(pass='eye',cam=camera,covers=null){
+    last492=pass;
     if(!canopy&&window.__flowers)installCrown();
     // Near tiers are built on demand. Register each once, before its
     // first reflection, regardless of which render pass runs first.
@@ -352,6 +357,8 @@ function visibility404(T,plants){
         for(let i=0;i<m.count;i++)backs[ids[i]]=1;
     }
     lean481.begin(cam,pass);
+    // R492. The six planes laid out flat, for the plain loop below.
+    const F=planes492;frustum.planes.forEach(({normal:n,constant},k)=>{F[4*k]=n.x;F[4*k+1]=n.y;F[4*k+2]=n.z;F[4*k+3]=constant;});
     const v=cam.matrixWorldInverse.elements;
     for(const g of passes[pass]){
       if(g.pending){
@@ -372,7 +379,41 @@ function visibility404(T,plants){
       const skip=g.prepare?.(mirror)===false;
       const n=skip?0:g.prepare?source.count:g.n,fig=near&&figures.get(source);
       let size=0,changed=false;
-      for(let i=0;i<n;i++){
+      const D=g.data;
+      if(D){
+        // Cached world spheres: the same six tests, without an object for each copy.
+        const test=source.boundingSphere||halls.has(source),reach=source.userData.cull404?null:covers;
+        const L=g.runs;
+        next:for(let i=0,j=0;i<n;i++,j+=10){
+          if(L&&(i&31)===0){
+            const a=i>>3,x=L[a],z=L[a+2];let y=L[a+1],r=L[a+3],out=false;
+            if(mirror){out=y+r<WATER_Y;y=WATER_Y-y;r-=WATER_Y;}
+            for(let k=0;k<24&&!out;k+=4)out=F[k]*x+F[k+1]*y+F[k+2]*z+F[k+3]<-r;
+            if(out){i+=31;j+=310;continue;}
+          }
+          const x=D[j],z=D[j+2];let y=D[j+1],r=D[j+3];
+          if(mirror){if(y+r<WATER_Y)continue;y=WATER_Y-y;r-=WATER_Y;}
+          let within=true;
+          for(let k=0;k<24;k+=4){const d=F[k]*x+F[k+1]*y+F[k+2]*z+F[k+3];if(d<-r)continue next;if(d<0)within=false;}
+          if(test){
+            // The box of the real height, against the same planes.
+            const x0=D[j+4],z0=D[j+6],x1=D[j+7],z1=D[j+9];let y0=D[j+5],y1=D[j+8];
+            if(mirror){
+              if(y1<WATER_Y)continue;
+              // Keep the full mirrored frustum for independently moving tiers
+              // near a bank. Their coarse boxes do not track the reflected tip
+              // of every ornament when the view just skims the surface.
+              if(reach){box.min.set(x0,y0,z0);box.max.set(x1,y1,z1);if(!reach(box))continue;}
+              const a=y0;y0=2*WATER_Y-y1;y1=-a;
+            }
+            if(!within||mirror)for(let k=0;k<24;k+=4)if(F[k]*(F[k]>0?x1:x0)+F[k+1]*(F[k+1]>0?y1:y0)+F[k+2]*(F[k+2]>0?z1:z0)+F[k+3]<0)continue next;
+          }
+          if(fig&&behindArch(fig,i,cam.position,near))continue;
+          if(slim)g.depth[size]=-(v[2]*x+v[6]*y+v[10]*z+v[14])-r;
+          if(index[size]!==i)changed=true;
+          index[size++]=i;
+        }
+      }else for(let i=0;i<n;i++){
         g.bounds(i,sphere);
         if(mirror){
           // Cover reflections in both y=0 and y=WATER_Y with one sphere.
@@ -405,7 +446,7 @@ function visibility404(T,plants){
         const part=slim&&lean481.split(item,index,g.depth,size,g.n);
         let ids=index,kept=size,moved=changed;
         if(part){
-          ids=part.keep;kept=part.size;moved=true;item.split=true;
+          ids=part.keep;kept=part.size;moved=part.fresh||!item.split;item.split=true;
           if(!kept){mesh.visible=false;mesh.count=0;continue;}
         }else if(item.split){moved=true;item.split=false;}
         for(const a of extras){
@@ -428,6 +469,7 @@ function visibility404(T,plants){
     if(pass==='eye'||mirror)distant406.begin(cam,mirror);
   }
   function end(){
+    if(last492==='eye')turn492++;
     distant406.end();lean481.end();
     while(hidden.length)hidden.pop().visible=true;
     for(const {m,g,material} of cut){

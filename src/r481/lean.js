@@ -133,11 +133,16 @@ const lean481=(()=>{
     if(mirror&&(MIRROR.detail.includes(mesh)||MIRROR.hide.includes(mesh)))return null;
     const {list,last,level,keep}=s,e=item.mat.array,full=(s.base.index?s.base.index.count:s.base.attributes.position.count)/3;
     const count=s.tally??=new Uint32Array(list.length+1);count.fill(0);
+    // The size of a copy which never moves is measured once.
+    const still=item.mat.usage===T.StaticDrawUsage;
+    if(still&&s.version!==item.mat.version){s.version=item.mat.version;(s.size0??=new Float32Array(n)).fill(-1);}
+    const sizes=still?s.size0:null;
     for(let i=0;i<size;i++){
-      const id=ids[i];let q=0;
-      for(let j=id*step*16,end=j+step*16;j<end;j+=16)
+      const id=ids[i];let q=sizes?sizes[id]:-1;
+      if(q<0){q=0;for(let j=id*step*16,end=j+step*16;j<end;j+=16)
         q=Math.max(q,e[j]*e[j]+e[j+1]*e[j+1]+e[j+2]*e[j+2],e[j+4]*e[j+4]+e[j+5]*e[j+5]+e[j+6]*e[j+6],e[j+8]*e[j+8]+e[j+9]*e[j+9]+e[j+10]*e[j+10]);
-      const k=q>0?pick(list,depth[i]/(Math.sqrt(q)*(s.world??=mesh.matrixWorld.getMaxScaleOnAxis())),last[id]):0;
+        q=Math.sqrt(q);if(sizes)sizes[id]=q;}
+      const k=q>0?pick(list,depth[i]/(q*(s.world??=mesh.matrixWorld.getMaxScaleOnAxis())),last[id]):0;
       last[id]=level[i]=k;count[k]++;
     }
     // Another draw call has to earn its place. A few copies join the finer level.
@@ -151,7 +156,7 @@ const lean481=(()=>{
         count[up]+=count[k];count[k]=0;used--;
       }
     }
-    if(count[0]===size)return null;
+    if(count[0]===size){s.size=-1;return null;}
     for(let k=1;k<=list.length;k++){
       if(!count[k])continue;
       const part=s.parts[k-1]??={ids:new Uint32Array(n),size:-1,mat:-1,col:-1,extras:item.extras.map(()=>-1),
@@ -176,8 +181,8 @@ const lean481=(()=>{
       lift.set(-view[2],-view[6],-view[10]).multiplyScalar(.02*k);t.boundingSphere.center.add(lift);
       if(!mirror){stats.saved+=m*step*(full-list[k-1].tris);stats.extra++;}
     }
-    let m=0;for(let i=0;i<size;i++)if(!level[i])keep[m++]=ids[i];
-    s.size=m;
+    let m=0;s.fresh=false;for(let i=0;i<size;i++)if(!level[i]){if(keep[m]!==ids[i])s.fresh=true;keep[m++]=ids[i];}
+    if(m!==s.size)s.fresh=true;s.size=m;
     return s;
   }
   function twin(item,s,k){
