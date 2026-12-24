@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r475</title>
+<title>極樂世界 · 寶樹光庭 r477</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -258,7 +258,7 @@ dialog p+p{margin-top:.46em}
   .quality404 button{padding:.43em}
   .help404 dl{font-size:12px}
 }
-body.touch #action404{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+body.touch #action404{left:50%;transform:translateX(-50%)}
 body.touch #act404{white-space:nowrap;font-size:14px;padding:.63em .78em}
 body.touch #lock404{display:none}
 body.touch #joy{left:calc(19px + env(safe-area-inset-left,0px));bottom:calc(29px + env(safe-area-inset-bottom,0px));width:106px;height:106px}
@@ -267,17 +267,13 @@ body.touch #acts button[aria-pressed=true],#pray button[aria-pressed=true]{backg
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation-duration:.001ms!important}}
 #joy,#joy .knob,#btnUp,#btnDown{touch-action:none}
 #joy .knob{pointer-events:none}
-body.touch.motion404 #action404{bottom:calc(185px + env(safe-area-inset-bottom,0px))}
 body.touch.motion404 #acts{gap:7px}
 body.touch.motion404 #acts button{width:51px;height:51px}
-body.touch.motion404 #pray{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 @media (max-width:359px){
   body.touch #hud button{font-size:11px;padding:0 .43em}
   body.touch #place{max-width:calc(100vw - 205px);font-size:13px}
-  body.touch:not(.motion404) #action404{bottom:calc(159px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-height:555px){
-  body.touch #action404,body.touch.motion404 #action404{bottom:23px}
   body.touch #sutra:not(.full){max-width:38vw;top:60px}
   #tip{max-width:50vw;left:62%}
 }
@@ -621,29 +617,78 @@ body:has(#journey[open]) :is(#tip,#hud,#sutra,#place,#pray,#action404,#joy,#acts
   #journey .stops404{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 }
 
-/* The corner chart never captures a look gesture or a tap. */
+/* The corner chart never captures a look gesture or a tap. Everything
+   beside it is placed from its width, so a change here moves them all. */
+:root{--map404:clamp(188px,min(17vw,38vh),288px);--mapRight404:calc(2vw + env(safe-area-inset-right,0px));
+  --mapFoot404:max(20px,calc(env(safe-area-inset-bottom,0px) + 14px))}
 #map404{
   position:fixed;z-index:3;pointer-events:none;user-select:none;
-  width:clamp(94px,8vw,118px);aspect-ratio:1;
-  right:calc(16px + env(safe-area-inset-right,0px));
-  bottom:calc(17px + env(safe-area-inset-bottom,0px));
-  border-radius:50%;box-shadow:0 2px 12px #091c2840
+  width:var(--map404);height:calc(var(--map404)*.75);right:var(--mapRight404);bottom:var(--mapFoot404);
+  border-radius:calc(var(--map404)*.05);box-shadow:0 2px 12px #0b4a5a33
 }
 #map404 svg{display:block;width:100%;height:100%}
 :is(.silent404,.welcome404,.dedication404) #map404,
 body:has(dialog[open],#sutra.show.full) #map404{display:none}
-body:not(.touch) #pray{right:calc(30px + clamp(94px,8vw,118px) + env(safe-area-inset-right,0px))}
-@media(max-width:999px){
-  #map404{width:86px}
-  body:not(.touch) #pray{right:calc(15px + env(safe-area-inset-right,0px));bottom:calc(114px + env(safe-area-inset-bottom,0px))}
+body:not(.touch) #pray{right:calc(var(--mapRight404) + var(--map404) + 14px)}
+@media(max-width:1180px){
+  body:not(.touch) #pray{right:var(--mapRight404);bottom:calc(var(--mapFoot404) + var(--map404)*.75 + 12px)}
 }
-body.touch #map404{width:76px;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px))}
-body.touch.motion404 #map404{bottom:calc(103px + env(safe-area-inset-bottom,0px))}
-body.touch:has(#btnPg:not([hidden])) #map404{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
-@media(max-height:555px),(max-width:359px){
-  body.touch #map404{width:65px}
+body.touch{--map404:min(118px,30vw,30vh);--mapRight404:calc(12px + env(safe-area-inset-right,0px));
+  --mapFoot404:calc(110px + env(safe-area-inset-bottom,0px))}
+body.touch #pray,body.touch.motion404 #pray{right:calc(var(--mapRight404) + var(--map404) + 10px);bottom:var(--mapFoot404)}
+
+/* Prompts. X keeps the corner. What can be done here and now stands on the
+   line above it, and wraps upward, never across the sutra or the chart. */
+#action404:not([hidden]){flex-wrap:wrap-reverse;align-items:center}
+body:not(.touch) #action404{left:calc(2vw + env(safe-area-inset-left,0px));
+  bottom:calc(max(20px,calc(env(safe-area-inset-bottom,0px) + 14px)) + 55px);max-width:max(262px,calc(50vw - 17.5rem))}
+body:not(.touch) #sutra:not(.full){width:min(29rem,calc(100vw - 560px))}
+#act404{white-space:nowrap}
+body.touch #action404,body.touch.motion404 #action404{justify-content:center;width:max-content;max-width:calc(100vw - 20px);
+  bottom:calc(var(--mapFoot404) + var(--map404)*.75 + 12px)}
+/* Under the toolbar, from the top: frame rate, hint, sutra. Each makes room
+   for the one above it. A narrow window or a phone has no other place for
+   the sutra, since its lower corners are taken. */
+body:has(#meters404:not([hidden])){--meter404:27px}
+#tip{transition:opacity .8s ease,top .3s ease}
+#sutra{transition:opacity .9s ease,transform .9s ease,top .3s ease}
+@media(max-width:760px),(max-height:520px){
+  #tip{top:calc(env(safe-area-inset-top,0px) + 51px + var(--meter404,0px))}
+  body #sutra:not(.full),body.touch #sutra:not(.full){top:calc(env(safe-area-inset-top,0px) + 94px + var(--meter404,0px));bottom:auto}
+  body:has(#tip.show) #sutra:not(.full),body.touch:has(#tip.show) #sutra:not(.full){top:calc(env(safe-area-inset-top,0px) + 142px + var(--meter404,0px))}
 }
-@media(max-width:359px){body.touch #map404{width:59px}}
+@media(max-width:359px){
+  body:has(#tip.show) #sutra:not(.full),body.touch:has(#tip.show) #sutra:not(.full){top:calc(env(safe-area-inset-top,0px) + 162px + var(--meter404,0px))}
+}
+@media(min-width:761px) and (max-width:1500px) and (min-height:521px){#tip{top:75px}}
+@media(max-width:900px){body:not(.touch) #sutra:not(.full){width:min(29rem,calc(100vw - 32px))}}
+@media(min-width:761px) and (max-width:900px) and (min-height:521px){
+  body:not(.touch) #sutra:not(.full){top:calc(75px + var(--meter404,0px));bottom:auto}
+  body:not(.touch):has(#tip.show) #sutra:not(.full){top:150px}
+}
+@media(min-width:761px) and (min-height:521px){
+  body.touch #sutra:not(.full){top:calc(env(safe-area-inset-top,0px) + 75px + var(--meter404,0px))}
+  body.touch:has(#tip.show) #sutra:not(.full){top:calc(env(safe-area-inset-top,0px) + 152px)}
+  body.touch #sutra.full{top:calc(env(safe-area-inset-top,0px) + 75px)}
+}
+@media(max-width:560px){body:not(.touch){--map404:min(188px,46vw)}}
+/* A phone on its side: one low line between the disc and the buttons, the
+   sutra to the right of the disc, the hint beside the sutra. */
+@media(max-height:520px) and (orientation:landscape){
+  body.touch #action404,body.touch.motion404 #action404{bottom:calc(20px + env(safe-area-inset-bottom,0px));
+    max-width:max(180px,calc(100vw - 390px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))}
+  body.touch #sutra:not(.full),body.touch:has(#tip.show) #sutra:not(.full){top:calc(54px + var(--meter404,0px));
+    left:calc(132px + env(safe-area-inset-left,0px));max-width:min(38vw,300px)}
+  body.touch:has(#sutra.show:not(.full)) #tip{left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;top:51px;
+    max-width:calc(100vw - 168px - min(38vw,300px) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
+  body:has(#sutra.show.full) :is(#joy,#acts){visibility:hidden}
+}
+@media(max-width:1280px),(max-height:555px){
+  body:has(#sutra.show.full) :is(#mindBtn442,#action404,#pray){visibility:hidden}
+}
+/* While a wish is being chosen, the ring of petals has the screen. */
+body:has(#mind442:not([hidden])) :is(#sutra,#tip,#action404,#mirror405,#aim404){visibility:hidden}
+body.touch:has(#mind442:not([hidden])) :is(#joy,#acts,#pray,#map404){visibility:hidden}
 /* Portrait settings retain the live game behind the chooser. */
 #statueList404{display:grid;gap:12px}
 .statueCard404{position:relative;display:block;cursor:pointer;border-radius:8px;overflow:hidden;
@@ -687,7 +732,7 @@ body.touch:has(#btnPg:not([hidden])) #map404{bottom:calc(190px + env(safe-area-i
 @media(max-width:400px){
   #hud button,body.touch #hud button{padding:0 .45em;font-size:11px}
   #hud #journeyBtn kbd{display:none}
-  #place,body.touch #place{max-width:calc(100vw - 246px)}
+  #place,body.touch #place{max-width:calc(100vw - 254px)}
 }
 @media(max-aspect-ratio:10/11),(max-height:630px),(max-width:618px){
   #statueList404{grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem}
@@ -730,15 +775,23 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
   #mirror405{font-size:14px;padding:6px 9px 10px}
   #compass405{gap:4px}
   #compass405 button{letter-spacing:.012em;padding:.4em .06em}
-  body.touch #mirror405{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
-  body.touch:has(#mirror405:not([hidden])) #map404{display:none}
+  body.touch #mirror405{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
 }
+/* Choosing a land: the sutra goes to the top, the corners give way. */
+body:not(.touch):has(#mirror405:not([hidden])) #sutra:not(.full){top:75px;bottom:auto}
+@media(max-width:900px){
+  body:has(#mirror405:not([hidden])) #map404{display:none}
+  body.touch:has(#mirror405:not([hidden])) :is(#mindBtn442,#pray){visibility:hidden}
+}
+@media(max-width:640px){body:has(#mirror405:not([hidden])) #mindBtn442{visibility:hidden}}
 @media(max-height:470px) and (orientation:landscape){
   #mirror405{width:43vw;font-size:13px;padding:4px 8px 7px;bottom:7px}
+  body.touch #mirror405{bottom:calc(7px + env(safe-area-inset-bottom,0px))}
   #mirror405 header{padding-bottom:3px}
   #compass405{gap:3px}
   #compass405 button{min-height:30px;padding:.24em .065em;letter-spacing:0}
 }
+@media(max-width:640px) and (max-height:470px) and (orientation:landscape){body.touch #mirror405{left:calc(131px + 21.5vw)}}
 
 /* Few enough sights for two columns, with room for a line on each. */
 #journey #sights404 section{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -766,6 +819,7 @@ body.touring404 :is(#tip,#sutra,#place,#pray,#joy,#acts,#action404,#map404,#aim4
 body.touch #tour404 button{min-width:42px;height:40px}
 @media(max-width:400px){#tour404 p{font-size:14px;letter-spacing:.03em}}
 @media(prefers-reduced-motion:reduce){#tourVeil404{transition-duration:.3s}}
+body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
 /* end r404 style */
 </style>
 </head>
@@ -849,7 +903,7 @@ body.touch #tour404 button{min-width:42px;height:40px}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R475</span>
+    <span class="release406" data-release>R477</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -912,7 +966,7 @@ body.touch #tour404 button{min-width:42px;height:40px}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R475</span>
+  <span class="release406" data-release>R477</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -957,37 +1011,51 @@ body.touch #tour404 button{min-width:42px;height:40px}
   <button type="button" id="tourStop404">停下</button>
 </div>
 <button id="restore404" type="button" hidden>顯示介面</button>
-<div id="map404" hidden role="img" aria-label="小地圖。中央箭頭指向你面對的方向，青色為寶池，金色蓮花指向阿彌陀佛。">
-  <svg viewBox="-136 -136 272 272" aria-hidden="true" focusable="false">
+<div id="map404" hidden role="img" aria-label="小地圖。上方是你面對的方向，地圖隨你轉動。青色為寶池，金色蓮花指向阿彌陀佛。">
+  <svg viewBox="-180 -166 360 270" aria-hidden="true" focusable="false">
     <defs>
-      <clipPath id="mapFace404"><circle r="124"/></clipPath>
-      <radialGradient id="mapFan404">
-        <stop stop-color="#fff8c9" stop-opacity=".55"/>
-        <stop offset="1" stop-color="#f3fce1" stop-opacity="0"/>
+      <clipPath id="mapFace404"><rect x="-174" y="-160" width="348" height="258" rx="13"/></clipPath>
+      <linearGradient id="mapGlass404" x1="0" y1="0" x2=".7" y2="1">
+        <stop stop-color="#a5ecdf"/><stop offset=".45" stop-color="#4fb4b8"/><stop offset="1" stop-color="#4a8fc0"/>
+      </linearGradient>
+      <linearGradient id="mapLake404" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#5fe0d6"/><stop offset=".55" stop-color="#22a6bd"/><stop offset="1" stop-color="#3f7fd0"/>
+      </linearGradient>
+      <radialGradient id="mapFan404" cx="0" cy="0" r="104" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#fffbe0" stop-opacity=".78"/>
+        <stop offset="1" stop-color="#fffbe0" stop-opacity="0"/>
       </radialGradient>
-      <g id="mapHall404" stroke="#102724" stroke-linejoin="round" stroke-width="2.6" fill="#fbe0a1">
-        <path d="M-12 10V-1H12V10Z M-17 0Q-7-4 0-13Q7-4 17 0Z"/>
-        <path d="M0 4V10" stroke-width="5"/>
+      <g id="mapHall404" stroke="#99642a" stroke-linejoin="round" stroke-width="1.5" fill="#fff0c2">
+        <path d="M-11 11V1H11V11Z"/><path d="M-4 11V5H-1V11M4 11V5H1V11" fill="none" stroke-width="1.2"/>
+        <path d="M-19 1Q-13 0-9-6H9Q13 0 19 1Q0 5-19 1Z" fill="#f5b648"/>
+        <path d="M-6-6V-10H6V-6Z"/><path d="M-13-9Q-6-11 0-19Q6-11 13-9Q0-6-13-9Z" fill="#ffcb62"/>
       </g>
-      <g id="mapLotus404" stroke="#382a1c" stroke-width="2.8" stroke-linejoin="round" fill="#ffd778">
+      <g id="mapLotus404" stroke="#96571d" stroke-width="2" stroke-linejoin="round" fill="#ffd05e">
         <path d="M0 11Q-15 11-17-7Q-6-6 0 2Q6-6 17-7Q15 11 0 11Z"/>
-        <path d="M0 10Q-12 1 0-16Q12 1 0 10Z" fill="#fff2bb"/>
+        <path d="M0 10Q-12 1 0-16Q12 1 0 10Z" fill="#fff4bd"/>
       </g>
-      <g id="mapTree404" stroke="#113f39" stroke-width="3" fill="#b8e5ac">
+      <g id="mapTree404" stroke="#23805f" stroke-width="2.2" fill="#b9f5b4">
         <path d="M-3 13V8C-18 9-15-7-8-7Q0-20 8-7C15-7 18 9 3 8V13Z"/>
       </g>
-    </defs>
-    <circle r="133" stroke="#ffe2a6" stroke-width="2" fill="#0b292c" fill-opacity=".82"/>
-    <g clip-path="url(#mapFace404)">
-      <g id="chart404"></g>
-      <g id="lotusPin404"><use href="#mapLotus404"/></g>
-      <g id="bearing404">
-        <path fill="url(#mapFan404)" d="M0 0L-50-80Q0-110 50-80Z"/>
-        <path d="M0-21L15 14L0 8L-15 14Z" fill="#fff5cd" stroke="#162c30" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M0-16L12 11L0 6Z" fill="#f3b246"/>
+      <g id="mapCorner404" stroke="#e9b04c" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M6 31Q7 7 31 6Q24 21 6 31ZM6 31Q6 17 16 16Q17 6 31 6M9 9Q15 11 16 16Q11 15 9 9Z" fill="#fff3c4" fill-opacity=".72"/>
       </g>
-    </g>
-    <circle r="125" fill="none" stroke="#ffe5a9" stroke-opacity=".63" stroke-width="2"/>
+    </defs>
+    <rect x="-176" y="-162" width="352" height="262" rx="15" fill="url(#mapGlass404)" fill-opacity=".8"/>
+    <g clip-path="url(#mapFace404)"><g id="mapZoom404">
+      <g id="chart404"></g>
+      <path fill="url(#mapFan404)" d="M0 0L-62-84Q0-124 62-84Z"/>
+      <g id="lotusPin404"><circle r="21" fill="#fff6cf" fill-opacity=".5"/><use href="#mapLotus404" transform="translate(0 1) scale(1.12)"/></g>
+      <g id="bearing404">
+        <path d="M0-20L14 14L0 7L-14 14Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M0-20L14 14L0 7L-14 14Z" fill="#f08a3c" stroke="#b9541f" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M0-20V7L-14 14Z" fill="#ffc46b"/>
+      </g>
+    </g></g>
+    <rect x="-177.5" y="-163.5" width="355" height="265" rx="16" fill="none" stroke="#efc163" stroke-width="4"/>
+    <rect x="-171" y="-157" width="342" height="252" rx="11" fill="none" stroke="#fff3c9" stroke-opacity=".7" stroke-width="1.3"/>
+    <use href="#mapCorner404" transform="translate(-177 -163)"/><use href="#mapCorner404" transform="translate(177 -163) scale(-1 1)"/>
+    <use href="#mapCorner404" transform="translate(-177 101) scale(1 -1)"/><use href="#mapCorner404" transform="translate(177 101) scale(-1 -1)"/>
   </svg>
 </div>
 <div id="meters404" class="glass" hidden></div>
@@ -1000,7 +1068,7 @@ body.touch #tour404 button{min-width:42px;height:40px}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R475</span>
+      <span class="release406" data-release>R477</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -15159,7 +15227,7 @@ const sights404=[
   {key:'lights',area:'sky',name:'光明臺',desc:'地光化成樓閣',tint:'#d8a557',
     stops:['skyWell','lightRise','skyWalk','lights','skyBell','skyInner','skyMusic']},
   {key:'minds',area:'sky',name:'應念變現',desc:'一念化現，隨心轉變',tint:'#2f9aa0',
-    stops:['mindSumeru','mindForms','mindScatter','mindFeast','mindAbode','mindWind','mindMani','mindPalm','mindSmile','mindGreat','mindPavilion']},
+    stops:['mindSumeru','mindForms','mindScatter','mindFeast','mindAbode','mindWind','mindMani','mindPalm','mindSmile','mindGreat','mindPavilion','mindTremor']},
   {key:'pilgrims',area:'sky',name:'十方來覲',desc:'乘蓮而來的菩薩',tint:'#ab79a4',
     stops:['procession','pilgrim','posture','tiara','offering','underside','stole','contemplation']}
 ];
@@ -15186,7 +15254,7 @@ function flies404(a,b){
   return [a,b].every(d=>d.skyCourt==null&&!d.mind)&&a.key!=='treeMirror';
 }
 // Stops where something unfolds are given the time to finish.
-const rest404={mindSumeru:18,mindForms:54,mindScatter:12,mindFeast:14,mindAbode:13,mindWind:14,mindMani:15,mindPalm:11,mindGreat:24,mindPavilion:34,mindSmile:27,
+const rest404={mindSumeru:18,mindForms:54,mindScatter:12,mindFeast:14,mindAbode:13,mindWind:14,mindMani:15,mindPalm:11,mindGreat:24,mindPavilion:34,mindTremor:26,mindSmile:27,
   lotusLight:12,lightRise:11.5,tenLands:12,fruitLight:8,treeMirror:10,skyWell:8,waterPulse:8,
   rainFlowers:9,flowerCanopy:7.5,panorama:8,skyWalk:8,listen:9};
 // END r404 sights
@@ -40125,8 +40193,9 @@ const wish442=(()=>{
   const ring=make('div','ring');layer.append(ring);document.body.append(button,layer);
   let open=false,relock=false,built=0;
   function build(){
-    if(built===items.length)return;built=items.length;ring.replaceChildren?.();
-    const small=Math.min(innerWidth,innerHeight)<560,n=items.length,d=small?62:86,r=Math.max(small?96:132,n*d*.178);
+    const n=items.length,key=n*1e8+innerWidth*1e4+innerHeight;if(built===key)return;built=key;ring.replaceChildren?.();
+    // As many answers as there are, the wreath stays inside the window.
+    const small=Math.min(innerWidth,innerHeight)<560,fit=Math.min(innerWidth/2,innerHeight*.43)-8,d=Math.max(44,Math.min(small?62:86,fit/(n*.178+.5))),r=Math.max(small?96:132,n*d*.178);
     layer.style.setProperty('--d',d+'px');layer.style.setProperty('--r',r+'px');
     const shut=make('button','shut','×');shut.type='button';shut.setAttribute('aria-label','收起');shut.addEventListener('click',()=>show(false));ring.append(shut);
     items.forEach((w,i)=>{
@@ -42128,11 +42197,110 @@ const pavilion475=wish442.add((()=>{
     A.needsUpdate=P.needsUpdate=H.needsUpdate=true;all.g.instanceCount=n;all.m.visible=n>0;
     const power=smooth(age,0,.35)*(1-smooth(out,.86,1));spark.position.set(f.x,f.y,f.z);spark.scale.setScalar(.35+1.5*smooth(age,.1,.7)*(1-smooth(age,.9,3))+.9*smooth(out,.55,.9));spark.material.uniforms.uPower.value=power;spark.material.uniforms.uRays.value=.5+smooth(age,.1,.7)*(1-smooth(age,.9,3));spark.visible=power>.004;
   }
-  return {key:'pavilion',char:'閣',name:'樓閣重重',colour:'#8b5bd6',text:'pavilion475',call,update,model,get show(){return show;},clear(){show=null;},
+  return {key:'pavilion',char:'閣',name:'樓閣重重',colour:'#8b5bd6',text:'pavilion475',call,update,model:{geometry:model,material:all.m.material},get show(){return show;},clear(){show=null;},
     stop:{key:'mindPavilion',name:'樓閣重重',desc:'彈指門開，閣中有閣',x:30,z:-66,floor:0,yaw:-.9,pitch:.06,rise:[.13,3,11]}};
 })());
 mind441.add(pavilion475);
 // END r475 pavilions
+// BEGIN r476 tremor
+// T0365, 344b01: 此菩薩行時，十方世界一切震動，當地動處各有五百億寶花。一一寶花莊嚴高顯，如極樂世界。
+// The ground answers a step as water does: a swell of beryl goes out from the visitor's feet, and where it
+// has passed a jewelled lotus rises on its stem, opens, and holds a small pure land with a Buddha in it.
+// The swell, the stems and the small pavilions are ours.
+TEXT.tremor476={t:'此菩薩行時，十方世界一切震動，當地動處各有五百億寶花。一一寶花莊嚴高顯，如極樂世界。',s:'《佛說觀無量壽佛經》第十一觀',place:'地動寶花'};
+const tremor476=wish442.add((()=>{
+  const {T,pool,flowers,glows,motes,chime,smooth,tones,lapis}=mind441,N=LOW?18:46,NEAR=LOW?0:10,STAY=44,PACE=13,REACH=LOW?58:84;
+  const near=flowers(Math.max(1,NEAR),{pod:.62,rings:6,wide:.32,glass:.86,order:6.3,name:'地動寶花 · 近'}),far=flowers(N,{low:true,pod:.62,rings:6,wide:.32,glass:.9,order:6.28,name:'地動寶花'}),glow=glows(N,5.7);
+  const stem=(()=>{const g=new T.BufferGeometry(),p=[],n=[],ix=[],A=LOW?7:12,R=LOW?14:26;
+    for(let i=0;i<=R;i++)for(let j=0;j<=A;j++){const a=j/A*6.28319;p.push(Math.sin(a),i/R,Math.cos(a));n.push(Math.sin(a),0,Math.cos(a));}
+    for(let i=0;i<R;i++)for(let j=0;j<A;j++){const a=i*(A+1)+j,b=a+A+1;ix.push(a,a+1,b,a+1,b+1,b);}
+    g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(ix);return g;})();
+  const stems=pool(N,stem,new T.ShaderMaterial({uniforms:{...shared},transparent:true,side:T.DoubleSide,
+    vertexShader:`attribute vec4 at476,to476;attribute vec3 hue476;varying vec3 w,nn,hue;varying vec2 g;varying float show;
+      void main(){float y=position.y,r=to476.w*(1.+.9*exp(-y*9.)+.5*exp(-(1.-y)*14.)+.16*exp(-pow((fract(y*4.)-.5)*9.,2.)));
+        vec2 c=mix(at476.xz,to476.xz,y)+vec2(sin(at476.w),cos(at476.w))*sin(y*3.1416)*.07*to476.y;
+        vec3 p=vec3(c.x,mix(at476.y,to476.y,y),c.y)+position*vec3(r,0.,r);w=p;nn=normal;hue=hue476;g=vec2(atan(position.x,position.z),y*to476.y/max(to476.w,.001));show=y;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    fragmentShader:`varying vec3 w,nn,hue;varying vec2 g;varying float show;
+      void main(){vec3 v=normalize(cameraPosition-w),n=normalize(nn);if(dot(n,v)<0.)n=-n;float nv=clamp(dot(n,v),0.,.99999),rim=pow(1.-nv,2.2);
+        vec3 L=normalize(vec3(.4,.8,.45)),beryl=mix(vec3(.12,.78,.62),hue,.3);
+        float px=fwidth(g.y)*.1,wind=abs(fract(g.x/6.28319*2.+g.y*.05)-.5),thread=(1.-smoothstep(.04,.07+px,wind)),knot=exp(-pow((fract(show*4.)-.5)*11.,2.));
+        vec3 col=mix(beryl*.9,mix(beryl,vec3(1.1,1.12,1.05),.6),.35*pow(nv,3.)+.5*rim)*(.72+.35*(.5+.5*dot(n,L)));
+        col=mix(col,vec3(1.35,.86,.24)*(.7+.5*nv),max(thread*.85,knot*.75));col+=vec3(1.3)*pow(max(0.,dot(reflect(-v,n),L)),26.)*.6;
+        gl_FragColor=vec4(col,clamp(.66+.3*rim+.3*max(thread,knot),0.,.96));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`}),[['at476',4],['to476',4],['hue476',3]],6.2,'地動寶花 · 莖');
+  // the small land that stands on each: the pavilion of R475 and the seated Buddha
+  const house=pool(N,pavilion475.model.geometry,pavilion475.model.material,[['at475',4],['pose475',2],['hue475',3]],7.1,'地動寶花 · 樓閣');
+  let buddhas=null;const m4=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),pos=new T.Vector3(),size=new T.Vector3();
+  function people(){const L=emanation408.levels;if(buddhas||!L.length)return;buddhas=new T.InstancedMesh(L[LOW?L.length-1:Math.min(1,L.length-1)],emanation408.ring([],0).material,N);buddhas.name='地動寶花 · 佛';buddhas.frustumCulled=false;buddhas.visible=false;buddhas.renderOrder=7;scene.add(buddhas);}
+  // the swell itself, a sheet of beryl drawn only where it is raised
+  const sea=(()=>{const g=new T.BufferGeometry(),p=[],ix=[],A=LOW?64:128,R=LOW?56:130;
+    for(let i=0;i<=R;i++)for(let j=0;j<=A;j++){const a=j/A*6.28319,r=i/R;p.push(Math.sin(a)*r,0,Math.cos(a)*r);}
+    for(let i=0;i<R;i++)for(let j=0;j<A;j++){const a=i*(A+1)+j,b=a+A+1;ix.push(a,b,a+1,b,b+1,a+1);}
+    g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);
+    const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...shared,uAge:{value:0},uAt:{value:new T.Vector3()}},transparent:true,depthWrite:false,side:T.DoubleSide,
+      vertexShader:`uniform float uAge;uniform vec3 uAt;varying vec3 w,nn;varying float h,rr;
+        // six quakings, in three pairs, each softer than the last
+        float swell(float r){float s=0.;for(int i=0;i<6;i++){float f=(uAge-float(i)*.62)*${PACE.toFixed(1)},k=1.-.13*float(i);if(f>0.)s+=k*exp(-pow((r-f)/2.1,2.))*smoothstep(0.,2.5,f)*(1.-smoothstep(${(REACH*.55).toFixed(1)},${REACH.toFixed(1)},r));}return s*1.05;}
+        void main(){float r=length(position.xz)*${REACH.toFixed(1)};vec2 d=position.xz/max(length(position.xz),1e-4);h=swell(r);float s=(swell(r+.12)-swell(max(0.,r-.12)))/.24;
+          rr=r;vec3 p=uAt+vec3(d.x*r,.012+h,d.y*r);w=p;nn=vec3(-d.x*s,1.,-d.y*s);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+      fragmentShader:`uniform float uTime;varying vec3 w,nn;varying float h,rr;
+        void main(){if(h<.012)discard;vec3 e=cameraPosition-w,v=normalize(e),n=normalize(nn);float dist=length(e),nv=clamp(abs(dot(n,v)),0.,.99999),rim=pow(1.-nv,2.);
+          vec3 L=normalize(vec3(.35,.8,.45)),r=reflect(-v,n);float crest=smoothstep(.45,1.,h);
+          vec3 jewel=.55+.45*cos(6.2832*(rr*.018+vec3(.62,.45,.2)));
+          vec3 col=mix(vec3(.1,.5,1.25),jewel*vec3(.7,1.1,1.3),.45)+mix(vec3(.3,.75,1.2),vec3(1.2,1.1,.85),smoothstep(.2,1.,r.y))*rim*.6;
+          float line=exp(-pow((h-.93)/.05,2.));col=mix(col,vec3(1.45,1.02,.4),line*.8);col+=vec3(1.4,1.25,1.)*pow(max(0.,dot(r,L)),40.);
+          float a=(smoothstep(.012,.4,h)*(.42+.4*rim)+.2*crest+.4*line)*smoothstep(1.2,5.,dist);
+          gl_FragColor=vec4(col,clamp(a,0.,.9));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`}));m.name='六種震動';m.frustumCulled=false;m.renderOrder=5.9;m.visible=false;scene.add(m);return m;})();
+  let show=null;
+  // Clear of the gold roads, of water, of one another, and of the three holy ones as seen from here.
+  function plant(X,Z,yaw){
+    const out=[];for(let i=0;i<420&&out.length<N;i++){
+      const u=(i+1)/420,r=7.5+(REACH*.86-7.5)*Math.pow(u,.8),a=yaw+Math.PI+(i*2.39996%6.28319),x=X+Math.sin(a)*r,z=Z+Math.cos(a)*r,s=2.+2.7*Math.min(1,r/50)+.4*Math.sin(i*1.7),h=(.5+.022*r+(r>34?3.4*((i*.618)%1):0))*(.8+.4*((i*.382)%1)),top=h+1.1*s;
+      if(!lapis(x,z,s*.8)||!lapis(x+s*.6,z,.3)||!lapis(x-s*.6,z,.3))continue;if(out.some(f=>Math.hypot(f.x-x,f.z-z)<(f.s+s)*.95))continue;
+      if((top-1.6)/r>.07&&holy.some(h=>{const A=Math.atan2(h.x-X,h.z-Z)-Math.atan2(x-X,z-Z),D=Math.hypot(h.x-X,h.z-Z),d=Math.abs(Math.atan2(Math.sin(A),Math.cos(A)));return D>r&&d<Math.atan(h.H*.42/D)+Math.atan(s*.8/r);}))continue;
+      const i0=out.length;out.push({x,z,r,s,h,wait:.25+r/PACE,a:i*1.9,tone:[4,2,6,0,8,3,7,5][i0%8],roof:[2,8,6,4,7,3][i0%6],rung:false});}
+    return out.sort((a,b)=>a.r-b.r);
+  }
+  function call(t){
+    if(show){if(!show.end&&t-show.at>3)show.end=t;return true;}
+    if(player.y>30){tip('回到地面，舉足大地震動',2400);return false;}
+    people();show={at:t,end:null,x:player.x,z:player.z,y:player.feet,list:plant(player.x,player.z,player.yaw)};
+    for(let i=0;i<6;i++)chime([0,0,4,2,5,7][i],.75-.09*i,show.x,show.z,.62*i);return true;
+  }
+  function hide(){show=null;sea.visible=house.m.visible=stems.m.visible=false;if(buddhas)buddhas.visible=false;}
+  function update(t){
+    near.begin();far.begin();glow.begin();const f=show;
+    if(f&&!f.end&&(t-f.at>STAY||Math.hypot(player.x-f.x,player.z-f.z)>REACH))f.end=t;
+    if(!f||f.end&&t>f.end+5.5){if(f)hide();near.end();far.end();glow.end();return;}
+    const age=t-f.at,U=sea.material.uniforms;U.uAge.value=age;U.uAt.value.set(f.x,f.y,f.z);sea.visible=!reduceMotion&&age<REACH/PACE+4;
+    let n=0,b=0;const {at476:A,to476:B,hue476:H}=stems.data,{at475:P,pose475:O,hue475:C}=house.data;
+    f.list.forEach((l,i)=>{
+      const a=reduceMotion?9:age-l.wait;if(a<=0)return;
+      const gone=f.end?smooth(t-f.end,.03*i,.03*i+3.6):0,rise=(1-Math.pow(1-Math.min(1,a/2.6),3))*(1-gone),open=smooth(a,1.1,3.7)*(1-.8*gone),land=smooth(a,2.7,5)*(1-smooth(gone,0,.45)),vis=Math.min(1,a*3)*(1-smooth(gone,.86,1));
+      if(!l.rung&&a>1){l.rung=true;motes.burst(t,l.x,f.y+.1,l.z,i<NEAR?26:9,l.s*.6,2.2,.07,2.4,l.tone);if(i<12)chime((i*3)%10,.32,l.x,l.z);}
+      const s=l.s*(.3+.7*smooth(a,.3,3)),sway=.05*l.h*Math.sin(t*.55+l.a)+.16*Math.exp(-a*.55)*Math.sin(a*5.)*l.h*.35,x=l.x+sway,z=l.z+.6*sway*Math.cos(l.a),y=f.y-s*.25+(l.h+s*.25)*rise,c=tones[l.tone];
+      (i<NEAR?near:far).put(x,y,z,s,.14+.8*open,vis,l.a+.02*t,c);
+      glow.put(l.x,f.y+.03,l.z,l.s*1.5,Math.min(1,a*.5),.55*vis*(1-gone),l.a,c);
+      A.setXYZW(n,l.x,f.y-.05,l.z,l.a);B.setXYZW(n,x,y+s*.05,z,.032*l.s*(.4+.6*rise)*vis);H.setXYZ(n,c.r,c.g,c.b);n++;
+      if(land>.01){
+        const R=s*.4*land,top=y+.376*s,g=tones[l.roof],turn=Math.atan2(f.x-l.x,f.z-l.z)+Math.PI/8;
+        P.setXYZW(b,x,top+R*.2,z,R);O.setXY(b,turn,Math.min(1,land*2));C.setXYZ(b,g.r,g.g,g.b);
+        if(buddhas){const h=R*.56;q.setFromAxisAngle(up,Math.atan2(player.x-x,player.z-z));buddhas.setMatrixAt(b,m4.compose(pos.set(x,top+R*.21,z),q,size.setScalar(h)));}
+        b++;}
+    });
+    near.end();far.end();glow.end();for(const k of [A,B,H,P,O,C])k.needsUpdate=true;
+    stems.g.instanceCount=n;stems.m.visible=n>0;house.g.instanceCount=b;house.m.visible=b>0;if(buddhas){buddhas.count=b;buddhas.visible=b>0;buddhas.instanceMatrix.needsUpdate=true;}
+  }
+  return {key:'tremor',char:'動',name:'地動寶花',colour:'#2fae94',text:'tremor476',call,update,get show(){return show;},clear:hide,
+    stop:{key:'mindTremor',name:'地動寶花',desc:'舉足震動，寶花高顯',x:-24,z:-58,floor:0,yaw:-.9,pitch:-.04,rise:[.03,3,8]}};
+})());
+mind441.add(tremor476);
+// END r476 tremor
 // BEGIN r404 roam
 // Orbit the installed model in place. The centre of the hands is in front of
 // the body, so it needs its own pivot. Looking around stays first-person unless
@@ -42929,45 +43097,62 @@ const tour404=(()=>{
 })();
 // END r404 tour
 // BEGIN r404 minimap
-// A fixed chart. Positions are the same X,Z metres that walk404 uses.
-// Only the translation, heading and bearing to the central seat can move.
+// The chart turns with the visitor: whatever lies ahead is drawn upward.
+// Positions are the same X,Z metres that walk404 uses. The arrow never
+// moves, the ground turns and slides beneath it, and every sign stays upright.
 const minimap404=(()=>{
   const el=k=>document.getElementById(k+'404');
-  const map=el('chart'),dial=el('map'),arrow=el('bearing'),lotus=el('lotusPin');
-  const {front,axis}=avenues404,{x:tx,z:tz,side,hallX,north,bodhiZ}=sanctuarySite404;
-  const lake=(x,z,r)=>`<rect x="${x-r}" y="${z-r}" width="${2*r}" height="${2*r}" rx="7" fill="#307f83" stroke="#93d8ca" stroke-width="2"/>`;
-  const mark=(name,x,z,k=1)=>`<use href="#map${name}404" transform="translate(${x} ${z}) scale(${k})"/>`;
-  // Draw the principal avenues only. The two branches leave the centre
-  // below the three seats empty and run past the steps of both halls.
-  let roads=`M-288 ${front}H288M${-axis} ${north}V${front}M${axis} ${north}V${front}`;
-  for(let i=-240;i<=240;i+=96)roads+=`M${i} ${front}V456`;
-  for(let j=front+96;j<=456;j+=96)roads+=`M-288 ${j}H288`;
+  const map=el('chart'),dial=el('map'),lotus=el('lotusPin');
+  const {front,axis}=avenues404,{x:tx,z:tz,side,hallX,bodhiZ}=sanctuarySite404;
+  // The sheet is 360 by 270 with the visitor below its middle, so that more
+  // of the way ahead is in sight. A phone shows less ground, drawn larger.
+  const zoom=isTouch?1.42:1,EDGE={side:174/zoom-22,ahead:160/zoom-22,behind:98/zoom-22},REACH=246/zoom+30;
+  el('mapZoom').setAttribute('transform',`scale(${zoom})`);
+  const petals=(r,w,turn)=>Array.from({length:8},(_,i)=>`<path transform="rotate(${45*i+turn})" d="M0-3C${-w}${-.42*r} ${-w}${-.7*r} 0${-r}C${w}${-.7*r} ${w}${-.42*r} 0-3Z"/>`).join('');
+  const lake=(x,z,r)=>`<g transform="translate(${x} ${z}) scale(${r/36})"><rect x="-36" y="-36" width="72" height="72" rx="8" fill="url(#mapLake404)" stroke="#fff3c9" stroke-width="2.8"/>
+    <g fill="#ffc2dc" fill-opacity=".5" stroke="#fff0f6" stroke-opacity=".85" stroke-width="1.1">${petals(27,10,22.5)}${petals(20,8.5,0)}</g><circle r="4.6" fill="#ffe08a"/></g>`;
+  const icons=[],mark=(name,x,z,k=1)=>{icons.push({x,z,k});return `<use href="#map${name}404" class="sign404" transform="translate(${x} ${z}) scale(${k})"/>`;};
+  // The streets have no end in the shader of the ground. Draw them past
+  // anywhere the visitor may turn, and leave each pool its whole block.
+  const FAR=1536,at=n=>front+96*n;
+  let roads='',lanes='';
+  for(let x=-FAR+48;x<FAR;x+=96)roads+=`M${x} ${front}V${FAR}`;
+  for(let n=1;at(n)<FAR;n++)roads+=`M${-FAR} ${at(n)}H${FAR}`;
+  roads+=`M${-axis} ${front}V${-FAR}M${axis} ${front}V${-FAR}`;
+  for(let x=-576;x<=576;x+=96)for(let z=-96;z<=672;z+=96)if(!inBlock(x,z))lanes+=`M${x-48} ${z}h96M${x} ${z-48}v96`;
   const water=ponds402.map(p=>lake(p.x,p.z,P)).join('');
-  const houses=estates404.all.map(p=>mark('Hall',p.x,p.z,.76)).join('');
+  const houses=estates404.all.map(p=>mark('Hall',p.x,p.z,.86)).join('');
   const halls=[-1,1].map(s=>mark('Hall',tx+s*hallX,tz,1.24)+mark('Lotus',tx+s*side,tz,.89)).join('');
   const {centre}=court;
-  map.innerHTML=`<path d="${roads}" fill="none" stroke="#e2bf82" stroke-opacity=".62" stroke-width="3.4"/>
-    <path d="M-288 ${front}H288" stroke="#f1d098" stroke-width="5.4"/>
-    ${water}${houses}${halls}${poolTower404.sites.map(q=>mark('Hall',q.x,q.z,1.21)).join('')}
-    ${lake(centre.x,centre.z,15)}${mark('Tree',centre.x,centre.z)}${mark('Tree',tx,bodhiZ,1.55)}`;
+  map.innerHTML=`<path d="${lanes}" fill="none" stroke="#fff0c0" stroke-opacity=".34" stroke-width="2.2"/>
+    <path d="${roads}" fill="none" stroke="#b98431" stroke-opacity=".42" stroke-width="7.4"/>
+    <path d="${roads}" fill="none" stroke="#ffe39a" stroke-width="4.8"/>
+    <path d="M${-FAR} ${front}H${FAR}" stroke="#b98431" stroke-opacity=".42" stroke-width="11"/>
+    <path d="M${-FAR} ${front}H${FAR}" stroke="#ffedb4" stroke-width="8"/>
+    ${water}${lake(centre.x,centre.z,15)}${houses}${halls}${poolTower404.sites.map(q=>mark('Hall',q.x,q.z,1.21)).join('')}
+    ${mark('Tree',centre.x,centre.z)}${mark('Tree',tx,bodhiZ,1.4)}`;
+  const signs=[...(map.querySelectorAll('.sign404')||[])];
   let x,z,yaw;
   function tick(){
     const show=roam.ready()&&!roam.silent;
     if(dial.hidden===show)dial.hidden=!show;
-    if(!show)return;
-    if(x!==player.x||z!==player.z){
-      x=player.x;z=player.z;
-      map.setAttribute('transform',`translate(${-x} ${-z})`);
-      // Keep a single lotus pointing home even outside the local chart.
-      const dx=tx-x,dz=tz-z,r=Math.hypot(dx,dz),k=r>106?106/r:1;
-      lotus.setAttribute('transform',`translate(${k*dx} ${k*dz})`);
+    if(!show||x===player.x&&z===player.z&&yaw===player.yaw)return;
+    x=player.x;z=player.z;yaw=player.yaw;
+    const turn=yaw*180/Math.PI,c=Math.cos(yaw),s=Math.sin(yaw);
+    map.setAttribute('transform',`rotate(${turn}) translate(${-x} ${-z})`);
+    // Signs out of sight are set upright when they come near.
+    for(let i=0;i<signs.length;i++){
+      const p=icons[i];
+      if(p.turn===turn||Math.hypot(p.x-x,p.z-z)>REACH)continue;
+      p.turn=turn;signs[i].setAttribute('transform',`translate(${p.x} ${p.z}) rotate(${-turn}) scale(${p.k})`);
     }
-    if(yaw!==player.yaw){
-      yaw=player.yaw;
-      arrow.setAttribute('transform',`rotate(${-yaw*180/Math.PI})`);
-    }
+    // One golden lotus always tells where the Buddha is. Past the edge of
+    // the sheet it rests on the frame, in his direction.
+    const dx=tx-x,dz=tz-z,u=c*dx-s*dz,v=s*dx+c*dz;
+    const k=1/Math.max(1,Math.abs(u)/EDGE.side,-v/EDGE.ahead,v/EDGE.behind);
+    lotus.setAttribute('transform',`translate(${k*u} ${k*v})`);
   }
-  return {tick};
+  return {tick,EDGE};
 })();
 // END r404 minimap
 const triadPreview404=
@@ -43772,7 +43957,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { landKit410, landStage410, mind441, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:475, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { landKit410, landStage410, mind441, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:477, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,
