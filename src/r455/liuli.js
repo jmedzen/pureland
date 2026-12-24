@@ -81,6 +81,11 @@ const liuli455=(()=>{
     if(queue.length){dress(queue.shift());return;}
     if(t<due&&t>due-2)return;due=t+.3;look();
   }
-  return {update,log,glass,versions,get ready(){return !queue.length;}};
+  // The lands under the canopies borrow these models before they are dressed. Tell them which parts are columns.
+  function mark(m){
+    const g=m.geometry;if(!g||g.attributes.axis455||!g.index||!parts.test(m.name))return;
+    const q=m.isInstancedMesh?m.instanceMatrix.array:m.matrixWorld.elements,{good,find}=shafts(g,Math.hypot(q[4],q[5],q[6])||1,/^妙華/.test(m.name));axes(g,i=>good.get(find(i)));
+  }
+  return {update,log,glass,versions,mark,get ready(){return !queue.length;}};
 })();
 mind441.add({update:t=>liuli455.update(t)});

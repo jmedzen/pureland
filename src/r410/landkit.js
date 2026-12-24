@@ -60,6 +60,9 @@ const landKit410=(()=>{
   const vertex=`
     uniform float flip410,time410;
     attribute float finish,organ404;
+    #ifdef COLUMN472
+      attribute vec3 axis455;varying float shaft472;
+    #endif
     #ifndef TEXTURED410
       attribute vec3 jewel;
     #endif
@@ -84,6 +87,9 @@ const landKit410=(()=>{
       #endif
       gl_Position=projectionMatrix*viewMatrix*w;
       W=vec3(w.x,w.y*flip410,w.z);N=normalize(vec3(N.x,N.y*flip410,N.z));
+      #ifdef COLUMN472
+        shaft472=step(.0005,axis455.z);
+      #endif
       st=uv;kind=finish;organ=organ404;mine=vec3(1.);
       #ifdef USE_INSTANCING_COLOR
         mine=instanceColor;
@@ -102,6 +108,9 @@ const landKit410=(()=>{
   const fragment=air+shadow+`
     uniform vec3 tones410[4];
     uniform float near410;
+    #ifdef COLUMN472
+      varying float shaft472;
+    #endif
     #ifdef TEXTURED410
       uniform sampler2D map410;uniform vec4 balance410;
     #endif
@@ -233,13 +242,25 @@ const landKit410=(()=>{
       float away=smoothstep(45.,230.,length(eye-W));
       c=mix(c,mix(vec3(lum410(c)),c,.86)*1.04+horizon410*.16+glow410*.04,away*.5);
       // Firm to the last: the border of light is laid on by landscenes.js.
-      gl_FragColor=vec4(max(c,vec3(0.)),1.);
+      float solid472=1.;
+      #ifdef COLUMN472
+        // R472. The columns of the ten lands are beryl like the garden's own: a lit core, a clear
+        // rim, and what stands behind them showing through at the strength the visitor chose.
+        if(shaft472>.5&&metal<.5){
+          vec3 hue=mix(mix(base,vec3(1.),.12),tones410[2]*1.15+.08,.42*marble),inner=around410(refract(-V,n,.72),.12),glow=pow(nv,5.)*mix(hue,vec3(1.),.35);
+          float gleam=pow(max(0.,dot(normalize(n.xz+1.e-4),normalize((V+sun410).xz+1.e-4))),60.)*(1.-abs(n.y));
+          c=hue*(.34+.34*day+.2*up)+inner*mix(hue,vec3(1.),.3)*.34+glow*.3+(mix(hue,vec3(1.),.5)*.42+mirror*.35)*rim+vec3(1.,.98,.94)*gleam*.55;
+          solid472=mix(.66,.98,smoothstep(.12,.75,rim+gleam));
+        }
+      #endif
+      gl_FragColor=vec4(max(c,vec3(0.)),solid472);
     }`;
   function material(defines={},extra={}){
+    const glass=defines.COLUMN472&&!LOW?{alphaToCoverage:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.ZeroFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}:{blending:T.NoBlending};
     return new T.ShaderMaterial({name:'蓋中佛國 · 寶石與光',defines,
       uniforms:{...uniforms,near410:{value:LOW?0:1},...extra},vertexShader:vertex,fragmentShader:fragment,
-      defaultAttributeValues:{color:[1,1,1],uv:[0,0],uv1:[0,0],finish:[-1],organ404:[-1]},
-      side:T.DoubleSide,blending:T.NoBlending});
+      defaultAttributeValues:{color:[1,1,1],uv:[0,0],uv1:[0,0],finish:[-1],organ404:[-1],axis455:[0,0,0]},
+      side:T.DoubleSide,...glass});
   }
   const depth=new T.ShaderMaterial({side:T.DoubleSide,
     vertexShader:`void main(){mat4 m=modelMatrix;
@@ -255,7 +276,7 @@ const landKit410=(()=>{
     scene.traverse(o=>{if(!hit&&o.isMesh&&o.name===name)hit=o;});
     return hit;
   };
-  const stone=material(),tree=material({TREE410:1}),plain=material({PLAIN410:1}),pad=material({PAD410:1}),figure=material({FIGURE410:1}),petal=material({PETAL410:1});
+  const stone=material({COLUMN472:1}),tree=material({TREE410:1}),plain=material({PLAIN410:1,COLUMN472:1}),pad=material({PAD410:1}),figure=material({FIGURE410:1}),petal=material({PETAL410:1});
   function body(){
     const painted=find('彩塑三聖 · buddha');
     const direct=painted?.isMesh?painted:null;

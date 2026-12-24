@@ -378,7 +378,7 @@ const landStage410=(()=>{
   })();
   // Which models of the garden stand in for each part of a land.
   function model(kind){
-    const first=(...names)=>{for(const n of names){const o=K.find(n);if(o)return o.geometry;}return null;};
+    const first=(...names)=>{for(const n of names){const o=K.find(n);if(o){if(typeof liuli455!=='undefined')liuli455.mark(o);return o.geometry;}}return null;};
     const grove=sanctuary403.orchard.groups[1];
     const near=grove.group.find(o=>o.userData.lod404===2),wide=realm402.top.children[1];
     switch(kind){
