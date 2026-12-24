@@ -132,6 +132,6 @@ const abode447=wish442.add((()=>{
     petals.end();plate.end();light.end();
   }
   return {key:'abode',char:'宮',name:'隨念宮殿',colour:'#c23b52',text:'abode447',call,update,floor,inside,get home(){return home;},clear(){home=null;},
-    stop:{key:'mindAbode',name:'隨念宮殿',desc:'一念現，再念高，三念升空',x:62,z:-62,floor:0,yaw:.72,pitch:.16}};
+    stop:{key:'mindAbode',name:'隨念宮殿',desc:'一念現，再念高，三念升空',x:62,z:-62,floor:0,yaw:.42,pitch:.16}};
 })());
 mind441.add(abode447);

@@ -87,8 +87,8 @@ const feast446=wish442.add((()=>{
   function call(t){
     if(set&&!set.end){set.end=t;return true;}
     const f=v.set(-Math.sin(player.yaw),0,-Math.cos(player.yaw)).clone(),yaw=player.yaw,o=camera.position;
-    set={at:t,end:null,yaw,x:o.x,y:o.y,z:o.z,done:0,list:Array.from({length:N},(_,i)=>{const a=(i-3)*.31,r=1.46-.05*Math.cos(a*2);
-      return {x:o.x-Math.sin(yaw-a)*r,y:o.y-.62+.035*Math.abs(i-3),z:o.z-Math.cos(yaw-a)*r,tone:i,seen:0,taken:null,wait:.25+.17*[3,1,5,0,4,2,6].indexOf(i)};})};
+    set={at:t,end:null,yaw,x:o.x,y:o.y,z:o.z,done:0,list:Array.from({length:N},(_,i)=>{const thin=Math.max(0,Math.min(1,(1.15-camera.aspect)/.6)),a=(i-3)*(.31-.115*thin),r=(1.46-.05*Math.cos(a*2))*(1+.72*thin);
+      return {x:o.x-Math.sin(yaw-a)*r,y:o.y-.62-.2*thin+(.035+.05*thin)*Math.abs(i-3),z:o.z-Math.cos(yaw-a)*r,tone:i,seen:0,taken:null,wait:.25+.17*[3,1,5,0,4,2,6].indexOf(i)};})};
     looked=-1;for(const b of set.list)motes.gather(t+b.wait,b.x,b.y+.1,b.z,12,.6,.026,1.3,jewels[b.tone].c);
     return true;
   }
