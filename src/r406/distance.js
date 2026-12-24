@@ -71,6 +71,8 @@ async function distance406(T,payload){
     const view=cam.matrixWorldInverse.elements,k=+mirror;
     for(const info of entries){
       const {meshes,base,options,shown}=info,o=meshes[0];
+      // Where R481 has levels, every copy chooses its own.
+      if(lean481.on&&lean481.find(base))continue;
       if(!o.visible||!o.parent?.visible||o.geometry!==base||base.groups.length||
         base.drawRange.count<base.index.count)continue;
       if(meshes.length>1&&(!meshes[1].visible||meshes[1].geometry!==base))continue;

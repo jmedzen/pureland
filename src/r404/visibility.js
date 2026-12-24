@@ -351,6 +351,8 @@ function visibility404(T,plants){
       for(const {m,palace,lod,ids} of TONGZI.batches)if(palace&&lod<3&&m.visible)
         for(let i=0;i<m.count;i++)backs[ids[i]]=1;
     }
+    lean481.begin(cam,pass);
+    const v=cam.matrixWorldInverse.elements;
     for(const g of passes[pass]){
       if(g.pending){
         g.items=g.pending.map(i=>stream(i.mesh,i.step));
@@ -359,6 +361,9 @@ function visibility404(T,plants){
       }
       const {items,index,source}=g;
       if(!source.visible||!source.parent?.visible||!source.count)continue;
+      if(source.instanceMatrix!==items[0].mat)continue;
+      const slim=pass!=='sun'&&!below&&lean481.on;
+      if(slim)g.depth??=new Float32Array(g.n);
       // Preserve the original object depth used to sort transparent draws.
       if(source===OFFER.figs||sorted.has(source)){
         if(!source.boundingSphere)source.computeBoundingSphere();
@@ -377,6 +382,7 @@ function visibility404(T,plants){
         if(below?!frustum.intersectsBox(box):!frustum.intersectsSphere(sphere))continue;
         if(g.tight&&(source.boundingSphere||halls.has(source))&&!g.tight(i,mirror,covers))continue;
         if(fig&&behindArch(fig,i,cam.position,near))continue;
+        if(slim)g.depth[size]=-(v[2]*sphere.center.x+v[6]*sphere.center.y+v[10]*sphere.center.z+v[14])-sphere.radius;
         if(index[size]!==i)changed=true;
         index[size++]=i;
       }
@@ -395,27 +401,34 @@ function visibility404(T,plants){
           for(const a of extras)a.visible=copy(a.source);
         }
         const {visible,colours}=item;
+        // Distant copies move to a lighter surface. The rest are drawn here.
+        const part=slim&&lean481.split(item,index,g.depth,size,g.n);
+        let ids=index,kept=size,moved=changed;
+        if(part){
+          ids=part.keep;kept=part.size;moved=true;item.split=true;
+          if(!kept){mesh.visible=false;mesh.count=0;continue;}
+        }else if(item.split){moved=true;item.split=false;}
         for(const a of extras){
-          if(changed||a.version!==a.source.version){
-            compact(a.source,a.visible,index,size,step);a.version=a.source.version;
+          if(moved||a.version!==a.source.version){
+            compact(a.source,a.visible,ids,kept,step);a.version=a.source.version;
           }
           mesh.geometry.setAttribute(a.key,a.visible);
         }
-        if(changed||item.lastMatrix!==mat.version){
-          compact(mat,visible,index,size,step);item.lastMatrix=mat.version;
+        if(moved||item.lastMatrix!==mat.version){
+          compact(mat,visible,ids,kept,step);item.lastMatrix=mat.version;
         }
-        if(col&&(changed||item.lastColour!==col.version)){
-          compact(col,colours,index,size,step);item.lastColour=col.version;
+        if(col&&(moved||item.lastColour!==col.version)){
+          compact(col,colours,ids,kept,step);item.lastColour=col.version;
         }
         mesh.instanceMatrix=visible;mesh.instanceColor=colours;
-        mesh.count=size*step;mesh.frustumCulled=false;
+        mesh.count=kept*step;mesh.frustumCulled=false;
         if(pass!=='sun'&&(mesh.userData.tree404||shrine.has(mesh)||niches.has(mesh)))trim(mesh,mirror);
       }
     }
     if(pass==='eye'||mirror)distant406.begin(cam,mirror);
   }
   function end(){
-    distant406.end();
+    distant406.end();lean481.end();
     while(hidden.length)hidden.pop().visible=true;
     for(const {m,g,material} of cut){
       m.material=material;g.clearGroups();g.setDrawRange(0,Infinity);
@@ -431,6 +444,13 @@ function visibility404(T,plants){
   }
   const underwater=UNDER.render;
   UNDER.render=()=>{try{begin('below');underwater();}finally{end();}};
-  return {begin,end,groups,passes,addAir:m=>single(m,'eye',.94),addWalk:m=>single(m,'eye',.36)};
+  // Batches outside the static lists: animated flocks, flowers, assemblies.
+  function adopt(m){
+    if(known.has(m)||m.instanceMatrix.count<1||m.material.vertexShader?.includes('gl_InstanceID')
+      ||m.material.vertexShader&&!m.material.vertexShader.includes('instanceMatrix')
+      ||Object.values(m.geometry.attributes).some(a=>a.isInstancedBufferAttribute&&(a.count!==m.instanceMatrix.count||a.meshPerAttribute!==1)))return;
+    single(m,'eye',.94);
+  }
+  return {begin,end,groups,passes,adopt,copy,compact,addAir:m=>single(m,'eye',.94),addWalk:m=>single(m,'eye',.36)};
 }
 const visibility=visibility404(THREE,waterPlants404);

@@ -85,6 +85,11 @@ if '// DISTANCE 406' in result:
     raw=base64.b64encode((here.parent/'r406'/'distance.bin').read_bytes()).decode()
     a,b='// DISTANCE 406\n','\n// END DISTANCE 406'
     result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
+if '// LEAN 481' in result:
+    lean=here.parent/'r481'/'lean.bin'
+    raw=base64.b64encode(lean.read_bytes()).decode() if lean.exists() else ''
+    a,b='// LEAN 481\n','\n// END LEAN 481'
+    result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// LANDS LOD 410' in result:
     raw=base64.b64encode((here.parent/'r410'/'lands.bin').read_bytes()).decode()
     a,b='// LANDS LOD 410\n','\n// END LANDS LOD 410'
