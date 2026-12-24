@@ -755,7 +755,7 @@ const fruitCanopy404=(()=>{
       // One land is alive at a time. If the air here has no room for one, a
       // plain canopy opens now and the land waits for the next place.
       const due=request?.framed?request.guide:reveal();
-      const alone=!active.some(e=>e.hasLand);
+      const alone=!active.some(e=>e.hasLand)&&!treeMirror405.viewing; // the tree's own land comes first
       let land=due&&alone;
       let e=choose(camera,active,random,request,t,land);
       if(!e&&land&&!request?.framed){land=false;e=choose(camera,active,random,request,t,false);}

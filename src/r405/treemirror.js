@@ -238,7 +238,7 @@ const treeMirror405=(()=>{
   function close(instant=false){
     opened=false;panel.hidden=true;
     if(instant||reduceMotion){
-      site=null;anchor.w=0;motion.z=0;lights.visible=garden.visible=false;pair.w=0;fade=0;
+      site=null;anchor.w=0;motion.z=0;lights.visible=garden.visible=false;if(living)living.mesh.visible=false;pair.w=0;fade=0;
     }
   }
   function offer(hit){
@@ -271,8 +271,21 @@ const treeMirror405=(()=>{
     else return false;
     e.preventDefault?.();return true;
   }
+  // R460. The land in the tree is now the living land of R410, with its own depth, water and
+  // light, seen among the leaves. While a canopy already holds one, the older image serves.
+  let living=null,wish460=null,serial460=0;
+  const front460=new T.Vector3();
+  function live460(t,presence,opening){
+    if(presence<.004||typeof landScenes410!=='function'||fruitCanopy404.realm.visible){if(living)living.mesh.visible=false;return false;}
+    if(!living){living=landScenes410(T);living.mesh.name='寶樹映國 · 立體佛土';scene.add(living.mesh);}
+    const width=garden.scale.x,r=.27*width;
+    if(!wish460||wish460.start!==start){front460.set(0,0,1).applyQuaternion(garden.quaternion);
+      wish460={start,serial:--serial460,direction,previous:direction,changeAt:Infinity,transition:-99,life:Infinity,age:0,r,lens:new T.Vector3().copy(garden.position).addScaledVector(front460,.2*r),face:Math.atan2(front460.x,front460.z)};}
+    if(wish460.direction!==direction){wish460.previous=wish460.direction;wish460.direction=direction;wish460.transition=t;}
+    wish460.age=t-start;living.paint(wish460,t,camera,presence,opening);return living.mesh.visible;
+  }
   function tick(t,dt){
-    if(!site)return;
+    if(!site){if(living)living.mesh.visible=false;return;}
     const [x,y,z,s]=site,dx=camera.position.x-x,dz=camera.position.z-z;
     const radial=hypot(dx,dz)/s,dy=(camera.position.y-y)/s-5.97;
     if(!opened)fade=max(0,fade-1.45*dt);
@@ -290,7 +303,7 @@ const treeMirror405=(()=>{
     const moving=!reduceMotion&&direction!==previous&&v<1;
     motion.set(reduceMotion?0:t,moving?1:0,power);
     pulse.set(reduceMotion?8:age,reduceMotion?8:t-change,power,u);
-    garden.visible=power>.002&&u>.002;
+    garden.visible=!live460(t,power*T.MathUtils.smoothstep(u,.02,.3),u)&&power>.002&&u>.002;
     lights.visible=power>.002;
     lights.material.uniforms.gain.value=.162*renderer.domElement.height*s;
     panel.hidden=!opened||!roam.ready()||roam.silent;
@@ -298,6 +311,6 @@ const treeMirror405=(()=>{
   }
   return {arrive,offer,engage,keyboard,tick,close,select,matches,
     advance:()=>select((direction+1)%10,simT),
-    get viewing(){return opened;},get visible(){return garden.visible;},
+    get viewing(){return opened;},get visible(){return garden.visible||!!living?.mesh.visible;},
     get state(){return {site:site?[site[0],site[1],site[2]]:null,opened,direction,phase:pair.w,power:motion.z};}};
 })();
