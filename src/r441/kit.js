@@ -79,18 +79,76 @@ const mind441=(()=>{
     if(!lotus[shape])lotus[shape]=poollotus468.geometry(shape.split('/')[0],options);
     const p=pool(count,lotus[shape],poollotus468.material({...options,turn:GLSL}),flowerFields,options.order??6.2,options.name||'應念寶華');
     const {at441:at,pose441:pose,life441:life,tint441:tint}=p.data;let n=0;
+    // R491. Every flower chooses how finely it is cut from its size in the picture.
+    const own=options.full?0:options.tiny?3:options.low?2:1,tiers=[{p,level:own}];
+    for(let k=own+1;k<CUT.length;k++){
+      const key=CUT[k][0]+'/'+(options.pod??'')+'/'+(options.rings??'');
+      tiers.push({level:k,make:()=>pool(count,lotus[key]??=poollotus468.geometry(CUT[k][0],options),p.m.material,flowerFields,p.m.renderOrder,p.m.name)});
+    }
+    const kept={at441:at.array.slice(),pose441:pose.array.slice(),life441:life.array.slice(),tint441:tint.array.slice()},tier=new Uint8Array(count);
+    if(count>1)sets.push({p,tiers,kept,tier,get n(){return n;}});
     return {mesh:p.m,count,
       begin(){n=0;},
       put(x,y,z,s,open,show,spin=0,tone=0,q=null,phase=0){
         if(n>=count||show<=.004)return;
-        at.setXYZW(n,x,y,z,s);if(q)pose.setXYZW(n,q.x,q.y,q.z,q.w);else pose.setXYZW(n,0,0,0,1);
-        life.setXYZW(n,open,show,spin,phase);const c=tone.isColor?tone:tones[tone%tones.length];tint.setXYZ(n,c.r,c.g,c.b);n++;
+        const {at441:A,pose441:P,life441:F,tint441:H}=kept,i=n*4,j=n*3;
+        A[i]=x;A[i+1]=y;A[i+2]=z;A[i+3]=s;
+        if(q){P[i]=q.x;P[i+1]=q.y;P[i+2]=q.z;P[i+3]=q.w;}else{P[i]=P[i+1]=P[i+2]=0;P[i+3]=1;}
+        F[i]=open;F[i+1]=show;F[i+2]=spin;F[i+3]=phase;const c=tone.isColor?tone:tones[tone%tones.length];H[j]=c.r;H[j+1]=c.g;H[j+2]=c.b;n++;
       },
       end(){
         p.m.visible=n>0;p.g.instanceCount=n;
-        if(n)for(const a of [at,pose,life,tint]){a.clearUpdateRanges?.();a.addUpdateRange?.(0,n*a.itemSize);a.needsUpdate=true;}
+        if(n)for(const k in kept){
+          const a=p.data[k],m=n*a.itemSize;a.array.set(kept[k].subarray(0,m));a.clearUpdateRanges?.();a.addUpdateRange?.(0,m);a.needsUpdate=true;
+        }
         return n;
       }};
+  }
+  // The finest cut allowed for a flower whose petal spans so many pixels. Each
+  // limit keeps the chord of a petal within .4 pixel of its curve.
+  const CUT=[['full',Infinity],['mid',130],['low',41],['tiny',34],['speck',13],['dust',6]],sets=[];
+  const frustum=new T.Frustum(),clip=new T.Matrix4(),ball=new T.Sphere(),plain=m=>m.elements.every((v,i)=>v===(i%5?0:1));
+  // Just before the picture is drawn. Flowers which neither the eye nor the
+  // water can see are left out. Those far away join a lighter cut.
+  function settle(){
+    let ready=false,pixels=0;
+    for(const set of sets){
+      const {p,tiers,kept,tier,n}=set;
+      for(let k=1;k<tiers.length;k++)if(tiers[k].p)tiers[k].p.m.visible=false;
+      if(!n||!p.m.visible||settle.off)continue;
+      if(!ready){
+        ready=true;camera.updateMatrixWorld();
+        frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+        pixels=(renderer.domElement.height||innerHeight*pixelRatio)*.5*Math.abs(camera.projectionMatrix.elements[5]);
+      }
+      p.m.updateMatrixWorld();
+      if(!plain(p.m.matrixWorld))continue;
+      const A=kept.at441,eye=camera.position,tally=new Uint32Array(tiers.length);
+      for(let i=0;i<n;i++){
+        const x=A[i*4],y=A[i*4+1],z=A[i*4+2],s=A[i*4+3];ball.radius=s*1.75;
+        ball.center.set(x,y+s*.3,z);let seen=frustum.intersectsSphere(ball);
+        if(!seen){ball.center.y=2*WATER_Y-ball.center.y;seen=frustum.intersectsSphere(ball);}
+        if(!seen){tier[i]=255;continue;}
+        const px=s*.78*pixels/Math.max(.05,Math.hypot(x-eye.x,y-eye.y,z-eye.z)-s*1.75);
+        let k=0;while(k+1<tiers.length&&px<CUT[tiers[k+1].level][1])k++;
+        tier[i]=k;tally[k]++;
+      }
+      // A lighter cut has to save more than its extra draw costs.
+      for(let k=tiers.length-1;k>0;k--)if(tally[k]){
+        const weight=tiers[k].weight??=poollotus468.weight(CUT[tiers[k].level][0]),above=tiers[k-1].weight??=poollotus468.weight(CUT[tiers[k-1].level][0]);
+        if(tally[k]*(above-weight)<2600){for(let i=0;i<n;i++)if(tier[i]===k)tier[i]=k-1;tally[k-1]+=tally[k];tally[k]=0;}
+      }
+      for(let k=0;k<tiers.length;k++){
+        const own=k?tally[k]?tiers[k].p??=tiers[k].make():null:p;if(!own)continue;
+        let m=0;
+        for(let i=0;i<n;i++)if(tier[i]===k){
+          for(const f in kept){const a=own.data[f],w=a.itemSize,src=kept[f];for(let j=0;j<w;j++)a.array[m*w+j]=src[i*w+j];}
+          m++;
+        }
+        own.g.instanceCount=m;if(k)own.m.visible=m>0;own.m.renderOrder=p.m.renderOrder;
+        if(m)for(const f in kept){const a=own.data[f];a.clearUpdateRanges?.();a.addUpdateRange?.(0,m*a.itemSize);a.needsUpdate=true;}
+      }
+    }
   }
   /* light lying on the ground: eight petals and a travelling ring */
   const disc=new T.PlaneGeometry(2,2);disc.rotateX(-Math.PI/2);
@@ -203,7 +261,7 @@ const mind441=(()=>{
     return {put,tower,done:name=>flat(p,[[name,c]],ix)};
   }
   const list=[];
-  return {T,tones,GLSL,PETAL,LIULI,pool,flowers,glows,motes,chime,smooth,lapis,up,list,flat,pagodas,
+  return {T,tones,GLSL,PETAL,LIULI,pool,flowers,glows,motes,chime,smooth,lapis,up,list,flat,pagodas,settle,
     add(x){list.push(x);return x;},
     update(t,dt){for(const x of list)x.update(t,dt);motes.update(t);},
     clear(t){for(const x of list)x.clear?.(t);motes.clear();}};

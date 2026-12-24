@@ -6,7 +6,9 @@
 const poollotus468=(T=>{
   const POD=.6,TOP=.47;
   // detail: petal subdivisions across and along, and how finely the heart is turned
-  const LEVEL={full:LOW?[5,8,24,36]:[8,14,64,168],mid:LOW?[4,6,18,24]:[6,9,36,64],low:LOW?[2,4,12,0]:[4,5,24,28],tiny:[2,LOW?3:5,12,0]};
+  const LEVEL={full:LOW?[5,8,24,36]:[8,14,64,168],mid:LOW?[4,6,18,24]:[6,9,36,64],low:LOW?[2,4,12,0]:[4,5,24,28],tiny:[2,LOW?3:5,12,0],speck:[2,3,10,0],dust:[1,2,6,0]};
+  // Triangles in one flower of a level, for weighing one cut against another.
+  const weight=k=>{const [x,y,seg,fringe]=LEVEL[k];return REF_RINGS.reduce((a,r)=>a+r.n,0)*x*y*2+seg*22+fringe*10;};
   function geometry(level='mid',{pod=POD,rings=6}={}){
     const [sx,sy,seg,fringe]=LEVEL[level],p=[],n=[],uv=[],ao=[],arm=[],hinge=[],ix=[],M=new T.Matrix4(),A=new T.Matrix4(),v=new T.Vector3(),w=new T.Vector3();
     for(const r of REF_RINGS.slice(0,rings)){
@@ -126,5 +128,5 @@ const poollotus468=(T=>{
     m.defaultAttributeValues.ao411=[.8,.8];return m;
   }
   // How high the level top of the 蓮蓬 stands, and how wide it is, for a flower put at size s.
-  return {geometry,still,material,TOP:(TOP+.012)*.78,POD:.78,pod:POD};
+  return {geometry,weight,still,material,TOP:(TOP+.012)*.78,POD:.78,pod:POD};
 })(THREE);

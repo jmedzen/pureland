@@ -44136,6 +44136,7 @@ function tick() {
   if (window.__underTick) window.__underTick();
   RT.update(dt, started && !ritualOn);
   daylight403.update(renderer,camera);
+  mind441.settle();
   try{
     poolGallery404.reflect(renderer,camera);
     MIRROR.render();
