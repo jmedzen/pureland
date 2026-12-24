@@ -10,15 +10,16 @@ const windflowers451=wish442.add((()=>{
   // ten petals in two whorls about a small heart
   const geo=(()=>{const p=[],m=[],ix=[];
     for(const [n,L,W,y0,rise,off] of [[6,.5,.215,.0,.13,0],[6,.37,.165,.05,.25,.5]])for(let k=0;k<n;k++){const a=(k+off)/n*6.2832,s=Math.sin(a),c=Math.cos(a),b=p.length/3;
-      for(const [u,w,h] of [[.05,.34,0],[.4,1,.26],[.74,1,.66],[1.02,.86,1.04]])for(const e of [-1,0,1]){const r=u*L,x=e*w*W,y=y0+rise*Math.pow(h,1.3)+Math.abs(e)*w*.045;p.push(s*r+c*x,y,c*r-s*x);m.push(u,e*w);}
+      for(const [u,w,h] of [[.05,.34,0],[.4,1,.26],[.74,1,.66],[1.02,.86,1.04]])for(const e of [-1,0,1]){const r=u*L,x=e*w*W,y=y0+rise*Math.pow(h,1.3)+Math.abs(e)*w*(.05+.05*Math.sin(u*9+k*2.4+e*1.3));p.push(s*r+c*x,y,c*r-s*x);m.push(u,e*w);}
       for(let i=0;i<3;i++)for(let j=0;j<2;j++){const q=b+i*3+j;ix.push(q,q+1,q+3,q+1,q+4,q+3);}}
-    const b=p.length/3;p.push(0,.12,0);m.push(-1,0);for(let j=0;j<6;j++){const a=j/6*6.2832;p.push(Math.sin(a)*.06,.085,Math.cos(a)*.06);m.push(-1,0);ix.push(b,b+1+j,b+1+(j+1)%6);}
+    // the heart: a dome, and about it a crown of stamens whose outline the shader cuts
+    const b=p.length/3;p.push(0,.15,0);m.push(-1,0);for(let j=0;j<8;j++){const a=j/8*6.2832,s=Math.sin(a),c=Math.cos(a);p.push(s*.075,.135,c*.075,s*.17,.15,c*.17);m.push(-1,.44,-1,1);const n=(j+1)%8;ix.push(b,b+1+2*j,b+1+2*n,b+1+2*j,b+2+2*j,b+1+2*n,b+1+2*n,b+2+2*j,b+2+2*n);}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('leaf451',new T.Float32BufferAttribute(m,2));g.setIndex(ix);g.computeVertexNormals();return g;})();
   const field=mind441.pool(N,geo,new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,
     vertexShader:mind441.GLSL+`uniform float uAge,uOut,uTime;uniform vec3 uAt;uniform vec2 uWind;uniform vec4 uStep[${STEPS}],uBody;
-      attribute vec2 leaf451;attribute vec4 at451,hue451;varying vec3 nn,w,tint;varying vec2 leaf;varying float land,sink,press;
+      attribute vec2 leaf451;attribute vec4 at451,hue451;varying vec3 nn,w,tint;varying vec2 leaf,hp;varying float land,sink,press,own;
       void main(){
-        float d=hue451.w,order=at451.w,s=at451.z;tint=hue451.rgb;leaf=leaf451;
+        hp=position.xz;own=hue451.w;float d=hue451.w,order=at451.w,s=at451.z;tint=hue451.rgb;leaf=leaf451;
         float fly=clamp((uAge-order*.95-d*1.3)/3.6,0.,1.);land=ease441(fly);
         sink=uOut<0.?0.:ease441((uOut-order*.62-d*.4)/1.9);
         vec2 q=uAt.xz+at451.xy;
@@ -43,14 +44,30 @@ const windflowers451=wish442.add((()=>{
         w=g+p;nn=n;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
         if(fly<=0.||sink>=1.)gl_Position=vec4(2.,2.,2.,1.);
       }`,
-    fragmentShader:mind441.PETAL+`varying vec3 nn,w,tint;varying vec2 leaf;varying float land,sink,press;
+    fragmentShader:mind441.PETAL+`varying vec3 nn,w,tint;varying vec2 leaf,hp;varying float land,sink,press,own;
       void main(){
         vec3 n=normalize(nn),v=normalize(cameraPosition-w);if(dot(n,v)<0.)n=-n;
         // the outline is cut here, so it stays a smooth curve however near the eye comes
-        float u=clamp(leaf.x,.02,1.),wide=pow(max(0.,1.-pow(abs(u-.62)/(u<.62?.72:.385),2.3)),.62)*(1.-.05*exp(-pow((u-1.)/.05,2.)));
+        // Each flower has its own petal: round, notched, or drawn to a point, and a lip that is never quite straight.
+        float u=clamp(leaf.x,.02,1.),sort472=fract(own*3.7),point=sort472>.66?1.55:sort472>.33?.8:.62;
+        float ruffle=.035*sin(u*17.+own*40.+leaf.y*3.)+.02*sin(u*41.+own*90.);
+        float wide=pow(max(0.,1.-pow(abs(u-.62)/(u<.62?.72:.385),2.3)),point)*(1.+ruffle)-(sort472>.33&&sort472<.66?.16*exp(-pow(leaf.y/.16,2.))*smoothstep(.86,1.,u):0.);
+        if(sort472>.33&&sort472<.66&&u>.9+.09*smoothstep(0.,.22,abs(leaf.y)))discard;
         float e=leaf.y/max(wide,.02),aa=max(fwidth(leaf.y)/max(wide,.05),.01),cut=leaf.x<-.5?1.:1.-smoothstep(1.-aa,1.+aa*.5,abs(e));if(cut<.02)discard;
-        vec4 q=petal441(tint,u,clamp(e,-1.,1.),n,v);vec3 col=q.rgb;
-        if(leaf.x<-.5){col=vec3(1.28,.86,.26)*(.8+.35*max(0.,n.y));q.a=1.;}
+        // the petal is not a plate: it rolls along its length and is folded by its veins
+        vec3 side=normalize(cross(vec3(0.,1.,0.),v)+1e-4);n=normalize(n+side*(.34*e+.13*sin(e*9.+u*5.+own*20.))*smoothstep(.05,.4,u)+vec3(0.,.22*sin(u*7.+own*30.),0.));
+        float pale=1.-smoothstep(.12,.4,max(tint.r,max(tint.g,tint.b))-min(tint.r,min(tint.g,tint.b)));
+        // a pale flower keeps a blush in its throat, rose or spring green or gold, and pearl in its shade
+        vec3 throat=own<.4?vec3(1.05,.42,.6):own<.7?vec3(.62,.95,.42):vec3(1.12,.78,.28),hue=mix(tint,mix(throat,vec3(1.04,.99,1.),smoothstep(.02,.78+.12*sin(own*50.),u)),pale*.92);
+        vec4 q=petal441(hue,u,clamp(e,-1.,1.),n,v);vec3 col=q.rgb;
+        float fine=1.-smoothstep(.02,.09,fwidth(e)),fan=pow(.50001+.5*cos(e*(2.+1.6*u)*9.),9.)*smoothstep(.08,.3,u)*(1.-smoothstep(.8,.99,u))*fine;
+        vec3 pure=pow(max(hue,vec3(.02)),vec3(1.7));col=mix(col,pure*1.02+vec3(.05,.02,.06),fan*.3+.42*exp(-u*u*26.));
+        float key=dot(n,normalize(vec3(.35,1.,.45)));col*=.8+.3*smoothstep(-.3,1.,key);col=mix(col,vec3(.74,.8,1.16)*(.86+.2*key),pale*.62*(1.-smoothstep(-.05,.85,key)));
+        col+=vec3(1.,.97,.94)*pow(max(0.,dot(reflect(-v,n),normalize(vec3(.35,1.,.45)))),22.)*.26;
+        if(leaf.x<-.5){float r=length(hp)/.17,a=atan(hp.x,hp.y+1e-6),k=a*3.501+own*6.,f=abs(fract(k)-.5)*2.,reach=.72+.26*fract(sin(floor(k)*12.9+own*78.)*437.);
+          float stem=step(r,.44)+(1.-smoothstep(.12,.3,f))*step(r,reach)+(1.-smoothstep(.0,.13,length(vec2((r-reach+.06)*1.5,(1.-f-1.)*r*.5))));if(stem<.4)discard;
+          float dots=pow(.50001+.5*cos(r*60.)*cos(a*14.),3.);
+          col=r<.44?mix(vec3(.95,.62,.1),vec3(1.35,1.05,.42),dots)*(.72+.5*max(0.,key)):mix(vec3(1.3,1.02,.6),vec3(1.32,.8,.16),smoothstep(reach-.16,reach-.1,r));q.a=1.;}
         // they arrive with light on them, and the light shows again as they go
         col=mix(col,vec3(1.5,1.1,.55),clamp((1.-land)*.35+sink*1.1,0.,.85));
         gl_FragColor=vec4(col,min(1.,q.a+.1)*cut*smoothstep(0.,.12,land)*(1.-smoothstep(.55,1.,sink)));
