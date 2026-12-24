@@ -6275,19 +6275,22 @@ const stones402=[
 // 黃金為道: roads every 48 paces, wider every 96, widest through the middle. Each pool, and the place of the thrones, is framed by
 // a golden road FG paces out from its edge; inside a frame the straight roads give way. Nothing stands on a road.
 const FG = 6, FW = 3.2;
-const FRAMES = [{ x: 0, z: 0, hx: P, hz: P }, ...GRADE_POOLS, { x: 0, z: -136, hx: 60, hz: 60 }];
+// 寶樹光庭 has a block between the gold roads to itself, like each pool, so that every road runs straight past it.
+// Views and flights in the court were surveyed when it stood at (248, -64): dx and dz carry them here.
+const courtSite404 = { x: 192, z: -96, dx: 192 - 248, dz: -96 + 64 };
+const FRAMES = [{ x: 0, z: 0, hx: P, hz: P }, ...GRADE_POOLS, { ...courtSite404, hx: 35.6, hz: 35.6 }, { x: 0, z: -136, hx: 60, hz: 60 }];
 const frameD = (x, z, f) => { const qx = Math.abs(x - f.x) - f.hx, qz = Math.abs(z - f.z) - f.hz; return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0); };
 const roadHW = c => (Math.abs(Math.round(c / 48)) % 2 === 1 ? 3.2 : 1.4);
-// the blocks given whole to a pool, or to the thrones: no lesser road crosses them
-const BLOCKS = [{ x: 0, z: 0 }, ...GRADE_POOLS, { x: 0, z: -96 }];
-const inBlock = (x, z) => BLOCKS.some(b => Math.abs(x - b.x) < 48 && Math.abs(z - b.z) < 48);
-const onGrid404 = (x, z, m = 0) => {
-  const blk = inBlock(x, z);
+// the blocks given whole to a pool, to the tree court, or to the thrones: no lesser road crosses them
+const BLOCKS = [{ x: 0, z: 0 }, ...GRADE_POOLS, courtSite404, { x: 0, z: -96 }];
+const inBlock = (x, z, blocks = BLOCKS) => blocks.some(b => Math.abs(x - b.x) < 48 && Math.abs(z - b.z) < 48);
+const onGrid404 = (x, z, m = 0, blocks = BLOCKS) => {
+  const blk = inBlock(x, z, blocks);
   for (const c of [x, z]) { const L = Math.round(c / 48) * 48, hw = roadHW(L); if (blk && hw < 2) continue; if (Math.abs(c - L) < hw + m) return true; }
   return false;
 };
 // within a frame (the pool, its steps and banners, and the road round it)
-const inFrame = (x, z, m = 0) => FRAMES.some(f => frameD(x, z, f) < FG + 2 * FW + m);
+const inFrame = (x, z, m = 0, frames = FRAMES) => frames.some(f => frameD(x, z, f) < FG + 2 * FW + m);
 // BEGIN r404 avenues
 // The great crosswise approach takes over the existing 144 m street.
 // Beyond the junction the two gold ways run between the outer lotuses
@@ -7531,8 +7534,9 @@ const shaftGlow404=goldshaft404(THREE);
   outer.holes.push(hole);
   for (const q of GRADE_POOLS) { const h = new THREE.Path(); const zz = -q.z; h.moveTo(q.x - q.hx, zz - q.hz); h.lineTo(q.x - q.hx, zz + q.hz); h.lineTo(q.x + q.hx, zz + q.hz); h.lineTo(q.x + q.hx, zz - q.hz); h.lineTo(q.x - q.hx, zz - q.hz);   /* the shape's y becomes -z once laid flat */ outer.holes.push(h); }
   const garden404=new THREE.Path();
-  garden404.moveTo(235.624,51.624);garden404.lineTo(235.624,76.376);garden404.lineTo(260.376,76.376);
-  garden404.lineTo(260.376,51.624);garden404.closePath();outer.holes.push(garden404);
+  { const {x,z}=courtSite404,r=12.376;
+    garden404.moveTo(x-r,-z-r);garden404.lineTo(x-r,-z+r);garden404.lineTo(x+r,-z+r);garden404.lineTo(x+r,-z-r); }
+  garden404.closePath();outer.holes.push(garden404);
   for(const [x,z,u,v] of estates404.canals){
     const h=new THREE.Path();
     h.moveTo(x-u,-z-v);h.lineTo(x-u,-z+v);h.lineTo(x+u,-z+v);h.lineTo(x+u,-z-v);
@@ -9105,9 +9109,10 @@ const birds = [], RAIL_PERCH = [], HALL_PERCH = [];
   // 七重欄楯: seven rings of railing, one inside each row of trees. Nothing stands on a road, in the way to the
   // Buddha, before the three seats, or across the walk from the upper pools to them.
   const {posts,rails}=ringRails404(RAIL_RINGS,(x,z)=>
-    Math.min(Math.abs(x),Math.abs(z))<3.5||onRoad(x,z,1)||inFrame(x,z,.6)||nearThrone(x,z)||toBuddha(x,z,6)||
+    Math.min(Math.abs(x),Math.abs(z))<3.5||onRoad(x,z,1)||inFrame(x,z,.6,FRAMES.filter(f=>f.x!==courtSite404.x||f.z!==courtSite404.z))||nearThrone(x,z)||toBuddha(x,z,6)||
     Math.abs(x)<139&&z<-139||Math.abs(x)<106&&z<-88||Math.abs(x)<58&&z<-27||
-    z<-132&&onRoad(x,z,2.85)||poolTower404.lot(x,z,3.1)||lecture404.reserved(x,z));
+    z<-132&&onRoad(x,z,2.85)||poolTower404.lot(x,z,3.1)||lecture404.reserved(x,z),
+    (x,z)=>Math.max(Math.abs(x-courtSite404.x),Math.abs(z-courtSite404.z))<48);
   ringPlan404.posts=posts;ringPlan404.rails=rails;
   posts.forEach((pt,i)=>{if(i%8===0&&pt.ri<4)RAIL_PERCH.push(new THREE.Vector3(pt.x,1.388,pt.z));});
 
@@ -9987,13 +9992,15 @@ const rain = { t: 0, v: 0, on: false, start: -99 };
   // the far west (straight ahead) stays open for the lotus throne of the next stage
   const westGap = (x, z) => z < -70 && Math.abs(x) < 58;
   const NEAR = LOW ? 12 : 20;
+  // The survey keeps its ground plan of before the tree court had a block, so that no hall elsewhere changes its place.
+  const isPool = q => q.x !== courtSite404.x || q.z !== courtSite404.z, lots = BLOCKS.filter(isPool), frames = FRAMES.filter(isPool);
   for (let tries = 0; spots.length < NEAR && tries < 5000; tries++) {
     const x = (rnd() * 2 - 1) * 230, z = (rnd() * 2 - 1) * 230, d = Math.max(Math.abs(x), Math.abs(z));
     if (TREE_ROWS.some(R => Math.abs(d - R) < (rr0 => rr0)(15.5 * 1.2 * 0.8 + 4))) continue;
     if (d < 104 || Math.min(Math.abs(x), Math.abs(z)) < 8 || westGap(x, z)) continue;
     const home = rnd() < 0.68, s = home ? 0.9 + rnd() * 0.3 : 0.95 + rnd() * 0.5, rr = (home ? 15.5 : 5.2) * s;
     if (home && Math.min(Math.abs(x), Math.abs(z)) < 8 + rr * 0.8) continue;
-    if (nearGradePool(x, z, rr + 6) || onGrid404(x, z, rr + 2) || inFrame(x, z, rr)) continue;
+    if (nearGradePool(x, z, rr + 6) || onGrid404(x, z, rr + 2, lots) || inFrame(x, z, rr, frames)) continue;
     if (spots.some(o => Math.hypot(o.x - x, o.z - z) < rr + (o.home !== undefined ? o.rr : 5.2 * o.s) + 14)) continue;
     spots.push(home ? { x, y: 0, z, v: 3 + Math.floor(rnd() * 2), s, lit: true, home: true, rr } : { x, y: 0, z, v: Math.floor(rnd() * 3), s, lit: true, rr });
   }
@@ -10001,7 +10008,7 @@ const rain = { t: 0, v: 0, on: false, start: -99 };
   for (let i = 0; i < FAR; i++) {
     const a = (i + rnd() * 0.7) / FAR * 6.2832, r = 175 + rnd() * 160, x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (Math.abs(x) < 60 && z < 0) continue;
-    if (onGrid404(x, z, 20) || nearGradePool(x, z, 30) || TREE_ROWS.some(R => Math.abs(Math.max(Math.abs(x), Math.abs(z)) - R) < 22)) continue;
+    if (onGrid404(x, z, 20, lots) || nearGradePool(x, z, 30) || TREE_ROWS.some(R => Math.abs(Math.max(Math.abs(x), Math.abs(z)) - R) < 22)) continue;
     if (i % 2) spots.push({ x, y: 0, z, v: 3 + Math.floor(rnd() * 2), s: 1.3 + rnd() * 0.8, home: true, far: true });
     else spots.push({ x, y: 0, z, v: 1 + Math.floor(rnd() * 2), s: 1.6 + rnd() * 1.8 });
   }
@@ -43110,11 +43117,11 @@ function tick() {
     passageTimer = 0.25;
     showPassage(pickPassage());
     let near = 99; for (const tr of trees) near = Math.min(near, Math.hypot(player.x - tr.x, player.z - tr.z));
-    near=Math.min(near,Math.hypot(player.x-248,player.z+64));
+    near=Math.min(near,Math.hypot(player.x-courtSite404.x,player.z-courtSite404.z));
     audio.treeNear = Math.max(0, Math.min(1, 1 - (near - 2) / 10));
     if (audio.ctx) {
       let bankDist=Math.min(...ponds402.map(q=>Math.max(Math.abs(player.x-q.x),Math.abs(player.z-q.z))-P));
-      bankDist=Math.min(bankDist,Math.max(Math.abs(player.x-248),Math.abs(player.z+64))-12.4);
+      bankDist=Math.min(bankDist,Math.max(Math.abs(player.x-courtSite404.x),Math.abs(player.z-courtSite404.z))-12.4);
       for(const [x,z,w,h] of estates404.canals)bankDist=Math.min(bankDist,Math.max(Math.abs(player.x-x)-w,Math.abs(player.z-z)-h));
       for(const [x,z,r] of houses404.pools)bankDist=Math.min(bankDist,Math.hypot(player.x-x,player.z-z)-r);
       for(const [bx,,bz,r] of realm402.basins)bankDist=Math.min(bankDist,Math.hypot(player.x-bx,player.z-bz)-r+4);

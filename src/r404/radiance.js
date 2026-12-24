@@ -56,7 +56,7 @@ const sunlight404=atmosphere404+`
   uniform highp sampler3D uField404,uLobe404;
   uniform sampler2D uFloor404,uPanorama404;
   uniform float uBaked404;
-  const vec3 origin404=vec3(248.,0.,-64.);
+  const vec3 origin404=vec3(${courtSite404.x.toFixed(1)},0.,${courtSite404.z.toFixed(1)});
   ${residenceLight404}
   float influence404(vec3 w){
     float room=roomFrame404(w);

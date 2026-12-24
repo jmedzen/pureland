@@ -78,7 +78,7 @@ async function test(browser,mobile){
   await page.waitForTimeout(925);await shot('preview');
   const route=await page.evaluate(()=>__pureLand.view404());assert.equal(route.z,-56);
   await page.evaluate(k=>__pureLand.visits402.travel(__pureLand.roam.directory.find(d=>d.key===k)),'tree');
-  await page.waitForFunction(()=>__pureLand.view404().x===248);
+  await page.waitForFunction(()=>__pureLand.view404().x===192);
   await page.waitForTimeout(460);await shot('entry');
   const entry=await page.evaluate(()=>__pureLand.flowerfall404.state());
   assert(entry.count>0);assert.equal(entry.local,0);

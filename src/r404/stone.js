@@ -138,8 +138,6 @@ function stone404(T,daylight){
       vec2 gap=abs(p-origin*48.);
       vec2 width=mix(vec2(block?-7.:1.4),vec2(3.2),mod(origin,2.));
       vec2 edge=width-gap;
-      // The eastern walk continues the centreline of the contemplation tree.
-      if(p.x>231.4&&p.x<264.42&&p.y> -248.&&p.y<144.)edge.x=3.2-abs(p.x-248.);
       // The approach has one continuous gold crossing. Beyond it only
       // the east and west aisles remain, never the old 48 m lattice.
       const float foreZ=${avenues404.front.toFixed(1)};
@@ -149,12 +147,13 @@ function stone404(T,daylight){
       }
       float along=edge.x>edge.y?p.y:p.x;
       float roadD=max(edge.x,edge.y);
-      float border=max(abs(p.x-248.)-26.6,abs(p.y+64.)-27.87);
+      vec2 yard=abs(p-vec2(${courtSite404.x.toFixed(1)},${courtSite404.z.toFixed(1)}));
+      float border=max(yard.x-26.6,yard.y-27.87);
       if(border<.0){
         roadD=min(roadD,border);
         if(border>-.83){
           roadD=.342-abs(border+.399);
-          along=abs(p.x-248.)>abs(p.y+64.)?p.y:p.x;
+          along=yard.x>yard.y?p.y:p.x;
         }
       }
       // Keep the transparent glass, but interrupt the road grid at the

@@ -25,7 +25,7 @@ function blossomWater404(T,low,daylight){
       const z=s*(3.673+2.861*i+.275*Math.sin(j*2.124+i*.7));
       if(Math.hypot(x,z)<4.6)continue;
       const tone=(j+4+i*2+(s>0?0:1))%4;
-      add(248+x,z-64,1.04+.137*Math.sin(i*4.66+j*9.3),tone,i*3.13+j*7.79,9);
+      add(courtSite404.x+x,courtSite404.z+z,1.04+.137*Math.sin(i*4.66+j*9.3),tone,i*3.13+j*7.79,9);
     }
   }
   for(const [i,[x,z,w,h]] of estates404.canals.entries()){

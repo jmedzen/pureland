@@ -118,6 +118,12 @@ const roam=(()=>{
     {key:'hip',name:'翠瓦金脊',desc:'俯看簷口',sel:'openHall',x:259.25,y:8.51,z:-54.87,yaw:-2.26,pitch:-.239},
     {key:'portico',name:'北殿重簷',desc:'雙層簷廊',sel:'openHall',x:276.96,y:12.5,z:-70.76,yaw:.913,pitch:-.413}
   ];
+  // These stops in the tree court were surveyed before the court had its own block.
+  const inCourt=new Set(['tree','bridge','crown','treeMirror','fruitLight','tenLands','bank','window','spire','branch','crystal','roof','hip','portico']);
+  for(const d of stops)if(inCourt.has(d.key)){
+    d.x+=courtSite404.dx;d.z+=courtSite404.dz;
+    if(d.stand){d.stand[0]+=courtSite404.dx;d.stand[2]+=courtSite404.dz;}
+  }
   stops.push(...skyCourt405.viewpoints());
   for(const d of stops)if(d.y==null){
     const h=court.floor(d.x,d.z);
@@ -427,7 +433,7 @@ const roam=(()=>{
     const portrait=camera.aspect<1.25;
     if(!prefs.open)ease=reduceMotion?0:Math.sin(t*.153);
     const w=clamp(camera.aspect/1.6,.69,1.86);
-    camera.position.set(portrait?248:247+.151*ease,1.871+.047*ease,portrait?-42.21:-43.05+.138*ease);
+    camera.position.set(courtSite404.x+(portrait?0:-1+.151*ease),1.871+.047*ease,courtSite404.z+(portrait?21.79:20.95+.138*ease));
     camera.rotation.set(portrait?.154:.213,portrait?0:.262*w+.005*ease,0,'YXZ');
     const angle=portrait?clamp(55./camera.aspect,63,97):61.4;
     if(camera.fov!==angle){camera.fov=angle;camera.updateProjectionMatrix();}
@@ -471,7 +477,7 @@ const roam=(()=>{
     if(ceremony404.tick(t,dt))return;
     tour404.tick(dt);
     review.tick();
-    const nearTree=Math.abs(player.x-248)<24&&Math.abs(player.z+64)<27;
+    const nearTree=Math.abs(player.x-courtSite404.x)<24&&Math.abs(player.z-courtSite404.z)<27;
     const portrait=camera.aspect<.98&&view===64;
     const nearHouse=portrait&&(poolTower404.clear(player.x,player.z,7)||Math.hypot(Math.abs(player.x)-hx,player.z-hz)<59||houses404.sites.some(d=>Math.hypot(player.x-d.x,player.z-d.z)<37.));
     const front=portrait&&Math.abs(player.x)<4&&[-39*sanctuarySite404.scale,-39].some(z=>Math.abs(player.z-z)<6);

@@ -3,10 +3,12 @@
 // unbroken run of whole 2.5 m bays, set in the middle between its two roads,
 // with a post at both ends. At the corner of a ring the two sides meet in one
 // post. A stretch too short for four bays, or a corner too short for eight, is
-// left open, so no fragment stands alone. East and west are always the same.
-function ringRails404(rings,blocked,bay=2.5,least=4){
+// left open, so no fragment stands alone. East and west are the
+// same, but for the runs in a lot given to a building (taken).
+function ringRails404(rings,blocked,taken=()=>false,bay=2.5,least=4){
   const posts=[],rails=[],known=new Map();
   function run(ri,line){
+    if(line.some(([x,z])=>taken(x,z)))return;
     let prev=null;
     for(const [i,[x,z]] of line.entries()){
       const id=x.toFixed(2)+','+z.toFixed(2);

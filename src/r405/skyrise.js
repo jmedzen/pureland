@@ -382,7 +382,7 @@ function skyRadiance405(T,root,decks,low){
     // the west gallery. Start its retreat a moment after crossing the gate.
     // The other wells retain their equal phase spacing. This happens once.
     opened=true;
-    const gate=eye.x>=211&&Math.abs(eye.z+47)<=54;
+    const gate=Math.abs(eye.x-courtSite404.x)<=48&&Math.abs(eye.z-courtSite404.z)<=48;
     const road=eye.y<4&&Math.abs(eye.z+16)<4&&
       (Math.abs(eye.x-144)<4||Math.abs(eye.x-48)<4);
     if(until>now||!(gate||road))return;

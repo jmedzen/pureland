@@ -259,7 +259,7 @@ const treeMirror405=(()=>{
   function arrive(d,t){
     close(true);offer(null);
     if(d?.key==='treeMirror'){
-      const q=trees.find(a=>a[0]===248&&a[2]===-64);
+      const q=trees.find(a=>a[0]===courtSite404.x&&a[2]===courtSite404.z);
       open(q,t,0);
     }
   }

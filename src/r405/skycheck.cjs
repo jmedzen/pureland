@@ -187,7 +187,7 @@ function ambient(a){
   const face=(x,y,z,d)=>{
     eye.position.set(x,y,z);eye.lookAt(d.x,d.y+4,d.z);eye.updateMatrixWorld();
   };
-  const ground=()=>face(248,1.6,-42,decks[east]);
+  const ground=()=>face(192,1.6,-74,decks[east]);
   const dt=.05;
   let now=flow.uniforms.uSkyTime405.value;
   const step=()=>city.update(now+=dt,dt,eye);

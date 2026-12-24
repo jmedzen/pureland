@@ -163,10 +163,51 @@ const landscapes410=(()=>{
     land(['0a5abc','18a0dc','58dcec'],'c8ffd0','98e4cc',['18b896','f0a848','38b0f0','e8fff0'],['0aa0a8','48f0cc'],'c8f4dc',
       ['a8f4d0','ffffff','ffe28c','ffb0c8'],['30d8a0','60c8f0','d8f07c','ff9cb4'],terraces,{hall:'tent',tower:'pagoda3',great:'rotunda',seats:'round',gifts:['springs','banners']})
   ];
+  // Every hall stands on its lotus terrace as it does in the garden: its floor
+  // rests on the crystal, and its outer columns and the last step of its stairs
+  // are over it. reach: from the middle to the outermost of these, floor: how
+  // far the ground lies below the model's zero. A hall too wide for its terrace
+  // and the terrace meet half way. Metres at scale one.
+  const halls={pagoda7:[2.46,0],pagoda3:[2.05,0],pavilion:[8.54,.02],tent:[10.8,.656],house:[14.9,.656],rotunda:[18.2,.656]};
+  const flat=9.4,rim=12.82,top=1.1;
+  function settle(list){
+    const decks=[],near=(a,b,r)=>hypot(a[1]-b[1],a[3]-b[3])<r;
+    // The one hall without a terrace stood above the open water.
+    for(const h of list.filter(r=>r[0]==='pavilion'))if(!list.some(q=>/^(isle|float)$/.test(q[0])&&near(q,h,.3)))
+      list.push(['isle',h[1],.7,h[3],h[4]*.9,0,'ffffff']);
+    for(const h of list){
+      if(!halls[h[0]])continue;
+      const d=list.find(q=>/^(isle|float)$/.test(q[0])&&near(q,h,.3)&&Math.abs(q[2]-h[2])<2);
+      if(!d)continue;                                  // these stand in the lake on their own plinths
+      const [reach,floor]=halls[h[0]],k=d[4],fit=Math.min(1,k*flat/(reach*h[4])),x=d[1],z=d[3];
+      const own=list.filter(r=>r!==h&&r!==d&&(r[0]==='grove'&&near(r,d,k*11.5)&&Math.abs(r[2]-d[2])<1||r[0]==='stream'&&Math.abs(r[1]-x)<.1&&Math.abs(r[3]-z-7.9*k)<.1));
+      h[4]*=Math.sqrt(fit);d[4]/=Math.sqrt(fit);
+      h[2]=d[2]+top*d[4]+floor*h[4];
+      const grown=d[4]/k;
+      for(const r of own)if(r[0]==='stream'){r[3]=z+7.9*d[4];r[4]*=grown;}
+        else{const a=Math.atan2(r[1]-x,r[3]-z),q=10.6*d[4];r[1]=x+sin(a)*q;r[3]=z+cos(a)*q;r[2]=d[2]+.86*d[4];}
+      decks.push({d,h,own});
+    }
+    // Terraces of one height keep apart. The outer one moves away from the middle.
+    const shift=(e,x,z)=>{for(const r of [e.d,e.h,...e.own]){r[1]+=x;r[3]+=z;}};
+    decks.sort((a,b)=>Math.abs(a.d[1])-Math.abs(b.d[1]));
+    for(let n=0;n<16;n++)for(const [i,a] of decks.entries())for(const b of decks.slice(i+1)){
+      if(a.d[1]*b.d[1]<0||Math.abs(a.d[2]-b.d[2])>5)continue;
+      const x=b.d[1]-a.d[1],z=b.d[3]-a.d[3],r=hypot(x,z),gap=rim*(a.d[4]+b.d[4])+.5-r;
+      if(gap>0)shift(b,(x||.01)/r*gap,z/r*gap);
+    }
+    // Trees and far towers of the lake grow beside a terrace, never through it.
+    const own=new Set(decks.flatMap(e=>e.own));
+    for(const r of list)if(/^(tree|grove|far)$/.test(r[0])&&!own.has(r))for(let n=0;n<3;n++)for(const {d} of decks){
+      if(d[2]>4+r[2])continue;                         // it floats above them
+      const x=r[1]-d[1],z=r[3]-d[3],q=hypot(x,z),least=rim*d[4]+(r[0]==='far'?4.2:1.1)*r[4];
+      if(q<least){r[1]=d[1]+x/q*least;r[3]=d[3]+z/q*least;}
+    }
+  }
   const colour=h=>new THREE.Color('#'+h);
   function compose(i){
     const o=lands[i%lands.length],list=[];
-    o.build(list,dice(410+i*7919));
+    o.build(list,dice(410+i*7919));settle(list);
     return {list,o,colour};
   }
   return {lands,compose,colour};

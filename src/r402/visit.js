@@ -31,7 +31,7 @@ const visits402=(()=>{
     // Ease in across the bank and submerged stairs, keeping the eye above the water.
     const well=houses404.well(x,z);
     if(well)return WATER_Y+.18-(depths[level]+.18)*THREE.MathUtils.smoothstep(well,.13,1.5);
-    const basin=12.36-Math.max(Math.abs(x-248),Math.abs(z+64));
+    const basin=12.36-Math.max(Math.abs(x-courtSite404.x),Math.abs(z-courtSite404.z));
     if(basin>0)return WATER_Y+.05-(depths[level]+.05)*THREE.MathUtils.smoothstep(basin,.12,2.52);
     for(const q of ponds402){
       const d=P-Math.max(Math.abs(x-q.x),Math.abs(z-q.z));
@@ -41,7 +41,7 @@ const visits402=(()=>{
   }
   destinations.push(
     {name:'旃檀林',desc:'池岸垂華',x:bx-5,z:bz+4,yaw:-.896,pitch:.09,sel:'candana'},
-    {name:'七重行樹',desc:'行行相值',x:248,z:78,yaw:0,pitch:.212,sel:'order404'},
+    {name:'七重行樹',desc:'行行相值',x:264,z:97,yaw:0,pitch:.212,sel:'order404'},
     {name:'七寶講堂',desc:'真珠交絡',x:hx-20,z:hz,yaw:-Math.PI/2,pitch:.512,sel:'netHall'},
     {name:'道場樹',desc:'寶網垂瓔',x:-69,y:20,z:sanctuarySite404.bodhiZ+15,yaw:-1.357,pitch:.178,sel:'bodhi'},
     {name:'重簷寶閣',desc:'外園寶林',x:tx,z:tz+17,yaw:0,pitch:.28,sel:'openHall'},
@@ -145,12 +145,12 @@ const visits402=(()=>{
       if(houses404.well(x,z)&&h<0)return ['wave402',d.name+' · 八功德水'];
       return [h>4.8?'vista404':d.kind===0?'pearl404':'palace404',d.name];
     }
-    if(Math.abs(x-248)<25&&Math.abs(z+64)<28){
-      if(h>4.3&&Math.hypot(x-248,z+64)<11)return ['fruit403'];
-      if(Math.max(Math.abs(x-248),Math.abs(z+64))<12.36&&h<0)return ['wave402'];
+    if(Math.abs(x-courtSite404.x)<25&&Math.abs(z-courtSite404.z)<28){
+      if(h>4.3&&Math.hypot(x-courtSite404.x,z-courtSite404.z)<11)return ['fruit403'];
+      if(Math.max(Math.abs(x-courtSite404.x),Math.abs(z-courtSite404.z))<12.36&&h<0)return ['wave402'];
       return ['tree404'];
     }
-    if(Math.abs(x-248)<20&&z>-36&&z<105)return ['order404'];
+    if(Math.abs(x-264)<20&&z>-139&&z<105)return ['order404'];
     if(h<2.2){
       for(const [bx,,bz,r,side] of realm402.basins)
         if(Math.hypot(x-bx,z-bz)<r+1.8)return ['basins402',side<0?'硨磲池・瑪瑙沙':'瑪瑙池・硨磲沙'];

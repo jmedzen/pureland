@@ -36,7 +36,7 @@ function orchard404(T,realm,batches,top,material,low){
       for(let j=0;j<places.length;j++){
         const [x,y,z,s]=places[j];
         const d=Math.hypot(x-p.x,y+s*5-p.y,z-p.z)/(s*budget404.distance);
-        const specimen=x===248&&z===-64;
+        const specimen=x===courtSite404.x&&z===courtSite404.z;
         const level=low?(i&&specimen&&d<10?0:(d<22?0:d<58?1:2)+i):d<(specimen?29:15)?0:d<39?1:d<96?2:3;
         const minLod=budget404.quick?Number(!low||!!i):0;
         const lod=d>(low?192:306)?-1:Math.max(minLod,level);

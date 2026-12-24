@@ -23,11 +23,7 @@ const flowerTiles409=(()=>{
       vec2 pool=vec2(0.);float lake=0.;
       for(int i=0;i<${blocks};i++){
         vec2 c=uFrames[i].xy,q=abs(p-c);
-        if(max(q.x,q.y)<48.){lo=c-44.8;hi=c+44.8;pool=c;lake=i==${blocks-1}?0.:1.;tone=dot(floor(c/48.+.5),vec2(3.,5.));}
-      }
-      if(p.x>${f(231.4)}&&p.x<264.42&&p.y>-248.&&p.y<144.||p.x>192.&&p.x<288.&&p.y>-144.&&p.y<144.&&lake<.5){
-        if(p.x<248.)hi.x=244.8;else lo.x=251.2;
-        if(p.x<248.)lo.x=193.4;else hi.x=286.6;
+        if(max(q.x,q.y)<48.){lo=c-44.8;hi=c+44.8;pool=c;lake=i>=${blocks-2}?0.:1.;tone=dot(floor(c/48.+.5),vec2(3.,5.));}
       }
       if(lake>.5){
         // The bank is 8.8 m wide, too narrow for a square of twelve. A smaller

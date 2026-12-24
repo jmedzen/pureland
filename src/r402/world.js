@@ -192,7 +192,7 @@ function makeRealm(T, low, pools, halls, trees, terraces, towers, onRoad, toBudd
   // Rows share the same ordered form as the outer grove. Avoid changing the
   // earlier tree sockets, which also carry the three lotus seats.
   const rowTrees=trees.map(t=>[t.x,0,t.z,t.s,0,t.row]);
-  const groveSites=[...groves,...rowTrees,[248,.82,-64,1.38,0,0]];
+  const groveSites=[...groves,...rowTrees,[courtSite404.x,.82,courtSite404.z,1.38,0,0]];
   const treeSets=[banks,groveSites];
   for(let i=0;i<2;i++){
     const {g}=treeForm404(T,3,i===0);

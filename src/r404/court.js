@@ -4,7 +4,7 @@ function court404(T,low,daylight){
   const f=atelier404(T,false,true);
   const {V,P,PI,tau,cos,sin,mix,cubic,lathe,grid,ellipsoid,bead,rod,ring,sweep,box,geometry,
     au,jade,crystal,cinnabar,foliage,silk,nacre,lamp,marble,wood,silver,gold,bright,snow,malachite,lake,garnet}=f;
-  const centre=V(248,0,-64),g=new T.Group(),batches=[],lamps=[],pillars=[];
+  const centre=V(courtSite404.x,0,courtSite404.z),g=new T.Group(),batches=[],lamps=[],pillars=[];
   g.name='寶樹光庭';g.position.copy(centre);
   const ivory='c5eff8', pale='d6f4ff',dark='038f9b',pine='088f98',vermilion='de2b39',
     red='c32348',black='186578',azure='0cabb6',gilt='efaa32',bronze='dd8f27';

@@ -87,7 +87,7 @@ async function run(browser,width,height,touch,drag=false){
     await go('#journeyBtn');await go(entry('tree'));await wait(()=>__pureLand.tour404.state?.phase==='rest');
     if(!touch){await key('Escape');assert.equal(await tour(),null);assert(!(await page.isVisible('#settings404')));}
     else{await go('#tourStop404');assert.equal(await tour(),null);}
-    assert.equal((await state()).x,248);
+    assert.equal((await state()).x,192);
     // The offering opens its own ceremony instead of a tour.
     await go('#journeyBtn');await go(entry('homage'));await wait(()=>__pureLand.ceremony404.active);
     assert.equal(await tour(),null);await go('#exitVow404');await wait(()=>!__pureLand.ceremony404.active);

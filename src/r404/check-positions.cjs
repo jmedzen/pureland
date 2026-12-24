@@ -40,7 +40,7 @@ module.exports=function checkPositions(a,list=false){
   }
   stats['欄楯段數']=runs.length;
   for(const run of runs)if(run.length<4)note('零碎的短欄',run.length+' 柱 '+at(...run[0]));
-  for(const [x,z] of posts.values())if(abs(x)<222&&!post(-x,z))note('左右不對稱',at(x,z));
+  for(const [x,z] of posts.values())if(abs(x)<222&&!post(-x,z)&&!(max(abs(-x-court.centre.x),abs(z-court.centre.z))<48))note('左右不對稱',at(x,z));
 
   // 2. A gold road carries nothing.
   const road=(x,z,r)=>onRoad(x,z,r);

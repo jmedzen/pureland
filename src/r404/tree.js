@@ -38,16 +38,16 @@ function tintStone404(rgb,at,organ,phase,axis=null){
 // All scales share these control points. Diametrically opposite arms are exact
 // rotations. Each pair of shoots is mirrored about its parent, down to the leaf stalk.
 function courtRows404(){
-  const rows=[];
+  const rows=[],{x:X,z:Z}=courtSite404;
+  // Round the tree court, inside its own block between the four gold roads.
   for(const s of [-1,1]){
-    for(const x of [-33,-12,12,33])rows.push([248+x,.01,-64+s*42,1.193,0,0]);
-    for(const x of [-33,-12,12,33])rows.push([248+x,.01,-64+s*56,1.193,0,1]);
-    for(const z of [-21,0,21])rows.push([248+s*33,.01,-64+z,1.193,0,0]);
+    for(const x of [-33,-12,12,33])rows.push([X+x,.01,Z+s*39,1.193,0,0]);
+    for(const z of [-19.5,0,19.5])rows.push([X+s*33,.01,Z+z,1.193,0,0]);
   }
-  for(let i=2;i<7;i++)for(const x of [-12,12]){
-    // The last two pairs stand beyond the gold road at 48 m.
-    rows.push([248+x,.01,-22+14*i+(i>4?10:0),1.193,0,[2,6,4,3,5][i-2]]);
-  }
+  // Two files along the eastern gold road, twenty-four metres apart each way.
+  // The other twelve trees of these files come from the seven rows: see rows.js.
+  for(let i=0;i<4;i++)rows.push([276,.01,-36+24*i,1.193,0,[2,6,4,3][i]]);
+  for(const [i,z] of [60,84].entries())for(const x of [252,276])rows.push([x,.01,z,1.193,0,[5,2][i]]);
   return rows;
 }
 function treeForm404(T,lod,sandal=false) {

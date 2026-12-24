@@ -48,7 +48,7 @@ async function run(browser,width,height,touch,quiet){
     const home=await step(54);
     assert.equal(home.version,Number(require('node:fs').readFileSync(path.join(__dirname,'../release.txt'),'utf8')));
     assert.equal(home.terraces,touch?4:6);
-    assert.deepEqual([home.site[0],home.site[2]],[248,-64]);
+    assert.deepEqual([home.site[0],home.site[2]],[192,-96]);
     assert.ok(home.opened&&home.visible&&home.phase===1&&home.power>.8);
     assert.equal(await buttons.count(),10);
     const names=new Set();
@@ -70,9 +70,9 @@ async function run(browser,width,height,touch,quiet){
         await page.keyboard.press(key);assert.equal((await step(6)).direction,i,key);
       }
       await page.keyboard.press('Escape');assert.ok(!(await step(24)).visible);
-      for(const [z,y,pitch] of [[-42,.82,.15],[-54,.82,.72],[-56,6,.165],[-60,.82,.812],[-61,.82,.12]]){
+      for(const [z,y,pitch] of [[-74,.82,.15],[-86,.82,.72],[-88,6,.165],[-92,.82,.812],[-93,.82,.12]]){
         await page.evaluate(({z,y,pitch})=>{
-          const p=__pureLand;p.visits402.travel({...p.roam.stops[0],x:248,z,y,pitch,yaw:0,key:'guide'});
+          const p=__pureLand;p.visits402.travel({...p.roam.stops[0],x:192,z,y,pitch,yaw:0,key:'guide'});
         },{z,y,pitch});
         assert.equal((await step(13)).hit,'tree');
         await page.keyboard.press('b');

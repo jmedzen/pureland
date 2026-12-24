@@ -10,9 +10,13 @@
         const t=Math.abs(original)===R-4?Math.sign(original)*(R-11.75):original;
         if (t > R || t <= -R) continue;               // each corner tree belongs to one side only
         const a = side * Math.PI / 2, dx = Math.sin(a), dz = Math.cos(a), tx = Math.cos(a), tz = -Math.sin(a);
-        if (nearThrone(dx * R + tx * t, dz * R + tz * t)) continue;
-        { const X = dx * R + tx * t, Z = dz * R + tz * t; if (Z < -28 && Z > sanctuarySite404.z && Math.abs(X) < 56) continue; if (poolTower404.clear(X,Z,7.1) || inFrame(X, Z, 3.6) || onRoad(X, Z, 3.6) || toBuddha(X, Z, 9)) continue; }   // the way to the Buddha lies open: from the pools one sees Him directly
-        trees.push({ x: dx * R + tx * t, z: dz * R + tz * t, row: ri, side, lvl: ri < DETAIL ? 0 : LOW ? 2 : 1, s: 1.22, j: (ts.indexOf(original) + side * 3) % 6 });
+        let X = dx * R + tx * t, Z = dz * R + tz * t;
+        // The tree court has the block these twelve stood in. They keep their
+        // colours, nets and palaces, in two files along the eastern gold road.
+        if (Math.max(Math.abs(X - courtSite404.x), Math.abs(Z - courtSite404.z)) < 48) { X = ri === 5 ? 276 : 252; if (ri === 6) Z += 96; }
+        if (nearThrone(X, Z)) continue;
+        { if (Z < -28 && Z > sanctuarySite404.z && Math.abs(X) < 56) continue; if (poolTower404.clear(X,Z,7.1) || inFrame(X, Z, 3.6) || onRoad(X, Z, 3.6) || toBuddha(X, Z, 9)) continue; }   // the way to the Buddha lies open: from the pools one sees Him directly
+        trees.push({ x: X, z: Z, row: ri, side, lvl: ri < DETAIL ? 0 : LOW ? 2 : 1, s: 1.22, j: (ts.indexOf(original) + side * 3) % 6 });
       }
     }
   });

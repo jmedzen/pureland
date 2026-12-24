@@ -48,7 +48,7 @@ async function test(browser,mobile){
   await wait(1450);await shot('entry');
   const initial=await state();
   assert.equal(initial.started,true);assert.equal(initial.locked,false);
-  assert.equal(initial.target,'tree');assert(Math.abs(initial.x-248)<.01);
+  assert.equal(initial.target,'tree');assert(Math.abs(initial.x-192)<.01);
   // Actual canvas pointer events, independent of the reticle's E shortcut.
   async function tap(type){
     const xy=await page.evaluate(type=>{
@@ -206,7 +206,7 @@ async function test(browser,mobile){
   await page.evaluate(()=>__pureLand.shower());
   await wait(1660);await shot('shower');
   await page.goto(url+'?check=route#view=tree');await page.waitForFunction(()=>window.__pureLand?.view404().started);
-  assert.equal((await state()).x,248);
+  assert.equal((await state()).x,192);
   assert.equal(await page.evaluate(()=>document.querySelector('#stage canvas').getContext('webgl2').getError()),0);
   console.log('Passed',id,initial.audio,initial.target);
   await page.close();

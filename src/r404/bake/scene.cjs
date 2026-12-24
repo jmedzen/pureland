@@ -5,8 +5,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const here=__dirname,at=(p)=>path.resolve(here,p),read=p=>fs.readFileSync(at(p),'utf8');
 const doc=read('../../../index.html').split('<script>')[1];
 const T=Function(doc.slice(doc.indexOf('/*! three.js'),doc.indexOf('// BEGIN r404 field'))+'\nreturn THREE;')();
-const {estates404,palaceKit404,rotunda404,loggia404,petalHall404,treeForm404,atelier404,court404,courtRows404,schemes404,tintStone404}=Function(['forms','arbor','tree','court','plots','atelier','terrace','rotunda','loggia','petalhall'].map(x=>read('../'+x+'.js')).join('\n')+
-  '\nreturn {estates404,palaceKit404,rotunda404,loggia404,petalHall404,treeForm404,atelier404,court404,courtRows404,schemes404,tintStone404};')();
+const courtSite404={x:192,z:-96};       // as in index.html
+const {estates404,palaceKit404,rotunda404,loggia404,petalHall404,treeForm404,atelier404,court404,courtRows404,schemes404,tintStone404}=Function('courtSite404',['forms','arbor','tree','court','plots','atelier','terrace','rotunda','loggia','petalhall'].map(x=>read('../'+x+'.js')).join('\n')+
+  '\nreturn {estates404,palaceKit404,rotunda404,loggia404,petalHall404,treeForm404,atelier404,court404,courtRows404,schemes404,tintStone404};')(courtSite404);
 const out=path.resolve(process.argv[2]||'/tmp/pureland-bake');
 fs.mkdirSync(out,{recursive:true});
 const court=court404(T,false,{material:new T.MeshBasicMaterial(),cast(){}});
@@ -25,7 +26,7 @@ const tree=treeForm404(T,0,false).g;
 scene.push(entry(tree,[[0,.82,0,1.38,0]]));
 // Nearby tree lines are retained as secondary-ray occluders at lower detail.
 const distant=treeForm404(T,2,false).g;
-const boundary=courtRows404().map(([x,y,z,s,a,row])=>[x-248,y,z+64,s,a,row]);
+const boundary=courtRows404().map(([x,y,z,s,a,row])=>[x-courtSite404.x,y,z-courtSite404.z,s,a,row]);
 scene.push(entry(distant,boundary));
 function exportScene(name,scene){
   const count=scene.reduce((s,e)=>s+e.geometry.index.count*e.sites.length,0)/3;

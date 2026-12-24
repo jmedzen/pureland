@@ -108,7 +108,7 @@ module.exports=function checkWater(a){
   assert.equal(branches.size,1);assert(!branches.has(-1));assert(tones.size>=2);
   r.update(21);flowers.update(a.camera.position);
   assert.equal(active(flowers.sites).length,0);
-  assert.equal(r.touch('water',at(248,-.3,-64)),false);
+  assert.equal(r.touch('water',at(192,-.3,-96)),false);
   // The original three levels keep their original depths and order. Feet
   // remain above the new jewel bed. The camera never crosses the waterline.
   const levels=a.window.document.getElementById('depthStops').children;
