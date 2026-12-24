@@ -26,7 +26,15 @@ for(const rev of ['r405','r406','r407','r408','r409',...fs.readdirSync(path.join
   assert.equal(tail(page),tail(docs),'Pages build differs from the offline game');
 }
 for(const f of ['intro.html','style.css'])assert(page.includes(read(f).replaceAll('{{release}}',release)),'Re-embed '+f);
-for(const f of ['realms.webp','triad.webp','votive.bin','pilgrim.bin','../r408/maitreya-smile-web.glb','../r408/song-guanyin.glb','../r408/walk/white.glb','../r408/walk/rose.glb'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
+for(const f of ['realms.webp','triad.webp','votive.bin','pilgrim.bin'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
+{ // R494. The statues are packed on the way in. What comes out must be the very file.
+  const vm=require('node:vm'),box={Uint8Array,Uint16Array,Uint32Array,Int32Array,ArrayBuffer,DataView,TextDecoder,Array,Error,Math,Blob,Response,DecompressionStream,bytes406:b=>new Uint8Array(Buffer.from(b,'base64'))};
+  vm.runInNewContext(read('../r494/unpack.js')+'\nthis.unpack=unpack494;',box);
+  globalThis.statues494=(async()=>{for(const [tag,f] of [['MAITREYA GLB','maitreya-smile-web'],['SONG GLB','song-guanyin'],['WALKER WHITE','walk/white'],['WALKER ROSE','walk/rose'],['PAINTED BUDDHA','triad/buddha'],['PAINTED GUANYIN','triad/guanyin'],['PAINTED SHIZHI','triad/shizhi']]){
+    const at=page.indexOf('// '+tag+' 408\n'),a=page.indexOf("'",at)+1,packed=Buffer.from(page.slice(a,page.indexOf("'",a)),'base64');
+    assert(at>0&&read('../r408/'+f+'.glb',null).equals(Buffer.from(await box.unpack.open(packed.toString('base64')))),f+' has changed');
+  }})();
+}
 {
   const {source,compact}=require('../r408/quad-tree/bundle.cjs').bundle();
   assert(page.includes(source.trimEnd()),'Re-embed R408 jewel tree');
