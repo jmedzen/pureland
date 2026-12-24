@@ -125,7 +125,7 @@ const greatbody458=wish442.add((()=>{
     seat.begin();seat.put(0,0,0,1/.78,.12+.88*smooth(age,.4,3.8),vis,0,rose,null,t*.5);seat.end();seat.mesh.position.set(x,y-.478*SEAT*h,z);seat.mesh.rotation.y=face;seat.mesh.scale.set(h*SEAT,h*SEAT,h*SEAT*(1-.5*g));
     if(g>.9&&!f.end&&Math.random()<dt*14){const a=Math.random()*6.283,r=3+9*Math.random();motes.one(t,player.x+Math.sin(a)*r,player.feet+7+4*Math.random(),player.z+Math.cos(a)*r,0,-1.1,0,.07,5,2);}
   }
-  return {key:'great',char:'佛',name:'丈六金身',colour:'#e8a317',text:'great458',call,update,root,get show(){return show;},clear(){show=null;},
+  return {key:'great',char:'佛',name:'丈六金身',colour:'#e8a317',text:'great458',make(){dress();return true;},call,update,root,get show(){return show;},clear(){show=null;},
     stop:{key:'mindGreat',name:'丈六金身',desc:'像在池水上，注視即滿虛空',x:-11,z:-38.2,floor:0,yaw:Math.PI,pitch:.1,rise:[.52,4,15]}};
 })());
 mind441.add(greatbody458);

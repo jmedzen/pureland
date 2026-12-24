@@ -146,7 +146,7 @@ const scatter442=wish442.add((()=>{
     if(size>3&&t>drift&&!leaving){drift=t+(LOW?.5:.2);const a=Math.random()*6.283,r=Math.min(size,18)*Math.sqrt(Math.random());
       const x=centre.x+Math.sin(a)*r,z=centre.z+Math.cos(a)*r;motes.one(t,x,height-drop(r)-.6,z,0,-.95,0,.075,9,[0,8,3,7][serial++%4]);}
   }
-  return {key:'scatter',char:'花',name:'散花',colour:'#e2558f',code:'KeyR',text:'scatter442',call:offer,update,get levels(){return levels;},get size(){return size;},
+  return {key:'scatter',char:'花',name:'散花',colour:'#e2558f',code:'KeyR',text:'scatter442',make(){weave();return true;},parts:()=>[bower],call:offer,update,get levels(){return levels;},get size(){return size;},
     clear(){levels=[];},
     stop:{key:'mindScatter',name:'散花成蓋',desc:'再散一次，華蓋倍增',x:9,z:-58,floor:0,yaw:.14,pitch:.06,rise:[1.02,2.2,5.2]}};
 })());

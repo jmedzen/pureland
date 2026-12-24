@@ -61,6 +61,25 @@ const wish442=(()=>{
   }
   function call(key){
     const w=items.find(x=>x.key===key);if(!w||!started)return false;
+    if(!whole(w)&&warm497.live){pending=w;return true;}
+    return fire(w);
+  }
+  // R509. The great ones are only made once they may be wished for: while the ring of petals is open, or on the
+  // way to where they appear. A piece to a picture, and seen only when the last piece has reached the card.
+  let pending=null;
+  const whole=w=>!w.make||w.stands;
+  function forge(w){
+    if(!w.made){for(let n=pending?2:1;n-->0&&!w.made;)w.made=w.make()!==false;return;}
+    w.job??=warm497.ask(w.parts?.()??[w.root]);w.waited=(w.waited||0)+1;
+    w.stands=w.job.left<=0||w.waited>240;
+  }
+  function prepare(){
+    if(typeof warm497==='undefined'||!warm497.live)return;
+    const w=pending||(open||arrived)&&(items.find(w=>arrived&&w.key===arrived.d.mind&&!whole(w))||items.find(w=>!whole(w)));
+    if(w&&!whole(w))forge(w);
+    if(pending&&whole(pending)){const w=pending;pending=null;fire(w);}
+  }
+  function fire(w){
     if(w.call(simT)===false)return false;
     verse(w);return true;
   }
@@ -79,6 +98,7 @@ const wish442=(()=>{
   let hint=null,arrived=null,guide=null;
   function update(t){
     if(open&&!roam.ready())show(false);
+    prepare();
     if(roam.ready()&&!roam.review.stop){hint??=t+26;if(hint!==true&&t>hint){hint=true;let told=false;try{told=localStorage.getItem('pureland.mind.v1');localStorage.setItem('pureland.mind.v1','1');}catch{}
       if(!told)tip(isTouch?'點左下「應念」，心中所願即現眼前':'按 X 應念，心中所願即現眼前',6200);}}
     // On a guided stop the eye follows what was called, until the visitor moves it.

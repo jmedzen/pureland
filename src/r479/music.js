@@ -13,7 +13,7 @@ const music479=mind441.add((()=>{
     abode:['flute',.78,'0 2 4 5 . 4','5 7 5 4 2 .'],             mani:['harp',.3,'2 4 5 7 8 7 5 4','4 5 7 9 10 9 7 5'],
     forms:['harp',.5,'0 4 5 7 9 .','10 9 7 5 4 .'],              wind:['flute',.55,'7 8 7 5 4 .','5 7 5 4 2 .'],
     smile:['flute',.95,'4 . 5 7 . 5','4 . 2 0 . .'],             pavilion:['bell',.72,'5 7 9 10 . .','12 10 9 7 . .'],
-    tremor:['bell',.9,'0 4 5 . 7 .','7 5 4 . 2 .'],              beryl:['harp',.7,'5 . 7 9 . 7','4 . 5 2 . .']};
+    tremor:['bell',.9,'0 4 5 . 7 .','7 5 4 . 2 .']};
   const alive=w=>{const o=w.show||w.home||w.set||w.flow;if(o)return !o.end;if(w.key==='sumeru')return !!w.root?.visible;if(w.key==='palm')return !!w.active;return !!w.levels?.some(l=>l.gone==null);};
   const born=new Map();let now=null,step=0,next=0,since=0,out=null;
   function voice(kind,f,at,gain,len,to){

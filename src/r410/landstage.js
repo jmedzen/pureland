@@ -600,5 +600,5 @@ const landStage410=(()=>{
     cost={triangles:renderer.info.render.triangles-before,calls:renderer.info.render.calls-calls,width:w,height:h};
     return {rect:r,target:t,uv:[w/t.width,h/t.height],near,far,k,d:f.d};
   }
-  return {render,build,ahead,study,model,targets,swap(){front=1-front;},get previous(){return targets[1-front];},HEART,REACH,WIDE,TALL,DROP,world,root,eye,lake,nimbus,get cost(){return cost;},get shown(){return shown;},get batches(){return batches;}};
+  return {render,build,ahead,study,model,targets,swap(){front=1-front;},get previous(){return targets[1-front];},HEART,REACH,WIDE,TALL,DROP,world,root,eye,lake,nimbus,get cost(){return cost;},shadow:{material:K.depth,get target(){return shade.t;}},get shown(){return shown;},get batches(){return batches;}};
 })();

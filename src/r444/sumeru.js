@@ -22,20 +22,24 @@ const sumeru444=wish442.add((()=>{
     return m(m(m(hash(X,Y,Z),hash(X+1,Y,Z),a),m(hash(X,Y+1,Z),hash(X+1,Y+1,Z),a),b),m(m(hash(X,Y,Z+1),hash(X+1,Y,Z+1),a),m(hash(X,Y+1,Z+1),hash(X+1,Y+1,Z+1),a),b),c);}
   // sharp crests, each octave cut only where the one before stands high
   function ridged(x,y,z,oct){let v=0,w=1,a=.5,sum=0;for(let i=0;i<oct;i++){let n=1-Math.abs(noise(x,y,z)*2-1);n=n*n*w;v+=n*a;sum+=a;w=Math.min(1,n*1.7);a*=.52;x=x*2.03+7.1;y=y*2.03+3.7;z=z*2.03+1.3;}return v/sum;}
-  function grid(nu,nv,wrap,fn){
-    const p=new Float32Array(nu*nv*3),q=new Float32Array(nu*nv*4),ix=new Uint32Array((nu-(wrap?0:1))*(nv-1)*6);let k=0;
-    for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const [x,y,z,a,b,c,d]=fn(i/nu,j/(nv-1)),o=j*nu+i;p[3*o]=x;p[3*o+1]=y;p[3*o+2]=z;q[4*o]=a;q[4*o+1]=b;q[4*o+2]=c;q[4*o+3]=d;}
-    for(let j=0;j<nv-1;j++)for(let i=0;i<(wrap?nu:nu-1);i++){const a=j*nu+i,b=j*nu+(i+1)%nu,c=a+nu,d=b+nu;ix[k++]=a;ix[k++]=b;ix[k++]=c;ix[k++]=b;ix[k++]=d;ix[k++]=c;}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('rock471',new T.BufferAttribute(q,4));g.setIndex(new T.BufferAttribute(ix,1));g.computeVertexNormals();return g;
+  // R509. A few rows to a picture: the points, the faces, the way each face looks, and the mean of them.
+  function* grid(nu,nv,wrap,fn){
+    const p=new Float32Array(nu*nv*3),q=new Float32Array(nu*nv*4),n=new Float32Array(nu*nv*3),ix=new Uint32Array((nu-(wrap?0:1))*(nv-1)*6),some=Math.max(1,Math.round(5400/nu));let k=0;
+    for(let j=0;j<nv;j++){for(let i=0;i<nu;i++){const [x,y,z,a,b,c,d]=fn(i/nu,j/(nv-1)),o=j*nu+i;p[3*o]=x;p[3*o+1]=y;p[3*o+2]=z;q[4*o]=a;q[4*o+1]=b;q[4*o+2]=c;q[4*o+3]=d;}if(j%some===some-1)yield;}
+    const face=(a,b,c)=>{a*=3;b*=3;c*=3;const cx=p[c]-p[b],cy=p[c+1]-p[b+1],cz=p[c+2]-p[b+2],ax=p[a]-p[b],ay=p[a+1]-p[b+1],az=p[a+2]-p[b+2],x=cy*az-cz*ay,y=cz*ax-cx*az,z=cx*ay-cy*ax;
+      for(const o of [a,b,c]){n[o]+=x;n[o+1]+=y;n[o+2]+=z;}};
+    for(let j=0;j<nv-1;j++){for(let i=0;i<(wrap?nu:nu-1);i++){const a=j*nu+i,b=j*nu+(i+1)%nu,c=a+nu,d=b+nu;ix[k++]=a;ix[k++]=b;ix[k++]=c;ix[k++]=b;ix[k++]=d;ix[k++]=c;face(a,b,c);face(b,d,c);}if(j%(6*some)===0)yield;}
+    for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l;}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('rock471',new T.BufferAttribute(q,4));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setIndex(new T.BufferAttribute(ix,1));return g;
   }
-  function peak(){
+  function* peak(){
     // The outline from the sea to the summit: four ledges, the drawn-in waist, the wide top.
     const line=[],push=(r,y,cliff,n)=>line.push([r,y,cliff,n]);push(LEDGE[0][0]*1.04,-.03,1,0);
     LEDGE.forEach(([R,,y1],k)=>{push(R*1.0,y1,1,11);push((LEDGE[k+1]?LEDGE[k+1][0]*1.03:waist(.19)*1.16),y1+.004,0,4);});
     for(let i=1;i<=18;i++){const y=.19+.76*i/18;push(waist(y),y,1,LOW?4:6);}push(.8,.972,.4,2);push(.74,.985,0,2);push(.02,.985,0,3);
     const row=[];for(let i=1;i<line.length;i++){const [a,b]=[line[i-1],line[i]];for(let j=0;j<b[3];j++){const f=(j+(i===1?0:1))/b[3];row.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,b[2]]);}}
     const nu=LOW?384:900;
-    return grid(nu,row.length,true,(u,v)=>{const [R,y,cliff]=row[Math.round(v*(row.length-1))],a=u*6.28319,s=Math.sin(a),c=Math.cos(a),up=y*HIGH,bend=noise(s*2.1+9,y*3.2,c*2.1)*1.1;
+    return yield* grid(nu,row.length,true,(u,v)=>{const [R,y,cliff]=row[Math.round(v*(row.length-1))],a=u*6.28319,s=Math.sin(a),c=Math.cos(a),up=y*HIGH,bend=noise(s*2.1+9,y*3.2,c*2.1)*1.1;
       const N=3.1,big=ridged(s*N+bend,y*1.0,c*N+4,2),pleat=ridged(s*8.5+bend*1.6,y*1.1+big*.6,c*8.5,LOW?2:4),chip=noise(s*46,y*52,c*46);
       // strata: the pleats step back a little at every bed of stone
       const bed=y*34+1.4*noise(s*5,y*4,c*5),step=(bed-Math.floor(bed)),shelf=Math.pow(step,3.5);
@@ -44,9 +48,9 @@ const sumeru444=wish442.add((()=>{
       return [s*r,up+(cliff?0:1.8*(noise(s*r*.09,3,c*r*.09)-.5))*(R>.03?1:0)+cliff*HIGH*.02*(pleat-.4)+(y>.9?HIGH*.075*smooth(y,.9,.972)*(R>.6?Math.max(0,1.3*big+.5*pleat-.42)*smooth(R,.6,.76):0):0),c*r,Math.max(0,Math.min(1,-.08+.75*pleat+.62*big)),y,shelf,cliff];});
   }
   // The seven golden ranges, T1558 57b: true ridges with spurs and gullies, each lower than the one within.
-  function ranges(){
+  function* ranges(){
     const nu=LOW?620:1500,nv=LOW?72:150,r0=246,r1=392;
-    return grid(nu,nv,true,(u,v)=>{const a=u*6.28319,s=Math.sin(a),c=Math.cos(a),r=r0+(r1-r0)*v,f=(r-262)/17,k=Math.max(0,Math.min(6,Math.round(f+.55*(noise(s*9,2,c*9)-.5)))),square=Math.pow(plan(a),.7);
+    return yield* grid(nu,nv,true,(u,v)=>{const a=u*6.28319,s=Math.sin(a),c=Math.cos(a),r=r0+(r1-r0)*v,f=(r-262)/17,k=Math.max(0,Math.min(6,Math.round(f+.55*(noise(s*9,2,c*9)-.5)))),square=Math.pow(plan(a),.7);
       const crest=262+17*k+7*(noise(s*14,k*5.3,c*14)-.5),off=(r-crest)/9.6,H=76*Math.pow(.87,k);
       const summit=ridged(s*7.5+k*3.1,k*7.7,c*7.5,3),spur=ridged(s*24+off*.3,k*3+off*.3,c*24,LOW?2:4);
       const slope=Math.max(0,1-Math.pow(Math.abs(off),1.15)*.78),h=H*slope*(.42+.82*summit+(1.15-slope*.75)*.62*(spur-.4))+(v>.97?-14*(v-.97)/.03:0)-4;
@@ -135,10 +139,10 @@ const sumeru444=wish442.add((()=>{
         #include <colorspace_fragment>
       }`});
   // T1558, 59b25: the four kings and their people live on the terraces.
-  function dwellings(){
-    const list=[];LEDGE.forEach(([R,,y],k)=>{const {tower,done}=mind441.pagodas(HIGH*y,4),n=[32,24,24,16][k];
+  function* dwellings(){
+    const list=[];for(const [k,[R,,y]] of LEDGE.entries()){yield;const {tower,done}=mind441.pagodas(HIGH*y,4),n=[32,24,24,16][k];
       for(let i=0;i<n;i++){const a=(i+.5)/n*6.28319,c=Math.abs(Math.sin(2*a))<.35?1:0,r=PEAK*R*.905*Math.pow(plan(a),.82);tower(Math.sin(a)*r,Math.cos(a)*r,[5.6,5,4.6,4][k]*(c?1.3:1),c?4:2,i%2?[.04,.62,.56]:[.12,.38,.95],[.9,.09,.12],.1);}
-      list.push(done('tint444'));});
+      list.push(done('tint444'));}
     return list;
   }
   // The city of the Thirty-three on the summit: tiered towers with upturned eaves about a great hall.
@@ -150,12 +154,11 @@ const sumeru444=wish442.add((()=>{
     return done('tint444');
   }
   const house=metal.clone();house.uniforms=uni;house.vertexShader=metal.vertexShader.replace(/float far=[^;]*;/,`float k=clamp((uRise*2.2-1.3*position.y/${HIGH}.-.98)*4.,0.,1.);`).replace(/k=k\*k[^;]*;/,'k=k*k*(3.-2.*k);').replace(/p.y=mix[^;]*;/,`p.y-=14.*(1.-k);`).replace('float far=length(p.xz)/76.,','');
-  let ready=false,at=-1e3,end=-1e3,tolled=0,facing=0;const work=[];
+  let ready=false,at=-1e3,end=-1e3,tolled=0,facing=0;let work=null;
   // Carving takes a moment. It is done a piece at a frame, before the mountain is seen to rise.
-  function build(){
+  function* build(){
     ready=true;
     const add=(g,m,order,name)=>{const o=new T.Mesh(g,m);o.renderOrder=order;o.frustumCulled=false;o.name=name;root.add(o);return o;};
-    work.push(()=>add(peak(),jewel,-4,'四寶所成'),()=>add(ranges(),range,-4.1,'七金山'),()=>{for(const g of dwellings())add(g,house,-3.95,'四王天宮');},()=>add(city(),metal,-3.9,'忉利天宮'));
     const sea=add(new T.RingGeometry(240,450,LOW?64:128,1),new T.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,
       vertexShader:'varying vec3 w;varying vec2 p;void main(){p=position.xy;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
       fragmentShader:`uniform float uTime,uShow,uRise;varying vec3 w;varying vec2 p;
@@ -166,10 +169,14 @@ const sumeru444=wish442.add((()=>{
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`}),-4.2,'香水海');
-    sea.rotation.x=-Math.PI/2;sea.position.y=.6;
+    sea.rotation.x=-Math.PI/2;sea.position.y=.6;yield;
+    add(yield* peak(),jewel,-4,'四寶所成');yield;add(yield* ranges(),range,-4.1,'七金山');yield;
+    for(const g of yield* dwellings())add(g,house,-3.95,'四王天宮');yield;add(city(),metal,-3.9,'忉利天宮');
   }
+  let whole=false;
+  function make(){return whole||(whole=(work??=build()).next().done);}
   function call(t){
-    if(!ready)build();
+    if(!ready)make();
     if(t<end&&t>at){end=Math.max(end,t+STAY);return true;}
     // Where the visitor is looking, but never behind the three holy ones in the west.
     let a=Math.atan2(-Math.sin(player.yaw),-Math.cos(player.yaw));const west=Math.PI,off=((a-west+3*Math.PI)%(2*Math.PI))-Math.PI,limit=1.22;
@@ -180,13 +187,13 @@ const sumeru444=wish442.add((()=>{
   }
   function update(t){
     if(!ready||t>end+7){root.visible=false;return;}
-    if(work.length){work.shift()();at=t;end=Math.max(end,t+12+STAY);root.visible=false;return;}
+    if(!whole){for(let i=0;i<8&&!make();i++);at=t;end=Math.max(end,t+12+STAY);root.visible=false;return;}
     const age=t-at,leave=smooth(t,end,end+6.5);root.visible=age>0;
     uni.uRise.value=(reduceMotion?1:smooth(age,.2,10.5))*(1-leave);uni.uShow.value=smooth(age,0,1.6)*(1-smooth(t,end+4.6,end+6.8));
     if(age>tolled*1.55&&tolled<7){chime([0,2,4,5,7,8,9][tolled],.62,player.x+Math.sin(facing)*8,player.z+Math.cos(facing)*8);tolled++;
       for(let i=0;i<(LOW?6:16);i++){const b=Math.random()*6.283,r=210+Math.random()*180;motes.one(t+Math.random(),root.position.x+Math.sin(b)*r,2,root.position.z+Math.cos(b)*r,0,16+Math.random()*24,0,2.6,6.5,[0,2,3,1][i%4]);}}
   }
-  return {key:'sumeru',char:'山',name:'欲見須彌',colour:'#2f7fd8',text:'sumeru444',call,update,root,get at(){return at;},
+  return {key:'sumeru',char:'山',name:'欲見須彌',colour:'#2f7fd8',text:'sumeru444',call,make,update,root,get at(){return at;},
     clear(){end=-1e3;root.visible=false;},
     stop:{key:'mindSumeru',name:'欲見須彌',desc:'無山之國，欲見則見',x:58,z:-56,floor:0,yaw:-Math.PI/2-.12,pitch:.27}};
 })());

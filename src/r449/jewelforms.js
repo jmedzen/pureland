@@ -13,8 +13,7 @@ const forms449=wish442.add((()=>{
       #include <colorspace_fragment>
     }`}));m.frustumCulled=false;m.renderOrder=order;m.name=name;root.add(m);return m;};
   const face='uniform float uSize;varying vec2 q;varying vec3 w;void main(){q=position.xy;vec4 c=viewMatrix*vec4((modelMatrix*vec4(0.,0.,0.,1.)).xyz,1.);c.xy+=q*uSize;w=(vec4(c.xyz-viewMatrix[3].xyz,0.)*viewMatrix).xyz;gl_Position=projectionMatrix*c;}';
-  function build(){
-    ready=true;
+  function* build(){
     // 八萬四千光: beams of many golds, drawn as one fan, fine near the jewel and wide where they end.
     rays=quad(face,`uniform float uTime,uPower,uReach;varying vec2 q;varying vec3 w;
       float h1(float n){return fract(sin(n*91.7)*43758.5);}
@@ -56,10 +55,13 @@ const forms449=wish442.add((()=>{
         }`}));
     field.rotation.x=-Math.PI/2;field.renderOrder=4.45;field.frustumCulled=false;field.name='寶珠 · 遍其寶土';root.add(field);
     const list=[typeof adamant465==='function'?[adamant465,15,0]:0,typeof pearlnet466==='function'?[pearlnet466,17,1]:0,typeof flowersea467==='function'?[flowersea467,20,2]:0].filter(Boolean);let at=3.2;
-    forms=list.map(([make,stay,kind])=>{const born={value:new T.Vector4(0,0,60,0)},f=make(root,{...uni,uBorn:born});born.value.z=f.reach;const s={f,born,kind,from:at,to:at+stay};at+=stay-2.2;return s;});STEP=forms.map(f=>f.from);
+    for(const [make,stay,kind] of list){yield;const born={value:new T.Vector4(0,0,60,0)};let f=make(root,{...uni,uBorn:born});if(f.next)f=yield* f;f.mesh.visible=false;
+      born.value.z=f.reach;forms.push({f,born,kind,from:at,to:at+stay});at+=stay-2.2;}
+    STEP=forms.map(f=>f.from);ready=true;
   }
+  let work=null;const make=()=>ready||(work??=build()).next().done;
   function call(t){
-    if(!ready)build();
+    while(!make());
     if(show){const age=t-show.at,next=forms.find(f=>f.from>age+.3);if(next&&age>4)show.at-=next.from-age;return true;} // the same thought again moves it on
     const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);let a=Math.atan2(fx,fz);
     // Keep the holy ones in clear view: if they are ahead, form to one side of them.
@@ -82,7 +84,7 @@ const forms449=wish442.add((()=>{
     field.scale.setScalar(74);field.material.uniforms.uPower.value=on;field.material.uniforms.uWave.value=((age-1)*.16)%1.6;
     const r=STEP.findLastIndex(s=>age>s);if(r>show.rung){show.rung=r;[[2,5,8],[3,6,9],[7,4,0]][r%3].forEach((s,i)=>chime(s,.5,root.position.x,root.position.z,.28*i));}
   }
-  return {key:'forms',char:'光',name:'珠光變現',colour:'#d9a520',text:'forms449',call,update,root,get show(){return show;},get forms(){return forms;},clear(){show=null;},
+  return {key:'forms',char:'光',name:'珠光變現',colour:'#d9a520',text:'forms449',make,call,update,root,get show(){return show;},get forms(){return forms;},clear(){show=null;},
     stop:{key:'mindForms',name:'珠光變現',desc:'金剛臺、真珠網、雜花雲',x:-20,z:-58,floor:0,yaw:2.2,pitch:.2,rise:[.4,1,5]}};
 })());
 mind441.add(forms449);

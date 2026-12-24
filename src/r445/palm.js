@@ -15,21 +15,21 @@ const palm445=wish442.add((()=>{
     vec3 r=reflect(-v,n);return tint*(.5+.66*key)+mix(tint,vec3(1.,.95,.85),.5)*(rim*.35+.75*pow(max(0.,dot(r,L)),22.));}`;
   let ready=false,at=-1e3,end=-1e3,focus=null,named='',figures=null;
   const places=[];
-  function chart(){
+  function* chart(){
     // The plan is sampled from the same functions that stop a foot at the water.
     const N=LOW?256:448,data=new Uint8Array(N*N*4);
-    for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    for(let j=0;j<N;j++){if(j%12===11)yield;for(let i=0;i<N;i++){
       const x=((i+.5)/N*2-1)*HALF+CENTRE[0],z=((j+.5)/N*2-1)*HALF+CENTRE[1],o=(j*N+i)*4;
       const water=Math.max(Math.abs(x),Math.abs(z))<P||inGradePool(x,z);
       data[o]=onRoad(x,z,1.1)?255:0;data[o+1]=water?255:0;data[o+2]=onRoad(x,z,3.4)&&!water?255:0;data[o+3]=255;
-    }
+    }}
     const t=new T.DataTexture(data,N,N);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;
   }
-  function build(){
-    ready=true;
+  function* build(){
+    const plan=yield* chart();yield;
     const mesh=(g,m,order,name)=>{const o=new T.Mesh(g,m);o.renderOrder=order;o.frustumCulled=false;o.name=name;root.add(o);return o;};
     const disc=new T.CircleGeometry(HALF,96);disc.rotateX(-Math.PI/2);
-    mesh(disc,new T.ShaderMaterial({uniforms:{...uni,uChart:{value:chart()}},transparent:true,side:T.DoubleSide,
+    mesh(disc,new T.ShaderMaterial({uniforms:{...uni,uChart:{value:plan}},transparent:true,side:T.DoubleSide,
       vertexShader:`varying vec2 p;varying vec3 w;void main(){p=position.xz;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
       fragmentShader:`uniform sampler2D uChart;uniform float uTime,uGrow,uShow;uniform vec3 uHere;uniform vec4 uPick;varying vec2 p;varying vec3 w;
         void main(){
@@ -54,6 +54,7 @@ const palm445=wish442.add((()=>{
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`}),12.2,'掌中地平');
+    yield;
     // Trees, one small jewel crown for each real tree.
     const tree=(()=>{const g=[],add=(o,t)=>{const n=o.index?o.toNonIndexed():o;n.deleteAttribute('uv');n.computeVertexNormals();n.setAttribute('kind445',new T.Float32BufferAttribute(new Float32Array(n.attributes.position.count).fill(t),1));g.push(n);};
       const b=new T.CylinderGeometry(.22,.62,5.4,6,1,true);b.translate(0,2.7,0);add(b,0);
@@ -63,7 +64,7 @@ const palm445=wish442.add((()=>{
       for(let i=0;i<leaves;i++){const u=i/leaves,tier=i%3,a=i*2.39996,r=[3.7,2.7,1.5][tier]*Math.sqrt((Math.floor(i/3)+.6)/(leaves/3)),s=.62+.36*((i*.618)%1);
         const l=new T.OctahedronGeometry(1,0);l.scale(s*.95,s*.42,s*.6);l.rotateZ(-.35);l.rotateY(-a);l.translate(Math.cos(a)*r,[5.2,6.9,8.4][tier]-.12*r*r+.2*Math.sin(i*4.1),Math.sin(a)*r);add(l,1+.999*((i*.377)%1));}
       return mergeGeometries(g);})();
-    const sites=realm402.treeSets.flat().filter(([x,,z])=>Math.hypot(x-CENTRE[0],z-CENTRE[1])<HALF*.95),grove=pool(sites.length,tree,new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,
+    yield;const sites=realm402.treeSets.flat().filter(([x,,z])=>Math.hypot(x-CENTRE[0],z-CENTRE[1])<HALF*.95),grove=pool(sites.length,tree,new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,
       vertexShader:RISE+`attribute vec4 at445;attribute vec3 tint445;attribute float kind445;varying vec3 tint,nn,vv;
         void main(){vec3 p=unfold(position*at445.w*vec3(1.,1.25,1.),at445.xz/${HALF}.)+vec3(at445.x,at445.y,at445.z);float leaf=step(.5,kind445),v=fract(kind445);tint=mix(vec3(1.05,.6,.14),mix(tint445,mix(vec3(1.,.8,.4),vec3(.9,1.,1.1),step(.5,v)),.42*step(.72,fract(v*7.3)))*(.72+.62*v),leaf);
           nn=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(p,1.);vv=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -74,7 +75,7 @@ const palm445=wish442.add((()=>{
     sites.forEach(([x,,z,s],i)=>{grove.data.at445.setXYZW(i,x-CENTRE[0],0,z-CENTRE[1],s*1.5);const c=tones[[8,3,0,6,7,4,2][Math.round(Math.abs(x)+Math.abs(z)*.37)%7]];grove.data.tint445.setXYZ(i,c.r,c.g,c.b);});
     grove.g.instanceCount=sites.length;scene.remove(grove.m);root.add(grove.m);grove.m.visible=true;
     // Halls, galleries and the courts of light above.
-    const b=mind441.pagodas(0,8),teal=[.03,.56,.6],rose=[1,.36,.46],blue=[.12,.34,1];
+    yield;const b=mind441.pagodas(0,8),teal=[.03,.56,.6],rose=[1,.36,.46],blue=[.12,.34,1];
     const house=(x,z,s,n,roof,y=0)=>b.tower(x-CENTRE[0],z-CENTRE[1],s,n,roof);
     for(const d of estates404.all)if(Math.hypot(d.x-CENTRE[0],d.z-CENTRE[1])<HALF*.94)house(d.x,d.z,11,2,[blue,teal,rose][d.kind]);
     for(const d of poolTower404.sites)house(d.x,d.z,10,3,teal);
@@ -87,7 +88,7 @@ const palm445=wish442.add((()=>{
         #include <colorspace_fragment>
       }`}),12.35,'掌中樓閣');
     // The three holy ones, in light. Seat flowers are drawn with the other flowers.
-    figures=new T.InstancedMesh(HOLY_KIT.miniGeo,new T.ShaderMaterial({uniforms:uni,transparent:true,
+    yield;figures=new T.InstancedMesh(HOLY_KIT.miniGeo,new T.ShaderMaterial({uniforms:uni,transparent:true,
       vertexShader:`varying vec3 nn,vv;varying float h;void main(){h=position.y;nn=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*normal);vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vv=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
       fragmentShader:aurum411+`uniform float uShow,uGrow;varying vec3 nn,vv;varying float h;void main(){vec3 n=normalize(nn),v=normalize(vv);vec3 c=gold411(n,v,nn,vec3(.86,.34,.032),.34,.85,1.,.004)*1.1+vec3(.3,.5,.9)*.2*pow(1.-clamp(dot(n,v),0.,.99999),3.);gl_FragColor=vec4(c,uShow*smoothstep(.62,.9,uGrow));
         #include <tonemapping_fragment>
@@ -108,10 +109,12 @@ const palm445=wish442.add((()=>{
     add('西方三聖',0,-212,46,go('thrones'));add('左講堂',-hx,hz,30,go('songGuanyin'));add('右講堂',hx,hz,30,go('maitreya'));
     add('寶樹光庭',court.centre.x,court.centre.z,32,go('tree'));add('觀池寶樓',0,60,20,go('gallery'));
     for(const [k,n] of [['rotunda','明月圓殿'],['loggia','瓔珞水邸'],['petal','水精華館']]){const d=go(k);if(d)add(n,d.x,d.z,18,d);}
+    ready=true;
   }
+  let work=null;const make=()=>ready||(work??=build()).next().done;
   const V=new T.Vector3(),o=new T.Vector3(),d=new T.Vector3(),M=new T.Matrix4(),Q=new T.Quaternion(),S=new T.Vector3();
   function call(t){
-    if(!ready)build();
+    while(!make());
     if(t<end&&t>at+1){end=t;return true;}
     d.set(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
     root.position.copy(camera.position).addScaledVector(d,1.32);root.position.y-=.56;root.rotation.y=player.yaw;root.scale.setScalar(K);
@@ -165,7 +168,7 @@ const palm445=wish442.add((()=>{
     seat.put(root.position.x,root.position.y-.376*1.12-.012,root.position.z,1.12,.25+.75*smooth(age,.3,2.2),smooth(age,0,1)*(1-go),.1*t,8,null,t*.6);
     seat.end();plinths.end();
   }
-  return {key:'palm',char:'界',name:'掌中世界',colour:'#1f9fae',text:'palm445',call,update,root,places,probe,travel,get active(){return active();},
+  return {key:'palm',char:'界',name:'掌中世界',colour:'#1f9fae',text:'palm445',make,call,update,root,places,probe,travel,get active(){return active();},
     clear(){end=-1e3;},
     stop:{key:'mindPalm',name:'掌中世界',desc:'看定一處，輕觸即至',x:13,z:-55,floor:0,yaw:.1,pitch:-.36}};
 })());
