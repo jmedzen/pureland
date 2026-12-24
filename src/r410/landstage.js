@@ -438,14 +438,30 @@ const landStage410=(()=>{
     ready=true;
   }
   const pose=new T.Object3D(),tint=new T.Color();
-  function build(i){
+  // R505. A land is put together apart from the one in view, some time before
+  // it is shown. Then only the exchange falls into the frame that changes.
+  let made505=null;
+  function ahead(i){
+    if(shown===i||made505?.i===i)return;
+    if(made505)for(const b of made505.batches)b.dispose();
+    made505=make(i);
+    warm497.soon(made505.batches);
+  }
+  // Every model of the ten lands once, one to a call. True when all are there.
+  const kinds505=[];let studied=-1;
+  function study(){
     if(!ready)prepare();
-    for(const b of batches){root.remove(b);b.dispose();}
-    batches=[];
-    const {list,o,colour}=landscapes410.compose(i),groups=new Map();
+    if(!kinds505.length&&studied<landscapes410.lands.length-1)
+      for(const row of landscapes410.compose(++studied).list)if(!/^(stream|spring|arc)$/.test(row[0])&&!models.has(row[0])&&!kinds505.includes(row[0]))kinds505.push(row[0]);
+    const kind=kinds505.pop();
+    if(kind){models.set(kind,model(kind));return false;}
+    return studied>=landscapes410.lands.length-1;
+  }
+  function make(i){
+    if(!ready)prepare();
+    const {list,o,colour}=landscapes410.compose(i),groups=new Map(),batches=[];
     // Near and far copies of a model are drawn from different lists.
     const near=new Set(LOW||budget404.quick?['buddha','throne','dais','listener','white','rose','seat','song','smile']:['buddha','throne','dais','listener','white','rose','seat','song','smile','rotunda','house','tent']);
-    radiant.userData.fill(list.filter(r=>/^(stream|spring|arc)$/.test(r[0])));
     for(const row of list){
       if(/^(stream|spring|arc)$/.test(row[0]))continue;
       const far=!near.has(row[0])&&(LOW||budget404.quick||hypot(row[1],row[3])>72),key=row[0]+(far?'/1':'/0');
@@ -463,8 +479,16 @@ const landStage410=(()=>{
         pose.position.set(x,y,z);pose.rotation.set(0,yaw,0);pose.scale.setScalar(s);pose.updateMatrix();
         mesh.setMatrixAt(j,pose.matrix);mesh.setColorAt(j,tint.set('#'+c));
       });
-      mesh.userData.kind=kind;root.add(mesh);batches.push(mesh);
+      mesh.userData.kind=kind;batches.push(mesh);
     }
+    return {i,batches,list,o,colour};
+  }
+  function build(i){
+    const next=made505?.i===i?made505:make(i);made505=null;
+    for(const b of batches){root.remove(b);b.dispose();}
+    batches=next.batches;for(const b of batches)root.add(b);
+    const {list,o,colour}=next;
+    radiant.userData.fill(list.filter(r=>/^(stream|spring|arc)$/.test(r[0])));
     const [a,b,c]=o.sky.map(colour);
     u.zenith410.value.copy(a).multiplyScalar(1.45);u.middle410.value.copy(b).multiplyScalar(1.35);u.horizon410.value.copy(c).multiplyScalar(1.22);
     u.glow410.value.copy(colour(o.glow)).multiplyScalar(1.15);u.ground410.value.copy(colour(o.ground));
@@ -576,5 +600,5 @@ const landStage410=(()=>{
     cost={triangles:renderer.info.render.triangles-before,calls:renderer.info.render.calls-calls,width:w,height:h};
     return {rect:r,target:t,uv:[w/t.width,h/t.height],near,far,k,d:f.d};
   }
-  return {render,build,model,targets,swap(){front=1-front;},get previous(){return targets[1-front];},HEART,REACH,WIDE,TALL,DROP,world,root,eye,lake,nimbus,get cost(){return cost;},get shown(){return shown;},get batches(){return batches;}};
+  return {render,build,ahead,study,model,targets,swap(){front=1-front;},get previous(){return targets[1-front];},HEART,REACH,WIDE,TALL,DROP,world,root,eye,lake,nimbus,get cost(){return cost;},get shown(){return shown;},get batches(){return batches;}};
 })();

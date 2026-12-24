@@ -90,7 +90,10 @@ function landScenes410(T){
     e.previous=e.direction;e.direction=(e.direction+1)%directions404.length;
     e.changeAt=t+9.6;e.transition=t;
   }
+  // The first land while its canopy is still opening, and each next one a moment early.
+  function ahead(e){S.ahead(e.direction);}
   function paint(e,t,camera,presence,full){
+    if(!reduceMotion&&t>=e.changeAt-1.6&&e.age<e.life-5.6)S.ahead((e.direction+1)%directions404.length);
     if(!reduceMotion&&t>=e.changeAt&&e.age<e.life-4)step(e,t);
     if(live!==e.direction||serial!==e.serial){
       // Keep the last picture of the land that is leaving.
@@ -110,5 +113,5 @@ function landScenes410(T){
     uniforms.side.value.set(m[0],m[1],m[2]).multiplyScalar(W);uniforms.rise.value.set(m[4],m[5],m[6]).multiplyScalar(H);
     mesh.visible=true;
   }
-  return {mesh,paint,step};
+  return {mesh,paint,step,ahead};
 }

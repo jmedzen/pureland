@@ -21,25 +21,29 @@ const beryl478=wish442.add((()=>{
     for(const o of list)for(const key in o.attributes)if(!['position','normal','dye478'].includes(key))o.deleteAttribute(key);
     return mergeGeometries(list);
   };
-  function shapes(){
-    const L=emanation408.levels,list=[];
+  // R505. One image to a call, while nobody waits for it.
+  function* shapes(list){
+    const L=emanation408.levels;
     if(L.length){const g=L[Math.min(LOW?1:0,L.length-1)],t=g.attributes.tint,N=new Float32Array(t.count*3);for(let i=0;i<t.count;i++)N.set([g.attributes.normal.getX(i),g.attributes.normal.getY(i),g.attributes.normal.getZ(i)],3*i);
       const f=new T.BufferGeometry();f.setAttribute('position',g.attributes.position);f.setAttribute('normal',new T.BufferAttribute(N,3));f.setIndex(g.index);
       list.push(upon(plain(f,(c,n)=>{for(let i=0;i<n;i++){c[3*i]=t.getX(i)**2*1.2;c[3*i+1]=t.getY(i)**2*1.14;c[3*i+2]=t.getZ(i)**2;}})));}
+    yield;
     const m=sangha417.models.listener;if(m){const s=m[LOW?1:0],f=s.attributes.facing,d=s.attributes.dye,N=new Float32Array(f.count*3),b=s.boundingBox,h=b.max.y-b.min.y,P=new Float32Array(f.count*3),q=s.attributes.position;
       for(let i=0;i<f.count;i++){let x=f.getX(i)*2-1,z=f.getY(i)*2-1,y=1-Math.abs(x)-Math.abs(z),t=Math.max(-y,0);x+=x>=0?-t:t;z+=z>=0?-t:t;const l=Math.hypot(x,y,z)||1;N.set([x/l,y/l,z/l],3*i);P.set([q.getX(i)/h,(q.getY(i)-b.min.y)/h,q.getZ(i)/h],3*i);}
       const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setIndex(s.index);
       list.push(upon(plain(g,(c,n)=>{for(let i=0;i<n;i++){const w=f.getW(i),k=.5+.5*f.getZ(i);if(w>.5){c[3*i]=-k*(.55+.6*d.getX(i)**2);c[3*i+1]=.16;}else{c[3*i]=d.getX(i)**2*k*1.1;c[3*i+1]=d.getY(i)**2*k*1.08;c[3*i+2]=d.getZ(i)**2*k*1.05;}}})));}
+    yield;
     { // the pavilion of R475, drawn by its parts. A negative red marks what takes the colour of each image.
       const g=pavilion475.model.geometry,t=g.attributes.tag475;list.push(plain(g,(c,n)=>{for(let i=0;i<n;i++){const k=t.getX(i);if(k>.5&&k<2.5){c[3*i]=-(.72+.4*t.getY(i));c[3*i+1]=k<1.5?.3*(1-t.getY(i)):.35;if(k<1.5)c[3*i+2]=10+t.getZ(i);}else if(k>4.5&&k<5.5)c.set([1.1,1.05,1.],3*i);else if(k>2.5&&k<4.5)c.set([.25,.5,1.1],3*i);else c.set([1.15,.68,.16],3*i);}}));
     }
+    yield;
     { const {tower,done}=mind441.pagodas(.31,LOW?8:16),teal=[.03,.62,.64],rose=[1,.3,.5],blue=[.12,.34,1.05];
       tower(0,0,.15,5,teal);for(let i=0;i<8;i++){const a=i*Math.PI/4;tower(Math.sin(a)*.3,Math.cos(a)*.3,.06,i%2?3:2,i%2?rose:blue);}
       const g=done('dye478'),R=.66,f=poollotus468.still(LOW?'tiny':'low',{R,open:.96}),u=f.attributes.uv,p=plain(f,(c,n)=>{for(let i=0;i<n;i++){const v=u.getY(i);if(v>8)c.set([1.2,.72,.2],3*i);else{const e=Math.abs(u.getX(i)*2-1),f=v%1;c[3*i]=-(.5+.12*Math.floor(v)/5+.42*f);c[3*i+1]=Math.min(.78,.6*f*f*f+.34*e*e*f);}}});
       const flat=p.index?p.toNonIndexed():p;for(const o of [g,flat])for(const key in o.attributes)if(!['position','normal','dye478'].includes(key))o.deleteAttribute(key);
       list.push(mergeGeometries([g,flat]));}
-    return list;
   }
+  const drawn505=[];let work505=null;
   const material=i=>new T.ShaderMaterial({uniforms:{...shared,tall478:{value:TALL[i]}},transparent:true,side:T.DoubleSide,
     vertexShader:`uniform float uTime,tall478;attribute vec3 dye478,hue478;attribute vec4 at478,life478;varying vec3 nn,ee,dye;varying vec2 k;varying float edge,tile;
       void main(){tile=dye478.x<0.?dye478.z:0.;float s=sin(life478.y),c=cos(life478.y);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);
@@ -65,7 +69,8 @@ const beryl478=wish442.add((()=>{
         #include <colorspace_fragment>
       }`});
   const rings=mind441.glows(LOW?10:22,5.75);
-  function ready(){if(sets)return;sets=shapes().map((g,i)=>pool(EACH,g,material(i),[['at478',4],['life478',4],['hue478',3]],5.8+.01*i,'琉璃現像 · '+['如來','菩薩','樓閣','世界'][i]));}
+  function ahead(){if(sets)return true;work505??=shapes(drawn505);if(!work505.next().done)return false;sets=drawn505.map((g,i)=>pool(EACH,g,material(i),[['at478',4],['life478',4],['hue478',3]],5.8+.01*i,'琉璃現像 · '+['如來','菩薩','樓閣','世界'][i]));return true;}
+  function ready(){while(!ahead());}
   let px=0,pz=0,walked=0,serial=0,side=1,first=false,show=null,hx=0,hz=-1;
   // The image runs from its own feet toward the visitor's, so all of that floor must be open beryl.
   const open=(x,z,h)=>{const dx=player.x-x,dz=player.z-z,e=1.5*h/(1.5*h+camera.position.y-player.feet);for(const u of [0,.35,.7,1])if(!lapis(x+dx*e*u,z+dz*e*u,.25))return false;return true;};
@@ -103,7 +108,7 @@ const beryl478=wish442.add((()=>{
       if(age<3)rings.put(f.x,f.y+.01,f.z,2.6,Math.min(1,age/2.6),.7*(1-smooth(age,1.6,3)),f.seed,c);}
     rings.end();sets.forEach((s,i)=>{s.g.instanceCount=n[i];s.m.visible=n[i]>0;if(n[i])for(const k in s.data)if(k.endsWith('478'))s.data[k].needsUpdate=true;});
   }
-  return {key:'beryl',char:'影',name:'琉璃現像',colour:'#3f74e8',text:'beryl478',call,update,live,get show(){return show;},clear(){show=null;live.length=0;},
+  return {key:'beryl',char:'影',name:'琉璃現像',colour:'#3f74e8',text:'beryl478',ahead,call,update,live,get show(){return show;},clear(){show=null;live.length=0;},
     stop:{key:'mindBeryl',name:'琉璃現像',desc:'一一步間，現種種色像',x:22,z:-60,floor:0,yaw:.5,pitch:-.36}};
 })());
 mind441.add(beryl478);

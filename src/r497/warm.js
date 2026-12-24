@@ -71,6 +71,7 @@ const warm497=(()=>{
   }
   async function open(){
     if(!document.defaultView)return;
+    const begun=performance.now();
     // The shafts of the palaces get their glass first, so that it is ready too.
     for(let i=0;i<600&&!liuli455.ready;i++)liuli455.update(0);
     const list=census(),first=list.filter(e=>e.near||long(e.m)>LARGE);
@@ -82,6 +83,7 @@ const warm497=(()=>{
     // A driver that never answers must not hold the door.
     await Promise.race([Promise.all([compile([...new Set(first.map(e=>e.o))]),compile(below,UNDER.scene,UNDER.rt),compile([...new Set(within.map(e=>e.o))],world,targets[0])]).catch(e=>console.warn(e)),
       new Promise(r=>setTimeout(r,20000))]);
+    stats.linked=performance.now()-begun;
     for(const e of first)e.linked=true;
     // The shadow map must exist before anything that reads it can be drawn.
     daylight403.update(renderer,camera);
@@ -100,6 +102,7 @@ const warm497=(()=>{
       do await new Promise(r=>setTimeout(r,4));while(gl.getSyncParameter(f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()<end);
       gl.deleteSync(f);if(!calm[0]?.linked)break;
     }
+    stats.opened=performance.now()-begun;
   }
   // Is the visitor looking at one place? Then small work goes unnoticed.
   let calmFor=0;const seat=new T.Vector3(),turned=new T.Quaternion();
@@ -203,9 +206,27 @@ const warm497=(()=>{
       if(onAfterRender===T.Object3D.prototype.onAfterRender)delete o.onAfterRender;else o.onAfterRender=onAfterRender;
     }
   }
+  // R505. Things that appear later are made while the visitor rests, one piece
+  // to a picture, or now and then on a long walk.
+  const later=[()=>beryl478.ahead(),()=>landStage410.study()];let since=0;
+  function make(){
+    if(!later.length||part496.left||!roam.ready()||++since<(calmFor>12?8:24))return;
+    since=0;if(later[0]())later.shift();
+  }
+  // Models of the next land travel one to a picture, before it is shown.
+  const rush=[];
+  function soon(list){for(const o of list)for(const g of [o.userData.main,o.userData.light])rush.push([o,g]);}
+  function hurry(){
+    while(rush.length){
+      const [o,g]=rush.shift();if(sent.has(g))continue;
+      sent.add(g);const own=o.geometry,had=renderer.info.memory.geometries;
+      o.geometry=g;send(o);o.geometry=own;
+      if(renderer.info.memory.geometries!==had)return;
+    }
+  }
   function step(){
     if(!document.defaultView)return;
-    veil=false;gated=true;prepare();
+    veil=false;gated=true;prepare();make();hurry();
     if(wait-->0)return;
     let left=SHARE;
     while(queue.length&&left>0&&spent<ROOM){
@@ -221,5 +242,5 @@ const warm497=(()=>{
       for(const e of census())for(const k of [0,1])calm.push({...e,k});
     }
   }
-  return {open,step,stats,get left(){return calm.length+urgent.length+queue.length;}};
+  return {open,step,stats,soon,get left(){return calm.length+urgent.length+queue.length;}};
 })();
