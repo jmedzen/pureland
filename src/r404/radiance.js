@@ -490,7 +490,14 @@ const atelierFragment404=sunlight404+aurum411+`
     rough=min(.7,sqrt(rough*rough+.047*varN));
     vec3 R=reflect(-V,N);
     float nl=dot(N,uSun403),nl0=max(.0,nl);
-    float shadow=shade403(vW,n),visibility=1.-shadow;
+    // R507. Leaf gold and silver that face away from the sun do not ask the
+    // shadow map, which takes up to 26 readings, nor the painted windows.
+    #if defined(KEEP424)||defined(RAIL404)||defined(CHANNEL404)
+      const bool leaf507=false;
+    #else
+      bool leaf507=metal>.97&&uArrival404.z<=.0001;
+    #endif
+    float shadow=leaf507&&nl<-.3?1.:shade403(vW,n),visibility=1.-shadow;
     vec3 lightColor=vec3(2.42,2.136,1.759);
     vec3 F0=mix(vec3(.038+glass*.034+shell*.011),base,metal);
     vec3 F=F0+(max(vec3(1.-rough),F0)-F0)*f;
@@ -514,7 +521,7 @@ const atelierFragment404=sunlight404+aurum411+`
     sky*=openSky*(1.-.19*shadow);
     bounce*=uGI404*1.29;
     vec3 direct=lightColor*nl0*visibility*(1.-.352*lacquer-.167*teal);
-    if(nearField>.01)direct*=transmission404(vW);
+    if(nearField>.01&&!leaf507)direct*=transmission404(vW);
     vec3 diffuse=base*(1.-metal*.953)*(direct+sky+bounce+.025);
     vec3 refl=env404(vW,R,rough);
     if(nearField>.0){
@@ -527,7 +534,7 @@ const atelierFragment404=sunlight404+aurum411+`
     // most of the ornament on screen, so finish it here.
     #ifndef KEEP424
     #if !defined(RAIL404)&&!defined(CHANNEL404)
-    if(metal>.97&&uArrival404.z<=.0001){
+    if(leaf507){
       vec3 done424=leaf424(N,V,n,vObj,textureA,micro,rough,silver,amber,openSky,visibility,refl,shine,d);
       if(d<65.&&vW.y<.48&&vW.y>.0)done424*=.728+.272*smoothstep(.0,.279,vW.y);
       gl_FragColor=vec4(max(vec3(.001),done424+poolLight404(vW,N,base).rgb),1.);
