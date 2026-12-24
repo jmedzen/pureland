@@ -114,7 +114,7 @@ const pavilion475=wish442.add((()=>{
     A.needsUpdate=P.needsUpdate=H.needsUpdate=true;all.g.instanceCount=n;all.m.visible=n>0;
     const power=smooth(age,0,.35)*(1-smooth(out,.86,1));spark.position.set(f.x,f.y,f.z);spark.scale.setScalar(.35+1.5*smooth(age,.1,.7)*(1-smooth(age,.9,3))+.9*smooth(out,.55,.9));spark.material.uniforms.uPower.value=power;spark.material.uniforms.uRays.value=.5+smooth(age,.1,.7)*(1-smooth(age,.9,3));spark.visible=power>.004;
   }
-  return {key:'pavilion',char:'閣',name:'樓閣重重',colour:'#8b5bd6',text:'pavilion475',call,update,model,get show(){return show;},clear(){show=null;},
+  return {key:'pavilion',char:'閣',name:'樓閣重重',colour:'#8b5bd6',text:'pavilion475',call,update,model:{geometry:model,material:all.m.material},get show(){return show;},clear(){show=null;},
     stop:{key:'mindPavilion',name:'樓閣重重',desc:'彈指門開，閣中有閣',x:30,z:-66,floor:0,yaw:-.9,pitch:.06,rise:[.13,3,11]}};
 })());
 mind441.add(pavilion475);
