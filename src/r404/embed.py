@@ -92,10 +92,6 @@ if '// LEAN 481' in result:
         raw=base64.b64encode((here.parent/'r481'/file).read_bytes()).decode()
         a,b=f'// {tag}\n',f'\n// END {tag}'
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
-for pack in range(3): # the recorded instruments, see src/r513/CREDITS.md
-    raw=base64.b64encode((here.parent/'r513'/f'music-{pack}.bin').read_bytes()).decode()
-    a,b=f'// MUSIC {pack} 513\n',f'\n// END MUSIC {pack} 513'
-    result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
 if '// LANDS LOD 410' in result:
     raw=base64.b64encode((here.parent/'r410'/'lands.bin').read_bytes()).decode()
     a,b='// LANDS LOD 410\n','\n// END LANDS LOD 410'

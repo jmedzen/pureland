@@ -3,7 +3,7 @@
 // Whatever a thought calls up brings its own music with it: a short phrase of flute, harp or bells that
 // comes from where the vision stands, answers itself, and is let go when the vision goes.
 // The tunes and the setting are ours. All keep to the scale the harps already use.
-// R513: played by the orchestra. Each vision has a leader, a harp under it, and a colour of its own.
+// R514: played by the orchestra. Each vision has a leader, a harp under it, and a colour of its own.
 const music479=mind441.add((()=>{
   // degrees of D E F# A B; '.' rests. One phrase calls, the other answers.
   // leader, beat in seconds, call, answer, what the harp does, colour

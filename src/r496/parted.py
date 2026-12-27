@@ -111,8 +111,7 @@ def split(html, out, pack):
         if small.exists():
             rows.append(('first', part(name + '-1024', b64(small), False)))
         html = html[:html.index(a) + len(a)] + '{' + ','.join(f'{k}:{v}' for k, v in rows) + '}' + html[html.index(b):]
-    for tag, name, when in (('LEAN 481', 'lean', False), ('LEAN REST 481', 'lean-rest', True),
-                            *((f'MUSIC {k} 513', f'music-{k}', True) for k in range(3))):
+    for tag, name, when in (('LEAN 481', 'lean', False), ('LEAN REST 481', 'lean-rest', True)):
         a, b = f'// {tag}\n', f'\n// END {tag}'
         i, j = html.index(a) + len(a), html.index(b)
         html = html[:i] + part(name, html[i:j].strip("'"), when) + html[j:]

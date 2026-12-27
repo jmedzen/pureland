@@ -1,20 +1,7 @@
-// R513. What the visitor hears: wind, water and birds as before, and the orchestra of orchestra.js, which
+// R513, R514. What the visitor hears: wind, water and birds as before, and the orchestra of orchestra.js, which
 // takes the place of every bare oscillator that used to play a tune. A jewel, a bell or an instrument in
-// the world asks for its note here, and gets it from the same recordings and in the same hall.
+// the world asks for its note here, and is heard in the same hall as the others.
 const audio={ctx:null,master:null,on:true,treeNear:0,poolNear:0,gust:.3,birdNear:0,band:null};
-const MUSIC513=[
-// MUSIC 0 513
-''
-// END MUSIC 0 513
-,
-// MUSIC 1 513
-''
-// END MUSIC 1 513
-,
-// MUSIC 2 513
-''
-// END MUSIC 2 513
-];
 function startAudio(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   const ac=new AC();audio.ctx=ac;
@@ -23,20 +10,25 @@ function startAudio(){
   guard.threshold.value=-9;guard.knee.value=6;guard.ratio.value=12;guard.attack.value=.004;guard.release.value=.28;after.gain.value=.85;guard.connect(after).connect(ac.destination);
   const master=ac.createGain();master.gain.value=0;master.connect(guard);audio.master=master;
   master.gain.linearRampToValueAtTime(.0001,ac.currentTime);master.gain.linearRampToValueAtTime(.55,ac.currentTime+4);
-  const band=audio.band=orchestra513(ac,master,{compact:LOW});
+  const band=audio.band=orchestra514(ac,master,{compact:LOW});
   // Wind, water and birds: their own way out, with the same hall behind them.
   const bus=ac.createGain();bus.gain.value=1.5;bus.connect(master);audio.bus=bus;const far=ac.createGain();far.gain.value=.5;bus.connect(far).connect(band.send);
   const hz=n=>440*2**((n-69)/12),live=()=>audio.on&&ac.state==='running'&&!document.hidden;
 
-  // The first few notes are asked for at once, the rest after them. A pack that will not come is asked for again.
-  const gather=async()=>{
-    band.spin().then(()=>band.begin());
-    for(let i=0;i<(LOW?2:3);i++)for(let tries=0;;tries++){
-      try{await band.load(bytes406(await part496.take(MUSIC513[i])));MUSIC513[i]=null;break;}
-      catch(e){console.warn('音樂取樣尚未載入',e);if(tries>5)return;await new Promise(ok=>setTimeout(ok,20000*(tries+1)));}
-    }
-  };
-  gather();
+  // The instruments are built in a worker, the most needed notes first. Where there is no worker they are
+  // built here, one at a time with a rest between them.
+  {
+    const batches=voices514().list(LOW),jobs=batches.flat(),first=batches[0].length;let done=0,worker=null,url='',ended=false;
+    const got=e=>{band.add(e);done++;if(done===3)band.begin();if(done===first)band.open();if(done===jobs.length&&worker){worker.terminate();URL.revokeObjectURL(url);worker=null;}};
+    const here=()=>{if(ended)return;ended=true;const maker=voices514();let k=done;const one=()=>{if(k>=jobs.length)return;got(maker.make(jobs[k++]));setTimeout(one,LOW?90:45);};one();};
+    try{
+      url=URL.createObjectURL(new Blob(['const maker=('+voices514+')();onmessage=q=>{for(const j of q.data){const e=maker.make(j);postMessage(e,e.ch.map(d=>d.buffer));}};'],{type:'text/javascript'}));
+      worker=new Worker(url);
+      worker.onmessage=m=>got(m.data);
+      worker.onerror=e=>{e.preventDefault?.();worker?.terminate();worker=null;here();};
+      worker.postMessage(jobs);
+    }catch{worker=null;here();}
+  }
 
   // Wind and water: filtered noise.
   const nb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),nd=nb.getChannelData(0);
