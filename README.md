@@ -6,6 +6,8 @@ R461 到 R475 重做了珠光變現、須彌山與七金山、風吹散華，新
 
 R476 新增地動寶花。R477 把右下的小地圖加大成矩形，隨面向轉動，前方永遠朝上，並把左下的 **X** 與 **E** 等提示分開排列。R479 讓每一種應念化現都有自己的伎樂，加寬摩尼寶水，並為直立的手機重新安排七寶應器與隨念宮殿。R480 重做散花成蓋，散出的蓮花在空中合成一座眾華寶蓋，每次再散就大一倍。
 
+R513 重做天樂。豎琴、箜篌、笛、鈴磬、琵琶、笙與鼓改用真人演奏的錄音，豎琴有自己的旋律、琶音與刮奏；長音鋪底是新寫的合成層。樂器來源與授權見 [src/r513/CREDITS.md](src/r513/CREDITS.md)，兩套樂器庫都是 CC0。
+
 R481 到 R510 是性能優化，物件的形狀、顏色與透光感不變：
 
 - 走動時每格畫的三角形少了六到七成，遠處的模型自動改用較輕的一級，走近再換回細緻的。
@@ -22,7 +24,7 @@ R481 到 R510 是性能優化，物件的形狀、顏色與透光感不變：
 
 [**進入極樂世界**](https://jmedzen.github.io/pureland/)　·　[省電入口](https://jmedzen.github.io/pureland/?lite=1)　·　[寶蓮放光](https://jmedzen.github.io/pureland/#view=lotusLight)　·　[道上望樓](https://jmedzen.github.io/pureland/#view=skyWalk)　·　[清風寶鈴](https://jmedzen.github.io/pureland/#view=skyBell)　·　[雙尊經行](https://jmedzen.github.io/pureland/#view=padmaPair)　·　[選擇西方三聖](https://jmedzen.github.io/pureland/#view=statues)
 
-以淨土三經、世親《往生論》與曇鸞《往生論註》為依據的第一人稱漫遊。用支援 WebGL 2 的瀏覽器開啟 [index.html](index.html)。這一個檔案已包含 Three.js 0.170.0、模型、聲音程式及光照資料，可以離線使用。
+以淨土三經、世親《往生論》與曇鸞《往生論註》為依據的第一人稱漫遊。用支援 WebGL 2 的瀏覽器開啟 [index.html](index.html)。這一個檔案已包含 Three.js 0.170.0、模型、樂器錄音、聲音程式及光照資料，可以離線使用。
 
 [七寶金幢](https://jmedzen.github.io/pureland/#view=goldShaft)　·　[八稜幢首](https://jmedzen.github.io/pureland/#view=shaftCrown)　·　[左講堂觀音](https://jmedzen.github.io/pureland/#view=songGuanyin)　·　[右講堂彌勒](https://jmedzen.github.io/pureland/#view=maitreya)
 
@@ -148,7 +150,7 @@ R481 到 R510 是性能優化，物件的形狀、顏色與透光感不變：
 
 GitHub Pages 使用 `main` 分支的 `/docs`。發布目錄放遊戲 `index.html`、`.nojekyll` 與場景資料 `data/`。資料檔名帶有內容指紋，更新時只重抓變過的部分。離線遊玩可直接另存根目錄的 HTML，那一份是完整的單一檔。編輯模組後，以下嵌入指令會同步更新這兩份遊戲，提交時須包含整個 `docs/data/`。現行遊戲、建置與檢查都不需下載早期的 Blender 存檔和畫面錄影。
 
-目前版號由 [release.txt](src/release.txt) 指定。`index.html` 保留基礎引擎與既有場景。[微笑彌勒](src/r408)、[寶蓮放光](src/r407)與 `src/r402` 至 `src/r406` 的模型、著色器和導覽共同嵌入遊戲。前六項指令只需 Python 3 和近期 Node.js。
+目前版號由 [release.txt](src/release.txt) 指定。`index.html` 保留基礎引擎與既有場景。[微笑彌勒](src/r408)、[寶蓮放光](src/r407)與 `src/r402` 至 `src/r406` 的模型、著色器和導覽共同嵌入遊戲。前七項指令只需 Python 3 和近期 Node.js。
 
 ```sh
 python3 src/r404/embed.py
@@ -157,6 +159,7 @@ node src/r403/check.cjs
 node src/r404/check.cjs
 node src/r405/skycheck.cjs
 node src/r407/check.cjs
+node src/r513/check.cjs
 # Chrome 和 playwright-core 可用時
 node src/r404/test-jewels.cjs
 node src/r404/test-journey.cjs
