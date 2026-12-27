@@ -59,7 +59,7 @@ function installTransmission404(T,main){
     const visibility=camera.layers.mask,clear=r.autoClear;
     try{
       render(r,w,b,dt,mask);
-      const shift=budget404.quick?2:1;
+      const shift=budget404.mode==='high'?1:RT.still&&budget404.full?1:2;
       back.setSize(Math.max(4,b.width>>shift),Math.max(4,b.height>>shift));
       copy.material.uniforms.tex.value=b.texture;
       r.setRenderTarget(back);copy.render(r);

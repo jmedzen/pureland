@@ -11,12 +11,12 @@ function cadence404(){
     const rate=count*1000/elapsed;
     const sustained=late>=.45*count;
     slow=sustained&&rate<28?slow+1:0;
-    headroom=allowRise&&rate>48&&late<.025*count?headroom+1:0;
+    headroom=allowRise&&rate>=44&&late<=.05*count?headroom+1:0;
     elapsed=count=late=0;
     if(sustained&&rate<19||slow>=2){reset();return 1;}
-    // A rise needs 15 s of spare time, far longer than a fall. A brief
-    // pause in front of a wall should not immediately raise the workload.
-    if(headroom>=6){reset();return -1;}
+    // A rise needs 7.5 s of steady headroom, long enough to ignore a brief
+    // glance at an empty corner while still letting capable GPUs step up.
+    if(headroom>=3){reset();return -1;}
     return 0;
   }
   reset();
@@ -28,13 +28,31 @@ function cadence404(){
 function displayPreferences404(){
   const key='pureland.graphics.v1';
   const modes=['auto','high','balanced','fast','eco'],tracing=['auto','still','on'];
-  // Device memory is a rounded hint. Some browsers omit it. Start gently
-  // on small machines and let measured frame times decide the next step.
-  const cores=navigator.hardwareConcurrency||8,ram=navigator.deviceMemory||8;
-  const tiny=cores<=4||ram<=4;
+  // Safari and Firefox omit deviceMemory and may cap hardwareConcurrency
+  // for privacy, and touch capability alone does not imply a weak GPU.
+  // Distinguish small phones and genuinely constrained hardware from iPads,
+  // capable tablets and touch laptops, then let WebGL probing and measured
+  // frame times refine the live tier.
+  const ua=navigator.userAgent||'';
+  const maxTouch=navigator.maxTouchPoints||0;
+  const hasCores=typeof navigator.hardwareConcurrency==='number'&&navigator.hardwareConcurrency>0;
+  const hasRam=typeof navigator.deviceMemory==='number'&&navigator.deviceMemory>0;
+  const cores=hasCores?navigator.hardwareConcurrency:8;
+  const ram=hasRam?navigator.deviceMemory:8;
+  const isIPad=/\biPad\b/i.test(ua)||(/\bMacintosh\b/i.test(ua)&&maxTouch>1);
+  const isPhoneUA=/\biPhone\b|\biPod\b/i.test(ua)||(/\bAndroid\b/i.test(ua)&&/\bMobile\b/i.test(ua));
+  const isTabletUA=isIPad||(/\bAndroid\b/i.test(ua)&&!/\bMobile\b/i.test(ua));
+  const shortEdge=Math.min(innerWidth||1280,innerHeight||720);
+  const finePointer=typeof matchMedia==='function'&&matchMedia('(any-pointer: fine)').matches;
+  const phone=isPhoneUA||(isTouch&&!isTabletUA&&!finePointer&&shortEdge<600);
+  const tablet=!phone&&(isTabletUA||(isTouch&&!finePointer&&shortEdge>=600));
   const args=window.location?.search?new URLSearchParams(window.location.search):null;
   const lite=args?.get('lite')==='1';
-  const compact=isTouch||tiny||lite;
+  let interrupted=false;
+  try{interrupted=!!window.sessionStorage?.getItem('pureland.entry.v1');}catch{}
+  const veryWeak=cores<=2||(hasRam&&ram<=2);
+  const lowMem=hasRam&&ram<=4;
+  const compact=lite||interrupted||phone||veryWeak||(lowMem&&(tablet||cores<=4));
   const defaults={mode:'auto',rt:null,when:'auto',occlusion:true,reflection:true,bounce:true,
     mirror:null,gi:true,exposure:0,monitor:false};
   function validated(raw){
@@ -63,18 +81,16 @@ function displayPreferences404(){
   function save(){
     try{window.localStorage.setItem(key,JSON.stringify(pref));return true;}catch{return false;}
   }
-  // Auto can step down on a slow GPU without persisting a temporary slowdown.
-  // On touch devices without a RAM estimate, avoid constructing the most
-  // expensive unvisited models at startup. Let a fast device return all
-  // the way to its full automatic budget once frame times are known.
-  const unknownPhone=isTouch&&!navigator.deviceMemory&&cores<=6;
-  const initial=ram<=2||cores<=2?3:unknownPhone||ram<=4&&cores<=4?2:tiny?1:0;
-  const minimum=initial===3?2:initial===2&&!unknownPhone?1:0;
-  let reduction=initial,trim=0;
-  const caps={hdr:true,edge:8192,samples:4};
+  // Auto starts optimistically on capable devices (including iPads and
+  // modern phones), steps down smoothly if frames slip, and can promote all
+  // the way to high (-1) when sustained frame times show real headroom.
+  let initial=veryWeak?3:interrupted?2:lowMem&&cores<=4?1:0;
+  let baseMin=hasRam&&ram<=2?1:-1;
+  let minimum=baseMin,reduction=initial,trim=0,promoted=false;
+  const caps={hdr:true,edge:8192,samples:4,gpu:''};
   const params={};
   function refresh(){
-    const mode=pref.mode==='auto'?(reduction>=3?'eco':reduction===2?'fast':reduction===1?'balanced':'auto'):pref.mode;
+    const mode=pref.mode==='auto'?(reduction>=3?'eco':reduction===2?'fast':reduction===1?'balanced':reduction<0?'high':'auto'):pref.mode;
     const full=mode==='auto'||mode==='high',economy=mode==='eco',quick=economy||mode==='fast';
     const balanced=mode==='balanced';
     const on=caps.hdr&&(pref.rt??(!!window.__forceRT||!compact&&!quick));
@@ -101,6 +117,28 @@ function displayPreferences404(){
         const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES);
         caps.samples=samples?.includes(4)?4:0;
       }
+      const dbg=gl.getExtension('WEBGL_debug_renderer_info');
+      const gpu=String((dbg&&dbg.UNMASKED_RENDERER_WEBGL!=null&&gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))||(gl.RENDERER!=null&&gl.getParameter(gl.RENDERER))||'');
+      caps.gpu=gpu;
+      const weakGPU=/swiftshader|llvmpipe|softpipe|basic render|intel.*(?:hd graphics [2-5]\d{3}|uhd graphics 60[05])|adreno[^\d]*[3-5]\d\d|mali-(?:4\d\d|t\d{3})|powervr sgx/i.test(gpu);
+      const strongGPU=!weakGPU&&caps.hdr&&caps.edge>=8192&&caps.samples>=4&&
+        /apple\s+(?:gpu|m\d)|nvidia|geforce|rtx|gtx|radeon\s+(?:rx|pro|7[68]0m|8[89]0m)|intel.*arc\b|adreno[^\d]*[7-9]\d\d|immortalis|mali-g(?:7[12]\d|9\d\d)|xclipse/i.test(gpu);
+      if(weakGPU&&!lite){
+        initial=Math.max(initial,2);
+        baseMin=Math.max(baseMin,1);
+        minimum=Math.max(minimum,baseMin);
+        if(pref.mode==='auto')reduction=Math.max(reduction,initial);
+      }else if(strongGPU&&!lite&&!interrupted&&!(hasRam&&ram<=2)){
+        // A verified modern GPU should not stay penalized by privacy-capped CPU hints.
+        if(initial>0&&!phone){initial=0;if(pref.mode==='auto')reduction=0;}
+        else if(initial>1&&phone){initial=1;if(pref.mode==='auto')reduction=1;}
+        baseMin=-1;minimum=Math.min(minimum,baseMin);
+      }else if(caps.edge<=4096&&!lite){
+        initial=Math.max(initial,1);
+        baseMin=Math.max(baseMin,0);
+        minimum=Math.max(minimum,baseMin);
+        if(pref.mode==='auto')reduction=Math.max(reduction,initial);
+      }
     }
     refresh();
   }
@@ -118,13 +156,15 @@ function displayPreferences404(){
     // Respect an explicit opt-out, even if the player raises image quality.
     if(pref.rt!==false)pref.rt=null;
     pref.mirror=null;
-    reduction=initial;trim=0;refresh();
+    minimum=baseMin;reduction=initial;trim=0;promoted=false;refresh();
   }
   function restore(){
-    Object.assign(pref,defaults);reduction=initial;trim=0;refresh();
+    Object.assign(pref,defaults);minimum=baseMin;reduction=initial;trim=0;promoted=false;refresh();
   }
   function reduce(){
     if(pref.mode!=='auto')return false;
+    // If a promoted tier proves too heavy, hold the previous tier instead of oscillating.
+    if(promoted){minimum=Math.max(minimum,reduction+1);promoted=false;}
     if(reduction<3)reduction++;
     else if(trim<2)trim++;
     else return false;
@@ -133,7 +173,7 @@ function displayPreferences404(){
   function recover(){
     if(pref.mode!=='auto')return false;
     if(trim>0)trim--;
-    else if(reduction>minimum)reduction--;
+    else if(reduction>minimum){reduction--;promoted=reduction<initial;}
     else return false;
     refresh();return true;
   }

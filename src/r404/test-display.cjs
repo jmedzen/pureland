@@ -11,9 +11,13 @@ function governor(){
   // overloaded GPU. This uses the exact governor in the shipped page.
   const source=fs.readFileSync(path.resolve(__dirname,'../../index.html'),'utf8')
     .split('// BEGIN r404 quality\n')[1].split('// END r404 quality')[0];
-  const preferences=(saved,cores=12,memory,isTouch=false)=>vm.runInNewContext(source+'\n;({cadence404,graphics404})',
-    {isTouch,navigator:{hardwareConcurrency:cores,deviceMemory:memory},innerWidth:6000,innerHeight:1200,
-      window:{localStorage:{getItem:()=>saved},devicePixelRatio:2}});
+  const preferences=(saved,cores=12,memory,isTouch=false,extra={})=>{
+    const {userAgent='',maxTouchPoints=isTouch?5:0,innerWidth=6000,innerHeight=1200,finePointer=!isTouch,interrupted=false}=extra;
+    return vm.runInNewContext(source+'\n;({cadence404,graphics404})',
+      {isTouch,navigator:{hardwareConcurrency:cores,deviceMemory:memory,userAgent,maxTouchPoints},
+        innerWidth,innerHeight,matchMedia:q=>({matches:q.includes('fine')&&finePointer}),
+        window:{localStorage:{getItem:()=>saved},sessionStorage:{getItem:k=>interrupted&&k==='pureland.entry.v1'?'1':null},devicePixelRatio:2}});
+  };
   const {cadence404,graphics404:g}=preferences('{invalid');
   const meter=cadence404(),feed=(n,ms)=>Array.from({length:n},(_,i)=>meter.sample(typeof ms==='function'?ms(i):ms)).filter(Boolean).length;
   assert.equal(feed(12,280),0);
@@ -30,13 +34,16 @@ function governor(){
   }
   assert(!g.reduce());
   for(let i=0;i<5;i++)assert(g.recover());
-  assert(!g.recover());assert.equal(g.params.mode,'auto');assert.equal(g.params.renderScale,1);
+  assert.equal(g.params.mode,'auto');assert.equal(g.params.renderScale,1);
+  // Sustained headroom can promote auto to high; a subsequent drop holds auto instead of oscillating.
+  assert(g.recover());assert.equal(g.params.mode,'high');assert(!g.recover());
+  assert(g.reduce());assert.equal(g.params.mode,'auto');assert(!g.recover());
   g.change('high');assert(!g.reduce());assert(!g.recover());
-  g.change('auto');assert.equal(g.params.mode,'auto');
+  g.change('auto');assert.equal(g.params.mode,'auto');assert(g.recover());assert.equal(g.params.mode,'high');
   meter.reset();
-  for(let i=0;i<850;i++)assert.equal(meter.sample(16.7,true),0);
-  assert.equal(Array.from({length:230},()=>meter.sample(16.7,true)).filter(Boolean).join(','),'-1');
-  for(const [cores,mem,start,ceiling] of [[2,8,'eco','fast'],[4,2,'eco','fast'],[4,4,'fast','balanced'],[8,4,'balanced','auto']]){
+  for(let i=0;i<500;i++)assert.equal(meter.sample(16.7,true),0);
+  assert.equal(Array.from({length:80},()=>meter.sample(16.7,true)).filter(Boolean).join(','),'-1');
+  for(const [cores,mem,start,ceiling] of [[2,8,'eco','high'],[4,2,'eco','balanced'],[4,4,'balanced','high'],[8,4,'auto','high']]){
     const small=preferences(null,cores,mem).graphics404;
     assert.equal(small.params.mode,start);
     while(small.recover()){}
@@ -44,28 +51,58 @@ function governor(){
     small.change('balanced');assert.equal(small.params.mode,'balanced');assert(!small.reduce());
     small.restore();assert.equal(small.params.mode,start);
   }
-  const mobile=preferences(null,6,undefined,true).graphics404;
-  assert.equal(mobile.params.mode,'fast');
-  assert(mobile.recover()&&mobile.recover());assert.equal(mobile.params.mode,'auto');
-  mobile.change('high');assert.equal(mobile.params.mode,'high');
+  // iPads (both Safari desktop UA and mobile UA), capable tablets and touch laptops get full quality.
+  const ipad=preferences(null,4,undefined,true,{userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15',maxTouchPoints:5,innerWidth:1194,innerHeight:834}).graphics404;
+  assert(!ipad.compact&&ipad.params.mode==='auto'&&ipad.params.on&&ipad.params.samples===4&&ipad.params.atlas===4096);
+  assert(ipad.recover()&&ipad.params.mode==='high'&&ipad.params.megapixels===4.9);
+  const ipadMobile=preferences(null,6,undefined,true,{userAgent:'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)',maxTouchPoints:5,innerWidth:820,innerHeight:1180}).graphics404;
+  assert(!ipadMobile.compact&&ipadMobile.params.mode==='auto'&&ipadMobile.recover()&&ipadMobile.params.mode==='high');
+  const androidTab=preferences(null,8,8,true,{userAgent:'Mozilla/5.0 (Linux; Android 15; SM-X920) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',maxTouchPoints:5,innerWidth:1280,innerHeight:800}).graphics404;
+  assert(!androidTab.compact&&androidTab.params.mode==='auto');
+  const budgetTab=preferences(null,4,4,true,{userAgent:'Mozilla/5.0 (Linux; Android 14; Tablet) Chrome/131.0.0.0 Safari/537.36',maxTouchPoints:5,innerWidth:1280,innerHeight:800}).graphics404;
+  assert(budgetTab.compact&&budgetTab.params.mode==='balanced');
+  const touchLaptop=preferences(null,8,8,true,{userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0',finePointer:true,innerWidth:1440,innerHeight:900}).graphics404;
+  assert(!touchLaptop.compact&&touchLaptop.params.mode==='auto');
+  // Modern iPhones stay in compact layout for memory safety but start at auto and can rise to high.
+  const iphone=preferences(null,6,undefined,true,{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',maxTouchPoints:5,innerWidth:390,innerHeight:844}).graphics404;
+  assert(iphone.compact&&iphone.params.mode==='auto'&&iphone.recover()&&iphone.params.mode==='high');
+  // A tab reload after an interrupted entry falls back cleanly to compact fast mode.
+  const retryIpad=preferences(null,4,undefined,true,{userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',maxTouchPoints:5,innerWidth:1194,innerHeight:834,interrupted:true}).graphics404;
+  assert(retryIpad.compact&&retryIpad.params.mode==='fast');
+  // WebGL GPU probing downgrades software renderers and rescues privacy-capped desktops.
+  const soft=preferences(null,12,8).graphics404;
+  soft.probe({getContext:()=>({MAX_RENDERBUFFER_SIZE:1,MAX_TEXTURE_SIZE:2,RENDERER:3,
+    getParameter:p=>p===3?'Google SwiftShader':8192,getExtension:()=>null,getInternalformatParameter:()=>[4]})});
+  assert.equal(soft.params.mode,'fast');
+  while(soft.recover()){}
+  assert.equal(soft.params.mode,'balanced');
+  const capped=preferences(null,2,undefined).graphics404;
+  assert.equal(capped.params.mode,'eco');
+  capped.probe({getContext:()=>({MAX_RENDERBUFFER_SIZE:1,MAX_TEXTURE_SIZE:2,RENDERER:3,
+    getParameter:p=>p===99?'Apple GPU':16384,
+    getExtension:name=>name==='WEBGL_debug_renderer_info'?{UNMASKED_RENDERER_WEBGL:99}:true,
+    getInternalformatParameter:()=>[4]})});
+  assert.equal(capped.params.mode,'auto');
   // A damaged preference or an oversized viewport cannot request an
-  // unsupported framebuffer. A small desktop can also use compact mode.
+  // unsupported framebuffer. A low-memory desktop can also use compact mode.
   const low=preferences(JSON.stringify({mode:'unknown',rt:'yes',exposure:8,
-    occlusion:false,reflection:false,bounce:false}),4).graphics404;
+    occlusion:false,reflection:false,bounce:false}),4,4).graphics404;
   assert(low.compact&&!low.params.on&&low.pref.mode==='auto'&&low.pref.exposure===1.5);
   assert(low.pref.occlusion&&low.pref.reflection&&low.pref.bounce);
   low.probe({getContext:()=>({MAX_RENDERBUFFER_SIZE:1,MAX_TEXTURE_SIZE:2,
     getParameter:p=>p===1?1024:2048,getExtension:()=>true,getInternalformatParameter:()=>[2]})});
   low.change('high');
   assert(low.ratio()*6000<=1024&&low.params.atlas===1024&&low.params.samples===0);
-  console.log('Governor passed warm-up, isolated stalls, sustained load and manual override');
+  console.log('Governor passed warm-up, isolated stalls, sustained load, iPad/tablet/GPU probe and manual override');
 }
 async function run(browser,kind){
-  const touch=kind==='touch',fallback=kind==='fallback',main=kind==='desktop';
-  const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1272,height:804},
-    hasTouch:touch,isMobile:touch,deviceScaleFactor:touch?2:1});
+  const touch=kind==='touch',ipad=kind==='ipad',fallback=kind==='fallback',main=kind==='desktop'||ipad;
+  const page=await browser.newPage(ipad?{viewport:{width:1194,height:834},hasTouch:true,isMobile:false,deviceScaleFactor:2,
+    userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'}:
+    {viewport:touch?{width:390,height:844}:{width:1272,height:804},
+      hasTouch:touch,isMobile:touch,deviceScaleFactor:touch?2:1});
   const id=k=>'#'+k+'404',locator=k=>page.locator(id(k));
-  const click=k=>touch?locator(k).tap():locator(k).click();
+  const click=k=>(touch||ipad)?locator(k).tap():locator(k).click();
   const button=k=>locator(k).getAttribute('aria-pressed');
   const press=k=>page.keyboard.press(k);
   const wait=fn=>page.waitForFunction(fn);
@@ -84,16 +121,18 @@ async function run(browser,kind){
   });
   page.on('pageerror',e=>errors.push(String(e).slice(0,351)));
   page.on('console',m=>{if(m.type()==='error'||/webgl.*error|framebuffer|invalid_operation|context lost/i.test(m.text()))errors.push(m.text().slice(0,266));});
-  await page.addInitScript(({touch,fallback})=>{
+  await page.addInitScript(({touch,ipad,fallback})=>{
     // Hold device class constant across hosts (the rendering context is real).
-    for(const [property,value] of Object.entries({hardwareConcurrency:touch?4:12,deviceMemory:touch?4:8}))
+    const props=ipad?{hardwareConcurrency:4,deviceMemory:undefined,maxTouchPoints:5}:
+      {hardwareConcurrency:touch?4:12,deviceMemory:touch?4:8};
+    for(const [property,value] of Object.entries(props))
       Object.defineProperty(navigator,property,{value});
     if(fallback){
       Object.defineProperty(window,'localStorage',{get(){throw new DOMException('blocked','SecurityError');}});
       const gl=WebGL2RenderingContext.prototype,original=gl.getExtension;
       gl.getExtension=function(name){return /color_buffer.*float/i.test(name)?null:original.call(this,name);};
     }
-  },{touch,fallback});
+  },{touch,ipad,fallback});
   async function panel(){
     await next();
     const data=await page.evaluate(()=>{
@@ -114,7 +153,7 @@ async function run(browser,kind){
   }
   async function preset(mode){
     await click(mode);await next();
-    const actual=mode==='auto'&&touch?'fast':mode;
+    const actual=mode==='auto'&&touch?'balanced':mode;
     const a=await state(),full=['auto','high'].includes(actual),expensive=full||actual==='balanced';
     assert.equal(a.quality,mode);assert.equal(a.mode,actual);assert.equal(await button(mode),'true');
     assert.equal(a.low,touch);assert.equal(a.hdr,!fallback);assert.equal(a.gl,0);
@@ -133,7 +172,7 @@ async function run(browser,kind){
       await next();
       assert.equal(await locator('settings').evaluate(d=>d.open&&getComputedStyle(d).opacity==='0'),true);
     };
-    if(touch){
+    if(touch||ipad){
       const c=await page.context().newCDPSession(page);
       const input=(type,points=[])=>c.send('Input.dispatchTouchEvent',{type,touchPoints:points});
       for(const end of ['touchEnd','touchCancel']){
@@ -172,7 +211,8 @@ async function run(browser,kind){
     for(const mode of ['eco','fast','balanced','auto','high'])list.push(await preset(mode));
     const fixed=list.filter(a=>a.quality!=='auto');
     for(let i=1;i<fixed.length;i++)assert(fixed[i-1].width<=fixed[i].width);
-    assert.equal(list[3].width,touch?list[1].width:start.width);
+    assert.equal(list[3].width,touch?list[2].width:start.width);
+    if(ipad)assert(!start.low&&start.mode==='auto'&&start.trace&&start.samples===4&&start.width>=1800);
     assert((await state()).now>start.now);
     await shot('settings');
     console.log(kind,'quality widths',list.map(a=>a.width),'MSAA',list.at(-1).samples);
@@ -189,6 +229,7 @@ async function run(browser,kind){
     await wait(()=>__RT.still&&__RT.pass.enabled&&__RT.frames>1);
     assert.equal((await state()).when,'still');
     await preview();
+    if(ipad){await click('resetDisplay');await click('dismiss');return;}
     if(touch){
       for(const [width,height] of [[320,568],[568,320],[667,375],[844,390],[390,844]]){
         await page.setViewportSize({width,height});await next();await panel();
@@ -262,7 +303,7 @@ async function run(browser,kind){
   governor();
   const b=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',headless:true,
     args:['--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
-  try{for(const k of ['desktop','touch','fallback'])await run(b,k);}
+  try{for(const k of ['desktop','ipad','touch','fallback'])await run(b,k);}
   finally{await b.close();for(const e of errors)console.error(e);}
   assert.deepEqual(errors,[]);console.log('Display checks passed offline');
 })().catch(e=>{console.error(e);process.exitCode=1;});

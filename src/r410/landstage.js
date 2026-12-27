@@ -15,7 +15,7 @@ const landStage410=(()=>{
   let ready=false,shown=-1,batches=[],front=0,cost={triangles:0,calls:0};
   const targets=[],now=new T.Vector4(0,0,1,1);
   function target(samples,depth){
-    const t=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples,
+    const t=new T.WebGLRenderTarget(8,8,{type:colourType404,samples:graphics404.caps.hdr?samples:0,
       depthTexture:depth?new T.DepthTexture(8,8,T.UnsignedIntType):null,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
     return t;
   }
@@ -428,8 +428,10 @@ const landStage410=(()=>{
   function prepare(){
     const s=LOW||budget404.quick?0:4;
     for(let i=0;i<2;i++)targets.push(target(s,true));
-    targets.push(target(LOW||budget404.quick?0:4,false));targets[2].texture.generateMipmaps=true;targets[2].texture.minFilter=T.LinearMipmapLinearFilter;
-    shade.t=new T.WebGLRenderTarget(shade.size,shade.size,{type:T.FloatType,format:T.RedFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+    targets.push(target(0,false));targets[2].texture.generateMipmaps=true;targets[2].texture.minFilter=T.LinearMipmapLinearFilter;
+    shade.t=new T.WebGLRenderTarget(shade.size,shade.size,graphics404.caps.hdr?
+      {type:T.FloatType,format:T.RedFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter}:
+      {type:T.UnsignedByteType,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
     u.shade410.value=shade.t.texture;u.shadeTexel410.value=1/shade.size;
     stage.position.copy(u.sun410.value).multiplyScalar(150).add(new T.Vector3(0,6,-20));
     stage.lookAt(0,6,-20);stage.updateMatrixWorld();stage.updateProjectionMatrix();
@@ -525,7 +527,9 @@ const landStage410=(()=>{
     basis.setPosition(q);
     return {d,matrix:basis,depth:0};
   }
-  const view=new T.Vector3(),old=new T.Color();
+  const view=new T.Vector3(),old=new T.Color(),lastEye511=new T.Matrix4();
+  let stageTick511=0,mirrorTick511=0,lastFront511=-1,lastLand511=-1,lastFull511=-1,lastW511=0,lastH511=0;
+  function sameMat511(a,b){for(let i=0;i<16;i++)if(abs(a[i]-b[i])>3e-4)return false;return true;}
   function region(at,R,camera){
     view.copy(at).applyMatrix4(camera.matrixWorldInverse);
     const D=-view.z;if(D<.05)return null;
@@ -546,9 +550,17 @@ const landStage410=(()=>{
     let w=(r.x1-r.x0)*.5*size.x,h=(r.y1-r.y0)*.5*size.y;
     const over=min(1,cap/max(w,h));w=max(8,Math.round(w*over/8)*8);h=max(8,Math.round(h*over/8)*8);
     const t=targets[front];
-    if(t.width<w||t.height<h||t.width>w*1.7||t.height>h*1.7){t.setSize(Math.ceil(w*1.06/16)*16,Math.ceil(h*1.06/16)*16);}
+    const resized=t.width<w||t.height<h||t.width>w*1.7||t.height>h*1.7;
+    if(resized){t.setSize(Math.ceil(w*1.06/16)*16,Math.ceil(h*1.06/16)*16);}
     const half=LOW?0:.5,m=targets[2];
     const near=max(.35,f.d*k*.05),far=2600;
+    const still511=!resized&&!shade.stale&&front===lastFront511&&shown===lastLand511&&w===lastW511&&h===lastH511&&abs(full-lastFull511)<1e-3&&sameMat511(f.matrix.elements,lastEye511.elements);
+    if(still511&&(++stageTick511&1)){
+      return {rect:r,target:t,uv:[w/t.width,h/t.height],near,far,k,d:f.d};
+    }
+    if(!still511)stageTick511=0;
+    lastFront511=front;lastLand511=shown;lastFull511=full;lastW511=w;lastH511=h;lastEye511.copy(f.matrix);
+    const drawMirror511=half&&(!still511?(mirrorTick511++&1)===0:(mirrorTick511++%3)===0||m.width<16);
     for(const cam of [eye,mirror]){
       cam.near=near;cam.far=far;
       cam.projectionMatrix.makePerspective(r.x0*r.s*near,r.x1*r.s*near,r.y1*r.t*near,r.y0*r.t*near,near,far);
@@ -571,7 +583,7 @@ const landStage410=(()=>{
         veil.visible=lake.visible=nimbus.visible=radiant.visible=drift.visible=true;
       }
       renderer.setClearColor(0x000000,0);
-      if(half){
+      if(drawMirror511){
         // The same land standing on its head, for the still water.
         const mw=max(8,Math.round(w*half)),mh=max(8,Math.round(h*half));
         if(m.width!==mw||m.height!==mh)m.setSize(mw,mh);

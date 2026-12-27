@@ -5,7 +5,7 @@ class Lens404 extends Pass {
   constructor(T){
     super();
     const v='varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}';
-    this.targets=[0,1].map(()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false,stencilBuffer:false}));
+    this.targets=[0,1].map(()=>new T.WebGLRenderTarget(4,4,{type:colourType404,depthBuffer:false,stencilBuffer:false}));
     this.draw=new FullScreenQuad(null);
     this.i=0;this.n=0;this.active=false;
     this.resolve=new T.ShaderMaterial({
@@ -29,24 +29,28 @@ class Lens404 extends Pass {
           return clamp(c,vec3(0.),vec3(24.));
         }
         // Shadowed single scattering. One stochastic interval per stratum.
-        // Only accumulate the soft local light admitted by openings.
+        // Temporal integration accumulates strata across frames, so 4-6 steps
+        // with out-of-atlas and near-surface skips converge identically.
         vec3 air(vec3 w){
           vec3 d=w-eye;
           float len=length(d),r=min(36.,len);
           vec3 dir=d/max(.001,len);
           float hz=clamp(dot(dir,uSun403),0.,1.);
+          float phase=.016+.064*hz*hz;
+          if(r*phase<.045)return vec3(0.);
           vec3 q=(uAtlas403*vec4(eye,1.)).xyz*.5+.5;
-          vec3 delta=mat3(uAtlas403)*dir*(.5*r/10.);
+          float steps=running>.5?4.:6.;
+          vec3 delta=mat3(uAtlas403)*dir*(.5*r/steps);
           float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+.618034*frame);
           q+=jitter*delta;
           float a=0.;
-          for(int j=0;j<10;j++){
-            float m=texture(uDepth403,q);
-            float k=1.-smoothstep(.38,.49,max(abs(q.x-.5),abs(q.y-.5)));
-            a+=m*k; q+=delta;
+          for(int j=0;j<6;j++){
+            if(float(j)>=steps)break;
+            float edge=max(abs(q.x-.5),abs(q.y-.5));
+            if(edge<.49)a+=texture(uDepth403,q)*(1.-smoothstep(.38,.49,edge));
+            q+=delta;
           }
-          float phase=.016+.064*hz*hz;
-          return vec3(1.,.638,.285)*a*.1*r*rayGain*phase;
+          return vec3(1.,.638,.285)*(a/steps)*r*rayGain*phase;
         }
         void main(){
           float depth=texture2D(depthMap,st).r;

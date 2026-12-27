@@ -1,6 +1,18 @@
 // Work in scene-referred half-float RGB until this pass. The highlight roll-off
 // removes channel clipping, preserving the gold core and the cool water below.
+// R511 folds the bit-level NaN/Inf guard directly into bloom high-pass and
+// film404, eliminating a separate full-screen HDR pass every frame.
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.106,.311,1.904);
+bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader
+  .replace('void main() {',`bool bad511(vec3 c){uvec3 e=floatBitsToUint(c)&0x7f800000u;return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;}\nvoid main() {`)
+  .replace('vec4 texel = texture2D( tDiffuse, vUv );','vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = bad511(texel.rgb) ? vec3(0.0) : clamp(texel.rgb, 0.0, 60.0);');
+{
+  const resizeBloom=bloom.setSize.bind(bloom);
+  bloom.setSize=(w,h)=>{
+    const s=budget404.mode==='high'?1:.65;
+    resizeBloom(Math.max(4,Math.round(w*s)),Math.max(4,Math.round(h*s)));
+  };
+}
 bloom.enabled=budget404.bloom;
 composer.addPass(bloom);
 const film404=new ShaderPass({
@@ -10,15 +22,23 @@ const film404=new ShaderPass({
   varying vec2 vUv;
   uniform sampler2D tDiffuse;
   uniform float exposure,detail,shade;
+  bool bad511(vec3 c){
+    uvec3 e=floatBitsToUint(c)&0x7f800000u;
+    return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;
+  }
+  vec3 safe511(vec2 uv){
+    vec3 c=texture2D(tDiffuse,uv).rgb;
+    return bad511(c)?vec3(.9,.82,.68):clamp(c,0.,60.);
+  }
   vec3 curve(vec3 c){
     c=max(c-.005,vec3(.0));
     return clamp((c*(1.98*c+.13))/(c*(1.921*c+.906)+.18),0.,1.);
   }
   void main(){
-    vec3 c=texture2D(tDiffuse,vUv).rgb;
+    vec3 c=safe511(vUv);
     vec2 px=1./vec2(textureSize(tDiffuse,0));
-    vec3 blur=(texture2D(tDiffuse,vUv+vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv-vec2(px.x,0.)).rgb+
-               texture2D(tDiffuse,vUv+vec2(0.,px.y)).rgb+texture2D(tDiffuse,vUv-vec2(0.,px.y)).rgb)*.25;
+    vec3 blur=(safe511(vUv+vec2(px.x,0.))+safe511(vUv-vec2(px.x,0.))+
+               safe511(vUv+vec2(0.,px.y))+safe511(vUv-vec2(0.,px.y)))*.25;
     c+=clamp(c-blur,-c*.48,c*.48)*detail;
     vec2 q=vUv-.5;
     float v=1.-shade*smoothstep(.035,.59,dot(q,q));

@@ -234,9 +234,9 @@ function visibility404(T,plants){
   const block=3*512,heavy495=60000,ranges495=new WeakMap(),wide495=[],whole495=new WeakSet();
   function clusters(m){
     const g=m.geometry,known=trees.get(m);
-    // R495. A model may stand on a lighter index at the moment.
-    if(known&&known.g===g&&known.index===g.index)return known;
-    if(!g.index||g.index.count<heavy495||g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
+    // R495/R511. A model may stand on a lighter index or split into material groups.
+    if(known&&known.g===g&&known.index===g.index&&known.groupCount===g.groups.length)return known;
+    if(!g.index||g.index.count<heavy495||g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
     const ready=ranges495.get(g.index);
     const idx=g.index.array,pos=g.attributes.position.array,parts=ready||[];
     if(!ready){
@@ -253,7 +253,8 @@ function visibility404(T,plants){
       b.min.set(x,y,z);b.max.set(u,v,w);parts.push(b);
     }
     ranges495.set(g.index,parts);}
-    const state={m,g,index:g.index,parts,material:m.material,draw:[m.material],bits:new Uint8Array(parts.length)};
+    const baseGroups=g.groups.length?g.groups.map(q=>({start:q.start,count:q.count,materialIndex:q.materialIndex})):null;
+    const state={m,g,index:g.index,parts,material:m.material,draw:[m.material],bits:new Uint8Array(parts.length),baseGroups,groupCount:g.groups.length};
     trees.set(m,state);
     return state;
   }
@@ -261,9 +262,12 @@ function visibility404(T,plants){
     const copies=m.isInstancedMesh?m.count:1;
     if(copies>3||m.userData.lod404>1||whole495.has(m.geometry))return;
     const state=clusters(m);if(!state)return;
-    const {parts,bits,g}=state,rigid=shrine.has(m),niche=niches.has(m);
-    if(g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count)||Array.isArray(m.material))return;
-    state.material=state.draw[0]=m.material;
+    const {parts,bits,g,baseGroups}=state,rigid=shrine.has(m),niche=niches.has(m);
+    if(g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
+    if(!baseGroups&&(g.groups.length||Array.isArray(m.material)))return;
+    if(baseGroups&&!Array.isArray(m.material))return;
+    state.material=m.material;
+    if(!baseGroups)state.draw[0]=m.material;
     bits.fill(0);
     let visible=0;
     for(let i=0;i<copies;i++){
@@ -281,7 +285,11 @@ function visibility404(T,plants){
       for(let j=0;j<bits.length;j++)if(!bits[j]&&local.intersectsBox(parts[j])){bits[j]=1;visible++;}
       if(visible===bits.length)return;
     }
-    if(!visible){if(m.isInstancedMesh){m.visible=false;m.count=0;}else g.setDrawRange(0,0),cut.add(state);return;}
+    if(!visible){
+      if(m.isInstancedMesh){m.visible=false;m.count=0;}
+      else{if(baseGroups)g.clearGroups();g.setDrawRange(0,0);cut.add(state);}
+      return;
+    }
     let a=0,b=bits.length;
     while(!bits[a])a++;
     while(!bits[b-1])b--;
@@ -293,6 +301,25 @@ function visibility404(T,plants){
       const from=j;
       while(!bits[j])j++;
       if(j-from>=16)gaps.push({from,to:j,len:j-from});
+    }
+    if(baseGroups){
+      if(!gaps.length&&a===0&&b===bits.length)return;
+      const spans=[];
+      if(gaps.length){
+        const remove=gaps.sort((x,y)=>y.len-x.len).slice(0,6).sort((x,y)=>x.from-y.from);
+        for(const {from,to} of remove){spans.push([a*block,from*block]);a=to;}
+      }
+      spans.push([a*block,Math.min(b*block,g.index.count)]);
+      g.clearGroups();
+      for(const grp of baseGroups){
+        const gs=grp.start,ge=gs+grp.count;
+        for(const [ra,rb] of spans){
+          const s0=Math.max(gs,ra),e0=Math.min(ge,rb);
+          if(e0>s0)g.addGroup(s0,e0-s0,grp.materialIndex);
+        }
+      }
+      cut.add(state);
+      return;
     }
     // At least 8192 culled triangles per additional draw.
     if(gaps.length){
@@ -480,7 +507,7 @@ function visibility404(T,plants){
         }
         mesh.instanceMatrix=visible;mesh.instanceColor=colours;
         mesh.count=kept*step;mesh.frustumCulled=false;
-        if(pass!=='sun'&&!below&&mesh.count<4&&!Array.isArray(mesh.material))trim(mesh,mirror);
+        if(pass!=='sun'&&!below&&mesh.count<4)trim(mesh,mirror);
       }
     }
     if(pass==='eye'||mirror){
@@ -493,8 +520,10 @@ function visibility404(T,plants){
     if(last492==='eye')turn492++;
     distant406.end();lean481.end();
     while(hidden.length)hidden.pop().visible=true;
-    for(const {m,g,material} of cut){
-      m.material=material;g.clearGroups();g.setDrawRange(0,Infinity);
+    for(const {m,g,material,baseGroups} of cut){
+      m.material=material;g.clearGroups();
+      if(baseGroups)for(const q of baseGroups)g.addGroup(q.start,q.count,q.materialIndex);
+      g.setDrawRange(0,Infinity);
     }
     cut.clear();
     for(const item of active){
@@ -506,16 +535,15 @@ function visibility404(T,plants){
     active.length=0;
   }
   const underwater=UNDER.render;
-  // R500. While the visitor stands still, only a slow glow moves on the pillars
-  // below. Every other picture of them serves twice. The view breathes by less
-  // than half a pixel from one picture to the next.
+  // R500/R511. While the visitor stands still, only a slow glow moves on the pillars
+  // below. Redrawing every fourth still frame keeps the slow breathing smooth at quarter cost.
   const calm=(a,b)=>{for(let i=0;i<16;i++)if(Math.abs(a[i]-b[i])>4e-4)return false;return true;};
-  const stood=new T.Matrix4(),lens500=new T.Matrix4(),size500=new T.Vector2();let twice=false;
+  const stood=new T.Matrix4(),lens500=new T.Matrix4(),size500=new T.Vector2();let stillUnder=0;
   UNDER.render=()=>{
     renderer.getDrawingBufferSize(size500);
     const same=UNDER.on.value&&calm(stood.elements,camera.matrixWorld.elements)&&lens500.equals(camera.projectionMatrix)&&UNDER.scr.value.x===1/size500.x;
-    if(same&&!twice){twice=true;return;}
-    twice=false;stood.copy(camera.matrixWorld);lens500.copy(camera.projectionMatrix);
+    if(same&&++stillUnder<4)return;
+    stillUnder=0;stood.copy(camera.matrixWorld);lens500.copy(camera.projectionMatrix);
     try{begin('below');underwater();}finally{end();}
   };
   function gather(){
@@ -526,8 +554,8 @@ function visibility404(T,plants){
     for(const [g,n] of uses)if(n>1)whole495.add(g);
     for(const h of holy)h.grp.traverse(o=>{if(o.isMesh)whole495.add(o.geometry);});
     scene.traverse(o=>{
-      if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.geometry.isInstancedBufferGeometry&&!Array.isArray(o.material)&&o.geometry.index?.count>=heavy495
-        &&!o.geometry.groups.length&&o.frustumCulled&&!whole495.has(o.geometry))wide495.push(o);
+      if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.geometry.isInstancedBufferGeometry&&o.geometry.index?.count>=heavy495
+        &&o.frustumCulled&&!whole495.has(o.geometry))wide495.push(o);
     });
   }
   // Batches outside the static lists: animated flocks, flowers, assemblies.

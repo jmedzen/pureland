@@ -21,6 +21,12 @@ const warm497=(()=>{
   // a model still comes early, it waits a moment out of sight, not the world.
   const LARGE=30000,PLAIN=12000,TURN=part496.gentle?6:36,ready=new WeakMap(),probe=new T.Scene(),tiny=new Map(),urgent=[],calm=[];
   let veil=true,working=0,fence=null,gated=false;
+  const inMirror=o=>budget404.mirror&&!MIRROR.hide.includes(o)&&!MIRROR.detail.includes(o);
+  renderer.domElement?.addEventListener?.('webglcontextlost',()=>{
+    fence=null;
+    for(const dot of tiny.values())dot.dispose();
+    tiny.clear();
+  });
   const form=o=>(o.isInstancedMesh?1:0)+(o.instanceColor?2:0),long=m=>m.fragmentShader?.length||0;
   const mark=m=>{let e=ready.get(m);if(!e)ready.set(m,e={done:0,asked:0,at:0});return e;};
   // compile() reads the output of the current target. The scene is drawn into
@@ -124,13 +130,13 @@ const warm497=(()=>{
     for(const e of first)e.linked=true;
     // The shadow map must exist before anything that reads it can be drawn.
     daylight403.update(renderer,camera);
-    for(const e of first)if(long(e.m)>LARGE)for(const k of [0,1])touch({...e,k});
-    for(const e of list)for(const k of [0,1])if(!(mark(e.m).done&1<<form(e.o)+4*k))calm.push({...e,k});
+    for(const e of first)if(long(e.m)>LARGE)for(const k of inMirror(e.o)?[0,1]:[0])touch({...e,k});
+    for(const e of list)for(const k of inMirror(e.o)?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))calm.push({...e,k});
     // What stands nearest in the list of the scene is asked for first.
     calm.sort((a,b)=>(b.linked?1:0)-(a.linked?1:0)||long(b.m)-long(a.m));
     for(const e of within)for(const like of [targets[2],targets[0]])calm.unshift({...e,like});
     calm.unshift(...cast);
-    for(const e of first)if(soonest.test(e.o.name)||soonest.test(e.o.parent?.name))for(const k of [0,1])if(!(mark(e.m).done&1<<form(e.o)+4*k))touch({...e,k});
+    for(const e of first)if(soonest.test(e.o.name)||soonest.test(e.o.parent?.name))for(const k of inMirror(e.o)?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))touch({...e,k});
     guard();
     // While the door is still closed, as many of the others as fit in a
     // moment. The card tells when it has caught up.
@@ -138,18 +144,19 @@ const warm497=(()=>{
     while(performance.now()<end){
       for(let n=0;n<6&&calm[0]?.linked;n++)touch(calm.shift());
       const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
-      do await new Promise(r=>setTimeout(r,4));while(gl.getSyncParameter(f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()<end);
-      gl.deleteSync(f);if(!calm[0]?.linked)break;
+      do await new Promise(r=>setTimeout(r,4));while(!gl.isContextLost()&&gl.isSync(f)&&gl.getSyncParameter(f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()<end);
+      if(!gl.isContextLost()&&gl.isSync(f))gl.deleteSync(f);if(!calm[0]?.linked)break;
     }
     look();
     stats.opened=performance.now()-begun;
   }
   // Is the visitor looking at one place? Then small work goes unnoticed.
+  // Never trigger synchronous background PSO compiles while actively turning or walking.
   let calmFor=0;const seat=new T.Vector3(),turned=new T.Quaternion();
   function resting(){
     const still=seat.distanceToSquared(camera.position)<1e-4&&Math.abs(turned.dot(camera.quaternion))>1-1e-7;
     seat.copy(camera.position);turned.copy(camera.quaternion);
-    return (calmFor=still?Math.max(0,calmFor)+1:Math.min(0,calmFor-1))>6||calmFor%15===-14;
+    return (calmFor=still?Math.max(0,calmFor)+1:Math.min(0,calmFor-1))>12;
   }
   function guard(){
     const draw=renderer.renderBufferDirect;
@@ -178,9 +185,11 @@ const warm497=(()=>{
   // One at a time, and the next only when the graphics card has finished.
   function prepare(){
     const gl=renderer.getContext(),quiet=resting();
+    if(gl.isContextLost()){fence=null;return;}
     if(fence){
-      if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED)return;
-      gl.deleteSync(fence);fence=null;
+      if(!gl.isSync(fence))fence=null;
+      else if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED)return;
+      else{gl.deleteSync(fence);fence=null;}
     }
     for(const e of urgent)if(!e.linked&&!e.waiting){e.waiting=true;compile([e.o]).catch(none).then(()=>{e.linked=true;});}
     let e=null;
@@ -240,7 +249,7 @@ const warm497=(()=>{
       if(spent<ROOM)spot(o);
       note(o,found);
     }
-    while(found.length){const e=found.pop();for(const k of [0,1])calm.push({...e,k});}
+    while(found.length){const e=found.pop();for(const k of inMirror(e.o)?[0,1]:[0])calm.push({...e,k});}
   }
   // Bind the model once, with the plainest material there is, and draw nothing.
   // Only its vertices and faces travel.

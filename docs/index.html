@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r510</title>
+<title>極樂世界 · 寶樹光庭 r511</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -905,7 +905,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R510</span>
+    <span class="release406" data-release>R511</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -968,7 +968,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R510</span>
+  <span class="release406" data-release>R511</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1070,7 +1070,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R510</span>
+      <span class="release406" data-release>R511</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -1207,11 +1207,11 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
 // The parts of the world beside this page. Early ones are read by the tags
 // below, late ones when the world asks for them.
 (()=>{
-  const got={},wait={},total=22194667;let sum=0;
+  const got={},wait={},total=22202095;let sum=0;
   const base=new URL('data/',document.baseURI).href;
   window.__put496=(name,text)=>{
     got[name]=text;wait[name]?.ok(text);
-    const size={"buddha":1046763,"buddha-1024":367824,"guanyin":899868,"guanyin-1024":352661,"shizhi":1043451,"shizhi-1024":429496,"lean":1220701,"scene1":4398635,"scene2":82955,"scene3":76875,"scene4":76627,"scene5":336323,"scene6":211127,"scene7":210047,"scene8":640571,"scene9":199119,"scene10":105756,"scene11":1030808,"scene12":3163060,"scene13":2051468,"scene14":1270896,"scene15":957772,"scene16":1035688,"scene17":90260,"scene18":89432,"scene19":90668,"scene20":198352,"scene21":517464}[name];
+    const size={"buddha":1046763,"buddha-1024":367824,"guanyin":899868,"guanyin-1024":352661,"shizhi":1043451,"shizhi-1024":429496,"lean":1220701,"scene1":4406063,"scene2":82955,"scene3":76875,"scene4":76627,"scene5":336323,"scene6":211127,"scene7":210047,"scene8":640571,"scene9":199119,"scene10":105756,"scene11":1030808,"scene12":3163060,"scene13":2051468,"scene14":1270896,"scene15":957772,"scene16":1035688,"scene17":90260,"scene18":89432,"scene19":90668,"scene20":198352,"scene21":517464}[name];
     if(size){sum+=size;const p=document.getElementById('loadingStep404');if(p)p.textContent='正在下載場景資料 '+Math.round(100*sum/total)+'%';}
   };
   // An early text is handed over once and then let go.
@@ -1236,7 +1236,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
 <script src="data/shizhi.be181004a2.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
 <script src="data/shizhi-1024.3d52e5c807.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
 <script src="data/lean.559f047dae.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene1.6470a832aa.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
+<script src="data/scene1.a050ca260d.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
 <script src="data/scene2.f3d7993f16.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
 <script src="data/scene3.75c0908089.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
 <script src="data/scene4.26718d5fe9.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
@@ -5489,12 +5489,12 @@ function cadence404(){
     const rate=count*1000/elapsed;
     const sustained=late>=.45*count;
     slow=sustained&&rate<28?slow+1:0;
-    headroom=allowRise&&rate>48&&late<.025*count?headroom+1:0;
+    headroom=allowRise&&rate>=44&&late<=.05*count?headroom+1:0;
     elapsed=count=late=0;
     if(sustained&&rate<19||slow>=2){reset();return 1;}
-    // A rise needs 15 s of spare time, far longer than a fall. A brief
-    // pause in front of a wall should not immediately raise the workload.
-    if(headroom>=6){reset();return -1;}
+    // A rise needs 7.5 s of steady headroom, long enough to ignore a brief
+    // glance at an empty corner while still letting capable GPUs step up.
+    if(headroom>=3){reset();return -1;}
     return 0;
   }
   reset();
@@ -5506,13 +5506,31 @@ function cadence404(){
 function displayPreferences404(){
   const key='pureland.graphics.v1';
   const modes=['auto','high','balanced','fast','eco'],tracing=['auto','still','on'];
-  // Device memory is a rounded hint. Some browsers omit it. Start gently
-  // on small machines and let measured frame times decide the next step.
-  const cores=navigator.hardwareConcurrency||8,ram=navigator.deviceMemory||8;
-  const tiny=cores<=4||ram<=4;
+  // Safari and Firefox omit deviceMemory and may cap hardwareConcurrency
+  // for privacy, and touch capability alone does not imply a weak GPU.
+  // Distinguish small phones and genuinely constrained hardware from iPads,
+  // capable tablets and touch laptops, then let WebGL probing and measured
+  // frame times refine the live tier.
+  const ua=navigator.userAgent||'';
+  const maxTouch=navigator.maxTouchPoints||0;
+  const hasCores=typeof navigator.hardwareConcurrency==='number'&&navigator.hardwareConcurrency>0;
+  const hasRam=typeof navigator.deviceMemory==='number'&&navigator.deviceMemory>0;
+  const cores=hasCores?navigator.hardwareConcurrency:8;
+  const ram=hasRam?navigator.deviceMemory:8;
+  const isIPad=/\biPad\b/i.test(ua)||(/\bMacintosh\b/i.test(ua)&&maxTouch>1);
+  const isPhoneUA=/\biPhone\b|\biPod\b/i.test(ua)||(/\bAndroid\b/i.test(ua)&&/\bMobile\b/i.test(ua));
+  const isTabletUA=isIPad||(/\bAndroid\b/i.test(ua)&&!/\bMobile\b/i.test(ua));
+  const shortEdge=Math.min(innerWidth||1280,innerHeight||720);
+  const finePointer=typeof matchMedia==='function'&&matchMedia('(any-pointer: fine)').matches;
+  const phone=isPhoneUA||(isTouch&&!isTabletUA&&!finePointer&&shortEdge<600);
+  const tablet=!phone&&(isTabletUA||(isTouch&&!finePointer&&shortEdge>=600));
   const args=window.location?.search?new URLSearchParams(window.location.search):null;
   const lite=args?.get('lite')==='1';
-  const compact=isTouch||tiny||lite;
+  let interrupted=false;
+  try{interrupted=!!window.sessionStorage?.getItem('pureland.entry.v1');}catch{}
+  const veryWeak=cores<=2||(hasRam&&ram<=2);
+  const lowMem=hasRam&&ram<=4;
+  const compact=lite||interrupted||phone||veryWeak||(lowMem&&(tablet||cores<=4));
   const defaults={mode:'auto',rt:null,when:'auto',occlusion:true,reflection:true,bounce:true,
     mirror:null,gi:true,exposure:0,monitor:false};
   function validated(raw){
@@ -5541,18 +5559,16 @@ function displayPreferences404(){
   function save(){
     try{window.localStorage.setItem(key,JSON.stringify(pref));return true;}catch{return false;}
   }
-  // Auto can step down on a slow GPU without persisting a temporary slowdown.
-  // On touch devices without a RAM estimate, avoid constructing the most
-  // expensive unvisited models at startup. Let a fast device return all
-  // the way to its full automatic budget once frame times are known.
-  const unknownPhone=isTouch&&!navigator.deviceMemory&&cores<=6;
-  const initial=ram<=2||cores<=2?3:unknownPhone||ram<=4&&cores<=4?2:tiny?1:0;
-  const minimum=initial===3?2:initial===2&&!unknownPhone?1:0;
-  let reduction=initial,trim=0;
-  const caps={hdr:true,edge:8192,samples:4};
+  // Auto starts optimistically on capable devices (including iPads and
+  // modern phones), steps down smoothly if frames slip, and can promote all
+  // the way to high (-1) when sustained frame times show real headroom.
+  let initial=veryWeak?3:interrupted?2:lowMem&&cores<=4?1:0;
+  let baseMin=hasRam&&ram<=2?1:-1;
+  let minimum=baseMin,reduction=initial,trim=0,promoted=false;
+  const caps={hdr:true,edge:8192,samples:4,gpu:''};
   const params={};
   function refresh(){
-    const mode=pref.mode==='auto'?(reduction>=3?'eco':reduction===2?'fast':reduction===1?'balanced':'auto'):pref.mode;
+    const mode=pref.mode==='auto'?(reduction>=3?'eco':reduction===2?'fast':reduction===1?'balanced':reduction<0?'high':'auto'):pref.mode;
     const full=mode==='auto'||mode==='high',economy=mode==='eco',quick=economy||mode==='fast';
     const balanced=mode==='balanced';
     const on=caps.hdr&&(pref.rt??(!!window.__forceRT||!compact&&!quick));
@@ -5579,6 +5595,28 @@ function displayPreferences404(){
         const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES);
         caps.samples=samples?.includes(4)?4:0;
       }
+      const dbg=gl.getExtension('WEBGL_debug_renderer_info');
+      const gpu=String((dbg&&dbg.UNMASKED_RENDERER_WEBGL!=null&&gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))||(gl.RENDERER!=null&&gl.getParameter(gl.RENDERER))||'');
+      caps.gpu=gpu;
+      const weakGPU=/swiftshader|llvmpipe|softpipe|basic render|intel.*(?:hd graphics [2-5]\d{3}|uhd graphics 60[05])|adreno[^\d]*[3-5]\d\d|mali-(?:4\d\d|t\d{3})|powervr sgx/i.test(gpu);
+      const strongGPU=!weakGPU&&caps.hdr&&caps.edge>=8192&&caps.samples>=4&&
+        /apple\s+(?:gpu|m\d)|nvidia|geforce|rtx|gtx|radeon\s+(?:rx|pro|7[68]0m|8[89]0m)|intel.*arc\b|adreno[^\d]*[7-9]\d\d|immortalis|mali-g(?:7[12]\d|9\d\d)|xclipse/i.test(gpu);
+      if(weakGPU&&!lite){
+        initial=Math.max(initial,2);
+        baseMin=Math.max(baseMin,1);
+        minimum=Math.max(minimum,baseMin);
+        if(pref.mode==='auto')reduction=Math.max(reduction,initial);
+      }else if(strongGPU&&!lite&&!interrupted&&!(hasRam&&ram<=2)){
+        // A verified modern GPU should not stay penalized by privacy-capped CPU hints.
+        if(initial>0&&!phone){initial=0;if(pref.mode==='auto')reduction=0;}
+        else if(initial>1&&phone){initial=1;if(pref.mode==='auto')reduction=1;}
+        baseMin=-1;minimum=Math.min(minimum,baseMin);
+      }else if(caps.edge<=4096&&!lite){
+        initial=Math.max(initial,1);
+        baseMin=Math.max(baseMin,0);
+        minimum=Math.max(minimum,baseMin);
+        if(pref.mode==='auto')reduction=Math.max(reduction,initial);
+      }
     }
     refresh();
   }
@@ -5596,13 +5634,15 @@ function displayPreferences404(){
     // Respect an explicit opt-out, even if the player raises image quality.
     if(pref.rt!==false)pref.rt=null;
     pref.mirror=null;
-    reduction=initial;trim=0;refresh();
+    minimum=baseMin;reduction=initial;trim=0;promoted=false;refresh();
   }
   function restore(){
-    Object.assign(pref,defaults);reduction=initial;trim=0;refresh();
+    Object.assign(pref,defaults);minimum=baseMin;reduction=initial;trim=0;promoted=false;refresh();
   }
   function reduce(){
     if(pref.mode!=='auto')return false;
+    // If a promoted tier proves too heavy, hold the previous tier instead of oscillating.
+    if(promoted){minimum=Math.max(minimum,reduction+1);promoted=false;}
     if(reduction<3)reduction++;
     else if(trim<2)trim++;
     else return false;
@@ -5611,7 +5651,7 @@ function displayPreferences404(){
   function recover(){
     if(pref.mode!=='auto')return false;
     if(trim>0)trim--;
-    else if(reduction>minimum)reduction--;
+    else if(reduction>minimum){reduction--;promoted=reduction<initial;}
     else return false;
     refresh();return true;
   }
@@ -6905,7 +6945,7 @@ const MIRROR=(()=>{
 // 琉璃折光: the golden pillars beneath the clear ground are drawn into a picture of their own each frame; the ground then shows that
 // picture through its crystal, each facet cut at its own angle so what lies below is bent and shifted, and split into its colours
 // along the bevel of every facet, as light is in a prism.
-const UNDER = { scene: new THREE.Scene(), rt: new THREE.WebGLRenderTarget(16, 16, { type: colourType404, samples: budget404.samples }),
+const UNDER = { scene: new THREE.Scene(), rt: new THREE.WebGLRenderTarget(16, 16, { type: colourType404, samples: 0 }),
   on: { value: 0 }, scr: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, tex: null };
 UNDER.tex = { value: UNDER.rt.texture };
 UNDER.render = (() => {
@@ -6916,8 +6956,9 @@ UNDER.render = (() => {
     if (UNDER.rt.width !== w || UNDER.rt.height !== hh) UNDER.rt.setSize(w, hh);
     UNDER.scr.value.set(1 / sz.x, 1 / sz.y);
     camera.getWorldDirection(d);
+    const overGreatPool = Math.abs(camera.position.x) < P - 4 && Math.abs(camera.position.z) < P - 4 && camera.position.y < 3.2;
     // nothing below can be seen unless the view reaches down onto the ground steeply enough
-    if (camera.position.y < 0.05 || Math.asin(Math.max(-1, Math.min(1, d.y))) - camera.fov * Math.PI / 360 > -0.1) { UNDER.on.value = 0; return; }
+    if (overGreatPool || camera.position.y < 0.05 || Math.asin(Math.max(-1, Math.min(1, d.y))) - camera.fov * Math.PI / 360 > -0.1) { UNDER.on.value = 0; return; }
     UNDER.on.value = 1;
     const prev = renderer.getRenderTarget();
     renderer.setRenderTarget(UNDER.rt); renderer.clear(); renderer.render(UNDER.scene, camera); renderer.setRenderTarget(prev);
@@ -13065,23 +13106,30 @@ class RayLightPass extends Pass {
     for(const target of this.hist[s])target.setSize(tw,th);
     camera.updateMatrixWorld();
     const set = (m, extra) => { const u = m.uniforms; u.tDepth.value = readBuffer.depthTexture; u.uProj.value.copy(camera.projectionMatrix); u.uNear.value = camera.near; u.uFar.value = camera.far; if (u.uV2W) u.uV2W.value.copy(camera.matrixWorld); Object.assign(m, extra); };
-    // trace
-    const mt = this.mTrace; set(mt); mt.uniforms.tColor.value = readBuffer.texture; mt.uniforms.uPx.value.set(1 / this.w, 1 / this.h);
-    mt.uniforms.uFrame.value = ++this.frame;
-    const pref=graphics404.pref;
+    const mt = this.mTrace, pref = graphics404.pref;
     mt.uniforms.uRays.value=pref.occlusion||pref.bounce?(still?(limited?3:6):limited?1:2):0;
     mt.uniforms.uRfSteps.value=pref.reflection?(still?(limited?18:30):limited?9:14):0;
     mt.uniforms.uStill.value=still?1:0;
-    this.quad.material = mt; renderer.setRenderTarget(this.trace); this.quad.render(renderer);
-    // gather
-    const pair = this.hist[s], dest = pair[0] === this.cur ? pair[1] : pair[0], src = this.cur || pair[1]; // Never sample an attachment of the current framebuffer, even on reset.
-    const mg = this.mGather; set(mg);
-    Object.assign(mg.uniforms, {}); const ug = mg.uniforms;
-    ug.tGI.value = this.trace.textures[0]; ug.tRF.value = this.trace.textures[1];
-    ug.hGI.value = src.textures[0]; ug.hRF.value = src.textures[1]; ug.hMeta.value = src.textures[2];
-    ug.uPrevVP.value.copy(this.prevVP); ug.uCap.value = still ? 600 : 10; ug.uReset.value = (RT.reset || !this.cur) ? 1 : 0;
-    this.quad.material = mg; renderer.setRenderTarget(dest); this.quad.render(renderer);
-    this.cur = dest; RT.reset = false; RT.frames++;
+    const pair = this.hist[s];
+    // R511. Once 80 still frames (~480 hemisphere rays/pixel) have converged,
+    // freeze trace and gather and only composite the converged lighting buffer.
+    const converged = still && !RT.reset && this.cur && pair.includes(this.cur) && RT.frames >= 80 && !RT.dbgOn;
+    let dest = this.cur;
+    if (!converged) {
+      set(mt); mt.uniforms.tColor.value = readBuffer.texture; mt.uniforms.uPx.value.set(1 / this.w, 1 / this.h);
+      mt.uniforms.uFrame.value = ++this.frame;
+      this.quad.material = mt; renderer.setRenderTarget(this.trace); this.quad.render(renderer);
+      // gather
+      dest = pair[0] === this.cur ? pair[1] : pair[0];
+      const src = this.cur || pair[1]; // Never sample an attachment of the current framebuffer, even on reset.
+      const mg = this.mGather; set(mg);
+      const ug = mg.uniforms;
+      ug.tGI.value = this.trace.textures[0]; ug.tRF.value = this.trace.textures[1];
+      ug.hGI.value = src.textures[0]; ug.hRF.value = src.textures[1]; ug.hMeta.value = src.textures[2];
+      ug.uPrevVP.value.copy(this.prevVP); ug.uCap.value = still ? 600 : 10; ug.uReset.value = (RT.reset || !this.cur) ? 1 : 0;
+      this.quad.material = mg; renderer.setRenderTarget(dest); this.quad.render(renderer);
+      this.cur = dest; RT.reset = false; RT.frames++;
+    }
     // light
     const ml = this.mLight; set(ml); const ul = ml.uniforms;
     ul.tColor.value = readBuffer.texture; ul.hGI.value = dest.textures[0]; ul.hRF.value = dest.textures[1]; ul.hMeta.value = dest.textures[2];
@@ -13104,7 +13152,7 @@ class Lens404 extends Pass {
   constructor(T){
     super();
     const v='varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}';
-    this.targets=[0,1].map(()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false,stencilBuffer:false}));
+    this.targets=[0,1].map(()=>new T.WebGLRenderTarget(4,4,{type:colourType404,depthBuffer:false,stencilBuffer:false}));
     this.draw=new FullScreenQuad(null);
     this.i=0;this.n=0;this.active=false;
     this.resolve=new T.ShaderMaterial({
@@ -13128,24 +13176,28 @@ class Lens404 extends Pass {
           return clamp(c,vec3(0.),vec3(24.));
         }
         // Shadowed single scattering. One stochastic interval per stratum.
-        // Only accumulate the soft local light admitted by openings.
+        // Temporal integration accumulates strata across frames, so 4-6 steps
+        // with out-of-atlas and near-surface skips converge identically.
         vec3 air(vec3 w){
           vec3 d=w-eye;
           float len=length(d),r=min(36.,len);
           vec3 dir=d/max(.001,len);
           float hz=clamp(dot(dir,uSun403),0.,1.);
+          float phase=.016+.064*hz*hz;
+          if(r*phase<.045)return vec3(0.);
           vec3 q=(uAtlas403*vec4(eye,1.)).xyz*.5+.5;
-          vec3 delta=mat3(uAtlas403)*dir*(.5*r/10.);
+          float steps=running>.5?4.:6.;
+          vec3 delta=mat3(uAtlas403)*dir*(.5*r/steps);
           float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+.618034*frame);
           q+=jitter*delta;
           float a=0.;
-          for(int j=0;j<10;j++){
-            float m=texture(uDepth403,q);
-            float k=1.-smoothstep(.38,.49,max(abs(q.x-.5),abs(q.y-.5)));
-            a+=m*k; q+=delta;
+          for(int j=0;j<6;j++){
+            if(float(j)>=steps)break;
+            float edge=max(abs(q.x-.5),abs(q.y-.5));
+            if(edge<.49)a+=texture(uDepth403,q)*(1.-smoothstep(.38,.49,edge));
+            q+=delta;
           }
-          float phase=.016+.064*hz*hz;
-          return vec3(1.,.638,.285)*a*.1*r*rayGain*phase;
+          return vec3(1.,.638,.285)*(a/steps)*r*rayGain*phase;
         }
         void main(){
           float depth=texture2D(depthMap,st).r;
@@ -13331,30 +13383,22 @@ RT.update=(dt,startedNow)=>{
   }
 };
 // END r404 trace
-
-// safety net: replace any NaN/Inf/negative pixel before bloom so one bad pixel can never spread into a dark patch.
-// The test reads the float's own bits: many GPU compilers (Metal fast-math on iPhone and Mac, some desktop drivers) assume a NaN can
-// never occur and delete a "c != c" test, so a single NaN pixel went on into the bloom blur and was drawn out into long black lines
-// across the sky. A bad pixel now takes the light of its good neighbours, so nothing dark can ever appear.
-composer.addPass(new ShaderPass({
-  uniforms: { tDiffuse: { value: null } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
-    bool bad(vec3 c){ uvec3 e = floatBitsToUint(c) & 0x7f800000u; return any(equal(e, uvec3(0x7f800000u))) || max(c.r, max(c.g, c.b)) > 6e4 || min(c.r, min(c.g, c.b)) < -0.001; }
-    void main(){ vec4 c = texture2D(tDiffuse, vUv);
-      if (!bad(c.rgb)) { gl_FragColor = vec4(clamp(c.rgb, 0.0, 60.0), 1.0); return; }
-      vec2 px = 1.0 / vec2(textureSize(tDiffuse, 0)); vec3 sum = vec3(0.0); float k = 0.0;
-      for (int i = 0; i < 24; i++) {   // rings further and further out until good light is found
-        if (k >= 3.0) break;
-        float a = float(i) * 0.7854 + float(i / 8) * 0.39; vec2 o = vec2(cos(a), sin(a)) * px * (i < 8 ? 1.5 : i < 16 ? 5.0 : 14.0);
-        vec3 s = texture2D(tDiffuse, vUv + o).rgb; if (!bad(s)) { sum += clamp(s, 0.0, 60.0); k += 1.0; }
-      }
-      gl_FragColor = vec4(k > 0.0 ? sum / k : vec3(0.9, 0.82, 0.68), 1.0); }`,
-}));
 // BEGIN r404 finish
 // Work in scene-referred half-float RGB until this pass. The highlight roll-off
 // removes channel clipping, preserving the gold core and the cool water below.
+// R511 folds the bit-level NaN/Inf guard directly into bloom high-pass and
+// film404, eliminating a separate full-screen HDR pass every frame.
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.106,.311,1.904);
+bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader
+  .replace('void main() {',`bool bad511(vec3 c){uvec3 e=floatBitsToUint(c)&0x7f800000u;return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;}\nvoid main() {`)
+  .replace('vec4 texel = texture2D( tDiffuse, vUv );','vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = bad511(texel.rgb) ? vec3(0.0) : clamp(texel.rgb, 0.0, 60.0);');
+{
+  const resizeBloom=bloom.setSize.bind(bloom);
+  bloom.setSize=(w,h)=>{
+    const s=budget404.mode==='high'?1:.65;
+    resizeBloom(Math.max(4,Math.round(w*s)),Math.max(4,Math.round(h*s)));
+  };
+}
 bloom.enabled=budget404.bloom;
 composer.addPass(bloom);
 const film404=new ShaderPass({
@@ -13364,15 +13408,23 @@ const film404=new ShaderPass({
   varying vec2 vUv;
   uniform sampler2D tDiffuse;
   uniform float exposure,detail,shade;
+  bool bad511(vec3 c){
+    uvec3 e=floatBitsToUint(c)&0x7f800000u;
+    return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;
+  }
+  vec3 safe511(vec2 uv){
+    vec3 c=texture2D(tDiffuse,uv).rgb;
+    return bad511(c)?vec3(.9,.82,.68):clamp(c,0.,60.);
+  }
   vec3 curve(vec3 c){
     c=max(c-.005,vec3(.0));
     return clamp((c*(1.98*c+.13))/(c*(1.921*c+.906)+.18),0.,1.);
   }
   void main(){
-    vec3 c=texture2D(tDiffuse,vUv).rgb;
+    vec3 c=safe511(vUv);
     vec2 px=1./vec2(textureSize(tDiffuse,0));
-    vec3 blur=(texture2D(tDiffuse,vUv+vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv-vec2(px.x,0.)).rgb+
-               texture2D(tDiffuse,vUv+vec2(0.,px.y)).rgb+texture2D(tDiffuse,vUv-vec2(0.,px.y)).rgb)*.25;
+    vec3 blur=(safe511(vUv+vec2(px.x,0.))+safe511(vUv-vec2(px.x,0.))+
+               safe511(vUv+vec2(0.,px.y))+safe511(vUv-vec2(0.,px.y)))*.25;
     c+=clamp(c-blur,-c*.48,c*.48)*detail;
     vec2 q=vUv-.5;
     float v=1.-shade*smoothstep(.035,.59,dot(q,q));
@@ -32333,7 +32385,7 @@ function installTransmission404(T,main){
     const visibility=camera.layers.mask,clear=r.autoClear;
     try{
       render(r,w,b,dt,mask);
-      const shift=budget404.quick?2:1;
+      const shift=budget404.mode==='high'?1:RT.still&&budget404.full?1:2;
       back.setSize(Math.max(4,b.width>>shift),Math.max(4,b.height>>shift));
       copy.material.uniforms.tex.value=b.texture;
       r.setRenderTarget(back);copy.render(r);
@@ -33644,9 +33696,9 @@ function visibility404(T,plants){
   const block=3*512,heavy495=60000,ranges495=new WeakMap(),wide495=[],whole495=new WeakSet();
   function clusters(m){
     const g=m.geometry,known=trees.get(m);
-    // R495. A model may stand on a lighter index at the moment.
-    if(known&&known.g===g&&known.index===g.index)return known;
-    if(!g.index||g.index.count<heavy495||g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
+    // R495/R511. A model may stand on a lighter index or split into material groups.
+    if(known&&known.g===g&&known.index===g.index&&known.groupCount===g.groups.length)return known;
+    if(!g.index||g.index.count<heavy495||g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
     const ready=ranges495.get(g.index);
     const idx=g.index.array,pos=g.attributes.position.array,parts=ready||[];
     if(!ready){
@@ -33663,7 +33715,8 @@ function visibility404(T,plants){
       b.min.set(x,y,z);b.max.set(u,v,w);parts.push(b);
     }
     ranges495.set(g.index,parts);}
-    const state={m,g,index:g.index,parts,material:m.material,draw:[m.material],bits:new Uint8Array(parts.length)};
+    const baseGroups=g.groups.length?g.groups.map(q=>({start:q.start,count:q.count,materialIndex:q.materialIndex})):null;
+    const state={m,g,index:g.index,parts,material:m.material,draw:[m.material],bits:new Uint8Array(parts.length),baseGroups,groupCount:g.groups.length};
     trees.set(m,state);
     return state;
   }
@@ -33671,9 +33724,12 @@ function visibility404(T,plants){
     const copies=m.isInstancedMesh?m.count:1;
     if(copies>3||m.userData.lod404>1||whole495.has(m.geometry))return;
     const state=clusters(m);if(!state)return;
-    const {parts,bits,g}=state,rigid=shrine.has(m),niche=niches.has(m);
-    if(g.groups.length||g.drawRange.start!==0||Number.isFinite(g.drawRange.count)||Array.isArray(m.material))return;
-    state.material=state.draw[0]=m.material;
+    const {parts,bits,g,baseGroups}=state,rigid=shrine.has(m),niche=niches.has(m);
+    if(g.drawRange.start!==0||Number.isFinite(g.drawRange.count))return;
+    if(!baseGroups&&(g.groups.length||Array.isArray(m.material)))return;
+    if(baseGroups&&!Array.isArray(m.material))return;
+    state.material=m.material;
+    if(!baseGroups)state.draw[0]=m.material;
     bits.fill(0);
     let visible=0;
     for(let i=0;i<copies;i++){
@@ -33691,7 +33747,11 @@ function visibility404(T,plants){
       for(let j=0;j<bits.length;j++)if(!bits[j]&&local.intersectsBox(parts[j])){bits[j]=1;visible++;}
       if(visible===bits.length)return;
     }
-    if(!visible){if(m.isInstancedMesh){m.visible=false;m.count=0;}else g.setDrawRange(0,0),cut.add(state);return;}
+    if(!visible){
+      if(m.isInstancedMesh){m.visible=false;m.count=0;}
+      else{if(baseGroups)g.clearGroups();g.setDrawRange(0,0);cut.add(state);}
+      return;
+    }
     let a=0,b=bits.length;
     while(!bits[a])a++;
     while(!bits[b-1])b--;
@@ -33703,6 +33763,25 @@ function visibility404(T,plants){
       const from=j;
       while(!bits[j])j++;
       if(j-from>=16)gaps.push({from,to:j,len:j-from});
+    }
+    if(baseGroups){
+      if(!gaps.length&&a===0&&b===bits.length)return;
+      const spans=[];
+      if(gaps.length){
+        const remove=gaps.sort((x,y)=>y.len-x.len).slice(0,6).sort((x,y)=>x.from-y.from);
+        for(const {from,to} of remove){spans.push([a*block,from*block]);a=to;}
+      }
+      spans.push([a*block,Math.min(b*block,g.index.count)]);
+      g.clearGroups();
+      for(const grp of baseGroups){
+        const gs=grp.start,ge=gs+grp.count;
+        for(const [ra,rb] of spans){
+          const s0=Math.max(gs,ra),e0=Math.min(ge,rb);
+          if(e0>s0)g.addGroup(s0,e0-s0,grp.materialIndex);
+        }
+      }
+      cut.add(state);
+      return;
     }
     // At least 8192 culled triangles per additional draw.
     if(gaps.length){
@@ -33890,7 +33969,7 @@ function visibility404(T,plants){
         }
         mesh.instanceMatrix=visible;mesh.instanceColor=colours;
         mesh.count=kept*step;mesh.frustumCulled=false;
-        if(pass!=='sun'&&!below&&mesh.count<4&&!Array.isArray(mesh.material))trim(mesh,mirror);
+        if(pass!=='sun'&&!below&&mesh.count<4)trim(mesh,mirror);
       }
     }
     if(pass==='eye'||mirror){
@@ -33903,8 +33982,10 @@ function visibility404(T,plants){
     if(last492==='eye')turn492++;
     distant406.end();lean481.end();
     while(hidden.length)hidden.pop().visible=true;
-    for(const {m,g,material} of cut){
-      m.material=material;g.clearGroups();g.setDrawRange(0,Infinity);
+    for(const {m,g,material,baseGroups} of cut){
+      m.material=material;g.clearGroups();
+      if(baseGroups)for(const q of baseGroups)g.addGroup(q.start,q.count,q.materialIndex);
+      g.setDrawRange(0,Infinity);
     }
     cut.clear();
     for(const item of active){
@@ -33916,16 +33997,15 @@ function visibility404(T,plants){
     active.length=0;
   }
   const underwater=UNDER.render;
-  // R500. While the visitor stands still, only a slow glow moves on the pillars
-  // below. Every other picture of them serves twice. The view breathes by less
-  // than half a pixel from one picture to the next.
+  // R500/R511. While the visitor stands still, only a slow glow moves on the pillars
+  // below. Redrawing every fourth still frame keeps the slow breathing smooth at quarter cost.
   const calm=(a,b)=>{for(let i=0;i<16;i++)if(Math.abs(a[i]-b[i])>4e-4)return false;return true;};
-  const stood=new T.Matrix4(),lens500=new T.Matrix4(),size500=new T.Vector2();let twice=false;
+  const stood=new T.Matrix4(),lens500=new T.Matrix4(),size500=new T.Vector2();let stillUnder=0;
   UNDER.render=()=>{
     renderer.getDrawingBufferSize(size500);
     const same=UNDER.on.value&&calm(stood.elements,camera.matrixWorld.elements)&&lens500.equals(camera.projectionMatrix)&&UNDER.scr.value.x===1/size500.x;
-    if(same&&!twice){twice=true;return;}
-    twice=false;stood.copy(camera.matrixWorld);lens500.copy(camera.projectionMatrix);
+    if(same&&++stillUnder<4)return;
+    stillUnder=0;stood.copy(camera.matrixWorld);lens500.copy(camera.projectionMatrix);
     try{begin('below');underwater();}finally{end();}
   };
   function gather(){
@@ -33936,8 +34016,8 @@ function visibility404(T,plants){
     for(const [g,n] of uses)if(n>1)whole495.add(g);
     for(const h of holy)h.grp.traverse(o=>{if(o.isMesh)whole495.add(o.geometry);});
     scene.traverse(o=>{
-      if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.geometry.isInstancedBufferGeometry&&!Array.isArray(o.material)&&o.geometry.index?.count>=heavy495
-        &&!o.geometry.groups.length&&o.frustumCulled&&!whole495.has(o.geometry))wide495.push(o);
+      if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.geometry.isInstancedBufferGeometry&&o.geometry.index?.count>=heavy495
+        &&o.frustumCulled&&!whole495.has(o.geometry))wide495.push(o);
     });
   }
   // Batches outside the static lists: animated flocks, flowers, assemblies.
@@ -34570,8 +34650,9 @@ const screen404=(()=>{
     const b=budget404;
     // A depth texture is only required when a screen-space pass reads it.
     // Free the renderbuffers too when changing MSAA at the same resolution.
-    for(const target of [composer.renderTarget2,UNDER.rt]){
-      const depth=target!==UNDER.rt&&(b.lens||b.on);
+    // UNDER.rt is refracted through the floor tiles and stays single-sampled.
+    for(const target of [composer.renderTarget2]){
+      const depth=b.lens||b.on;
       if(target.samples===b.samples&&!!target.depthTexture===depth)continue;
       target.dispose();target.samples=b.samples;
       target.depthTexture=depth?new THREE.DepthTexture(4,4):null;
@@ -35960,7 +36041,7 @@ const landStage410=(()=>{
   let ready=false,shown=-1,batches=[],front=0,cost={triangles:0,calls:0};
   const targets=[],now=new T.Vector4(0,0,1,1);
   function target(samples,depth){
-    const t=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples,
+    const t=new T.WebGLRenderTarget(8,8,{type:colourType404,samples:graphics404.caps.hdr?samples:0,
       depthTexture:depth?new T.DepthTexture(8,8,T.UnsignedIntType):null,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
     return t;
   }
@@ -36373,8 +36454,10 @@ const landStage410=(()=>{
   function prepare(){
     const s=LOW||budget404.quick?0:4;
     for(let i=0;i<2;i++)targets.push(target(s,true));
-    targets.push(target(LOW||budget404.quick?0:4,false));targets[2].texture.generateMipmaps=true;targets[2].texture.minFilter=T.LinearMipmapLinearFilter;
-    shade.t=new T.WebGLRenderTarget(shade.size,shade.size,{type:T.FloatType,format:T.RedFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+    targets.push(target(0,false));targets[2].texture.generateMipmaps=true;targets[2].texture.minFilter=T.LinearMipmapLinearFilter;
+    shade.t=new T.WebGLRenderTarget(shade.size,shade.size,graphics404.caps.hdr?
+      {type:T.FloatType,format:T.RedFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter}:
+      {type:T.UnsignedByteType,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
     u.shade410.value=shade.t.texture;u.shadeTexel410.value=1/shade.size;
     stage.position.copy(u.sun410.value).multiplyScalar(150).add(new T.Vector3(0,6,-20));
     stage.lookAt(0,6,-20);stage.updateMatrixWorld();stage.updateProjectionMatrix();
@@ -36470,7 +36553,9 @@ const landStage410=(()=>{
     basis.setPosition(q);
     return {d,matrix:basis,depth:0};
   }
-  const view=new T.Vector3(),old=new T.Color();
+  const view=new T.Vector3(),old=new T.Color(),lastEye511=new T.Matrix4();
+  let stageTick511=0,mirrorTick511=0,lastFront511=-1,lastLand511=-1,lastFull511=-1,lastW511=0,lastH511=0;
+  function sameMat511(a,b){for(let i=0;i<16;i++)if(abs(a[i]-b[i])>3e-4)return false;return true;}
   function region(at,R,camera){
     view.copy(at).applyMatrix4(camera.matrixWorldInverse);
     const D=-view.z;if(D<.05)return null;
@@ -36491,9 +36576,17 @@ const landStage410=(()=>{
     let w=(r.x1-r.x0)*.5*size.x,h=(r.y1-r.y0)*.5*size.y;
     const over=min(1,cap/max(w,h));w=max(8,Math.round(w*over/8)*8);h=max(8,Math.round(h*over/8)*8);
     const t=targets[front];
-    if(t.width<w||t.height<h||t.width>w*1.7||t.height>h*1.7){t.setSize(Math.ceil(w*1.06/16)*16,Math.ceil(h*1.06/16)*16);}
+    const resized=t.width<w||t.height<h||t.width>w*1.7||t.height>h*1.7;
+    if(resized){t.setSize(Math.ceil(w*1.06/16)*16,Math.ceil(h*1.06/16)*16);}
     const half=LOW?0:.5,m=targets[2];
     const near=max(.35,f.d*k*.05),far=2600;
+    const still511=!resized&&!shade.stale&&front===lastFront511&&shown===lastLand511&&w===lastW511&&h===lastH511&&abs(full-lastFull511)<1e-3&&sameMat511(f.matrix.elements,lastEye511.elements);
+    if(still511&&(++stageTick511&1)){
+      return {rect:r,target:t,uv:[w/t.width,h/t.height],near,far,k,d:f.d};
+    }
+    if(!still511)stageTick511=0;
+    lastFront511=front;lastLand511=shown;lastFull511=full;lastW511=w;lastH511=h;lastEye511.copy(f.matrix);
+    const drawMirror511=half&&(!still511?(mirrorTick511++&1)===0:(mirrorTick511++%3)===0||m.width<16);
     for(const cam of [eye,mirror]){
       cam.near=near;cam.far=far;
       cam.projectionMatrix.makePerspective(r.x0*r.s*near,r.x1*r.s*near,r.y1*r.t*near,r.y0*r.t*near,near,far);
@@ -36516,7 +36609,7 @@ const landStage410=(()=>{
         veil.visible=lake.visible=nimbus.visible=radiant.visible=drift.visible=true;
       }
       renderer.setClearColor(0x000000,0);
-      if(half){
+      if(drawMirror511){
         // The same land standing on its head, for the still water.
         const mw=max(8,Math.round(w*half)),mh=max(8,Math.round(h*half));
         if(m.width!==mw||m.height!==mh)m.setSize(mw,mh);
@@ -44935,6 +45028,12 @@ const warm497=(()=>{
   // a model still comes early, it waits a moment out of sight, not the world.
   const LARGE=30000,PLAIN=12000,TURN=part496.gentle?6:36,ready=new WeakMap(),probe=new T.Scene(),tiny=new Map(),urgent=[],calm=[];
   let veil=true,working=0,fence=null,gated=false;
+  const inMirror=o=>budget404.mirror&&!MIRROR.hide.includes(o)&&!MIRROR.detail.includes(o);
+  renderer.domElement?.addEventListener?.('webglcontextlost',()=>{
+    fence=null;
+    for(const dot of tiny.values())dot.dispose();
+    tiny.clear();
+  });
   const form=o=>(o.isInstancedMesh?1:0)+(o.instanceColor?2:0),long=m=>m.fragmentShader?.length||0;
   const mark=m=>{let e=ready.get(m);if(!e)ready.set(m,e={done:0,asked:0,at:0});return e;};
   // compile() reads the output of the current target. The scene is drawn into
@@ -45038,13 +45137,13 @@ const warm497=(()=>{
     for(const e of first)e.linked=true;
     // The shadow map must exist before anything that reads it can be drawn.
     daylight403.update(renderer,camera);
-    for(const e of first)if(long(e.m)>LARGE)for(const k of [0,1])touch({...e,k});
-    for(const e of list)for(const k of [0,1])if(!(mark(e.m).done&1<<form(e.o)+4*k))calm.push({...e,k});
+    for(const e of first)if(long(e.m)>LARGE)for(const k of inMirror(e.o)?[0,1]:[0])touch({...e,k});
+    for(const e of list)for(const k of inMirror(e.o)?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))calm.push({...e,k});
     // What stands nearest in the list of the scene is asked for first.
     calm.sort((a,b)=>(b.linked?1:0)-(a.linked?1:0)||long(b.m)-long(a.m));
     for(const e of within)for(const like of [targets[2],targets[0]])calm.unshift({...e,like});
     calm.unshift(...cast);
-    for(const e of first)if(soonest.test(e.o.name)||soonest.test(e.o.parent?.name))for(const k of [0,1])if(!(mark(e.m).done&1<<form(e.o)+4*k))touch({...e,k});
+    for(const e of first)if(soonest.test(e.o.name)||soonest.test(e.o.parent?.name))for(const k of inMirror(e.o)?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))touch({...e,k});
     guard();
     // While the door is still closed, as many of the others as fit in a
     // moment. The card tells when it has caught up.
@@ -45052,18 +45151,19 @@ const warm497=(()=>{
     while(performance.now()<end){
       for(let n=0;n<6&&calm[0]?.linked;n++)touch(calm.shift());
       const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
-      do await new Promise(r=>setTimeout(r,4));while(gl.getSyncParameter(f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()<end);
-      gl.deleteSync(f);if(!calm[0]?.linked)break;
+      do await new Promise(r=>setTimeout(r,4));while(!gl.isContextLost()&&gl.isSync(f)&&gl.getSyncParameter(f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()<end);
+      if(!gl.isContextLost()&&gl.isSync(f))gl.deleteSync(f);if(!calm[0]?.linked)break;
     }
     look();
     stats.opened=performance.now()-begun;
   }
   // Is the visitor looking at one place? Then small work goes unnoticed.
+  // Never trigger synchronous background PSO compiles while actively turning or walking.
   let calmFor=0;const seat=new T.Vector3(),turned=new T.Quaternion();
   function resting(){
     const still=seat.distanceToSquared(camera.position)<1e-4&&Math.abs(turned.dot(camera.quaternion))>1-1e-7;
     seat.copy(camera.position);turned.copy(camera.quaternion);
-    return (calmFor=still?Math.max(0,calmFor)+1:Math.min(0,calmFor-1))>6||calmFor%15===-14;
+    return (calmFor=still?Math.max(0,calmFor)+1:Math.min(0,calmFor-1))>12;
   }
   function guard(){
     const draw=renderer.renderBufferDirect;
@@ -45092,9 +45192,11 @@ const warm497=(()=>{
   // One at a time, and the next only when the graphics card has finished.
   function prepare(){
     const gl=renderer.getContext(),quiet=resting();
+    if(gl.isContextLost()){fence=null;return;}
     if(fence){
-      if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED)return;
-      gl.deleteSync(fence);fence=null;
+      if(!gl.isSync(fence))fence=null;
+      else if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED)return;
+      else{gl.deleteSync(fence);fence=null;}
     }
     for(const e of urgent)if(!e.linked&&!e.waiting){e.waiting=true;compile([e.o]).catch(none).then(()=>{e.linked=true;});}
     let e=null;
@@ -45154,7 +45256,7 @@ const warm497=(()=>{
       if(spent<ROOM)spot(o);
       note(o,found);
     }
-    while(found.length){const e=found.pop();for(const k of [0,1])calm.push({...e,k});}
+    while(found.length){const e=found.pop();for(const k of inMirror(e.o)?[0,1]:[0])calm.push({...e,k});}
   }
   // Bind the model once, with the plainest material there is, and draw nothing.
   // Only its vertices and faces travel.
@@ -45230,8 +45332,17 @@ const warm497=(()=>{
 })();
 // END r497 warm
 await warm497.open();
+// R511. Lock static architectural batch containers once placed so updateMatrixWorld
+// does not recompose unchanged TRS matrices every frame.
+for(const list of [realm402.top.children,sanctuary403.orchard.groups.flatMap(g=>g.group),
+  court.batches.map(b=>b.mesh),gates404.batches.map(b=>b.o),houses404.batches.map(b=>b.m),
+  canals404.batches.map(b=>b.mesh),poolGallery404.batches.map(b=>b.mesh),
+  lectureCraft404.batches.map(b=>b.mesh),lilies404.batches.map(b=>b.m),streams404.batches.map(b=>b.m)]){
+  for(const m of list)if(m?.isObject3D){m.updateMatrix();m.updateMatrixWorld(true);m.matrixAutoUpdate=false;}
+}
 /* ---------- loop ---------- */
-let openingFrame404=true;
+let openingFrame404=true,frame511=0,lodFov511=-1,lodKey511='';
+const lodEye511=new THREE.Vector3(1e9,1e9,1e9);
 const clock = new THREE.Clock();
 function tick() {
   if(!context406.ready())return;
@@ -45290,24 +45401,33 @@ function tick() {
   // see farther when flying high
   const alt = Math.min(Math.max(player.feet, 0), 60);
   shared.uFogFar.value = FOG.far + alt * 3.5; shared.uFogNear.value = FOG.near + alt * 1.5;
-  for (const l of lotuses) {
+  frame511++;
+  for (let li = 0; li < lotuses.length; li++) {
+    const l = lotuses[li];
+    const dx = l.g.position.x - player.x, dz = l.g.position.z - player.z;
+    if (dx * dx + dz * dz > 2025 && ((li + frame511) & 3)) continue;
     l.g.position.y = WATER_Y + 0.05 + Math.sin(t * 0.6 + l.phase) * 0.04;
     const s = 1 + Math.sin(t * 0.35 + l.phase) * 0.025;
     l.flower.scale.set(s, 1 + (s - 1) * 1.6, s);
   }
 
   visits402.update(t,inPool);
-  TONGZI.update(camera.position);
-  sanctuary403.update(camera.position);
   treeMirror405.tick(t,dt);
   fruitCanopy404.update(t,camera);
   lotusLight407.update(t);
   mind441.update(t,dt);
-  lectureCraft404.update(camera.position);portraits404.update();
-  sangha417.update(camera.position);maitreya404.update(camera.position);guanyin404.update(camera.position);
-  court.update(camera.position);poolGallery404.update(camera.position);
-  gates404.update(camera.position);
-  houses404.update(camera.position);canals404.update(camera.position);lilies404.update(camera.position);streams404.update(camera.position);
+  const nextLodKey511=part496.left+':'+buffers406.stats.loaded+':'+Number(!!waterPlants404.born())+':'+budget404.mode+':'+budget404.distance;
+  if(lodEye511.distanceToSquared(camera.position)>.0025||Math.abs(lodFov511-camera.fov)>.05||lodKey511!==nextLodKey511){
+    lodEye511.copy(camera.position);lodFov511=camera.fov;lodKey511=nextLodKey511;
+    TONGZI.update(camera.position);
+    sanctuary403.update(camera.position);
+    lectureCraft404.update(camera.position);
+    sangha417.update(camera.position);maitreya404.update(camera.position);guanyin404.update(camera.position);
+    court.update(camera.position);poolGallery404.update(camera.position);
+    gates404.update(camera.position);
+    houses404.update(camera.position);canals404.update(camera.position);lilies404.update(camera.position);streams404.update(camera.position);
+  }
+  portraits404.update();
   passageTimer -= dt;
   if (passageTimer <= 0 && started && !ritualOn) {
     passageTimer = 0.25;
@@ -45358,7 +45478,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:510, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:511, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,
