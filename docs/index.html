@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r510</title>
+<title>極樂世界 · 寶樹光庭 r511</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -905,7 +905,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R510</span>
+    <span class="release406" data-release>R511</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -968,7 +968,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R510</span>
+  <span class="release406" data-release>R511</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1070,7 +1070,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R510</span>
+      <span class="release406" data-release>R511</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -8156,10 +8156,10 @@ function refPetalMat({ tip = '#e8849c', opacity = 0.62, depthWrite = false, glow
   return petal411;
 }
 // a set of lotuses drawn as six instanced rings (one draw per ring for all of them); set() places one lotus, opened by o
-function lotusSet(count, { mat, tips = null, renderOrder = 3, rings = REF_RINGS } = {}) {
+function lotusSet(count, { mat, tips = null, renderOrder = 3, rings = REF_RINGS, geos = REF_GEOS } = {}) {
   if (tips) mat.uniforms.uTip.value.set(1, 1, 1); // each petal's tip colour comes from its instance colour
   const meshes = rings.map(r => {
-    const m = new THREE.InstancedMesh(REF_GEOS[r.ri], mat, count * r.n); m.renderOrder = renderOrder; m.frustumCulled = false;
+    const m = new THREE.InstancedMesh(geos[r.ri], mat, count * r.n); m.renderOrder = renderOrder; m.frustumCulled = false;
     for (let k = 0; k < count * r.n; k++) m.setColorAt(k, C(tips ? tips(Math.floor(k / r.n), r, k % r.n) : '#ffffff', 1));
     if (m.instanceColor) m.instanceColor.needsUpdate = true; scene.add(m); return m;
   });
@@ -13557,7 +13557,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
     { n: 10, L: 2.3, W: 0.74, r0: 0.75, h: 0.05, open: 0.36, shut: 1.74, curl: 0.14 }];
   // 入口蓮華每次隨機一色（青黃赤白紫等寶色，鮮而柔）
   const MY_TIPS = ['#e8849c', '#7fb8ec', '#f0c24a', '#f4efe6', '#b493e6', '#6fd0b0', '#f29a7a', '#ef6f9a'];
-  const myMat = refPetalMat({ tip: MY_TIPS[Math.floor(Math.random() * MY_TIPS.length)], opacity: 0.3, depthWrite: false });
+  const myMat = refPetalMat({ tip: MY_TIPS[Math.floor(Math.random() * MY_TIPS.length)], opacity: 0.3, depthWrite: true });   // R511: jewels are painted after everything else, and only depth keeps them behind a petal
   const mySet = lotusSet(1, { mat: myMat, renderOrder: 9 }), myMeshes = mySet.meshes; mySet.visible = false;
   const MY_R = 3.4, myBase = new THREE.Matrix4().makeTranslation(MY.x, WATER_Y + 0.05, MY.z).multiply(new THREE.Matrix4().makeScale(MY_R, MY_R * 0.85, MY_R));
   waterPlants404.born=()=>myPad.visible;
@@ -13566,8 +13566,53 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
   const myPod = new THREE.Mesh(REF_POD.pod, refPodMat), mySeeds = new THREE.Mesh(REF_POD.seeds, refSeedMat);
   for (const m of [myPod, mySeeds]) { m.position.set(MY.x, WATER_Y + 0.05, MY.z); m.scale.set(MY_R * 0.6, MY_R * 0.35, MY_R * 0.6); m.renderOrder = 8; m.visible = false; scene.add(m); }
   const myGlow = glowSprite('#ffe0a0', 0.9, 5, 0); myGlow.position.set(MY.x, WATER_Y + 1.4, MY.z); scene.add(myGlow);
+  // R511. Seen from its own heart the flower is close to the eye: the same petals, cut finer.
+  const nearSet = lotusSet(1, { mat: myMat, renderOrder: 9, geos: REF_RINGS.map(r => cupPetalGeometry(r, LOW ? 12 : 18, LOW ? 24 : 36)) });
+  nearSet.visible = false;
+  // While the bud is shut its wall is light, not a window. Two shells round the petals: one is painted
+  // behind them, over the world; the other after the jewels, over the gaps. Both thin away as it opens.
+  const budMat = new THREE.ShaderMaterial({
+    uniforms: { ...shared, uTip: myMat.uniforms.uTip, uShut: { value: 1 }, uGain: { value: 1.4 } },
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */`
+      uniform vec3 uTip; uniform float uShut, uGain, uTime; varying vec3 vDir;
+      void main(){
+        vec3 d = normalize(vDir);
+        float day = smoothstep(-0.35, 0.95, d.y), sun = pow(max(dot(d, normalize(vec3(0.35, 1.0, 0.45))), 0.0), 3.0);
+        vec3 deep = mix(uTip, pow(uTip, vec3(1.35)), 0.6), pale = mix(uTip, vec3(1.0, 0.95, 0.86), 0.62);
+        vec3 col = mix(mix(vec3(1.0, 0.8, 0.46), deep, smoothstep(-0.75, -0.1, d.y)), pale, day * 0.8);
+        // daylight gathered by the petals outside: long soft bands which meet at the tip
+        float a = atan(d.x, d.z), band = 0.5 + 0.5 * cos(a * 10.0 + 0.6 * sin(d.y * 3.0 + uTime * 0.12));
+        col += mix(uTip, vec3(1.0), 0.45) * (0.1 * band * (1.0 - d.y * d.y) + 0.3 * sun + 0.03 * sin(uTime * 0.7));
+        gl_FragColor = vec4(col * uGain, uShut);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, side: THREE.BackSide, depthWrite: false,
+  });
+  const budGeo = new THREE.SphereGeometry(1, 32, 20);
+  const budShells = [[0, 8.9], [1, 30]].map(([layer, order]) => {
+    const mat = layer ? budMat.clone() : budMat; mat.uniforms = budMat.uniforms;
+    const m = new THREE.Mesh(budGeo, mat); m.layers.set(layer); m.renderOrder = order; m.frustumCulled = false; m.visible = false;
+    m.name = '蓮華化生 · 未敷光'; scene.add(m); return m;
+  });
+  let mineAt = -1;
   function setMine(o) {
-    mySet.set(0, myBase, o);
+    const pg = S6.pg, inside = !!pg && pg.moved, held = inside && pg.lock;
+    // the finer petals stay until one has walked well away
+    const near = inside && (held || Math.hypot(player.x - MY.x, player.z - MY.z, player.feet) < 16);
+    if (inside) { nearSet.visible = near; mySet.visible = !near; }
+    const shut = held ? 1 - ease((o - 0.3) / 0.4) : 0;
+    budMat.uniforms.uShut.value = shut;
+    for (const m of budShells) {
+      m.visible = shut > 0.002;
+      // the last one also hands its depth to the traced light, which would else shade it by what stands outside
+      m.material.depthWrite = m === budShells[1] && shut > 0.5;
+      // always round the petals and the eye, which rises with them
+      m.position.set(MY.x, WATER_Y + 1.05 + 0.6 * o, MY.z); m.scale.set(1.95 + 1.7 * o, 1.8 + 1.7 * o, 1.95 + 1.7 * o);
+    }
+    if (o === mineAt) return;
+    mineAt = o; mySet.set(0, myBase, o); nearSet.set(0, myBase, o);
   }
   const SEAT_EYE = WATER_Y + 0.05 + 1.5;   // seated cross-legged on the lotus
 
@@ -13760,7 +13805,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
       if (pg.lock && T >= BT.veil) veil.classList.remove('on');
       const o = !pg.lock ? 1 : T < BT.open0 ? 0 : ease((T - BT.open0) / (BT.open1 - BT.open0));
       setMine(o);
-      myMat.uniforms.uOpacity.value = 0.5 + 0.22 * o;
+      myMat.uniforms.uOpacity.value = 0.4 + 0.32 * o;
       myGlow.material.opacity = 0.08 + 0.4 * (1 - o) * (0.85 + 0.15 * Math.sin(t * 1.4));
       const rf = pg.lock ? Math.min(ease((T - BT.rays0) / 1.6), 1 - ease((T - BT.rays1) / 2.2)) : 0;
       rayMat.uniforms.uFade.value = rf; rays.visible = rf > 0.001; myGlow.material.opacity += 0.45 * rf;   // the body itself grows bright where the rays meet
@@ -13789,7 +13834,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
       let o;
       if (!pg.lock) o = 1; else o = T < PG_T.open0 ? 0 : ease((T - PG_T.open0) / (PG_T.open1 - PG_T.open0));
       setMine(o);
-      myMat.uniforms.uOpacity.value = 0.5 + 0.22 * o;   // seen from within, the closed petals are a thin veil of light
+      myMat.uniforms.uOpacity.value = 0.4 + 0.32 * o;   // seen from within, the closed petals are a thin veil of light
       myGlow.material.opacity = pg.moved ? 0.08 + 0.4 * (1 - o) * (0.85 + 0.15 * Math.sin(t * 1.4)) : 0;
       const rf = pg.lock ? Math.min(ease((T - PG_T.rays0) / 2.5), 1 - ease((T - PG_T.rays1) / 4)) : 0;
       rayMat.uniforms.uFade.value = rf; rays.visible = rf > 0.001;
@@ -13811,7 +13856,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
     for (const n of nine) if (Math.abs(player.x - n.x) < GRADE_POOLS[n.k - 1].hx + 3 && Math.abs(player.z - n.z) < GRADE_POOLS[n.k - 1].hz + 3 && player.feet < 6) return ['g' + (n.k + 1), '此為' + n.name + '・' + n.sub + '（開敷遲速，在此以長短示意）'];
     return null;
   };
-  S6.test = { nine, startPuguan, MY, BT };
+  S6.test = { nine, startPuguan, MY, BT, myMat, budShells, nearSet, mySet };
   S6.host = { skyBud, skyBod, bud, bod };   // dressed anew once the figures are read (sangha.js)
 }
 
@@ -45358,7 +45403,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:510, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:511, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,
