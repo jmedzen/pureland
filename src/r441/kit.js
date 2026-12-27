@@ -228,10 +228,8 @@ const mind441=(()=>{
   const scale=[62,64,66,69,71,74,76,78,81,83];
   function chime(step,gain=.5,x=player.x,z=player.z,delay=0){
     const ac=audio.ctx;if(!ac||!audio.on||!audio.bus||ac.state!=='running'||document.hidden)return;
-    const t=ac.currentTime+.01+delay,f=440*2**((scale[((step%10)+10)%10]+12-69)/12),out=ac.createGain();
-    out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.05*gain,t+.014);out.gain.exponentialRampToValueAtTime(.0001,t+3.1);
-    for(const [m,k] of [[1,1],[2.01,.32],[2.76,.2],[5.4,.06]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.value=k;o.connect(g).connect(out);o.start(t);o.stop(t+3.2);}
-    out.connect(audio.pan404?audio.pan404(x,z):audio.bus);
+    const m=scale[((step%10)+10)%10],o={x,z,wait:delay};
+    audio.strike513?.('chime',m+12,{...o,vel:.3+.4*gain,quiet:.75});audio.strike513?.('harp',m,{...o,wait:delay+.03,vel:.2+.36*gain,quiet:.8});
   }
   const smooth=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
   // Open lapis: no water, no floor of a hall, and never the gold roads.

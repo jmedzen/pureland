@@ -76,16 +76,8 @@ const hallWind404=(()=>{
   function ring(p,note,gain){
     const ac=audio.ctx;
     if(!audio.on||!ac||!audio.bus||!audio.pan404||ac.state==='suspended')return;
-    const start=ac.currentTime+.013,root=440*2**((note-69)/12),out=audio.pan404(p.x,p.z);
-    const partials=[[1,.064,3.7],[2.009,.194*.064,2.07],[3.055,.077*.064,1.12]];
-    for(const [ratio,level,tail] of partials){
-      const o=ac.createOscillator(),v=ac.createGain();
-      o.frequency.value=root*ratio;
-      v.gain.setValueAtTime(0,start);
-      v.gain.linearRampToValueAtTime(gain*level,start+.039);
-      v.gain.exponentialRampToValueAtTime(.0001,start+tail);
-      o.connect(v);v.connect(out);o.start(start);o.stop(start+tail+.02);
-    }
+    audio.strike513?.('chime',note<60?note+12:note,{x:p.x,z:p.z,vel:.3+.34*gain});
+    audio.strike513?.('harp',note<60?note:note-12,{x:p.x,z:p.z,vel:.24+.3*gain,wait:.05});
   }
   let onset=-100,dwell=0,inside=null,heard=null,echo=-100;
   function listen(s,t,manual){
