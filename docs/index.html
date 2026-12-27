@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r511</title>
+<title>極樂世界 · 寶樹光庭 r512</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -487,6 +487,11 @@ body.dedication404 :is(#hud,#sutra,#pray,#tip,#place,#joy,#acts,#aim404,#action4
   position:absolute;top:calc(100% + 1vh);padding:.72em 1em;white-space:nowrap;
   font:14px/1.4 var(--font-ui);letter-spacing:.08em;color:#f3d69b;text-underline-offset:.34em
 }
+#missing496:not([hidden]){display:grid;justify-items:center;gap:1.7vh;margin-top:2.6vh}
+#missing496 p{margin:0;font:15px/1.7 var(--font-ui);letter-spacing:.05em;color:#f3e4c8;text-wrap:balance}
+#missing496 button{min-height:44px;padding:.6em 1.7em;cursor:pointer;color:#fff3cf;border-radius:6px;
+  font:16px/1.3 var(--font-ui);letter-spacing:.14em;text-indent:.14em;border:1px solid #e4c78a;background:#1d5a60}
+#missing496 button:is(:hover,:focus-visible){background:#28757a;color:#fff}
 .dawn404{
   position:absolute;inset:0;z-index:-1;opacity:.63;
   background:radial-gradient(ellipse 43% 24% at 50% 41%,#7b865647,transparent),
@@ -905,7 +910,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R511</span>
+    <span class="release406" data-release>R512</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -913,6 +918,10 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
       </div>
     </div>
     <a id="lighter406" hidden href="?lite=1">以省電模式重新載入</a>
+    <div id="missing496" role="alert" hidden>
+      <p>有一部分場景資料沒有下載成功，可能是網路不穩。</p>
+      <button type="button">重新載入</button>
+    </div>
   </div>
 </div>
 <svg id="engraving404" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -968,7 +977,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R511</span>
+  <span class="release406" data-release>R512</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1070,7 +1079,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R511</span>
+      <span class="release406" data-release>R512</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -1206,60 +1215,98 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
 <script>
 // The parts of the world beside this page. Early ones are read by the tags
 // below, late ones when the world asks for them.
+// R512. A part that fails on the way is asked for again, each time after a
+// longer pause. The world begins once every early part is here. If one will
+// not come, the title says so and offers to load the page again.
 (()=>{
-  const got={},wait={},total=22194667;let sum=0;
-  const base=new URL('data/',document.baseURI).href;
+  const got={},landed=new Set(),wait={},tries={},early={"buddha":["buddha.74ac0eb092.js",1046763],"buddha-1024":["buddha-1024.bca66d8031.js",367824],"guanyin":["guanyin.44fcb7ee08.js",899868],"guanyin-1024":["guanyin-1024.ac9c60896c.js",352661],"shizhi":["shizhi.be181004a2.js",1043451],"shizhi-1024":["shizhi-1024.3d52e5c807.js",429496],"lean":["lean.559f047dae.js",1220701],"scene1":["scene1.6470a832aa.js",4398635],"scene2":["scene2.f3d7993f16.js",82955],"scene3":["scene3.75c0908089.js",76875],"scene4":["scene4.26718d5fe9.js",76627],"scene5":["scene5.f62ee2d6d6.js",336323],"scene6":["scene6.f46d6769c4.js",211127],"scene7":["scene7.90a0d9db5e.js",210047],"scene8":["scene8.a35e18c282.js",640571],"scene9":["scene9.42f82a28b4.js",199119],"scene10":["scene10.dc393af544.js",105756],"scene11":["scene11.94c5ddc73c.js",1030808],"scene12":["scene12.f99feb5414.js",3163060],"scene13":["scene13.b203d6df43.js",2051468],"scene14":["scene14.8796388523.js",1270896],"scene15":["scene15.3fa40f7db6.js",957772],"scene16":["scene16.982031c340.js",1035688],"scene17":["scene17.777e666e45.js",90260],"scene18":["scene18.ca694b7620.js",89432],"scene19":["scene19.fafb1e4ca9.js",90668],"scene20":["scene20.fefe00975d.js",198352],"scene21":["scene21.dc8e529d2d.js",517464]},late={"maitreya":"maitreya.5b1ad95e1f.js","maitreya-2048":"maitreya-2048.3a1c3a4ad9.js","maitreya-4096":"maitreya-4096.bfd89cd3f7.js","song":"song.45af2374e4.js","song-2048":"song-2048.095f61b76b.js","song-4096":"song-4096.af827513d8.js","white":"white.ce5dac024d.js","white-2048":"white-2048.1c6549bfd8.js","white-4096":"white-4096.0cf8b85dfe.js","rose":"rose.b3446b4c4d.js","rose-2048":"rose-2048.365f769f32.js","rose-4096":"rose-4096.986f99fbee.js","buddha-2048":"buddha-2048.fa8b2dcccf.js","buddha-4096":"buddha-4096.fe7e81f483.js","guanyin-2048":"guanyin-2048.4758224895.js","guanyin-4096":"guanyin-4096.689451ce5e.js","shizhi-2048":"shizhi-2048.da70d2f552.js","shizhi-4096":"shizhi-4096.7f4edc52d6.js","lean-rest":"lean-rest.d553831cfa.js","grove":"grove.1cad8be239.js"},total=22194667;let sum=0,here=0,timer;
+  const base=new URL('data/',document.baseURI).href,PAUSE=[700,1800,4000,8000],STALL=90000;
+  const el=id=>document.getElementById(id),count=Object.keys(early).length,lost=new Set();
+  const say=text=>{const p=el('loadingStep404');if(p)p.textContent=text;};
+  const progress=()=>say('正在下載場景資料 '+Math.round(100*sum/total)+'%');
+  function trouble(on){const box=el('missing496');if(box)box.hidden=!on;if(on)say('場景資料尚未到齊');}
+  // Nothing at all for a long while is trouble too, though it may still come.
+  function watch(){clearTimeout(timer);if(here<count)timer=setTimeout(()=>trouble(true),STALL);}
+  let open;window.__ready496=new Promise(ok=>{open=ok;});
   window.__put496=(name,text)=>{
-    got[name]=text;wait[name]?.ok(text);
-    const size={"buddha":1046763,"buddha-1024":367824,"guanyin":899868,"guanyin-1024":352661,"shizhi":1043451,"shizhi-1024":429496,"lean":1220701,"scene1":4398635,"scene2":82955,"scene3":76875,"scene4":76627,"scene5":336323,"scene6":211127,"scene7":210047,"scene8":640571,"scene9":199119,"scene10":105756,"scene11":1030808,"scene12":3163060,"scene13":2051468,"scene14":1270896,"scene15":957772,"scene16":1035688,"scene17":90260,"scene18":89432,"scene19":90668,"scene20":198352,"scene21":517464}[name];
-    if(size){sum+=size;const p=document.getElementById('loadingStep404');if(p)p.textContent='正在下載場景資料 '+Math.round(100*sum/total)+'%';}
+    if(landed.has(name))return;
+    got[name]=text;landed.add(name);wait[name]?.(text);
+    if(!early[name])return;
+    sum+=early[name][1];here++;lost.delete(name);watch();
+    if(!lost.size)trouble(false);
+    progress();
+    if(here===count)open();
   };
+  function ask(name,file,fail){
+    const s=document.createElement('script');s.async=true;
+    // Another address, so that a failure kept by a cache is not handed back.
+    s.src=base+file+(tries[name]?'?again='+tries[name]:'');
+    s.onload=()=>{s.remove();if(!landed.has(name))fail();};
+    s.onerror=()=>{s.remove();fail();};
+    document.head.appendChild(s);
+  }
+  // After a failure: ask again later, or give up.
+  function again(name,file,give){
+    const n=tries[name]=(tries[name]||0)+1,fail=()=>again(name,file,give);
+    if(n>PAUSE.length)return give();
+    setTimeout(()=>ask(name,file,fail),PAUSE[n-1]);
+  }
+  window.__miss496=name=>{
+    if(landed.has(name))return;
+    say('連線不穩，正在重新下載');
+    again(name,early[name][0],()=>{lost.add(name);trouble(true);});
+  };
+  window.__land496=name=>{if(!landed.has(name))window.__miss496(name);};
+  // The line is back: whatever was given up is asked for once more.
+  addEventListener('online',()=>{for(const name of lost){tries[name]=0;lost.delete(name);trouble(false);window.__miss496(name);}});
   // An early text is handed over once and then let go.
   window.__early496=name=>{const t=got[name];if(t===undefined)throw Error('場景資料未到齊：'+name);delete got[name];return t;};
   window.__late496=name=>{
-    const fetch=again=>new Promise((ok,no)=>{
-      wait[name]={ok};
-      const s=document.createElement('script');s.src=base+{"maitreya":"maitreya.5b1ad95e1f.js","maitreya-2048":"maitreya-2048.3a1c3a4ad9.js","maitreya-4096":"maitreya-4096.bfd89cd3f7.js","song":"song.45af2374e4.js","song-2048":"song-2048.095f61b76b.js","song-4096":"song-4096.af827513d8.js","white":"white.ce5dac024d.js","white-2048":"white-2048.1c6549bfd8.js","white-4096":"white-4096.0cf8b85dfe.js","rose":"rose.b3446b4c4d.js","rose-2048":"rose-2048.365f769f32.js","rose-4096":"rose-4096.986f99fbee.js","buddha-2048":"buddha-2048.fa8b2dcccf.js","buddha-4096":"buddha-4096.fe7e81f483.js","guanyin-2048":"guanyin-2048.4758224895.js","guanyin-4096":"guanyin-4096.689451ce5e.js","shizhi-2048":"shizhi-2048.da70d2f552.js","shizhi-4096":"shizhi-4096.7f4edc52d6.js","lean-rest":"lean-rest.d553831cfa.js","grove":"grove.1cad8be239.js"}[name];s.async=true;
-      s.onload=()=>{s.remove();if(got[name]===undefined)no(Error(name));else{delete got[name];delete wait[name];}};
-      s.onerror=()=>{s.remove();if(again)setTimeout(()=>fetch(false).then(ok,no),1500);else no(Error('無法取得 '+name));};
-      document.head.appendChild(s);
-    });
     let job=null;
-    return ()=>job??=fetch(true).finally(()=>{job=null;});
+    return ()=>job??=new Promise((ok,no)=>{
+      // Asked for afresh each time, as nothing here keeps the text.
+      landed.delete(name);tries[name]=0;
+      wait[name]=text=>{delete got[name];delete wait[name];ok(text);};
+      const fail=()=>again(name,late[name],()=>{delete wait[name];no(Error('無法取得 '+name));});
+      ask(name,late[name],fail);
+    }).finally(()=>{job=null;});
   };
+  el('missing496')?.querySelector('button').addEventListener('click',()=>location.reload());
+  watch();
 })();
 </script>
-<script src="data/buddha.74ac0eb092.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/buddha-1024.bca66d8031.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/guanyin.44fcb7ee08.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/guanyin-1024.ac9c60896c.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/shizhi.be181004a2.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/shizhi-1024.3d52e5c807.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/lean.559f047dae.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene1.6470a832aa.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene2.f3d7993f16.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene3.75c0908089.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene4.26718d5fe9.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene5.f62ee2d6d6.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene6.f46d6769c4.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene7.90a0d9db5e.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene8.a35e18c282.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene9.42f82a28b4.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene10.dc393af544.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene11.94c5ddc73c.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene12.f99feb5414.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene13.b203d6df43.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene14.8796388523.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene15.3fa40f7db6.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene16.982031c340.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene17.777e666e45.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene18.ca694b7620.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene19.fafb1e4ca9.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene20.fefe00975d.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
-<script src="data/scene21.dc8e529d2d.js" onerror="document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"></script>
+<script async src="data/buddha.74ac0eb092.js" onload="__land496('buddha')" onerror="__miss496('buddha')"></script>
+<script async src="data/buddha-1024.bca66d8031.js" onload="__land496('buddha-1024')" onerror="__miss496('buddha-1024')"></script>
+<script async src="data/guanyin.44fcb7ee08.js" onload="__land496('guanyin')" onerror="__miss496('guanyin')"></script>
+<script async src="data/guanyin-1024.ac9c60896c.js" onload="__land496('guanyin-1024')" onerror="__miss496('guanyin-1024')"></script>
+<script async src="data/shizhi.be181004a2.js" onload="__land496('shizhi')" onerror="__miss496('shizhi')"></script>
+<script async src="data/shizhi-1024.3d52e5c807.js" onload="__land496('shizhi-1024')" onerror="__miss496('shizhi-1024')"></script>
+<script async src="data/lean.559f047dae.js" onload="__land496('lean')" onerror="__miss496('lean')"></script>
+<script async src="data/scene1.6470a832aa.js" onload="__land496('scene1')" onerror="__miss496('scene1')"></script>
+<script async src="data/scene2.f3d7993f16.js" onload="__land496('scene2')" onerror="__miss496('scene2')"></script>
+<script async src="data/scene3.75c0908089.js" onload="__land496('scene3')" onerror="__miss496('scene3')"></script>
+<script async src="data/scene4.26718d5fe9.js" onload="__land496('scene4')" onerror="__miss496('scene4')"></script>
+<script async src="data/scene5.f62ee2d6d6.js" onload="__land496('scene5')" onerror="__miss496('scene5')"></script>
+<script async src="data/scene6.f46d6769c4.js" onload="__land496('scene6')" onerror="__miss496('scene6')"></script>
+<script async src="data/scene7.90a0d9db5e.js" onload="__land496('scene7')" onerror="__miss496('scene7')"></script>
+<script async src="data/scene8.a35e18c282.js" onload="__land496('scene8')" onerror="__miss496('scene8')"></script>
+<script async src="data/scene9.42f82a28b4.js" onload="__land496('scene9')" onerror="__miss496('scene9')"></script>
+<script async src="data/scene10.dc393af544.js" onload="__land496('scene10')" onerror="__miss496('scene10')"></script>
+<script async src="data/scene11.94c5ddc73c.js" onload="__land496('scene11')" onerror="__miss496('scene11')"></script>
+<script async src="data/scene12.f99feb5414.js" onload="__land496('scene12')" onerror="__miss496('scene12')"></script>
+<script async src="data/scene13.b203d6df43.js" onload="__land496('scene13')" onerror="__miss496('scene13')"></script>
+<script async src="data/scene14.8796388523.js" onload="__land496('scene14')" onerror="__miss496('scene14')"></script>
+<script async src="data/scene15.3fa40f7db6.js" onload="__land496('scene15')" onerror="__miss496('scene15')"></script>
+<script async src="data/scene16.982031c340.js" onload="__land496('scene16')" onerror="__miss496('scene16')"></script>
+<script async src="data/scene17.777e666e45.js" onload="__land496('scene17')" onerror="__miss496('scene17')"></script>
+<script async src="data/scene18.ca694b7620.js" onload="__land496('scene18')" onerror="__miss496('scene18')"></script>
+<script async src="data/scene19.fafb1e4ca9.js" onload="__land496('scene19')" onerror="__miss496('scene19')"></script>
+<script async src="data/scene20.fefe00975d.js" onload="__land496('scene20')" onerror="__miss496('scene20')"></script>
+<script async src="data/scene21.dc8e529d2d.js" onload="__land496('scene21')" onerror="__miss496('scene21')"></script>
 <script>
 (async () => {
 "use strict";
+await window.__ready496;
 // BEGIN r404 loading
 // The document is self-contained. We report completed construction stages,
 // weighted by cold-start work, rather than network bytes or an elapsed timer.
@@ -45403,7 +45450,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:511, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:512, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,
