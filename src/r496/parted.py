@@ -17,27 +17,64 @@ STATUES = {  # marker: (name, file, arrives late)
 HEAD = r'''<script>
 // The parts of the world beside this page. Early ones are read by the tags
 // below, late ones when the world asks for them.
+// R512. A part that fails on the way is asked for again, each time after a
+// longer pause. The world begins once every early part is here. If one will
+// not come, the title says so and offers to load the page again.
 (()=>{
-  const got={},wait={},total=__TOTAL__;let sum=0;
-  const base=new URL('data/',document.baseURI).href;
+  const got={},landed=new Set(),wait={},tries={},early=__SIZES__,late=__FILES__,total=__TOTAL__;let sum=0,here=0,timer;
+  const base=new URL('data/',document.baseURI).href,PAUSE=[700,1800,4000,8000],STALL=90000;
+  const el=id=>document.getElementById(id),count=Object.keys(early).length,lost=new Set();
+  const say=text=>{const p=el('loadingStep404');if(p)p.textContent=text;};
+  const progress=()=>say('正在下載場景資料 '+Math.round(100*sum/total)+'%');
+  function trouble(on){const box=el('missing496');if(box)box.hidden=!on;if(on)say('場景資料尚未到齊');}
+  // Nothing at all for a long while is trouble too, though it may still come.
+  function watch(){clearTimeout(timer);if(here<count)timer=setTimeout(()=>trouble(true),STALL);}
+  let open;window.__ready496=new Promise(ok=>{open=ok;});
   window.__put496=(name,text)=>{
-    got[name]=text;wait[name]?.ok(text);
-    const size=__SIZES__[name];
-    if(size){sum+=size;const p=document.getElementById('loadingStep404');if(p)p.textContent='正在下載場景資料 '+Math.round(100*sum/total)+'%';}
+    if(landed.has(name))return;
+    got[name]=text;landed.add(name);wait[name]?.(text);
+    if(!early[name])return;
+    sum+=early[name][1];here++;lost.delete(name);watch();
+    if(!lost.size)trouble(false);
+    progress();
+    if(here===count)open();
   };
+  function ask(name,file,fail){
+    const s=document.createElement('script');s.async=true;
+    // Another address, so that a failure kept by a cache is not handed back.
+    s.src=base+file+(tries[name]?'?again='+tries[name]:'');
+    s.onload=()=>{s.remove();if(!landed.has(name))fail();};
+    s.onerror=()=>{s.remove();fail();};
+    document.head.appendChild(s);
+  }
+  // After a failure: ask again later, or give up.
+  function again(name,file,give){
+    const n=tries[name]=(tries[name]||0)+1,fail=()=>again(name,file,give);
+    if(n>PAUSE.length)return give();
+    setTimeout(()=>ask(name,file,fail),PAUSE[n-1]);
+  }
+  window.__miss496=name=>{
+    if(landed.has(name))return;
+    say('連線不穩，正在重新下載');
+    again(name,early[name][0],()=>{lost.add(name);trouble(true);});
+  };
+  window.__land496=name=>{if(!landed.has(name))window.__miss496(name);};
+  // The line is back: whatever was given up is asked for once more.
+  addEventListener('online',()=>{for(const name of lost){tries[name]=0;lost.delete(name);trouble(false);window.__miss496(name);}});
   // An early text is handed over once and then let go.
   window.__early496=name=>{const t=got[name];if(t===undefined)throw Error('場景資料未到齊：'+name);delete got[name];return t;};
   window.__late496=name=>{
-    const fetch=again=>new Promise((ok,no)=>{
-      wait[name]={ok};
-      const s=document.createElement('script');s.src=base+__FILES__[name];s.async=true;
-      s.onload=()=>{s.remove();if(got[name]===undefined)no(Error(name));else{delete got[name];delete wait[name];}};
-      s.onerror=()=>{s.remove();if(again)setTimeout(()=>fetch(false).then(ok,no),1500);else no(Error('無法取得 '+name));};
-      document.head.appendChild(s);
-    });
     let job=null;
-    return ()=>job??=fetch(true).finally(()=>{job=null;});
+    return ()=>job??=new Promise((ok,no)=>{
+      // Asked for afresh each time, as nothing here keeps the text.
+      landed.delete(name);tries[name]=0;
+      wait[name]=text=>{delete got[name];delete wait[name];ok(text);};
+      const fail=()=>again(name,late[name],()=>{delete wait[name];no(Error('無法取得 '+name));});
+      ask(name,late[name],fail);
+    }).finally(()=>{job=null;});
   };
+  el('missing496')?.querySelector('button').addEventListener('click',()=>location.reload());
+  watch();
 })();
 </script>
 '''
@@ -85,10 +122,14 @@ def split(html, out, pack):
     names = iter(range(1, 99))
     html = re.sub(r"""(['"])([A-Za-z0-9+/=]{60000,})\1""", lambda m: part(f'scene{next(names)}', m[2], False), html)
     total = sum(n for _, n in early)
-    head = (HEAD.replace('__TOTAL__', str(total)).replace('__SIZES__', json.dumps(dict(early), separators=(',', ':')))
-            .replace('__FILES__', json.dumps({n: files[n] for n, _ in late}, separators=(',', ':'))))
-    miss = "document.getElementById('loadingStep404').textContent='場景資料下載中斷，請重新整理'"
-    head += ''.join(f'<script src="data/{files[n]}" onerror="{miss}"></script>\n' for n, _ in early)
+    dump = lambda o: json.dumps(o, separators=(',', ':'))
+    head = (HEAD.replace('__TOTAL__', str(total)).replace('__SIZES__', dump({n: [files[n], size] for n, size in early}))
+            .replace('__FILES__', dump({n: files[n] for n, _ in late})))
+    # They arrive in any order and hold nothing up.
+    head += ''.join(f'<script async src="data/{files[n]}" onload="__land496(\'{n}\')" onerror="__miss496(\'{n}\')"></script>\n' for n, _ in early)
+    start = '(async () => {\n"use strict";\n'
+    assert html.count(start) == 1
+    html = html.replace(start, start + 'await window.__ready496;\n')
     i = html.index('<script>\n')
     html = html[:i] + head + html[i:]
     (out / 'index.html').write_text(html, encoding='utf-8')
