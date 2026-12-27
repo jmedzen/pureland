@@ -25,18 +25,19 @@ const painted408=(()=>{
     assets=next;
   }
   function finish(map,glow,lift){
-    return new T.ShaderMaterial({
+    const mat=new T.ShaderMaterial({
       name:'彩塑三聖 · 柔光彩繪',
       uniforms:{...shared,uGlow:{value:1},uMap:{value:map},uAura:{value:new T.Color(glow)},uLift:{value:lift}},
       vertexShader:`
-        varying vec2 stP;varying vec3 nP,eP;varying float vDepth,hP;
+        attribute vec3 relief408;
+        varying vec2 stP;varying vec3 nP,eP,rP;varying float vDepth,hP;
         void main(){
           vec4 w=modelMatrix*vec4(position,1.);
-          stP=uv;hP=position.y;nP=normalize(mat3(modelMatrix)*normal);eP=cameraPosition-w.xyz;
+          stP=uv;hP=position.y;rP=relief408;nP=normalize(mat3(modelMatrix)*normal);eP=cameraPosition-w.xyz;
           vec4 q=viewMatrix*w;vDepth=-q.z;gl_Position=projectionMatrix*q;
         }`,
       fragmentShader:`
-        varying vec2 stP;varying vec3 nP,eP;varying float vDepth,hP;
+        varying vec2 stP;varying vec3 nP,eP,rP;varying float vDepth,hP;
         uniform sampler2D uMap;
         uniform vec3 uAura,uFogColor;
         uniform float uGlow,uLift,uFogNear,uFogFar;
@@ -44,26 +45,33 @@ const painted408=(()=>{
           vec3 c=texture2D(uMap,stP).rgb;
           vec3 n=normalize(nP),v=normalize(eP);
           if(!gl_FrontFacing)n=-n;
-          // The paint keeps its own hue. Light only opens it: a wide key from
-          // the front, the clear sky above, the jewel floor below, and the
-          // nimbus shining through from behind. No side ever falls to grey.
-          float key=clamp((dot(n,normalize(vec3(-.36,.62,.71)))+.55)/1.55,0.,1.);
+          float ao=clamp(rP.x,.08,1.),thin=rP.y,cav=rP.z*2.-1.;
+          float microAO=clamp(ao*(1.+.24*cav),.12,1.1);
+          float aperture=smoothstep(.22,.86,ao);
+          // Layered sculptural illumination: clear directional key, cool sky
+          // vault, warm lotus-seat upward bounce, and nimbus backlighting.
+          vec3 keyDir=normalize(vec3(-.38,.64,.69));
+          float key=clamp((dot(n,keyDir)+.32)/1.32,0.,1.);
           float back=clamp((dot(n,normalize(vec3(.2,.18,-1.)))+.35)/1.35,0.,1.);
           float up=.5+.5*n.y,facing=max(0.,dot(n,v)),rim=pow(1.-facing,3.);
-          vec3 light=mix(vec3(.83,.795,.80),vec3(.83,.865,.905),up)
-            +vec3(.43,.42,.40)*key*key+uAura*.26*back;
-          // Colour is richer, not darker, where the folds turn away.
-          float open=smoothstep(.86,1.2,dot(light,vec3(.3,.5,.2)));
-          vec3 deep=c*mix(vec3(1.),c/max(.001,max(c.r,max(c.g,c.b))),.3);
+          float lotusBounce=clamp(.45-.55*n.y,0.,1.)*(1.-smoothstep(.04,.62,hP));
+          vec3 skyFill=mix(vec3(.56,.51,.50),vec3(.76,.82,.90),up)*(.48+.52*microAO);
+          vec3 warmBounce=vec3(.34,.22,.14)*lotusBounce*(.35+.65*ao);
+          vec3 light=skyFill+warmBounce+vec3(.64,.60,.55)*key*key*(.38+.62*aperture)
+            +uAura*(.22+.24*thin)*back*(.45+.55*ao);
+          // Chromatic fold depth: recessed folds stay rich in hue, never grey.
+          float peakC=max(.001,max(c.r,max(c.g,c.b)));
+          vec3 deep=pow(max(c,vec3(.002)),vec3(1.28))*mix(vec3(1.),c/peakC,.32)*vec3(1.05,.96,.93);
+          float open=smoothstep(.44,1.12,dot(light,vec3(.3,.5,.2))*microAO);
           vec3 col=mix(deep,c,open)*light*uLift;
-          // The film grade warms and enriches the whole world. Undo that much
-          // here, so the skin, robes and jewels stay the colours as painted.
-          col=mix(vec3(dot(col,vec3(.2126,.7152,.0722))),col,.72)*vec3(.955,1.,1.05);
-          // Light soaked into the surface returns at the thin edges.
-          col+=c*uAura*(.04+.30*rim)*uGlow;
-          col+=uAura*rim*.10*uGlow;
-          vec3 h=normalize(normalize(vec3(-.36,.62,.71))+v);
-          col+=vec3(1.,.97,.92)*(.05*pow(max(0.,dot(n,h)),22.)+.035*pow(max(0.,dot(n,h)),90.));
+          // Undo excess film-curve warming so painted skin, robes and gems stay true.
+          col=mix(vec3(dot(col,vec3(.2126,.7152,.0722))),col,.76)*vec3(.955,1.,1.05);
+          // Subsurface glow along thin scarves, earlobes, fingers and grazing rims.
+          float sss=(.035+.28*rim+.16*thin*back)*(.45+.55*ao);
+          col+=c*uAura*sss*uGlow+uAura*rim*.09*ao*uGlow;
+          vec3 h=normalize(keyDir+v);
+          float nh=max(0.,dot(n,h)),ridge=.65+.55*max(0.,cav);
+          col+=vec3(1.,.97,.92)*(.055*pow(nh,20.)+.052*pow(nh,96.)*ridge)*aperture;
           col=mix(col,mix(col,uFogColor,smoothstep(uFogNear,uFogFar,vDepth)),.45);
           gl_FragColor=vec4(col,1.);
           #include <tonemapping_fragment>
@@ -71,18 +79,21 @@ const painted408=(()=>{
         }`,
       side:T.FrontSide
     });
+    mat.defaultAttributeValues.relief408=[1,0,.5];
+    return mat;
   }
   function make(T,anchors,original){
     if(!assets)throw Error('彩塑三聖尚未載入');
     const result={},owned=[];
     for(const {key} of anchors){
-      const {position,normal,uv,index,image,blob}=assets[key],{size,z:forward,face,halo:[wide,lift,depth]}=fit[key];
+      const {position,normal,uv,relief,index,image,blob}=assets[key],{size,z:forward,face,halo:[wide,lift,depth]}=fit[key];
       const origin=original.figures.find(f=>f.key===key);
       const g=new T.BufferGeometry();
       g.setIndex(new T.BufferAttribute(index,1));
       g.setAttribute('position',new T.BufferAttribute(position,3));
       g.setAttribute('normal',new T.BufferAttribute(normal,3,true));
       g.setAttribute('uv',new T.BufferAttribute(uv,2,true));
+      if(relief)g.setAttribute('relief408',new T.BufferAttribute(relief,3,true));
       g.computeBoundingBox();g.computeBoundingSphere();
       const map=new T.Texture(image);
       map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=LOW?2:8;map.needsUpdate=!!image;

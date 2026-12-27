@@ -84,7 +84,7 @@ const jewelOptics404=`
     vec3 face=tri*inversesqrt(max(dot(tri,tri),1.e-29));
     if(dot(face,V)<0.)face=-face;
     float closeup=1.-smoothstep(10.,42.,dist);
-    vec3 N=normalize(mix(smoothN,face,(cut?.963:shaft?.009:.113)*(.47+.53*closeup)));
+    vec3 N=normalize(mix(smoothN,face,(cut?.963:shaft?0.:.113)*(.47+.53*closeup)));
     float nv=sat404(dot(V,N)),nl=dot(N,uSun403);
     float grazing=fifth404(1.-nv),flash=pow(1.-nv,2.);
     float ior=1.521+.164*blue+.122*agate+.088*pearl+.193*noble;
@@ -151,10 +151,11 @@ const jewelOptics404=`
         lengthInStone=mix(lengthInStone,min(1.87,span/vGemX.w),shaftWeight);
       }
     }
-    float r=.114+.073*pearl+.056*(1.-closeup)+.127*min(1.,length(fwidth(N)));
+    float r=.108+.073*pearl+.062*(1.-closeup)+(shaft?0.:.127*min(1.,length(fwidth(N))));
+    float canopyOpen=vPath.a>=0.?(.38+.62*pow(sat404(vPath.a),.78)):1.;
     vec3 d0=mix(vec3(.057),.775*tint,noble*.933);
     vec3 f=d0+(1.-d0)*grazing;
-    vec3 reflected=env404(vW,R,r);
+    vec3 reflected=env404(vW,R,r)*mix(.62,1.04,canopyOpen);
     vec3 exitEnv=vault404(ray)*.54+vec3(.131,.113,.049)*sat404(-ray.y*6.);
     if(field>.0){
       reflected=mix(reflected,reflected404(vW,R,r)*1.27,field*.83);
@@ -174,7 +175,7 @@ const jewelOptics404=`
     float density=1.21-.78*ice-.685*pearl-.53*silver;
     vec3 absorption=exp((min(tint,vec3(1.))-1.)*density*(.84+.75*depth));
     vec3 transmission=inner*absorption*(1.-.52*noble);
-    vec3 body=tint*(.124+.346*sat404(nl)*vis+.097*sat404(-nl)+.154*scatter);
+    vec3 body=tint*(.096*canopyOpen+.382*sat404(nl)*vis+.088*sat404(-nl)*canopyOpen+.178*scatter);
     if(cut)body*=.474+.204*focus+.158*tic;
     body+=tint*(.022+.073*flash+.12*focus+.153*girdle);
     body+=transmission*mix(.943,.348,noble);

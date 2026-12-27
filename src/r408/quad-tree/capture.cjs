@@ -30,7 +30,7 @@ function source(){
  const forms=read('forms')
  .replace('patches.push([off,m,n,wrap])','patches.push([off,m,n,wrap,role,used,sample])')
  .replace('g.userData.jewels=crystals.length;', 'g.userData.shapes=crystals.slice();g.userData.jewels=crystals.length;')
- .replace('const a=vertex(V(q.x,q.y-h,q.z),c,k)','beads.push({q,r,h,c,k,start:count});const a=vertex(V(q.x,q.y-h,q.z),c,k)')
+ .replaceAll('const a=vertex(V(q.x,q.y-h,q.z),c,k)','beads.push({q,r,h,c,k,start:count});const a=vertex(V(q.x,q.y-h,q.z),c,k)')
  const arbor=read('arbor')
     .replace('compact?[-.078,.056,.29,.543,.754]', 'compact?[-.09,-.017,.046,.137,.263,.447,.547,.638,.714,.816,.931]')
     .replace('compact?[0,.4,.465,.553,.711,.88,1]', 'compact?(j===0?[0,.18,.4,.465,.553,.711,.88,1]:[0,.4,.465,.553,.711,.88,1])')
@@ -38,15 +38,21 @@ function source(){
     .replace('const result=refine404(pts,faces,level===0?2:level===1?1:0);',
  'if(level===2){record.points=pts.map(p=>p.slice());record.faces=faces.map(f=>f.slice());}const result=refine404(pts,faces,level===0?2:level===1?1:0);')
  const tree=read('tree').replace('const f=atelier404(T);','const f=atelier404(T,true);')
- const api=Function('T','record','beads',[forms,arbor,tree,'return {get:i=>treeForm404(T,i,false),emerald404,long404,refine404,tintStone404,f:atelier404(T)}'].join('\n'))(T,record,beads)
+ const buildApi=src=>Function('T','record','beads',[forms,src,tree,'return {get:i=>treeForm404(T,i,false),emerald404,long404,refine404,tintStone404,f:atelier404(T)}'].join('\n'))(T,record,beads)
+ // Verify exact vertex correspondence with the pre-lit orchard before
+ // evaluating the smooth, flute-free cylindrical branch surfaces.
+ const rawApi=buildApi(arbor),rawHi=rawApi.get(0)
+ assert(Buffer.from(rawHi.g.attributes.position.array.buffer).equals(fs.readFileSync(path.join(dir,'base0-position.bin'))),'game and authored vertex positions differ')
+ beads.length=0
+ const smoothArbor=arbor.replace('const flute=1+.041*ridge;','const flute=1;')
+ assert.notEqual(smoothArbor,arbor,'expected branch fluting term in arbor.js')
+ const api=buildApi(smoothArbor)
  const hi=api.get(0),count=beads.length,lo=api.get(2)
  for(const [l,{g}]of [[0,hi],[2,lo]]){
-  const pos=fs.readFileSync(path.join(dir,'base'+l+'-position.bin'))
-  if(l===0)assert(Buffer.from(g.attributes.position.array.buffer).equals(pos),'game and authored vertex positions differ')
   const light=fs.readFileSync(path.join(dir,'base'+l+'-pathLight.bin'))
   assert.equal(light.length,g.attributes.position.count*4)
   g.setAttribute('pathLight',new T.BufferAttribute(Uint8Array.from(light),4,true))
  }
- return {T,hi,lo,beads:beads.slice(0,count),...api,record,dir}
+ return {T,hi,lo,beads:beads.slice(0,count),...api,rawGet:rawApi.get,record,dir}
 }
 module.exports={source,dir,project}

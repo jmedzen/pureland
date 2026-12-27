@@ -1,6 +1,6 @@
 'use strict'
 const assert=require('node:assert/strict')
-const {s,cage,V,T,part,dir,names,patchSample,vertex,put,set,flowers,ringSurface,groups}=require('./tree-quad.cjs')
+const {s,cage,V,T,part,dir,names,patchSample,vertex,put,set,flowers,ringSurface,smoothTube,groups}=require('./tree-quad.cjs')
 const {catmull,audit,normal,smoothNormals,pos}=require('./surface.cjs')
 const {emerald404,long404}=s
 const planes=emerald404.map(([x,y],i)=>{
@@ -81,7 +81,7 @@ function levels(){
      for(let i=0;i<out.v.length;i++)out.v[i]=r.v[i]
      require("./resample.cjs").transfer(out);fair(out)
    }
-   if(['stalk','swag','chain','spray','fruit','drop','peak'].includes(key))smoothNormals(out)
+   if(['stalk','swag','fruit','drop','peak'].includes(key))smoothNormals(out)
    ctrl[key]={key,v:p.v.map((v,i)=>{
     if(key==="stem")return {...out.v[i]}
     if(key==='gem')return out.v[i]
@@ -107,10 +107,19 @@ function levels(){
  if(!process.env.SEED_ONLY){
    near.stem=require('./branch-surface.cjs').refineStem(ctrl.stem,raw.stem)
    near.spray=part('spray')
-   for(const p of groups(7,9,3))ringSurface(near.spray,p,4,[0,.205,.412,.612,.816,1],1.155)
+   const sprayRows=[0,.055,.13,.22,.32,.42,.52,.62,.72,.82,.91,1]
+   for(const p of groups(7,9,3))smoothTube(near.spray,p,8,sprayRows,1.10)
+   near.stalk=part('stalk')
+   for(const p of groups(4,1,3))smoothTube(near.stalk,p,5,[0,1],1.02)
+   near.chain=part('chain')
+   const shell=groups(3,10,-1)[0][0]
+   for(const p of groups(3,4,-1).filter(p=>p[0]>shell))smoothTube(near.chain,p,6,[0,.25,.5,.75,1],1.36)
+   for(const p of groups(5,8,-1))smoothTube(near.chain,p,6,[0,.2,.4,.6,.8,1],1.16)
+   for(const p of groups(4,1,-1))smoothTube(near.chain,p,6,[0,1],1.16)
+   for(const p of groups(4,8,-1))smoothTube(near.chain,p,6,[0,.2,.4,.6,.8,1],1.18)
    near.petal=part('petal')
    flowers(near.petal,null,true)
-   for(const p of [near.spray,near.petal])audit(p,true)
+   for(const p of [near.spray,near.stalk,near.chain,near.petal])audit(p,true)
  }
  return {raw,ctrl,high,near}
 }

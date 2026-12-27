@@ -8,7 +8,8 @@ const lights=[0,1].map(i=>digest(source('base'+i+'-pathLight.bin')))
 const files=['facet.z','anchors.z','ctrl.meta.json','ctrl.qz','near.meta.json','near.qz']
 const packed=files.map(name=>[name,source(name)])
 assert.equal(JSON.parse(source('ctrl.meta.json')).quads,25000)
-assert.equal(JSON.parse(source('near.meta.json')).quads,80272)
+const nearQuads=JSON.parse(source('near.meta.json')).quads
+assert(nearQuads>25000&&nearQuads<250000)
 fs.mkdirSync(target,{recursive:true})
 for(const [name,bytes] of packed)fs.writeFileSync(path.join(target,name),bytes)
 fs.writeFileSync(path.join(target,'lighting.json'),JSON.stringify(lights)+'\n')

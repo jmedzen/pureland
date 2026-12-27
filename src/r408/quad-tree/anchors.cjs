@@ -3,7 +3,7 @@
 // never exist on the player's device.
 const assert=require('node:assert/strict'),fs=require('node:fs'),z=require('node:zlib')
 const {source,dir}=require('./capture.cjs')
-const {get,hi}=source(),mid=get(1)
+const {get,rawGet,hi}=source(),mid=(rawGet||get)(1)
 assert.ok(Buffer.from(mid.g.attributes.position.array.buffer).equals(fs.readFileSync(dir+'/base1-position.bin')))
 const {leaves,sockets}=mid.g.userData.fruit404
 assert.equal(leaves.length,1708*10)

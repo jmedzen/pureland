@@ -24,6 +24,11 @@ async function readMaitreya408(T,payload){
   g.setAttribute('position',attribute(p.attributes.POSITION,3));
   g.setAttribute('normal',attribute(p.attributes.NORMAL,3));
   g.setAttribute('uv',attribute(p.attributes.TEXCOORD_0,2));
+  if(p.attributes._RELIEF!==undefined){
+    const ra=doc.accessors[p.attributes._RELIEF],rv=doc.bufferViews[ra.bufferView];
+    const roff=data.byteOffset+bin+(rv.byteOffset||0)+(ra.byteOffset||0);
+    g.setAttribute('relief408',new T.BufferAttribute(new Uint8Array(data.buffer,roff,ra.count*4).slice(),4,true));
+  }
   buffers406.pack(g);
   const image=doc.images[doc.textures[pbr.baseColorTexture.index].source];
   const v=doc.bufferViews[image.bufferView],start=bin+(v.byteOffset||0);
@@ -37,24 +42,27 @@ async function readMaitreya408(T,payload){
 }
 function maitreyaMaterial408(T,day,asset){
   // The R407 day atlas, warm side window, cool sky return and floor light
-  // remain in world space. Use the new glTF surface maps instead of the
-  // per-vertex light field baked specifically for the old topology.
-  return new T.ShaderMaterial({
+  // remain in world space, enriched with Blender-baked raytraced AO, thin-silk
+  // subsurface scattering and sculptural cavity relief.
+  const mat=new T.ShaderMaterial({
     defines:LOW?{COMPACT403:1}:{},
     uniforms:{...day.uniforms,hAlbedo:{value:asset.base},
       hFactors:{value:new T.Vector2(asset.rough,asset.metal)}},
     vertexShader:`
+      attribute vec4 relief408;
       varying vec2 stHall;
       varying vec3 pHall,nHall;
+      varying vec4 rHall;
       void main(){
         mat4 world=modelMatrix*instanceMatrix;
         vec4 wp=world*vec4(position,1.);
-        pHall=wp.xyz;nHall=normalize(mat3(world)*normal);stHall=uv;
+        pHall=wp.xyz;nHall=normalize(mat3(world)*normal);stHall=uv;rHall=relief408;
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader:sunlight404+`
       varying vec2 stHall;
       varying vec3 pHall,nHall;
+      varying vec4 rHall;
       uniform sampler2D hAlbedo;
       uniform vec2 hFactors;
       float specHall(vec3 n,vec3 v,vec3 l,float r){
@@ -64,24 +72,34 @@ function maitreyaMaterial408(T,day,asset){
       void main(){
         vec3 albedo=texture2D(hAlbedo,stHall).rgb;
         float rough=clamp(hFactors.x,.055,1.),metal=hFactors.y;
+        float ao=clamp(1.-rHall.x,.08,1.),thin=rHall.y,cav=rHall.z*2.-1.;
+        float microAO=clamp(ao*(1.+.24*cav),.14,1.1);
+        float aperture=smoothstep(.22,.86,ao);
         vec3 n=normalize(nHall),v=normalize(cameraPosition-pHall);
         vec3 l=normalize(vec3(-.608,.743,-.836)),back=normalize(vec3(.638,.374,1.));
         float shade=shade403(pHall,n);
-        float nl=clamp((dot(n,l)+.23)/1.23,0.,1.);
-        float rim=pow(max(0.,1.-max(0.,dot(n,v))),4.);
-        vec3 sky=mix(vec3(.36,.253,.191),vec3(.42,.546,.735),.5+.5*n.y);
-        vec3 key=vec3(1.11,1.012,.91)*nl*(1.-.41*shade);
-        vec3 kick=vec3(.39,.49,.63)*pow(max(0.,dot(n,back)),1.4);
-        vec3 diffuse=sky*(.54+.24*uGI404)+key+kick+.09;
-        vec3 f0=mix(vec3(.039),albedo,metal);
-        vec3 spec=vec3(1.,.92,.78)*specHall(n,v,l,rough)*(1.-.45*shade)+
-                  vec3(.72,.85,1.)*specHall(n,v,back,rough);
-        vec3 env=mix(vec3(.53,.282,.147),vec3(.72,.922,1.18),reflect(-v,n).y*.5+.5);
-        vec3 c=albedo*diffuse*(1.-metal)+f0*(spec*1.65+env*(.38+.56*metal));
-        c+=rim*env*(.085+.071*metal)+poolLight404(pHall,n,albedo);
+        float nl=clamp((dot(n,l)+.18)/1.18,0.,1.);
+        float rim=pow(max(0.,1.-max(0.,dot(n,v))),3.6);
+        vec3 sky=mix(vec3(.34,.22,.16),vec3(.42,.56,.76),.5+.5*n.y)*(.42+.58*microAO);
+        vec3 lotusBounce=vec3(.32,.19,.13)*clamp(.42-.55*n.y,0.,1.)*(.35+.65*ao);
+        vec3 key=vec3(1.22,1.10,.98)*nl*(1.-.48*shade)*(.35+.65*aperture);
+        vec3 kick=vec3(.40,.50,.65)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
+        vec3 diffuse=sky*(.52+.26*uGI404)+lotusBounce+key+kick+.04*microAO;
+        vec3 deepAlbedo=pow(max(albedo,vec3(.002)),vec3(1.24))*vec3(1.06,.96,.92);
+        vec3 bodyAlbedo=mix(deepAlbedo,albedo,smoothstep(.22,.88,microAO*(.4+.6*nl)));
+        vec3 f0=mix(vec3(.042),albedo,metal);
+        float ridge=.68+.55*max(0.,cav);
+        vec3 spec=vec3(1.,.92,.78)*specHall(n,v,l,rough)*(1.-.5*shade)*aperture*ridge+
+                  vec3(.72,.85,1.)*specHall(n,v,back,rough)*ao;
+        vec3 env=mix(vec3(.53,.282,.147),vec3(.72,.922,1.18),reflect(-v,n).y*.5+.5)*(.45+.55*ao);
+        vec3 c=bodyAlbedo*diffuse*(1.-metal)+f0*(spec*1.75+env*(.38+.58*metal));
+        c+=albedo*vec3(1.,.86,.68)*(.12*thin*max(0.,dot(n,back))+.06*rim)*(.45+.55*ao);
+        c+=rim*env*(.085+.075*metal)*ao+poolLight404(pHall,n,albedo);
         gl_FragColor=vec4(c,1.);
       }`
   });
+  mat.defaultAttributeValues.relief408=[0,0,.5,1];
+  return mat;
 }
 async function installSmilingMaitreya408(T,day,payload,model){
   const {x,y,z,H,yaw}=model,seat=maitreyaSeat404(T,day,model);

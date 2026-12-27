@@ -2,56 +2,60 @@
 // new: the open lotus, the screen, the jewels and the hall are untouched.
 function songMaterial408(T,day,map){
   // The same day atlas, floor light and warm window as the smiling Maitreya
-  // opposite, seen from the other side of the court. White cloth stays white:
-  // a fold gathers the colour beside it and never falls to grey.
-  return new T.ShaderMaterial({
+  // opposite, enriched with Blender-baked 3D raytraced fold occlusion, thin-silk
+  // translucency and sculptural micro-cavity relief.
+  const mat=new T.ShaderMaterial({
     name:'宋式觀音 · 柔光彩繪',
     side:T.DoubleSide,defines:LOW?{COMPACT403:1}:{},
     uniforms:{...day.uniforms,uSong:{value:map}},
     vertexShader:`
+      attribute vec3 relief408;
       varying vec2 stS;
-      varying vec3 pS,nS;
+      varying vec3 pS,nS,rS;
       void main(){
         mat4 world=modelMatrix*instanceMatrix;
         vec4 wp=world*vec4(position,1.);
-        pS=wp.xyz;nS=normalize(mat3(world)*normal);stS=uv;
+        pS=wp.xyz;nS=normalize(mat3(world)*normal);stS=uv;rS=relief408;
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader:sunlight404+`
       varying vec2 stS;
-      varying vec3 pS,nS;
+      varying vec3 pS,nS,rS;
       uniform sampler2D uSong;
       void main(){
         vec3 paint=texture2D(uSong,stS).rgb;
         vec3 n=normalize(nS),v=normalize(cameraPosition-pS);
         if(!gl_FrontFacing)n=-n;
+        float ao=clamp(rS.x,.08,1.),thin=rS.y,cav=rS.z*2.-1.;
+        float microAO=clamp(ao*(1.+.25*cav),.14,1.1);
+        float aperture=smoothstep(.22,.86,ao);
         vec3 l=normalize(vec3(.608,.743,.836)),back=normalize(vec3(-.638,.374,-1.));
         float shade=shade403(pS,n);
-        float key=clamp((dot(n,l)+.5)/1.5,0.,1.);
+        float key=clamp((dot(n,l)+.34)/1.34,0.,1.);
         float up=.5+.5*n.y,facing=max(0.,dot(n,v)),rim=pow(1.-facing,3.);
-        // Clear the varnish: whites turn from ivory to moon white and the
-        // jewels, the hair and the gold regain the depth of their pigment.
         float top=max(paint.r,max(paint.g,paint.b)),low=min(paint.r,min(paint.g,paint.b));
         float vivid=smoothstep(.16,.62,(top-low)/max(.001,top));
         paint*=mix(vec3(1.075,1.105,1.19),vec3(1.07),vivid);
-        paint=max(vec3(0.),mix(vec3(dot(paint,vec3(.2126,.7152,.0722))),paint,1.+.22*vivid));
-        vec3 light=mix(vec3(.70,.655,.645),vec3(.66,.715,.78),up)*(.80+.14*uGI404)
-          +vec3(.86,.80,.735)*key*key*(1.-.30*shade)
-          +vec3(.24,.28,.33)*pow(max(0.,dot(n,back)),1.4);
-        // Gather the hue of the cloth beside it into each fold, not grey.
-        float open=smoothstep(.66,1.12,dot(light,vec3(.3,.5,.2)));
-        vec3 deep=paint*mix(vec3(1.),paint/max(.001,top),.4)*vec3(1.035,.985,.985);
+        paint=max(vec3(0.),mix(vec3(dot(paint,vec3(.2126,.7152,.0722))),paint,1.+.24*vivid));
+        vec3 skyAmb=mix(vec3(.52,.47,.46),vec3(.64,.71,.80),up)*(.76+.16*uGI404)*(.44+.56*microAO);
+        vec3 seatBounce=vec3(.28,.17,.12)*clamp(.4-.55*n.y,0.,1.)*(.35+.65*ao);
+        vec3 light=skyAmb+seatBounce
+          +vec3(.96,.89,.81)*key*key*(1.-.46*shade)*(.35+.65*aperture)
+          +vec3(.26,.31,.38)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
+        float open=smoothstep(.44,1.08,dot(light,vec3(.3,.5,.2))*microAO);
+        vec3 deep=pow(max(paint,vec3(.002)),vec3(1.24))*mix(vec3(1.),paint/max(.001,top),.42)*vec3(1.04,.98,.98);
         vec3 c=mix(deep,paint,open)*light;
-        // The film grade warms and enriches everything. Undo that much.
-        c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.84)*vec3(.955,1.,1.055);
-        c+=paint*vec3(1.,.90,.76)*(.02+.22*rim);
+        c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.86)*vec3(.955,1.,1.055);
+        c+=paint*vec3(1.,.90,.76)*(.02+.22*rim+.14*thin*max(0.,dot(n,back)))*(.45+.55*ao);
         vec3 h=normalize(l+v);
-        float spark=max(0.,dot(n,h));
-        c+=vec3(1.,.97,.92)*(.07*pow(spark,18.)+.09*pow(spark,90.)*(1.+vivid))*(1.-.5*shade);
+        float spark=max(0.,dot(n,h)),ridge=.65+.6*max(0.,cav);
+        c+=vec3(1.,.97,.92)*(.072*pow(spark,20.)+.11*pow(spark,96.)*(1.+vivid)*ridge)*(1.-.55*shade)*aperture;
         c+=poolLight404(pS,n,paint)*.6;
         gl_FragColor=vec4(c,1.);
       }`
   });
+  mat.defaultAttributeValues.relief408=[1,0,.5];
+  return mat;
 }
 async function installSongGuanyin408(T,day,payload,model){
   const {x,y,z,H,yaw}=model,seat=guanyinSeat404(T,day,model);

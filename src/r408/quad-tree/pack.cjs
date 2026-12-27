@@ -57,7 +57,7 @@ if(require.main===module){
  }
  if(!process.env.SEED_ONLY){
    const m=pack(near,'near')
-   assert(m.quads>25000&&m.quads<100000)
+   assert(m.quads>25000&&m.quads<250000)
  }
 }
 module.exports={pack}

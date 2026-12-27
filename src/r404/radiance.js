@@ -548,8 +548,13 @@ const atelierFragment404=sunlight404+aurum411+`
     c+=base*metal*(.027+.175*visibility*nl0+.391*lum404(bounce));
     float fresnel=pow(1.-nv,2.2);
     float back=max(0.,-nl);
-    c+=base*(wax*(.052+visibility*1.46*back)+glass*(.041+.52*back*visibility)+.058*stem);
-    c+=fresnel*(.022+.146*wax+.095*glass)*mix(base,vec3(1.,.80,.53),.39);
+    // Botanical petal root-to-tip layering: nested bases hold deep rose/gold
+    // self-occlusion while outer rims scatter warm light translucently.
+    float flora515=sat404(pad+petal);
+    c*=1.-.23*flora515*(1.-smoothstep(.04,.54,h))*(1.-.42*openSky);
+    c+=base*(wax*(.045*openSky+visibility*1.48*back)+glass*(.038*openSky+.54*back*visibility)+.054*stem*openSky);
+    c+=base*flora515*(.10*h*h+.14*fresnel*h)*(.42+.58*visibility);
+    c+=fresnel*(.022+.152*wax+.098*glass)*mix(base,vec3(1.,.80,.53),.39)*(.48+.52*openSky);
     c+=shell*(.039+.18*fresnel)*(.55+.45*cos(nv*12.+5.*grain+vec3(.1,2.1,4.18)));
     // Inner surface of the lantern and the light filtering through the bell.
     float lantern=.271+.729*pow(sat404(nv),.67);
@@ -630,12 +635,15 @@ const atelierFragment404=sunlight404+aurum411+`
       pearl=mix(pearl,lustre,.75);
       c=mix(c,pearl+shine,.824);
     }
-    // A luminous interior on the shaded side, with clear air between objects.
+    // A luminous interior on the shaded side, modulated by baked raytraced
+    // sky visibility so carved reliefs, soffits and petal whorls keep 3D depth.
     float depthTone=1.-.396*visibility*nl0;
-    float edgeDarkening=.49+.51*sat404(nv*1.3+.27);
-    c*=1.-.176*(1.-edgeDarkening)*polish;
-    c+=base*(.166+.173*teal+.199*lacquer+.116*leaf+.153*glass+.144*metal+.192*bark)*depthTone;
-    c+=vec3(.019,.049,.073)*(.8*teal+.52*glass+.31*marble);
+    float edgeDarkening=.46+.54*sat404(nv*1.3+.25);
+    c*=1.-.205*(1.-edgeDarkening)*polish;
+    float aoFill515=mix(.30,.98,pow(sat404(openSky),.82));
+    vec3 shadowHue515=mix(base,pow(max(base,vec3(.003)),vec3(1.22)),.42*(1.-sat404(openSky)));
+    c+=shadowHue515*(.152+.168*teal+.192*lacquer+.112*leaf+.148*glass+.135*metal+.186*bark)*depthTone*aoFill515;
+    c+=vec3(.019,.049,.073)*(.8*teal+.52*glass+.31*marble)*aoFill515;
     #ifdef REFRACT404
       #ifndef CROWN404
         float gloss=glass+lacquer+marble+shell+teal+petal+pad;

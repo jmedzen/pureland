@@ -21,7 +21,7 @@ async function treeRenderer408(payload,prepared){
     .replace('float feather=min(fwidth(vTex.y),.025);','float feather=min(fwidth(channel408),.032);')
     .replace('abs(vTex.x-.379)','abs(flute408-.379)')
     .replace('r*6.+1.-closeup','r*6.+1.-closeup+.83*shaftWeight')
-    .replace('shaft?.009:.113','shaft?.001:abs(organ-5.)<.45?.012:.113')
+    .replace('shaft?0.:.113','shaft?0.:abs(organ-5.)<.45?.012:.113')
     .replace('c+=lamp.rgb*lamp.w*','c+=lamp.rgb*lamp.w*(organ>5.5?.46:organ>4.5?.73:1.)*')
     .replace('uniform vec4 uFruitAnchor404','uniform sampler2D uQFacet408;\n  uniform vec4 uFruitAnchor404')
     .replace('float closeup=1.-smoothstep(10.,42.,dist);',`

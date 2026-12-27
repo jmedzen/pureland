@@ -9,6 +9,7 @@ const walking408=await (async T=>{
   const soles={blue:[-.051,.012,.055,.012],red:[-.061,.012,.0555,.012]};
   const vertexShader=`
     attribute vec4 limb,footA405,footB405,gait405;
+    attribute vec3 relief408;
     uniform vec4 uSoles;
     uniform float uTime,uStill;
     #ifdef TINTED
@@ -16,7 +17,7 @@ const walking408=await (async T=>{
     #else
       varying vec2 stW;
     #endif
-    varying vec3 nW,eW,gW;varying float vDepth;
+    varying vec3 nW,eW,gW,rW;varying float vDepth,hW;
     // footA405 belongs to the +x side of the route, footB405 to the other.
     vec3 cloth(vec3 p,float follow,float loose,float seed){
       float down=1.-smoothstep(.055,.54,p.y);
@@ -63,6 +64,7 @@ const walking408=await (async T=>{
         stW=uv;
       #endif
       nW=normalize(mat3(w)*n);eW=cameraPosition-p.xyz;gW=normalize(w[2].xyz);
+      rW=relief408;hW=at.y;
       vec4 e=viewMatrix*p;vDepth=-e.z;gl_Position=projectionMatrix*e;
     }`;
   const fragmentShader=`
@@ -71,7 +73,7 @@ const walking408=await (async T=>{
     #else
       varying vec2 stW;uniform sampler2D uMap;
     #endif
-    varying vec3 nW,eW,gW;varying float vDepth;
+    varying vec3 nW,eW,gW,rW;varying float vDepth,hW;
     uniform vec4 uTone;uniform vec3 uAura,uFogColor;uniform float uFogNear,uFogFar;
     void main(){
       #ifdef TINTED
@@ -81,24 +83,31 @@ const walking408=await (async T=>{
       #endif
       vec3 n=normalize(nW),v=normalize(eW);
       if(!gl_FrontFacing)n=-n;
-      // Light walks with the figure: high on her left, open sky above, and
-      // the jewel floor glowing below. The colours keep their own depth.
+      float ao=clamp(rW.x,.08,1.),thin=rW.y,cav=rW.z*2.-1.;
+      float microAO=clamp(ao*(1.+.25*cav),.13,1.1);
+      float aperture=smoothstep(.22,.86,ao);
+      // Light walks with the figure: high on her left, open sky above, golden
+      // lotus-step bounce below, and translucent silk scattering on thin ribbons.
       vec3 ahead=normalize(gW),aside=vec3(ahead.z,0.,-ahead.x);
       vec3 l=normalize(ahead*.71+aside*-.40+vec3(0.,.66,0.)),behind=normalize(-ahead+aside*.45+vec3(0.,.3,0.));
       float top=max(paint.r,max(paint.g,paint.b)),low=min(paint.r,min(paint.g,paint.b));
       float vivid=smoothstep(.16,.62,(top-low)/max(.001,top));
       paint*=mix(vec3(1.05,1.055,1.09),vec3(1.05),vivid);
       paint=max(vec3(0.),mix(vec3(dot(paint,vec3(.2126,.7152,.0722))),paint,1.+uTone.w*vivid));
-      float key=clamp((dot(n,l)+.5)/1.5,0.,1.),back=clamp((dot(n,behind)+.2)/1.2,0.,1.);
+      float key=clamp((dot(n,l)+.34)/1.34,0.,1.),back=clamp((dot(n,behind)+.2)/1.2,0.,1.);
       float up=.5+.5*n.y,rim=pow(1.-max(0.,dot(n,v)),3.);
-      vec3 light=mix(vec3(.70,.665,.66),vec3(.68,.735,.80),up)+vec3(.72,.69,.65)*key*key+uAura*.36*back;
-      float open=smoothstep(.70,1.14,dot(light,vec3(.3,.5,.2)));
-      vec3 deep=paint*mix(vec3(1.),paint/max(.001,top),.34);
+      float stepBounce=clamp(.42-.55*n.y,0.,1.)*(1.-smoothstep(.02,.38,hW));
+      vec3 skyAmb=mix(vec3(.52,.48,.48),vec3(.66,.73,.82),up)*(.45+.55*microAO);
+      vec3 floorGlow=vec3(.34,.24,.13)*stepBounce*(.4+.6*ao);
+      vec3 light=skyAmb+floorGlow+vec3(.88,.84,.78)*key*key*(.36+.64*aperture)
+        +uAura*(.28+.26*thin)*back*(.45+.55*ao);
+      float open=smoothstep(.44,1.10,dot(light,vec3(.3,.5,.2))*microAO);
+      vec3 deep=pow(max(paint,vec3(.002)),vec3(1.26))*mix(vec3(1.),paint/max(.001,top),.36)*vec3(1.04,.97,.96);
       vec3 c=mix(deep,paint,open)*light;
-      c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.82)*uTone.rgb;
-      c+=paint*uAura*(.03+.28*rim)+uAura*rim*.07;
-      float spark=max(0.,dot(n,normalize(l+v)));
-      c+=vec3(1.,.97,.92)*(.06*pow(spark,20.)+.06*pow(spark,90.)*(1.+vivid));
+      c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.84)*uTone.rgb;
+      c+=(paint*uAura*(.03+.28*rim+.16*thin*back)+uAura*rim*.065)*(.45+.55*ao);
+      float spark=max(0.,dot(n,normalize(l+v))),ridge=.65+.55*max(0.,cav);
+      c+=vec3(1.,.97,.92)*(.062*pow(spark,22.)+.075*pow(spark,96.)*(1.+vivid)*ridge)*aperture;
       c=mix(c,mix(c,uFogColor,smoothstep(uFogNear,uFogFar,vDepth)),.45);
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
@@ -108,7 +117,11 @@ const walking408=await (async T=>{
     let g,lods;
     const uniforms={...shared,uMap:{value:null},uSoles:{value:new T.Vector4(...sole)},uTone:{value:new T.Vector4(...tone)},
       uAura:{value:new T.Color(aura)},uStill:{value:reduceMotion?1:0}};
-    const make=(label,defines)=>new T.ShaderMaterial({name:name+' · '+label,vertexShader,fragmentShader,side:T.DoubleSide,uniforms,defines});
+    const make=(label,defines)=>{
+      const m=new T.ShaderMaterial({name:name+' · '+label,vertexShader,fragmentShader,side:T.DoubleSide,uniforms,defines});
+      m.defaultAttributeValues.relief408=[1,0,.5];
+      return m;
+    };
     const materials=[make('柔光彩繪',{}),make('遠觀',{TINTED:1})];
     // The first two levels share every vertex. The far two are small meshes
     // of their own, with the paint kept in the vertices.
@@ -119,6 +132,7 @@ const walking408=await (async T=>{
         a.setAttribute('normal',new T.BufferAttribute(d.normal,3,true));
         a.setAttribute('color',new T.BufferAttribute(d.color,3,true));
         a.setAttribute('limb',new T.BufferAttribute(d.limb,4,true));
+        if(d.relief)a.setAttribute('relief408',new T.BufferAttribute(d.relief,3,true));
       }else for(const [k,b] of Object.entries(g.attributes))a.setAttribute(k,b);
       a.setIndex(d?new T.BufferAttribute(d.index,1):g.index);
       a.boundingBox=g.boundingBox.clone();a.boundingSphere=g.boundingSphere.clone();

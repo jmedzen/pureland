@@ -46,10 +46,10 @@ const aurum411=`
   }
   vec3 gold411(vec3 N,vec3 V,vec3 w,vec3 tint,float rough,float open,float lit,float px){
     vec3 R=reflect(-V,N);
-    float nv=max(0.,dot(N,V));
+    float nv=max(0.,dot(N,V)),ao=clamp(open,0.,1.);
     float L=studio411(R,rough);
-    L*=mix(.7,1.,open);
-    L+=.23*lit*max(0.,dot(N,vec3(-.532,.415,-.738)))+.2*pow(1.-nv,3.);
+    L*=mix(.48,1.04,pow(ao,.82))*mix(.80,1.04,lit);
+    L+=.31*lit*mix(.38,1.,ao)*max(0.,dot(N,vec3(-.532,.415,-.738)))+.22*pow(1.-nv,2.8)*mix(.5,1.,ao);
     vec3 c=auric411(L);
     // Rose, bronze and pale golds stay related to their own leaf.
     float y=dot(tint,vec3(.23,.65,.12));
@@ -120,7 +120,7 @@ const aurum411=`
     vec3 pure=pow(max(base,vec3(.004)),vec3(1.38));
     vec3 deep=pure*.62,lightC=base*1.12+.035;
     float cloud=smoothstep(.12,.88,.5+(veil.x-.5)*.95+(wrap-.5)*1.05+(veil.y-.35)*.3);
-    vec3 body=mix(deep,lightC,cloud)*mix(.72,1.06,open);
+    vec3 body=mix(deep,lightC,cloud)*mix(.52,1.08,pow(clamp(open,0.,1.),.85));
     // Light that has travelled inside gathers just within the outline.
     float bend=1.-nv;
     body+=pure*(.2+.7*clear)*smoothstep(.18,.86,bend)*(1.-.55*smoothstep(.86,1.,bend));
@@ -139,7 +139,7 @@ const aurum411=`
     vec3 sun=vec3(-.532,.415,-.738),R=reflect(-V,N);
     float nv=max(0.,dot(N,V)),d=dot(N,sun),wrap=.5+.5*dot(N,normalize(vec3(-.42,.78,-.46)));
     vec3 pure=pow(max(base,vec3(.004)),vec3(1.4));
-    vec3 c=mix(pure*.5,base*1.02,smoothstep(.12,.9,wrap))*mix(.55,1.05,open);
+    vec3 c=mix(pure*.46,base*1.04,smoothstep(.10,.92,wrap))*mix(.44,1.06,pow(clamp(open,0.,1.),.85));
     c*=1.+.24*(damask-.35);
     c+=pure*(.18+.4*max(0.,-d)*lit)*(1.-.4*nv);
     float turn=pow(1.-abs(dot(N,normalize(V-sun*.9+vec3(0.,.55,0.)))),2.);

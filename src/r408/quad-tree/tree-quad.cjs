@@ -65,6 +65,99 @@ function ringSurface(a,p,m,rows,amp=1){
  }
  patch(a,m,rows.length-1,true,sampler)
 }
+// Reconstruct the exact smooth analytic spine (cubic Bezier on 9-segment shoots,
+// quadratic arch on hanging strands, or linear petiole) and parallel-transport a
+// circular cross-section with exact analytic radial normals across the seam.
+function smoothTube(a,p,m,rows,amp=1){
+ const [off,M,N]=p,C=[],R=[]
+ for(let k=0;k<=N;k++){
+   const c=V()
+   for(let i=0;i<M;i++)c.add(pos(off+k*(M+1)+i))
+   c.multiplyScalar(1/M);C.push(c)
+   let r=0
+   for(let i=0;i<M;i++)r+=pos(off+k*(M+1)+i).distanceTo(c)
+   R.push(r/M)
+ }
+ let curveAt,tangentAt
+ if(N===9){
+   const P0=C[0],P3=C[9]
+   const P1=C[0].clone().multiplyScalar(-5).addScaledVector(C[3],18).addScaledVector(C[6],-9).addScaledVector(C[9],2).multiplyScalar(1/6)
+   const P2=C[0].clone().multiplyScalar(2).addScaledVector(C[3],-9).addScaledVector(C[6],18).addScaledVector(C[9],-5).multiplyScalar(1/6)
+   const T0=P1.clone().sub(P0).multiplyScalar(3)
+   curveAt=t=>{
+     if(t<0)return P0.clone().addScaledVector(T0,t)
+     const s=Math.min(1,t),u=1-s
+     return P0.clone().multiplyScalar(u*u*u).addScaledVector(P1,3*u*u*s).addScaledVector(P2,3*u*s*s).addScaledVector(P3,s*s*s)
+   }
+   tangentAt=t=>{
+     const s=Math.max(0,Math.min(1,t)),u=1-s
+     const d=P1.clone().sub(P0).multiplyScalar(3*u*u).addScaledVector(P2.clone().sub(P1),6*u*s).addScaledVector(P3.clone().sub(P2),3*s*s)
+     return d.lengthSq()>1e-16?d.normalize():P3.clone().sub(P0).normalize()
+   }
+ }else if(N>=2&&N%2===0){
+   const B0=C[0],B2=C[N],mid=C[N>>1]
+   const B1=mid.clone().multiplyScalar(2).addScaledVector(B0,-.5).addScaledVector(B2,-.5)
+   const T0=B1.clone().sub(B0).multiplyScalar(2)
+   curveAt=t=>{
+     if(t<0)return B0.clone().addScaledVector(T0,t)
+     const s=Math.min(1,t),u=1-s
+     return B0.clone().multiplyScalar(u*u).addScaledVector(B1,2*u*s).addScaledVector(B2,s*s)
+   }
+   tangentAt=t=>{
+     const s=Math.max(0,Math.min(1,t))
+     const d=B1.clone().sub(B0).multiplyScalar(2*(1-s)).addScaledVector(B2.clone().sub(B1),2*s)
+     return d.lengthSq()>1e-16?d.normalize():B2.clone().sub(B0).normalize()
+   }
+ }else{
+   const dir=C[N].clone().sub(C[0]),unit=dir.clone().normalize()
+   curveAt=t=>C[0].clone().addScaledVector(dir,t)
+   tangentAt=()=>unit.clone()
+ }
+ const radiusAt=t=>{
+   const s=Math.max(0,Math.min(1,t))*N,k=Math.min(N-1,Math.floor(s)),f=s-k
+   const socket=N===9?(.60+.40*Math.min(1,Math.max(0,t)/.065)):1
+   return Math.max(.0022,(R[k]*(1-f)+R[k+1]*f)*amp*socket)
+ }
+ const frames=[]
+ let prevX=pos(off).sub(C[0])
+ for(let j=0;j<rows.length;j++){
+   const h=rows[j],ctr=curveAt(h),tan=tangentAt(h),rad=radiusAt(h)
+   let X=prevX.clone().addScaledVector(tan,-prevX.dot(tan))
+   if(X.lengthSq()<1e-12){
+     const ref=Math.abs(tan.y)<.9?V(0,1,0):V(1,0,0)
+     X=ref.cross(tan)
+   }
+   X.normalize()
+   const Y=tan.clone().cross(X).normalize()
+   prevX=X
+   const h0=Math.max(rows[0],h-.02),h1=Math.min(rows.at(-1),h+.02)
+   const ds=Math.max(1e-5,curveAt(h1).distanceTo(curveAt(h0)))
+   const slope=-(radiusAt(h1)-radiusAt(h0))/ds
+   frames.push({h,ctr,tan,X,Y,rad,slope})
+ }
+ const evalAt=(u,t)=>{
+   const f=t*(frames.length-1),j=Math.min(frames.length-2,Math.max(0,Math.floor(f))),alpha=f-j
+   let ctr,tan,X,Y,rad,slope,h
+   if(alpha<1e-7){
+     ;({h,ctr,tan,X,Y,rad,slope}=frames[j])
+   }else if(alpha>1-1e-7){
+     ;({h,ctr,tan,X,Y,rad,slope}=frames[j+1])
+   }else{
+     const A=frames[j],B=frames[j+1]
+     h=A.h*(1-alpha)+B.h*alpha
+     ctr=curveAt(h);tan=tangentAt(h);rad=radiusAt(h)
+     X=A.X.clone().lerp(B.X,alpha);X.addScaledVector(tan,-X.dot(tan)).normalize()
+     Y=tan.clone().cross(X).normalize()
+     slope=A.slope*(1-alpha)+B.slope*alpha
+   }
+   const z=patchSample(p,u,Math.max(0,Math.min(1,h)))
+   const ang=u*tau,ca=cos(ang),sa=sin(ang)
+   const radial=X.clone().multiplyScalar(ca).addScaledVector(Y,sa)
+   const nrm=radial.clone().addScaledVector(tan,slope).normalize()
+   return set(z,ctr.clone().addScaledVector(radial,rad),nrm)
+ }
+ patch(a,m,rows.length-1,true,evalAt)
+}
 // A single continuous trunk with 108 shared saddles. Pair adjacent segments of
 // each end ring with a common centre to close it using quads, including the root.
 function trunk(a){
@@ -117,7 +210,7 @@ function gems(a){
 // The narrow individual stems are curved two-sided blades. Their sockets
 // are sampled at the same three stations as the paired leaves.
 function shoots(branch,stalk){
- for(const p of groups(7,9,3))ringSurface(branch,p,4,[0, .48,1],1.185)
+ for(const p of groups(7,9,3))smoothTube(branch,p,4,[0,.48,1],1.14)
  for(const p of groups(4,1,3)){
    const [off]=p
    const d=pos(off+5).sub(pos(off)).normalize()
@@ -189,10 +282,10 @@ function network({swag,chain,pearl,drop,peak}){
   })
   swag.span.push({side,layer,n:14-layer,radius,y})
  }
- for(const p of groups(3,4,-1).filter(p=>p[0]>shell))ringSurface(chain,p,4,[0,1],1.47)
- for(const p of groups(5,8,-1))ringSurface(chain,p,4,[0,1],1.2)
- for(const p of groups(4,1,-1))ringSurface(chain,p,4,[0,1],1.2)
- for(const p of groups(4,8,-1))ringSurface(chain,p,4,[0,1],1.22)
+ for(const p of groups(3,4,-1).filter(p=>p[0]>shell))smoothTube(chain,p,4,[0,1],1.47)
+ for(const p of groups(5,8,-1))smoothTube(chain,p,4,[0,1],1.2)
+ for(const p of groups(4,1,-1))smoothTube(chain,p,4,[0,1],1.2)
+ for(const p of groups(4,8,-1))smoothTube(chain,p,4,[0,1],1.22)
  for(const p of groups(12,7,-1)){
    const [off]=p
    const center=pos(off).add(pos(off+13*7+6)).multiplyScalar(.5)
@@ -216,4 +309,4 @@ function cage(){
  return a
 }
 if(require.main===module)for(const [key,p] of Object.entries(cage()))console.log(key,p.v.length,p.q.length)
-module.exports={s,dir,names,cage,V,T,P,put,set,patchSample,vertex,part,patch,pos,groups,sphere,flowers,ringSurface}
+module.exports={s,dir,names,cage,V,T,P,put,set,patchSample,vertex,part,patch,pos,groups,sphere,flowers,ringSurface,smoothTube}

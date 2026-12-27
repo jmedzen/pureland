@@ -50,7 +50,11 @@ class Lens404 extends Pass {
             if(edge<.49)a+=texture(uDepth403,q)*(1.-smoothstep(.38,.49,edge));
             q+=delta;
           }
-          return vec3(1.,.638,.285)*(a/steps)*r*rayGain*phase;
+          // Subtle height-aware aerial perspective gently separates foreground,
+          // midground pavilions, and distant tree avenues without hazing closeups.
+          float aerial=smoothstep(18.,210.,len)*exp(-max(0.,w.y)*.042)*.019;
+          vec3 haze=mix(vec3(.24,.52,.98),vec3(.88,.66,.38),hz*hz)*aerial;
+          return vec3(1.,.638,.285)*(a/steps)*r*rayGain*phase+haze;
         }
         void main(){
           float depth=texture2D(depthMap,st).r;

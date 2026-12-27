@@ -31,13 +31,35 @@ const packed408=(()=>{
       for(let i=0;i<q.length;i++)out[i]=node.translation[i%3]+node.scale[0]*q[i]/65535;
       return out;
     }
+    function lane4(index,signed){
+      const a=doc.accessors[index],v=doc.bufferViews[a.bufferView];
+      if((v.byteStride||0)<8)return null;
+      const Type=signed?Int16Array:Uint16Array,at=data.byteOffset+bin+(v.byteOffset||0);
+      const source=new Type(data.buffer,at,a.count*4),out=new Type(a.count);
+      for(let i=0;i<a.count;i++)out[i]=source[i*4+3];
+      return out;
+    }
+    function unpackRelief(posIdx,nrmIdx){
+      const occThin=lane4(posIdx,false),cav=lane4(nrmIdx,true);
+      if(!occThin||!cav)return null;
+      const out=new Uint8Array(occThin.length*3);
+      for(let i=0;i<occThin.length;i++){
+        const w=occThin[i];
+        out[i*3]=255-(w>>8);
+        out[i*3+1]=w&255;
+        out[i*3+2]=Math.max(0,Math.min(255,Math.round((cav[i]/32767*.5+.5)*255)));
+      }
+      return out;
+    }
     // The walkers' distance levels: another index, or a small mesh of its own.
     const lods=(p.extras?.lods||[]).map(d=>({index:values(d.indices,1),...(d.POSITION===undefined?{}:
-      {position:place(d.POSITION),normal:values(d.NORMAL,3),color:values(d.COLOR_0,3),limb:values(d._LIMB,4)})}));
+      {position:place(d.POSITION),normal:values(d.NORMAL,3),color:values(d.COLOR_0,3),limb:values(d._LIMB,4),
+       relief:unpackRelief(d.POSITION,d.NORMAL)})}));
     const position=place(p.attributes.POSITION);
+    const relief=unpackRelief(p.attributes.POSITION,p.attributes.NORMAL);
     const image=doc.images[0],v=doc.bufferViews[image.bufferView],start=bin+(v.byteOffset||0);
     const limb=p.attributes._LIMB===undefined?null:values(p.attributes._LIMB,4);
-    return {position,limb,lods,normal:values(p.attributes.NORMAL,3),uv:values(p.attributes.TEXCOORD_0,2),index:values(p.indices,1),
+    return {position,limb,relief,lods,normal:values(p.attributes.NORMAL,3),uv:values(p.attributes.TEXCOORD_0,2),index:values(p.indices,1),
       blob:payload.full?kit(payload):new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType})};
   }
   async function bitmap(blob){
@@ -70,12 +92,13 @@ const packed408=(()=>{
   const ready=()=>Promise.all(waits);
   // An index, compact attributes and the sRGB colour map, ready to draw.
   async function mesh(T,payload){
-    const {position,normal,uv,index,limb,lods,blob}=await parse(payload),g=new T.BufferGeometry();
+    const {position,normal,uv,index,limb,relief,lods,blob}=await parse(payload),g=new T.BufferGeometry();
     g.setIndex(new T.BufferAttribute(index,1));
     g.setAttribute('position',new T.BufferAttribute(position,3));
     g.setAttribute('normal',new T.BufferAttribute(normal,3,true));
     g.setAttribute('uv',new T.BufferAttribute(uv,2,true));
     if(limb)g.setAttribute('limb',new T.BufferAttribute(limb,4,true));
+    if(relief)g.setAttribute('relief408',new T.BufferAttribute(relief,3,true));
     const map=new T.Texture();
     map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=LOW?2:8;
     later(map,()=>decode(blob));
