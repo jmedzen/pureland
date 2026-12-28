@@ -8,7 +8,9 @@ const wish442=(()=>{
   style.textContent=`
     #mindBtn442{position:fixed;z-index:5;left:2vw;bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 14px));height:44px;padding:0 1.05em;border-radius:22px;
       display:flex;align-items:center;gap:.6em;font:16px var(--font-sutra);letter-spacing:.18em;color:#ffe7b0;cursor:pointer;
-      background:linear-gradient(125deg,#1c5a52d9,#123a47d9);border:1px solid #f4d68f8c;box-shadow:0 4px 22px #0a2f3440;backdrop-filter:blur(12px)}
+      background:linear-gradient(125deg,#1c5a52d9,#123a47d9);border:1px solid #f4d68f8c;box-shadow:0 4px 22px #0a2f3440;backdrop-filter:blur(12px);
+      transition:background .24s,color .24s,opacity .32s ease-out}
+    body.immerse517 #mindBtn442{opacity:0!important;pointer-events:none!important;transition:opacity 1.15s ease}
     #mindBtn442:hover{background:linear-gradient(125deg,#26736a,#19505f)}
     #mindBtn442 kbd{letter-spacing:0}
     #mind442{position:fixed;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none}

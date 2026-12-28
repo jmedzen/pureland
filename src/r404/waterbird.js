@@ -139,9 +139,10 @@ function waterBird404(T,low,pools,JY){
     const ac=audio.ctx;
     if(!ac||!audio.on||!audio.pan404||ac.currentTime-lastCall<.879)return;
     lastCall=ac.currentTime;
-    // Two answering phrases, each displaced in stereo towards its bird.
+    // Two answering phrases, each positioned in 3D space at its light-bird above the Mani jewel.
     for(const side of [1,-1]){
-      const pan=audio.pan404(p.x-side*4.12*sin(heading),p.z+side*4.12*cos(heading));
+      const bx=p.x-side*4.12*sin(heading),bz=p.z+side*4.12*cos(heading),by=JY+1.85;
+      const pan=audio.spatial404?audio.spatial404(bx,by,bz,{dur:1.5,ref:9,roll:.72}):audio.pan404(bx,bz);
       const phrase=side>0?[83,86,88,86]:[78,81,83];
       for(const [i,note] of phrase.entries()){
         const t=ac.currentTime+(side>0?.229:.882)+.134*i;
@@ -152,7 +153,7 @@ function waterBird404(T,low,pools,JY){
         o.frequency.exponentialRampToValueAtTime(f*.957,t+.173);
         g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(.027-.0021*i,t+.016);
         g.gain.exponentialRampToValueAtTime(.00001,t+.187);
-        o.connect(g).connect(pan);o.start(t);o.stop(t+.21);
+        o.connect(g).connect(pan);o.start(t);o.stop(t+.21);o.onended=()=>{o.disconnect();g.disconnect();};
       }
     }
   }

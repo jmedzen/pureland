@@ -226,9 +226,9 @@ const mind441=(()=>{
   })();
   // A bell from the scale the harps already use. Quiet, and silent when sound is off.
   const scale=[62,64,66,69,71,74,76,78,81,83];
-  function chime(step,gain=.5,x=player.x,z=player.z,delay=0){
+  function chime(step,gain=.5,x=player.x,z=player.z,delay=0,y=player.y){
     const ac=audio.ctx;if(!ac||!audio.on||!audio.bus||ac.state!=='running'||document.hidden)return;
-    const m=scale[((step%10)+10)%10],o={x,z,wait:delay};
+    const m=scale[((step%10)+10)%10],o={x,y,z,wait:delay};
     audio.strike513?.('chime',m+12,{...o,vel:.3+.4*gain,quiet:.75});audio.strike513?.('harp',m,{...o,wait:delay+.03,vel:.2+.36*gain,quiet:.8});
   }
   const smooth=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};

@@ -173,7 +173,7 @@ const treeMirror405=(()=>{
     if(!site||!Number.isInteger(i)||i<0||i>=directions404.length)return false;
     if(direction===i)return true;
     previous=direction;direction=i;change=t;updateLabel();
-    if(audio.on)audio.echo404?.('tree',site[0],site[2],i);
+    if(audio.on)audio.echo404?.('tree',site[0],site[2],i,site[1]+5*site[3]);
     return true;
   }
   const matches=(x,z)=>site&&Math.abs(x-site[0])<.006&&Math.abs(z-site[2])<.006;
@@ -252,7 +252,7 @@ const treeMirror405=(()=>{
     if(!target||!roam.ready())return;
     const q=target;
     roam.release();button.blur?.();open(q.site,simT,direction,q.hit);
-    if(audio.on)audio.echo404?.('tree',q.site[0],q.site[2],direction);
+    if(audio.on)audio.echo404?.('tree',q.site[0],q.site[2],direction,q.site[1]+5*q.site[3]);
   }
   button.addEventListener('click',engage);
   el('endWish').addEventListener('click',()=>close());

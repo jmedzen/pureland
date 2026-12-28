@@ -853,7 +853,7 @@ const fruitCanopy404=(()=>{
     if(!e?.hasLand||e.presence<.16||t-e.transition<.58||e.age<unfold||e.age>=e.life-release)return false;
     lands.step(e,t);
     tip(directions404[e.direction]+'佛土',1250);
-    if(audio.on)audio.echo404?.('chime',e.lens.x,e.lens.z,e.direction%7);
+    if(audio.on)audio.echo404?.('chime',e.lens.x,e.lens.z,e.direction%7,e.lens.y);
     return true;
   }
   return {arrive,bless,update,state,meshes,realm,apparition,pick,advance,iris:()=>aperture};

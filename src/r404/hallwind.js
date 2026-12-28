@@ -76,8 +76,8 @@ const hallWind404=(()=>{
   function ring(p,note,gain){
     const ac=audio.ctx;
     if(!audio.on||!ac||!audio.bus||!audio.pan404||ac.state==='suspended')return;
-    audio.strike513?.('chime',note<60?note+12:note,{x:p.x,z:p.z,vel:.3+.34*gain});
-    audio.strike513?.('harp',note<60?note:note-12,{x:p.x,z:p.z,vel:.24+.3*gain,wait:.05});
+    audio.strike513?.('chime',note<60?note+12:note,{x:p.x,y:p.y??2.4,z:p.z,vel:.3+.34*gain});
+    audio.strike513?.('harp',note<60?note:note-12,{x:p.x,y:p.y??2.4,z:p.z,vel:.24+.3*gain,wait:.05});
   }
   let onset=-100,dwell=0,inside=null,heard=null,echo=-100;
   function listen(s,t,manual){

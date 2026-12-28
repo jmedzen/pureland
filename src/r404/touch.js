@@ -161,19 +161,19 @@ function interactions404(T,ui){
     }
     return {type:id,hit,center:anchor?anchor.clone():hit.clone(),scale};
   }
-  function waterSound(x,z,lily){
+  function waterSound(x,z,lily,y=WATER_Y){
     const ac=audio.ctx;
     if(!ac||!audio.on||!audio.bus)return;
     const start=ac.currentTime+.006;
-    const pan=audio.pan404(x,z);
+    const pan=audio.spatial404?audio.spatial404(x,y,z,{dur:.45,ref:5.5,roll:.85}):audio.pan404(x,z);
     for(let i=0;i<4;i++){
       const at=start+i*.048,o=ac.createOscillator(),g=ac.createGain(),freq=[380,528,741,611][i];
       o.frequency.setValueAtTime(freq*.54,at);o.frequency.exponentialRampToValueAtTime(freq,at+.05);
       g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.035/(1+i*.57),at+.008);
       g.gain.exponentialRampToValueAtTime(.0001,at+.138);
-      o.connect(g).connect(pan);o.start(at);o.stop(at+.167);
+      o.connect(g).connect(pan);o.start(at);o.stop(at+.167);o.onended=()=>{o.disconnect();g.disconnect();};
     }
-    if(lily)audio.echo404('lotus',x,z,0);
+    if(lily)audio.echo404('lotus',x,z,0,y);
   }
   function perform(hit,previous=null){
     if(!ready()||!hit)return false;
@@ -195,12 +195,12 @@ function interactions404(T,ui){
     }else if(type==='shaft'){
       state.power=0;
       shaftGlow404.light(hit.shaft);
-      if(audio.on)audio.echo404?.('chime',center.x,center.z,hit.shaft.stone.tint%7);
+      if(audio.on)audio.echo404?.('chime',center.x,center.z,hit.shaft.stone.tint%7,center.y);
       return true;
     }else if(type==='silken'){
       state.power=0;
       ground404.yieldGlass.touch(center,simT);
-      if(audio.on)audio.echo404?.('chime',center.x,center.z,2);
+      if(audio.on)audio.echo404?.('chime',center.x,center.z,2,center.y);
       return true;
     }else if(type==='harp'){
       kind=6;tint.setRGB(1,.714,.247);state.power=1.777;state.note=hit.note;
@@ -212,29 +212,29 @@ function interactions404(T,ui){
     }else if(type==='bell'){
       kind=8;tint.setRGB(1,.567,.117);state.power=.361*scale;
       TONGZI.bells.strike(hit);
-      if(audio.on)audio.echo404?.('bell',center.x,center.z,hit.slot);
+      if(audio.on)audio.echo404?.('bell',center.x,center.z,hit.slot,center.y);
     }else if(type==='ruyi'){
       kind=9;tint.setRGB(1,.442,.046);state.power=4.172;
       RUYI.touch(type,center);
     }else if(type==='mani'){
       kind=7;tint.setRGB(1,.622,.292);state.power=.233*scale;
-      if(audio.on)audio.echo404?.('chime',center.x,center.z,state.count);
+      if(audio.on)audio.echo404?.('chime',center.x,center.z,state.count,center.y);
     }else if(type==='chime'){
       kind=5;tint.setRGB(1,.523,.121);state.power=11.625;
-      if(audio.on)audio.echo404?.(type,center.x,center.z,state.count);
+      if(audio.on)audio.echo404?.(type,center.x,center.z,state.count,center.y);
     }else if(type==='tree'){
       kind=1;tint.setRGB(1,.634,.216);state.power=3.865;
-      if(audio.on)audio.echo404?.(type,hit.hit.x,hit.hit.z,state.count);
+      if(audio.on)audio.echo404?.(type,hit.hit.x,hit.hit.z,state.count,hit.hit.y);
     }else if(type==='lamp'||type==='window'){
       kind=type==='lamp'?2:3;
       tint.setRGB(1,.491,.157);state.power=type==='lamp'?14.7:6.19;
-      if(audio.on)audio.echo404?.(type,center.x,center.z,state.count);
+      if(audio.on)audio.echo404?.(type,center.x,center.z,state.count,center.y);
     }else{
       kind=4;tint.setRGB(.397,.871,1.);state.power=type==='lotus'?2.953:1.913;
       if(type==='lotus'&&hit.site)lotusLight407.request(hit.site,simT);
       RUYI.touch(type,center);
       visits402.ripple(center.x,center.z,simT);
-      waterSound(center.x,center.z,type==='lotus');
+      waterSound(center.x,center.z,type==='lotus',center.y);
     }
     lights.uPulse404.value.set(center.x,center.y,center.z,scale);
     lights.uArrival404.value.set(state.at,kind,0,0);

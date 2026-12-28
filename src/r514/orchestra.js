@@ -9,11 +9,14 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
 
   shine.type='highshelf';shine.frequency.value=2900;shine.gain.value=3.5;shine.connect(music); // 光明
 
-  /* ---- the hall ---- */
-  // Its tail loses the high notes first, as stone and air do, and the two ears never hear the same echo.
-  const hall=ac.createConvolver(),wet=gain(.62,music),send=gain(1,hall);
+  /* ---- the hall & waterside spaces ---- */
+  // Two complementary acoustic spaces: a resonant beryl-and-gold hall for indoor shrines/galleries,
+  // and a bright specular shimmer for the seven-jewel pools and open lotus banks.
+  const hall=ac.createConvolver(),wet=gain(.42,music),send=gain(1,hall);
+  const shore=ac.createConvolver(),shoreWet=gain(.26,music);send.connect(shore);
+  let hallAir=null;
   {
-    const sr=ac.sampleRate,n=Math.floor(sr*(compact?3.2:4.4)),ir=ac.createBuffer(2,n,sr),T=compact?2.7:3.5;
+    const sr=ac.sampleRate,n=Math.floor(sr*(compact?3.2:4.4)),ir=ac.createBuffer(2,n,sr),T=compact?2.7:3.6;
     for(let c=0;c<2;c++){
       const d=ir.getChannelData(c);let lo=0,lo2=0,hp=0,k=1,env=1;
       for(let i=0;i<n;i++){
@@ -23,7 +26,24 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
       let e=0;for(let i=0;i<n;i++)e+=d[i]*d[i];const a=Math.sqrt(e);
       for(let j=0;j<11;j++)d[Math.floor(sr*(.011+.0074*j+R()*.006))]+=(R()<.5?-1:1)*a*.085*Math.exp(-j*.16);
     }
-    hall.buffer=ir;const air=ac.createBiquadFilter();air.type='highshelf';air.frequency.value=5200;air.gain.value=-3.5;hall.connect(air).connect(wet);
+    hall.buffer=ir;const air=hallAir=ac.createBiquadFilter();air.type='highshelf';air.frequency.value=5200;air.gain.value=-3.2;hall.connect(air).connect(wet);
+    const sn=Math.floor(sr*(compact?1.05:1.45)),sir=ac.createBuffer(2,sn,sr),sT=compact?.95:1.3;
+    for(let c=0;c<2;c++){
+      const d=sir.getChannelData(c);let lp=0,hp=0,k=1,env=1;
+      for(let i=0;i<sn;i++){
+        if(!(i&63)){const t=i/sr;k=1-Math.exp(-2*Math.PI*Math.min(sr*.44,2400+9600*Math.exp(-t*2.4))/sr);env=10**(-3*t/sT)*(1-Math.exp(-t/.009))*Math.min(1,(sn-i)/(sr*.18));}
+        lp+=k*((R()*2-1)-lp);hp+=.055*(lp-hp);d[i]=(lp-hp)*env*.78;
+      }
+      let e=0;for(let i=0;i<sn;i++)e+=d[i]*d[i];const a=Math.sqrt(e);
+      for(let j=0;j<8;j++)d[Math.floor(sr*(.008+.011*j+R()*.005))]+=(R()<.5?-1:1)*a*.11*Math.exp(-j*.22);
+    }
+    shore.buffer=sir;const shimmer=ac.createBiquadFilter();shimmer.type='highshelf';shimmer.frequency.value=5600;shimmer.gain.value=2.2;shore.connect(shimmer).connect(shoreWet);
+  }
+  function space({hall:h=0,water:w=0,sky:s=0}={}){
+    const t=ac.currentTime,hi=near(h,0,1),wi=near(w,0,1)*(1-.65*hi),si=near(s,0,1)*(1-hi);
+    wet.gain.setTargetAtTime(.28+.64*hi+.08*wi-.08*si,t,.45);
+    shoreWet.gain.setTargetAtTime(.22+.46*wi-.12*hi+.06*si,t,.45);
+    if(hallAir)hallAir.gain.setTargetAtTime(-2.6-1.6*hi+1.1*wi+.8*si,t,.5);
   }
   // How loud each voice stands, and how much of the hall it brings.
   const VOICES={harp:[1,.34],konghou:[.85,.36],pipa:[.74,.34],roll:[.5,.4],flute:[.64,.52],sheng:[.42,.55],chime:[.66,.6],bell:[.2,.6],halo:[.42,.7],drum:[.62,.4],breeze:[.16,.6]};
@@ -38,14 +58,27 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
     const z={i:e.i,v:e.v,m:e.m,g:e.g,d:e.d,loop:e.loop,buffer};(tables[e.i]||(bank[e.i]??=[])).push(z);
   }
   const has=k=>!!bank[k]?.length;
+  let spatialActive=0;
   function pan(value,to){
     if(!ac.createStereoPanner||Math.abs(value)<.02)return to;
     const p=ac.createStereoPanner();p.pan.value=near(value,-1,1);p.connect(to);return p;
   }
+  function place(pos,side,to){
+    if(!pos||!ac.createPanner)return pan(side,to);
+    const x=Array.isArray(pos)?pos[0]:pos.x,y=Array.isArray(pos)?pos[1]:pos.y,z=Array.isArray(pos)?pos[2]:pos.z;
+    if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return pan(side,to);
+    const p=ac.createPanner();
+    p.panningModel=!compact||spatialActive<14?'HRTF':'equalpower';
+    p.distanceModel='inverse';
+    p.refDistance=pos.ref??8;p.maxDistance=pos.max??220;p.rolloffFactor=pos.roll??.55;
+    if(p.positionX){p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z;}
+    else p.setPosition?.(x,y,z);
+    p.connect(to);p._3d=true;spatialActive++;return p;
+  }
   const HOLD={flute:.3,sheng:.4,halo:1.4,roll:0};
   const LEGATO={flute:.32,sheng:.4,halo:1.6};
   // One note. A softer touch is also a darker one. `len` is for the blown ones, the plucked ring out.
-  function note(name,midi,{at=0,vel=.6,len=0,side=0,quiet=1,to=null}={}){
+  function note(name,midi,{at=0,vel=.6,len=0,side=0,pos=null,quiet=1,to=null}={}){
     const zones=bank[name];if(!zones?.length)return null;
     const t=Math.max(at,ac.currentTime+.004),want=vel>.6?1:0;let z=null,best=1e9;
     for(const q of zones){const c=Math.abs(q.m-midi)+(q.v===want?0:1.7)+(name==='drum'||name==='bell'?R()*4:R()*.4);if(c<best){best=c;z=q;}}
@@ -58,7 +91,7 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
     if(z.loop){s.loop=true;s.loopStart=z.loop[0];s.loopEnd=z.loop[1];}
     let tail=s;const cut=2600*2**(vel*3.6)*2**((midi-60)/30);
     if(cut<13000){const f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=.4;f.frequency.value=cut;s.connect(f);tail=f;}
-    tail.connect(g);const out=pan(side,to||strips[name]);g.connect(out);
+    tail.connect(g);const out=place(pos,side,to||strips[name]);g.connect(out);
     const rel=LEGATO[name],life=(z.d-.02)/s.playbackRate.value;let end;
     if(rel){
       const hold=z.loop?Math.max(.3,len||2):Math.min(Math.max(.3,len||2),life-.75);
@@ -68,7 +101,7 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
     s.start(t,z.loop?R()*z.d:0);s.stop(t+end);
     const v={at:t,weight:vel*quiet,stop(when,fade=.1){voices.delete(v);try{g.gain.cancelScheduledValues(when);g.gain.setTargetAtTime(0,when,fade/3);s.stop(when+fade*2);}catch{}}};
     voices.add(v);
-    s.onended=()=>{voices.delete(v);s.disconnect();if(tail!==s)tail.disconnect();g.disconnect();if(out!==strips[name]&&out!==to)out.disconnect();};
+    s.onended=()=>{voices.delete(v);s.disconnect();if(tail!==s)tail.disconnect();g.disconnect();if(out!==strips[name]&&out!==to){if(out._3d)spatialActive=Math.max(0,spatialActive-1);out.disconnect();}};
     return v;
   }
 
@@ -114,8 +147,8 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
   const human=()=>(R()+R()-1)*.012,parse=s=>s.split(' ').map(q=>q.split(':').map(Number));
   // Everything the harp does by itself.
   function roll(ch,at,vel,from=1,n=5,gap=.052){const L=CHORD[ch][2];for(let i=0;i<n;i++)note('harp',L[from+i],{at:at+i*gap*(1+.25*R()),vel:vel*(.78+.07*i),side:-.32+.12*(from+i)});}
-  function gliss(ch,at,up,vel=.42,len=1.5){ // over the five notes, quicker in the middle, the last one left to ring
-    const n=17,a=up?-3:13;for(let i=0;i<n;i++){const u=i/(n-1);note('harp',deg(up?a+i:a-i),{at:at+len*(u+.09*Math.sin(2*Math.PI*u)),vel:vel*(.55+.6*Math.sin(Math.PI*(.15+.75*u))),side:(up?1:-1)*(-.45+.9*u),len:i<n-1?1.7:0});}
+  function gliss(ch,at,up,vel=.42,len=1.5,pos=null){ // over the five notes, quicker in the middle, the last one left to ring
+    const n=17,a=up?-3:13;for(let i=0;i<n;i++){const u=i/(n-1);note('harp',deg(up?a+i:a-i),{at:at+len*(u+.09*Math.sin(2*Math.PI*u)),vel:vel*(.55+.6*Math.sin(Math.PI*(.15+.75*u))),side:(up?1:-1)*(-.45+.9*u),pos,len:i<n-1?1.7:0});}
   }
   const BEAT=1.08;let bar=0,next=0,section=null,deck=[],lastChord='',guest=false,ending=0,started=false,mark=0,waiting=true,ready=false;
   const listeners=[];
@@ -174,12 +207,13 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
     if(next<ac.currentTime-.05){next=ac.currentTime+.12;lastChord='';}
     while(next<until){const breath=bar===7?1.045:bar===3?1.02:1,beat=BEAT*breath*(1+(R()-.5)*.02);next+=playBar(next,beat);}
   }
-  return {add,note,tone,roll,gliss,has,deg,pump,bank,voices,solo,ground,music,strips,CHORD,send,
+  return {add,note,tone,roll,gliss,has,deg,pump,bank,voices,solo,ground,music,strips,CHORD,send,space,
     begin(at=ac.currentTime+.1){if(!started){started=true;next=at;}},
     // The first strings are here.
     open(){ready=true;},
     onBar(f){listeners.push(f);},
     // While a vision has its own music, the conductor keeps only the ground under it.
     guest(on){if(guest&&!on)ending=1;guest=on;},
+    get spatial(){return spatialActive;},
     get playing(){return started&&tables.warm.length>0;},get where(){return {bar,who:section?.who??null,guest,next};}};
 }

@@ -37,8 +37,11 @@ function studio(){
   const source=extra=>{const n=node({onended:null,start(t=0){assert(Number.isFinite(t));n.at=t;if(!n.quietly)S.starts.push({t,when:S.now,n});},stop(t){assert(n.at!==undefined&&t>=n.at-1e-6,'Stopped before it began');n.end=t;S.ends.push(n);},...extra});return n;};
   S.ends=[];
   const buffer=(c,n,sr)=>{const d=Array.from({length:c},()=>new Float32Array(n).fill(.01));return {duration:n/sr,sampleRate:sr,length:n,numberOfChannels:c,getChannelData:i=>d[i]};};
-  class Ctx{constructor(){this.sampleRate=48000;this.destination={};this.state='running';S.ctx=this;}get currentTime(){return S.now;}
+  class Ctx{constructor(){this.sampleRate=48000;this.destination={};this.state='running';
+      this.listener=Object.fromEntries(['positionX','positionY','positionZ','forwardX','forwardY','forwardZ','upX','upY','upZ'].map(k=>[k,param(k==='upY'?1:k==='forwardZ'?-1:0)]));
+      S.ctx=this;S.panners=0;}get currentTime(){return S.now;}
     createGain(){return node({gain:param(1)});}createStereoPanner(){return node({pan:param(0)});}createConvolver(){return node();}
+    createPanner(){S.panners++;return node({panningModel:'HRTF',distanceModel:'inverse',refDistance:1,maxDistance:10000,rolloffFactor:1,positionX:param(0),positionY:param(0),positionZ:param(0)});}
     createBiquadFilter(){return node({frequency:param(350),Q:param(1),gain:param(0)});}createDynamicsCompressor(){return node(Object.fromEntries(['threshold','knee','ratio','attack','release'].map(k=>[k,param(0)])));}
     createBuffer(c,n,sr){return buffer(c,n,sr);}createBufferSource(){return source({playbackRate:param(1),buffer:null});}createOscillator(){return source({frequency:param(440),detune:param(0),quietly:true});}
     
@@ -58,6 +61,7 @@ async function visit({broken='',phone=false}={}){
     postMessage(jobs){if(broken==='later'){S.later(()=>this.onerror({}),300);return;}jobs.forEach((j,k)=>S.later(()=>{if(this.open)this.onmessage({data:short(j)});},40*k+100));}terminate(){this.open=false;}}
   const quick=()=>({...maker,make:short});quick.toString=()=>source.slice(source.indexOf('function voices514'));
   const keys={window:{AudioContext:S.Ctx},setTimeout:S.later,setInterval:S.every,document:{hidden:false},LOW:phone,camera,player:{x:0,y:2,z:0,yaw:0},realm402:{bells:[[3,4,3]]},instruments,towers:[{x:12,z:0}],
+    birds:[{pos:{x:6,y:7,z:-5},heading:.6,speed:5.2}],poolTower404:{deck:1.05,players:[{x:14,z:18,ins:'konghou'},{x:-14,z:18,ins:'pipa'},{x:14,z:20,ins:'yaogu'}]},
     INSTR:['drum','konghou','pipa','sheng','bell','flute'].map(kind=>({kind})),voices514:quick,Worker,Blob:class{constructor([t]){this.text=t;}},URL:{createObjectURL:b=>b,revokeObjectURL(){}},console:{warn(){}},
     mind441:{add:x=>x},wish442:{items:[]}};
   const game=new Function(...Object.keys(keys),read('orchestra.js')+read('sound.js')+read('../r479/music.js')+';return {audio,startAudio,music479};')(...Object.values(keys));
@@ -69,6 +73,10 @@ const count=v=>Object.values(v.audio.band.bank).flat().length;
   const all=index.filter(e=>e.i!=='warm'&&e.i!=='air').length;assert.equal(count(v),all);assert(v.workers.length===1&&!v.workers[0].open,'The worker goes home');assert(audio.band.playing);const notes=S.starts.filter(s=>s.n.buffer&&!s.n.loop).length;assert(notes>80,'The harp and the others play '+notes);
   for(const s of S.starts)assert(s.t>=s.when-.06,'A note for the past');
   assert(v.instruments.some(i=>i.pulse),'The instruments of the sky play');
+  assert(S.panners>10,'3D spatial panners placed in the world: '+S.panners);
+  audio.pose517(4,2.5,-8,1.1,.2);
+  audio.space517({hall:.9,water:.1,sky:0,fx:2,fy:1.5,fz:-3,fLevel:.8});
+  audio.space517({hall:0,water:.85,sky:.2,fx:0,fy:1.4,fz:0,fLevel:.9});
   // Ten minutes: the graph stays the size it was.
   const size=[];for(let i=0;i<10;i++){await S.run(54);size.push(S.nodes.size);}
   assert(Math.max(...size)<900&&Math.max(...size.slice(5))<1.5*Math.max(...size.slice(0,5)),'Nodes left behind: '+size);assert(audio.band.voices.size<=96);

@@ -31,13 +31,13 @@ function music404(T,materials){
     return null;
   }
   function pluck(estate,j,t,level){
-    const [u]=houses404.plans[2].strings[j],[x,z]=estate.point(u,0);
+    const [u,lo,hi]=houses404.plans[2].strings[j],[x,z]=estate.point(u,0),y=estate.y+(lo+hi)*.5*estate.s;
     if(estate!==sounding){
       picked.fill(-100);sounding=estate;position.set(estate.x,estate.z);
     }
     picked[j]=t;
     const note=38+tuning[j%5]+12*Math.floor(j/5);
-    if(audio.on)audio.string404?.(x,z,note,level,Math.max(0,t-simT));
+    if(audio.on)audio.string404?.(x,z,note,level,Math.max(0,t-simT),y);
   }
   function stroke(hit,previous,manual=true){
     const {estate,note}=hit;

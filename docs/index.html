@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r516</title>
+<title>極樂世界 · 寶樹光庭 r517</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -827,6 +827,12 @@ body.touch #tour404 button{min-width:42px;height:40px}
 @media(max-width:400px){#tour404 p{font-size:14px;letter-spacing:.03em}}
 @media(prefers-reduced-motion:reduce){#tourVeil404{transition-duration:.3s}}
 body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
+/* R517. Immersive auto-fade: chrome melts away during quiet contemplation and wakes at once on input. */
+#hud,#place,#map404,#pray,#joy,#acts,#tour404,#action404,#aim404{transition:opacity .32s ease-out}
+body.immerse517 :is(#hud,#place,#map404,#pray,#joy,#acts,#tour404,#action404){
+  opacity:0!important;pointer-events:none!important;transition:opacity 1.15s ease
+}
+body.immerse517 #aim404{opacity:.22;transition:opacity .9s ease}
 /* end r404 style */
 </style>
 </head>
@@ -910,7 +916,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R516</span>
+    <span class="release406" data-release>R517</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -977,7 +983,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R516</span>
+  <span class="release406" data-release>R517</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1079,7 +1085,7 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R516</span>
+      <span class="release406" data-release>R517</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -1133,6 +1139,11 @@ body.touch #meters404{left:calc(9px + env(safe-area-inset-left,0px))}
       <p class="note404" role="status" id="statueNote404"></p>
     </section>
     <section class="help404" id="inputOptions404" hidden>
+      <div class="setting404"><span>沉浸介面</span>
+        <div class="quality404 check404">
+          <button type="button" id="immerse404" aria-pressed="true">無操作自動淡出</button>
+        </div>
+      </div>
       <div class="setting404"><span>介面</span>
         <div class="quality404">
           <button type="button" id="hide404">隱藏</button><button type="button" id="lock404">鎖定滑鼠</button><button type="button" id="full404">全螢幕</button>
@@ -15067,11 +15078,14 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
 
   shine.type='highshelf';shine.frequency.value=2900;shine.gain.value=3.5;shine.connect(music); // 光明
 
-  /* ---- the hall ---- */
-  // Its tail loses the high notes first, as stone and air do, and the two ears never hear the same echo.
-  const hall=ac.createConvolver(),wet=gain(.62,music),send=gain(1,hall);
+  /* ---- the hall & waterside spaces ---- */
+  // Two complementary acoustic spaces: a resonant beryl-and-gold hall for indoor shrines/galleries,
+  // and a bright specular shimmer for the seven-jewel pools and open lotus banks.
+  const hall=ac.createConvolver(),wet=gain(.42,music),send=gain(1,hall);
+  const shore=ac.createConvolver(),shoreWet=gain(.26,music);send.connect(shore);
+  let hallAir=null;
   {
-    const sr=ac.sampleRate,n=Math.floor(sr*(compact?3.2:4.4)),ir=ac.createBuffer(2,n,sr),T=compact?2.7:3.5;
+    const sr=ac.sampleRate,n=Math.floor(sr*(compact?3.2:4.4)),ir=ac.createBuffer(2,n,sr),T=compact?2.7:3.6;
     for(let c=0;c<2;c++){
       const d=ir.getChannelData(c);let lo=0,lo2=0,hp=0,k=1,env=1;
       for(let i=0;i<n;i++){
@@ -15081,7 +15095,24 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
       let e=0;for(let i=0;i<n;i++)e+=d[i]*d[i];const a=Math.sqrt(e);
       for(let j=0;j<11;j++)d[Math.floor(sr*(.011+.0074*j+R()*.006))]+=(R()<.5?-1:1)*a*.085*Math.exp(-j*.16);
     }
-    hall.buffer=ir;const air=ac.createBiquadFilter();air.type='highshelf';air.frequency.value=5200;air.gain.value=-3.5;hall.connect(air).connect(wet);
+    hall.buffer=ir;const air=hallAir=ac.createBiquadFilter();air.type='highshelf';air.frequency.value=5200;air.gain.value=-3.2;hall.connect(air).connect(wet);
+    const sn=Math.floor(sr*(compact?1.05:1.45)),sir=ac.createBuffer(2,sn,sr),sT=compact?.95:1.3;
+    for(let c=0;c<2;c++){
+      const d=sir.getChannelData(c);let lp=0,hp=0,k=1,env=1;
+      for(let i=0;i<sn;i++){
+        if(!(i&63)){const t=i/sr;k=1-Math.exp(-2*Math.PI*Math.min(sr*.44,2400+9600*Math.exp(-t*2.4))/sr);env=10**(-3*t/sT)*(1-Math.exp(-t/.009))*Math.min(1,(sn-i)/(sr*.18));}
+        lp+=k*((R()*2-1)-lp);hp+=.055*(lp-hp);d[i]=(lp-hp)*env*.78;
+      }
+      let e=0;for(let i=0;i<sn;i++)e+=d[i]*d[i];const a=Math.sqrt(e);
+      for(let j=0;j<8;j++)d[Math.floor(sr*(.008+.011*j+R()*.005))]+=(R()<.5?-1:1)*a*.11*Math.exp(-j*.22);
+    }
+    shore.buffer=sir;const shimmer=ac.createBiquadFilter();shimmer.type='highshelf';shimmer.frequency.value=5600;shimmer.gain.value=2.2;shore.connect(shimmer).connect(shoreWet);
+  }
+  function space({hall:h=0,water:w=0,sky:s=0}={}){
+    const t=ac.currentTime,hi=near(h,0,1),wi=near(w,0,1)*(1-.65*hi),si=near(s,0,1)*(1-hi);
+    wet.gain.setTargetAtTime(.28+.64*hi+.08*wi-.08*si,t,.45);
+    shoreWet.gain.setTargetAtTime(.22+.46*wi-.12*hi+.06*si,t,.45);
+    if(hallAir)hallAir.gain.setTargetAtTime(-2.6-1.6*hi+1.1*wi+.8*si,t,.5);
   }
   // How loud each voice stands, and how much of the hall it brings.
   const VOICES={harp:[1,.34],konghou:[.85,.36],pipa:[.74,.34],roll:[.5,.4],flute:[.64,.52],sheng:[.42,.55],chime:[.66,.6],bell:[.2,.6],halo:[.42,.7],drum:[.62,.4],breeze:[.16,.6]};
@@ -15096,14 +15127,27 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
     const z={i:e.i,v:e.v,m:e.m,g:e.g,d:e.d,loop:e.loop,buffer};(tables[e.i]||(bank[e.i]??=[])).push(z);
   }
   const has=k=>!!bank[k]?.length;
+  let spatialActive=0;
   function pan(value,to){
     if(!ac.createStereoPanner||Math.abs(value)<.02)return to;
     const p=ac.createStereoPanner();p.pan.value=near(value,-1,1);p.connect(to);return p;
   }
+  function place(pos,side,to){
+    if(!pos||!ac.createPanner)return pan(side,to);
+    const x=Array.isArray(pos)?pos[0]:pos.x,y=Array.isArray(pos)?pos[1]:pos.y,z=Array.isArray(pos)?pos[2]:pos.z;
+    if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return pan(side,to);
+    const p=ac.createPanner();
+    p.panningModel=!compact||spatialActive<14?'HRTF':'equalpower';
+    p.distanceModel='inverse';
+    p.refDistance=pos.ref??8;p.maxDistance=pos.max??220;p.rolloffFactor=pos.roll??.55;
+    if(p.positionX){p.positionX.value=x;p.positionY.value=y;p.positionZ.value=z;}
+    else p.setPosition?.(x,y,z);
+    p.connect(to);p._3d=true;spatialActive++;return p;
+  }
   const HOLD={flute:.3,sheng:.4,halo:1.4,roll:0};
   const LEGATO={flute:.32,sheng:.4,halo:1.6};
   // One note. A softer touch is also a darker one. `len` is for the blown ones, the plucked ring out.
-  function note(name,midi,{at=0,vel=.6,len=0,side=0,quiet=1,to=null}={}){
+  function note(name,midi,{at=0,vel=.6,len=0,side=0,pos=null,quiet=1,to=null}={}){
     const zones=bank[name];if(!zones?.length)return null;
     const t=Math.max(at,ac.currentTime+.004),want=vel>.6?1:0;let z=null,best=1e9;
     for(const q of zones){const c=Math.abs(q.m-midi)+(q.v===want?0:1.7)+(name==='drum'||name==='bell'?R()*4:R()*.4);if(c<best){best=c;z=q;}}
@@ -15116,7 +15160,7 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
     if(z.loop){s.loop=true;s.loopStart=z.loop[0];s.loopEnd=z.loop[1];}
     let tail=s;const cut=2600*2**(vel*3.6)*2**((midi-60)/30);
     if(cut<13000){const f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=.4;f.frequency.value=cut;s.connect(f);tail=f;}
-    tail.connect(g);const out=pan(side,to||strips[name]);g.connect(out);
+    tail.connect(g);const out=place(pos,side,to||strips[name]);g.connect(out);
     const rel=LEGATO[name],life=(z.d-.02)/s.playbackRate.value;let end;
     if(rel){
       const hold=z.loop?Math.max(.3,len||2):Math.min(Math.max(.3,len||2),life-.75);
@@ -15126,7 +15170,7 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
     s.start(t,z.loop?R()*z.d:0);s.stop(t+end);
     const v={at:t,weight:vel*quiet,stop(when,fade=.1){voices.delete(v);try{g.gain.cancelScheduledValues(when);g.gain.setTargetAtTime(0,when,fade/3);s.stop(when+fade*2);}catch{}}};
     voices.add(v);
-    s.onended=()=>{voices.delete(v);s.disconnect();if(tail!==s)tail.disconnect();g.disconnect();if(out!==strips[name]&&out!==to)out.disconnect();};
+    s.onended=()=>{voices.delete(v);s.disconnect();if(tail!==s)tail.disconnect();g.disconnect();if(out!==strips[name]&&out!==to){if(out._3d)spatialActive=Math.max(0,spatialActive-1);out.disconnect();}};
     return v;
   }
 
@@ -15172,8 +15216,8 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
   const human=()=>(R()+R()-1)*.012,parse=s=>s.split(' ').map(q=>q.split(':').map(Number));
   // Everything the harp does by itself.
   function roll(ch,at,vel,from=1,n=5,gap=.052){const L=CHORD[ch][2];for(let i=0;i<n;i++)note('harp',L[from+i],{at:at+i*gap*(1+.25*R()),vel:vel*(.78+.07*i),side:-.32+.12*(from+i)});}
-  function gliss(ch,at,up,vel=.42,len=1.5){ // over the five notes, quicker in the middle, the last one left to ring
-    const n=17,a=up?-3:13;for(let i=0;i<n;i++){const u=i/(n-1);note('harp',deg(up?a+i:a-i),{at:at+len*(u+.09*Math.sin(2*Math.PI*u)),vel:vel*(.55+.6*Math.sin(Math.PI*(.15+.75*u))),side:(up?1:-1)*(-.45+.9*u),len:i<n-1?1.7:0});}
+  function gliss(ch,at,up,vel=.42,len=1.5,pos=null){ // over the five notes, quicker in the middle, the last one left to ring
+    const n=17,a=up?-3:13;for(let i=0;i<n;i++){const u=i/(n-1);note('harp',deg(up?a+i:a-i),{at:at+len*(u+.09*Math.sin(2*Math.PI*u)),vel:vel*(.55+.6*Math.sin(Math.PI*(.15+.75*u))),side:(up?1:-1)*(-.45+.9*u),pos,len:i<n-1?1.7:0});}
   }
   const BEAT=1.08;let bar=0,next=0,section=null,deck=[],lastChord='',guest=false,ending=0,started=false,mark=0,waiting=true,ready=false;
   const listeners=[];
@@ -15232,21 +15276,21 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
     if(next<ac.currentTime-.05){next=ac.currentTime+.12;lastChord='';}
     while(next<until){const breath=bar===7?1.045:bar===3?1.02:1,beat=BEAT*breath*(1+(R()-.5)*.02);next+=playBar(next,beat);}
   }
-  return {add,note,tone,roll,gliss,has,deg,pump,bank,voices,solo,ground,music,strips,CHORD,send,
+  return {add,note,tone,roll,gliss,has,deg,pump,bank,voices,solo,ground,music,strips,CHORD,send,space,
     begin(at=ac.currentTime+.1){if(!started){started=true;next=at;}},
     // The first strings are here.
     open(){ready=true;},
     onBar(f){listeners.push(f);},
     // While a vision has its own music, the conductor keeps only the ground under it.
     guest(on){if(guest&&!on)ending=1;guest=on;},
+    get spatial(){return spatialActive;},
     get playing(){return started&&tables.warm.length>0;},get where(){return {bar,who:section?.who??null,guest,next};}};
 }
 // END r514 orchestra
 // BEGIN r514 sound
-// R513, R514. What the visitor hears: wind, water and birds as before, and the orchestra of orchestra.js, which
-// takes the place of every bare oscillator that used to play a tune. A jewel, a bell or an instrument in
-// the world asks for its note here, and is heard in the same hall as the others.
-const audio={ctx:null,master:null,on:true,treeNear:0,poolNear:0,gust:.3,birdNear:0,band:null};
+// R513, R514, R517. What the visitor hears: 3D HRTF spatialized wind, water fountains, birds, jewel bells,
+// gallery musicians, sky instruments and interactive chimes, all sharing the zone-aware halls of orchestra.js.
+const audio={ctx:null,master:null,on:true,treeNear:0,poolNear:0,gust:.3,birdNear:0,band:null,zone:{hall:0,water:0,sky:0}};
 function startAudio(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   const ac=new AC();audio.ctx=ac;
@@ -15275,47 +15319,116 @@ function startAudio(){
     }catch{worker=null;here();}
   }
 
-  // Wind and water: filtered noise.
+  // Real-time 3D AudioListener pose tracking so turning one's head or walking past a sound rotates it smoothly in 3D.
+  let lastPose=-1;
+  audio.pose517=(x,y,z,yaw,pitch=0)=>{
+    const L=ac.listener;if(!L||ac.state!=='running')return;
+    const t=ac.currentTime;if(t-lastPose<.022)return;lastPose=t;
+    const cp=Math.cos(pitch),sp=Math.sin(pitch),sy=Math.sin(yaw),cy=Math.cos(yaw);
+    const fx=-sy*cp,fy=sp,fz=-cy*cp,ux=sy*sp,uy=cp,uz=cy*sp;
+    if(L.positionX){
+      L.positionX.setTargetAtTime(x,t,.024);L.positionY.setTargetAtTime(y,t,.024);L.positionZ.setTargetAtTime(z,t,.024);
+      L.forwardX.setTargetAtTime(fx,t,.024);L.forwardY.setTargetAtTime(fy,t,.024);L.forwardZ.setTargetAtTime(fz,t,.024);
+      L.upX.setTargetAtTime(ux,t,.024);L.upY.setTargetAtTime(uy,t,.024);L.upZ.setTargetAtTime(uz,t,.024);
+    }else{
+      L.setPosition?.(x,y,z);L.setOrientation?.(fx,fy,fz,ux,uy,uz);
+    }
+  };
+
+  // Wind, ambient waterside bed, and a 3D-spatialized Mani fountain / golden-channel stream voice.
   const nb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),nd=nb.getChannelData(0);
   for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  const mkNoise=(type,freq,q,gain)=>{
+  const mkNoise=(type,freq,q,gain,dest=bus)=>{
     const s=ac.createBufferSource();s.buffer=nb;s.loop=true;
     const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
-    const g=ac.createGain();g.gain.value=gain;s.connect(f).connect(g).connect(bus);s.start();return {f,g};
+    const g=ac.createGain();g.gain.value=gain;s.connect(f).connect(g).connect(dest);s.start();return {f,g};
   };
   audio.wind=mkNoise('lowpass',500,.5,.025);
   audio.water=mkNoise('bandpass',1800,1.2,0);
+  let fountainPan=null,fountainStream=null,fountainSparkle=null;
+  if(ac.createPanner){
+    fountainPan=ac.createPanner();
+    fountainPan.panningModel=LOW?'equalpower':'HRTF';
+    fountainPan.distanceModel='inverse';fountainPan.refDistance=5.5;fountainPan.maxDistance=95;fountainPan.rolloffFactor=1.1;
+    fountainPan.connect(bus);
+    fountainStream=mkNoise('bandpass',1280,1.5,0,fountainPan);
+    fountainSparkle=mkNoise('bandpass',3400,2.2,0,fountainPan);
+  }
+  audio.space517=(z={})=>{
+    const t=ac.currentTime;
+    audio.zone.hall=z.hall??0;audio.zone.water=z.water??0;audio.zone.sky=z.sky??0;
+    band.space(audio.zone);
+    if(fountainPan&&Number.isFinite(z.fx)){
+      if(fountainPan.positionX){
+        fountainPan.positionX.setTargetAtTime(z.fx,t,.18);
+        fountainPan.positionY.setTargetAtTime(z.fy??1.4,t,.18);
+        fountainPan.positionZ.setTargetAtTime(z.fz,t,.18);
+      }else fountainPan.setPosition?.(z.fx,z.fy??1.4,z.fz);
+      const lv=Math.max(0,Math.min(1,z.fLevel??0));
+      fountainStream.g.gain.setTargetAtTime(.022*lv,t,.35);
+      fountainSparkle.g.gain.setTargetAtTime(.009*lv*(.75+.25*audio.gust),t,.35);
+    }
+  };
 
-  // Where a sound stands between the two ears. The places are kept, so that nothing piles up.
+  // Fallback stereo seats + transient 3D HRTF panners that self-disconnect when their phrase finishes.
   const side=(x,z)=>{const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz)||1;return Math.max(-.8,Math.min(.8,(dx*Math.cos(player.yaw)-dz*Math.sin(player.yaw))/d*.8));};
   const seats=new Map(),seat=v=>{if(!ac.createStereoPanner)return bus;const k=Math.round(v*10);if(!seats.has(k)){const p=ac.createStereoPanner();p.pan.value=k/10;p.connect(bus);seats.set(k,p);}return seats.get(k);};
   const panTo=(x,z)=>seat(side(x,z));
+  function spatial404(x,y,z,{dur=.6,ref=6.5,roll=.85}={}){
+    if(!ac.createPanner||!Number.isFinite(x)||!Number.isFinite(z))return panTo(x??0,z??0);
+    const py=Number.isFinite(y)?y:(player.y??1.7);
+    const p=ac.createPanner();
+    p.panningModel=LOW?'equalpower':'HRTF';
+    p.distanceModel='inverse';p.refDistance=ref;p.maxDistance=160;p.rolloffFactor=roll;
+    if(p.positionX){p.positionX.value=x;p.positionY.value=py;p.positionZ.value=z;}
+    else p.setPosition?.(x,py,z);
+    p.connect(bus);
+    setTimeout(()=>{try{p.disconnect();}catch{}},Math.max(120,Math.ceil(dur*1000)+140));
+    return p;
+  }
 
-  // 風吹寶樹寶網: jewel-net bells. The rate rises near the trees.
+  // 風吹寶樹寶網: jewel-net bells ringing overhead in 3D from the nearest Seven-Jewel Tree crown.
   const bellNotes=[74,76,78,81,83,86,88];
   function bell(){
-    let closest=36,az=0;
-    for(const [x,y,z] of realm402.bells){
-      const dx=x-player.x,dz=z-player.z,d=Math.hypot(dx,y-player.y,dz);
-      if(d<closest){closest=d;az=(dx*Math.cos(player.yaw)-dz*Math.sin(player.yaw))/Math.max(1,d);}
+    let closest=36,az=0,best=null;
+    for(const b of realm402.bells){
+      const [x,y,z]=b,dx=x-player.x,dz=z-player.z,d=Math.hypot(dx,y-player.y,dz);
+      if(d<closest){closest=d;best=b;az=(dx*Math.cos(player.yaw)-dz*Math.sin(player.yaw))/Math.max(1,d);}
     }
     const chime=(1-closest/36)*(.44+.56*audio.gust),s=chime>0?az*.85:Math.random()*1.6-.8;
+    const pos=best?{x:best[0],y:best[1],z:best[2],ref:7.5,roll:.5}:null;
     if(live()){
       const n=bellNotes[Math.floor(Math.random()*bellNotes.length)],near=.24+audio.treeNear*.24+chime*.5;
-      band.note('chime',n,{vel:.3+.2*Math.random(),quiet:near,side:s});
-      if(Math.random()<.35)band.note('bell',86+Math.floor(Math.random()*3),{vel:.35,quiet:near*.7,side:s,at:ac.currentTime+.05});
+      band.note('chime',n,{vel:.3+.2*Math.random(),quiet:near,side:s,pos});
+      if(Math.random()<.35)band.note('bell',86+Math.floor(Math.random()*3),{vel:.35,quiet:near*.7,side:s,pos,at:ac.currentTime+.05});
     }
     setTimeout(bell,Math.max(950,5600-audio.treeNear*2600-audio.gust*1450-chime*3000)*(.5+Math.random()));
   }
   setTimeout(bell,1500);
-  // 眾鳥出和雅音: short, soft phrases of gliding notes; more often when birds are near
+
+  // 眾鳥出和雅音: short, soft phrases of gliding notes emanating from the actual nearest 3D bird in flight or on its perch.
   function phrase(){
     if(live()){
-      const t0=ac.currentTime,n=3+Math.floor(Math.random()*4),base=hz([79,81,83,86,88][Math.floor(Math.random()*5)]),pan=seat(Math.random()*1.4-.7);
+      const t0=ac.currentTime,n=3+Math.floor(Math.random()*4),base=hz([79,81,83,86,88][Math.floor(Math.random()*5)]);
+      let chosen=null,bd=85;
+      if(typeof birds!=='undefined'&&birds?.length){
+        const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
+        for(const b of birds){
+          const d=Math.hypot(b.pos.x-cx,b.pos.y-cy,b.pos.z-cz);
+          if(d<bd){bd=d;chosen=b;}
+        }
+      }
+      const dur=n*.2+.25;
+      const pan=chosen?spatial404(chosen.pos.x,chosen.pos.y,chosen.pos.z,{dur,ref:8,roll:.78}):seat(Math.random()*1.4-.7);
+      if(chosen&&pan.positionX&&chosen.speed>.2){
+        const vx=Math.sin(chosen.heading)*chosen.speed*dur,vz=Math.cos(chosen.heading)*chosen.speed*dur;
+        pan.positionX.linearRampToValueAtTime(chosen.pos.x+vx,t0+dur);
+        pan.positionZ.linearRampToValueAtTime(chosen.pos.z+vz,t0+dur);
+      }
       for(let i=0;i<n;i++){
         const t=t0+i*(.11+Math.random()*.08),f=base*2**([0,2,4,7,9][Math.floor(Math.random()*5)]/12),o=ac.createOscillator();o.type='sine';
         o.frequency.setValueAtTime(f*.94,t);o.frequency.exponentialRampToValueAtTime(f*1.06,t+.08);
-        const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.012+audio.birdNear*.02,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+        const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.014+audio.birdNear*.024,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
         o.connect(g).connect(pan);o.start(t);o.stop(t+.18);o.onended=()=>{o.disconnect();g.disconnect();};
       }
     }
@@ -15323,9 +15436,9 @@ function startAudio(){
   }
   setTimeout(phrase,3000);
 
-  // One note of an instrument which hangs in the sky, by the name it has in INSTR.
-  function play(kind,at,m,g,s){
-    const vel=.34+.34*g,o={at,vel,quiet:.35+.65*g,side:s};
+  // One note of an instrument which hangs in the sky or is played in a gallery, placed in 3D space.
+  function play(kind,at,m,g,s,pos=null){
+    const vel=.34+.34*g,o={at,vel,quiet:.35+.65*g,side:s,pos};
     if(kind==='drum'){band.note('drum',50+Math.floor(Math.random()*3),o);return;}
     if(kind==='sheng'){for(const d of [0,7])band.note('sheng',m-12+(m<72?12:0)+d,{...o,vel:vel*(d?.8:1),len:2.2});return;}
     if(kind==='bell'){band.note('chime',m+(m<80?12:0),o);band.note('bell',86,{...o,quiet:o.quiet*.4});return;}
@@ -15334,30 +15447,46 @@ function startAudio(){
     band.note(kind,m,o);
     if(kind==='konghou'&&Math.random()<.35)band.note(kind,m+12,{...o,at:at+.27,vel:vel*.7});
   }
-  // A breath of light starts at the court and reaches a real sound source.
-  const SC=[62,64,66,69,71,74,76,78,81,83];let mi=4;
+  // A breath of light starts at the court and reaches a real 3D sound source in the sky.
+  const SC=[62,64,66,69,71,74,76,78,81,83];let mi=4,ensIdx=0;
   audio.sky405=(it,i)=>{
     if(!live())return;
     const a=it.base,p=camera.position,scale=Math.max(0,1-p.distanceToSquared(a)/(104*104));
     if(scale<=.02)return;
-    play(INSTR[it.k].kind,ac.currentTime+.018,SC[[0,2,3,4,5,3,2,0][i]],.5*scale,side(a.x,a.z));
+    play(INSTR[it.k].kind,ac.currentTime+.018,SC[[0,2,3,4,5,3,2,0][i]],.5*scale,side(a.x,a.z),{x:a.x,y:a.y,z:a.z,ref:12,roll:.5});
   };
-  // 樂器懸處虛空，不鼓自鳴；樓閣中諸天作天伎樂. They play in the conductor's time and on his chord.
+  // 樂器懸處虛空，不鼓自鳴；樓閣中諸天作天伎樂. Hovering instruments + 16 seated gallery musicians play in 3D!
   const grid=[];band.onBar((t,o)=>grid.push([t,o]));
   function hover(t,o){
     const cp=camera.position,cand=[];let tot=0;
-    for(const it of instruments){if(it.skyQuiet)continue;const w=1-Math.hypot(cp.x-it.base.x,cp.y-it.base.y,cp.z-it.base.z)/55;if(w>0){cand.push([it,w]);tot+=w*w;}}
+    for(const it of instruments){if(it.skyQuiet)continue;const w=1-Math.hypot(cp.x-it.base.x,cp.y-it.base.y,cp.z-it.base.z)/58;if(w>0){cand.push([it,w]);tot+=w*w;}}
     let nt=99,ntw=null;for(const tw of towers){if(tw.lot)continue;const d=Math.hypot(cp.x-tw.x,cp.z-tw.z);if(d<nt){nt=d;ntw=tw;}}
-    const tw=Math.max(0,Math.min(1,1-(nt-4)/30)),full=!(o.beat&1);if(!tot&&!tw)return;
+    const tw=Math.max(0,Math.min(1,1-(nt-4)/32)),full=!(o.beat&1);
+    // Seated 16 musicians in the East & West Pool Galleries (觀池寶樓 · 天人奏樂)
+    let ens=null,ensW=0;
+    if(typeof poolTower404!=='undefined'&&poolTower404?.players?.length){
+      const seats16=poolTower404.players,sy=(poolTower404.deck||1.05)+1.15,nearSeats=[];
+      for(let i=0;i<seats16.length;i++){
+        const p=seats16[i],d=Math.hypot(cp.x-p.x,(cp.y||1.7)-sy,cp.z-p.z);
+        if(d<52){const w=1-d/52;nearSeats.push([p,w,sy]);if(w>ensW)ensW=w;}
+      }
+      if(nearSeats.length){ens=nearSeats[ensIdx++%nearSeats.length];}
+    }
+    if(!tot&&!tw&&!ens)return;
     if(tot>0&&Math.random()<(full?.58:.2)*(o.guest?.35:1)){
       mi=Math.max(0,Math.min(SC.length-1,mi+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));
-      // On the beat it takes a note of the chord, between the beats any of the five.
       let m=SC[mi];if(full){let best=m,far=99;for(const q of o.ladder)if(q>=62&&Math.abs(q-m)<far){far=Math.abs(q-m);best=q;}m=best;}
       let r=Math.random()*tot,it=cand[0][0],g=cand[0][1];for(const [c,w] of cand)if((r-=w*w)<=0){it=c;g=w;break;}
-      play(INSTR[it.k].kind,t,m,Math.max(.12,g),side(it.base.x,it.base.z));
+      const b=it.base;
+      play(INSTR[it.k].kind,t,m,Math.max(.14,g),side(b.x,b.z),{x:b.x,y:b.y,z:b.z,ref:10,roll:.55});
       setTimeout(()=>{it.pulse=1;},Math.max(0,t-ac.currentTime)*1000);
     }
-    if(ntw&&o.beat%4===0&&Math.random()<.42*tw)play(Math.random()<.4?'sheng':'konghou',t+.02,o.ladder[4+Math.floor(Math.random()*3)],tw*.6,side(ntw.x,ntw.z));
+    if(ens&&Math.random()<(full?.64:.26)*ensW*(o.guest?.35:1)){
+      const [p,w,sy]=ens,kind=p.ins==='yaogu'?'drum':p.ins==='pipa'?'pipa':'konghou';
+      const noteM=o.ladder[3+Math.floor(Math.random()*5)]||69;
+      if(kind!=='drum'||o.beat%4===0)play(kind,t+.012,noteM,Math.max(.18,w*.85),side(p.x,p.z),{x:p.x,y:sy,z:p.z,ref:6.5,roll:.75});
+    }
+    if(ntw&&o.beat%4===0&&Math.random()<.42*tw)play(Math.random()<.4?'sheng':'konghou',t+.02,o.ladder[4+Math.floor(Math.random()*3)],tw*.6,side(ntw.x,ntw.z),{x:ntw.x,y:ntw.y??7.5,z:ntw.z,ref:11,roll:.6});
   }
   setInterval(()=>{
     if(!live()){grid.length=0;return;}
@@ -15365,7 +15494,11 @@ function startAudio(){
     while(grid.length&&grid[0][0]<ac.currentTime+.45){const [t,o]=grid.shift();if(t>ac.currentTime-.1)hover(t,o);}
   },150);
 
-  const strike=audio.strike513=(name,m,{x,z,vel=.5,quiet=1,wait=0,len=0,s}={})=>audio.on?band.note(name,m,{at:ac.currentTime+.007+wait,vel,quiet,len,side:s??(x==null?0:side(x,z))}):null;
+  const strike=audio.strike513=(name,m,{x,y,z,vel=.5,quiet=1,wait=0,len=0,s,ref=7.5,roll=.55}={})=>{
+    if(!audio.on)return null;
+    const pos=x!=null&&z!=null?{x,y:y??(player.y??1.7),z,ref,roll}:null;
+    return band.note(name,m,{at:ac.currentTime+.007+wait,vel,quiet,len,side:s??(x==null?0:side(x,z)),pos});
+  };
   audio.nianfo=n=>{
     const m=[62,64,66,69,71][n%5];strike('chime',m,{vel:.7});strike('harp',m-12,{vel:.5,wait:.03});strike('harp',38,{vel:.42});
     band.tone(50,ac.currentTime+.02,2.2,.2,1,2.4);band.tone(57,ac.currentTime+.02,2.2,.14,1,2.4);
@@ -15373,13 +15506,17 @@ function startAudio(){
   audio.puguan=()=>{
     [62,66,69,74,78,81,86].forEach((n,i)=>{strike('chime',n,{vel:.56,wait:.05+i*.5,s:-.5+i/6});strike('harp',n-12,{vel:.5,wait:.05+i*.5});if(i%2===0)strike('halo',[74,81,0,81][i/2]||88,{vel:.42,wait:.05+i*.9,len:5});});
   };
-  audio.rainChime=()=>{[88,86,83,81,78,76,74,71].forEach((n,i)=>{strike('chime',n,{vel:.5,wait:.05+i*.32,s:.6-i*.17});strike('harp',n-12,{vel:.42,wait:.21+i*.32,s:-.6+i*.17});});};
-  audio.pan404=panTo;audio.side513=side;
-  // 箜篌, one string at a time, as the hand passes over it.
-  audio.string404=(x,z,note,gain,wait)=>strike('konghou',note,{x,z,vel:.3+.58*gain,wait});
-  audio.echo404=(type,x,z,register)=>{
+  audio.rainChime=()=>{[88,86,83,81,78,76,74,71].forEach((n,i)=>{
+    const a=i*.85,rx=player.x+Math.cos(a)*5,rz=player.z+Math.sin(a)*5,ry=(player.y??1.7)+3.4;
+    strike('chime',n,{x:rx,y:ry,z:rz,vel:.5,wait:.05+i*.32,s:.6-i*.17});
+    strike('harp',n-12,{x:player.x-Math.cos(a)*5,y:ry-.6,z:player.z-Math.sin(a)*5,vel:.42,wait:.21+i*.32,s:-.6+i*.17});
+  });};
+  audio.pan404=panTo;audio.spatial404=spatial404;audio.side513=side;
+  // 箜篌, one string at a time, at the exact 3D point where the hand passes over it.
+  audio.string404=(x,z,note,gain,wait,y)=>strike('konghou',note,{x,y,z,vel:.3+.58*gain,wait,ref:5.5,roll:.75});
+  audio.echo404=(type,x,z,register,y)=>{
     if(!audio.on)return;
-    const tones=[62,64,66,69,71],k=(register+4)%5,put=(name,m,wait,vel,quiet=1)=>strike(name,m,{x,z,wait,vel,quiet});
+    const tones=[62,64,66,69,71],k=(register+4)%5,put=(name,m,wait,vel,quiet=1)=>strike(name,m,{x,y,z,wait,vel,quiet,ref:6.5,roll:.68});
     if(type==='bell'){
       const m=[50,62,52,64,54,66,57,69][register];
       put('chime',m+12,0,.62);put('bell',86,.02,.4,.5);
@@ -24425,13 +24562,13 @@ function music404(T,materials){
     return null;
   }
   function pluck(estate,j,t,level){
-    const [u]=houses404.plans[2].strings[j],[x,z]=estate.point(u,0);
+    const [u,lo,hi]=houses404.plans[2].strings[j],[x,z]=estate.point(u,0),y=estate.y+(lo+hi)*.5*estate.s;
     if(estate!==sounding){
       picked.fill(-100);sounding=estate;position.set(estate.x,estate.z);
     }
     picked[j]=t;
     const note=38+tuning[j%5]+12*Math.floor(j/5);
-    if(audio.on)audio.string404?.(x,z,note,level,Math.max(0,t-simT));
+    if(audio.on)audio.string404?.(x,z,note,level,Math.max(0,t-simT),y);
   }
   function stroke(hit,previous,manual=true){
     const {estate,note}=hit;
@@ -25295,9 +25432,10 @@ function waterBird404(T,low,pools,JY){
     const ac=audio.ctx;
     if(!ac||!audio.on||!audio.pan404||ac.currentTime-lastCall<.879)return;
     lastCall=ac.currentTime;
-    // Two answering phrases, each displaced in stereo towards its bird.
+    // Two answering phrases, each positioned in 3D space at its light-bird above the Mani jewel.
     for(const side of [1,-1]){
-      const pan=audio.pan404(p.x-side*4.12*sin(heading),p.z+side*4.12*cos(heading));
+      const bx=p.x-side*4.12*sin(heading),bz=p.z+side*4.12*cos(heading),by=JY+1.85;
+      const pan=audio.spatial404?audio.spatial404(bx,by,bz,{dur:1.5,ref:9,roll:.72}):audio.pan404(bx,bz);
       const phrase=side>0?[83,86,88,86]:[78,81,83];
       for(const [i,note] of phrase.entries()){
         const t=ac.currentTime+(side>0?.229:.882)+.134*i;
@@ -25308,7 +25446,7 @@ function waterBird404(T,low,pools,JY){
         o.frequency.exponentialRampToValueAtTime(f*.957,t+.173);
         g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(.027-.0021*i,t+.016);
         g.gain.exponentialRampToValueAtTime(.00001,t+.187);
-        o.connect(g).connect(pan);o.start(t);o.stop(t+.21);
+        o.connect(g).connect(pan);o.start(t);o.stop(t+.21);o.onended=()=>{o.disconnect();g.disconnect();};
       }
     }
   }
@@ -34879,19 +35017,19 @@ function interactions404(T,ui){
     }
     return {type:id,hit,center:anchor?anchor.clone():hit.clone(),scale};
   }
-  function waterSound(x,z,lily){
+  function waterSound(x,z,lily,y=WATER_Y){
     const ac=audio.ctx;
     if(!ac||!audio.on||!audio.bus)return;
     const start=ac.currentTime+.006;
-    const pan=audio.pan404(x,z);
+    const pan=audio.spatial404?audio.spatial404(x,y,z,{dur:.45,ref:5.5,roll:.85}):audio.pan404(x,z);
     for(let i=0;i<4;i++){
       const at=start+i*.048,o=ac.createOscillator(),g=ac.createGain(),freq=[380,528,741,611][i];
       o.frequency.setValueAtTime(freq*.54,at);o.frequency.exponentialRampToValueAtTime(freq,at+.05);
       g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.035/(1+i*.57),at+.008);
       g.gain.exponentialRampToValueAtTime(.0001,at+.138);
-      o.connect(g).connect(pan);o.start(at);o.stop(at+.167);
+      o.connect(g).connect(pan);o.start(at);o.stop(at+.167);o.onended=()=>{o.disconnect();g.disconnect();};
     }
-    if(lily)audio.echo404('lotus',x,z,0);
+    if(lily)audio.echo404('lotus',x,z,0,y);
   }
   function perform(hit,previous=null){
     if(!ready()||!hit)return false;
@@ -34913,12 +35051,12 @@ function interactions404(T,ui){
     }else if(type==='shaft'){
       state.power=0;
       shaftGlow404.light(hit.shaft);
-      if(audio.on)audio.echo404?.('chime',center.x,center.z,hit.shaft.stone.tint%7);
+      if(audio.on)audio.echo404?.('chime',center.x,center.z,hit.shaft.stone.tint%7,center.y);
       return true;
     }else if(type==='silken'){
       state.power=0;
       ground404.yieldGlass.touch(center,simT);
-      if(audio.on)audio.echo404?.('chime',center.x,center.z,2);
+      if(audio.on)audio.echo404?.('chime',center.x,center.z,2,center.y);
       return true;
     }else if(type==='harp'){
       kind=6;tint.setRGB(1,.714,.247);state.power=1.777;state.note=hit.note;
@@ -34930,29 +35068,29 @@ function interactions404(T,ui){
     }else if(type==='bell'){
       kind=8;tint.setRGB(1,.567,.117);state.power=.361*scale;
       TONGZI.bells.strike(hit);
-      if(audio.on)audio.echo404?.('bell',center.x,center.z,hit.slot);
+      if(audio.on)audio.echo404?.('bell',center.x,center.z,hit.slot,center.y);
     }else if(type==='ruyi'){
       kind=9;tint.setRGB(1,.442,.046);state.power=4.172;
       RUYI.touch(type,center);
     }else if(type==='mani'){
       kind=7;tint.setRGB(1,.622,.292);state.power=.233*scale;
-      if(audio.on)audio.echo404?.('chime',center.x,center.z,state.count);
+      if(audio.on)audio.echo404?.('chime',center.x,center.z,state.count,center.y);
     }else if(type==='chime'){
       kind=5;tint.setRGB(1,.523,.121);state.power=11.625;
-      if(audio.on)audio.echo404?.(type,center.x,center.z,state.count);
+      if(audio.on)audio.echo404?.(type,center.x,center.z,state.count,center.y);
     }else if(type==='tree'){
       kind=1;tint.setRGB(1,.634,.216);state.power=3.865;
-      if(audio.on)audio.echo404?.(type,hit.hit.x,hit.hit.z,state.count);
+      if(audio.on)audio.echo404?.(type,hit.hit.x,hit.hit.z,state.count,hit.hit.y);
     }else if(type==='lamp'||type==='window'){
       kind=type==='lamp'?2:3;
       tint.setRGB(1,.491,.157);state.power=type==='lamp'?14.7:6.19;
-      if(audio.on)audio.echo404?.(type,center.x,center.z,state.count);
+      if(audio.on)audio.echo404?.(type,center.x,center.z,state.count,center.y);
     }else{
       kind=4;tint.setRGB(.397,.871,1.);state.power=type==='lotus'?2.953:1.913;
       if(type==='lotus'&&hit.site)lotusLight407.request(hit.site,simT);
       RUYI.touch(type,center);
       visits402.ripple(center.x,center.z,simT);
-      waterSound(center.x,center.z,type==='lotus');
+      waterSound(center.x,center.z,type==='lotus',center.y);
     }
     lights.uPulse404.value.set(center.x,center.y,center.z,scale);
     lights.uArrival404.value.set(state.at,kind,0,0);
@@ -38178,7 +38316,7 @@ const fruitCanopy404=(()=>{
     if(!e?.hasLand||e.presence<.16||t-e.transition<.58||e.age<unfold||e.age>=e.life-release)return false;
     lands.step(e,t);
     tip(directions404[e.direction]+'佛土',1250);
-    if(audio.on)audio.echo404?.('chime',e.lens.x,e.lens.z,e.direction%7);
+    if(audio.on)audio.echo404?.('chime',e.lens.x,e.lens.z,e.direction%7,e.lens.y);
     return true;
   }
   return {arrive,bless,update,state,meshes,realm,apparition,pick,advance,iris:()=>aperture};
@@ -38360,7 +38498,7 @@ const treeMirror405=(()=>{
     if(!site||!Number.isInteger(i)||i<0||i>=directions404.length)return false;
     if(direction===i)return true;
     previous=direction;direction=i;change=t;updateLabel();
-    if(audio.on)audio.echo404?.('tree',site[0],site[2],i);
+    if(audio.on)audio.echo404?.('tree',site[0],site[2],i,site[1]+5*site[3]);
     return true;
   }
   const matches=(x,z)=>site&&Math.abs(x-site[0])<.006&&Math.abs(z-site[2])<.006;
@@ -38439,7 +38577,7 @@ const treeMirror405=(()=>{
     if(!target||!roam.ready())return;
     const q=target;
     roam.release();button.blur?.();open(q.site,simT,direction,q.hit);
-    if(audio.on)audio.echo404?.('tree',q.site[0],q.site[2],direction);
+    if(audio.on)audio.echo404?.('tree',q.site[0],q.site[2],direction,q.site[1]+5*q.site[3]);
   }
   button.addEventListener('click',engage);
   el('endWish').addEventListener('click',()=>close());
@@ -40097,7 +40235,7 @@ function homage404(T,flight){
     sound.setAttribute('aria-pressed',String(audio.on));sound.textContent=audio.on?'靜音':'開聲';
   }
   function notes(name,spot,index){
-    if(audio.on)audio.echo404?.(name,spot.x,spot.z,index);
+    if(audio.on)audio.echo404?.(name,spot.x,spot.z,index,spot.y);
   }
   function set(stage){
     state.stage=stage;state.age=0;state.wind=0;peal=0;
@@ -40505,8 +40643,8 @@ const hallWind404=(()=>{
   function ring(p,note,gain){
     const ac=audio.ctx;
     if(!audio.on||!ac||!audio.bus||!audio.pan404||ac.state==='suspended')return;
-    audio.strike513?.('chime',note<60?note+12:note,{x:p.x,z:p.z,vel:.3+.34*gain});
-    audio.strike513?.('harp',note<60?note:note-12,{x:p.x,z:p.z,vel:.24+.3*gain,wait:.05});
+    audio.strike513?.('chime',note<60?note+12:note,{x:p.x,y:p.y??2.4,z:p.z,vel:.3+.34*gain});
+    audio.strike513?.('harp',note<60?note:note-12,{x:p.x,y:p.y??2.4,z:p.z,vel:.24+.3*gain,wait:.05});
   }
   let onset=-100,dwell=0,inside=null,heard=null,echo=-100;
   function listen(s,t,manual){
@@ -41545,9 +41683,9 @@ const mind441=(()=>{
   })();
   // A bell from the scale the harps already use. Quiet, and silent when sound is off.
   const scale=[62,64,66,69,71,74,76,78,81,83];
-  function chime(step,gain=.5,x=player.x,z=player.z,delay=0){
+  function chime(step,gain=.5,x=player.x,z=player.z,delay=0,y=player.y){
     const ac=audio.ctx;if(!ac||!audio.on||!audio.bus||ac.state!=='running'||document.hidden)return;
-    const m=scale[((step%10)+10)%10],o={x,z,wait:delay};
+    const m=scale[((step%10)+10)%10],o={x,y,z,wait:delay};
     audio.strike513?.('chime',m+12,{...o,vel:.3+.4*gain,quiet:.75});audio.strike513?.('harp',m,{...o,wait:delay+.03,vel:.2+.36*gain,quiet:.8});
   }
   const smooth=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
@@ -41664,7 +41802,9 @@ const wish442=(()=>{
   style.textContent=`
     #mindBtn442{position:fixed;z-index:5;left:2vw;bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 14px));height:44px;padding:0 1.05em;border-radius:22px;
       display:flex;align-items:center;gap:.6em;font:16px var(--font-sutra);letter-spacing:.18em;color:#ffe7b0;cursor:pointer;
-      background:linear-gradient(125deg,#1c5a52d9,#123a47d9);border:1px solid #f4d68f8c;box-shadow:0 4px 22px #0a2f3440;backdrop-filter:blur(12px)}
+      background:linear-gradient(125deg,#1c5a52d9,#123a47d9);border:1px solid #f4d68f8c;box-shadow:0 4px 22px #0a2f3440;backdrop-filter:blur(12px);
+      transition:background .24s,color .24s,opacity .32s ease-out}
+    body.immerse517 #mindBtn442{opacity:0!important;pointer-events:none!important;transition:opacity 1.15s ease}
     #mindBtn442:hover{background:linear-gradient(125deg,#26736a,#19505f)}
     #mindBtn442 kbd{letter-spacing:0}
     #mind442{position:fixed;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none}
@@ -43880,29 +44020,29 @@ const music479=mind441.add((()=>{
   const born=new Map();let now=null,step=0,next=0,since=0,place=null;
   // How long a step of the tune is held: up to the next one, a rest included.
   const held=(row,i)=>{let n=1;while(row[i+n]==='.')n++;return n;};
-  function under(band,how,at,beat,row,soft,answer,s){ // the harp below a phrase of the tune
-    const root=answer?57:50,o=(v,side)=>({at:at+v[0],vel:v[1]*soft,side});
+  function under(band,how,at,beat,row,soft,answer,s,pos){ // the harp below a phrase of the tune
+    const root=answer?57:50,o=(v,side)=>({at:at+v[0],vel:v[1]*soft,side,pos});
     band.note('harp',root-12,o([0,.46],s-.25));
     if(how==='pillar'){for(const [i,m] of [[0,root],[1,root+7],[2,root+12],[3,root+16]])band.note('harp',m,o([.05+.07*i,.4-.02*i],s-.2+.1*i));return;}
     const rungs=how==='roll'?[0,7,12,14,19]:[0,7,12,16,19,16,12,7],step=how==='roll'?.075:beat/2*(beat<.7?2:1),n=how==='roll'?5:Math.min(rungs.length,Math.floor(row.length*beat/step));
     for(let i=0;i<n;i++)band.note('harp',root+(answer&&rungs[i]===16?17:rungs[i]),o([.04+i*step,(.4-.012*i)],s-.3+.07*i));
   }
-  function colour(band,kind,at,beat,row,soft,answer,s){
-    if(kind==='halo'||kind==='sheng')band.note(kind,(answer?76:74)-(kind==='sheng'?12:0),{at:at+.1,vel:.4*soft,len:row.length*beat,side:-s*.6});
-    else if(kind==='drum'){band.note('drum',50,{at,vel:.42*soft,side:s*.5});band.note('drum',52,{at:at+beat*2.5,vel:.3*soft,side:s*.5+.15});}
-    else if(kind==='bell')band.note('bell',86,{at:at+beat*(row.length-1),vel:.45*soft,side:s});
-    else if(kind==='harp')band.gliss(answer?'As':'D',at+beat*4.2,!answer,.34*soft,1.3);
-    else band.note('chime',answer?81:86,{at:at+beat*(row.length-1),vel:.4*soft,side:s*.8});
+  function colour(band,kind,at,beat,row,soft,answer,s,pos){
+    if(kind==='halo'||kind==='sheng')band.note(kind,(answer?76:74)-(kind==='sheng'?12:0),{at:at+.1,vel:.4*soft,len:row.length*beat,side:-s*.6,pos});
+    else if(kind==='drum'){band.note('drum',50,{at,vel:.42*soft,side:s*.5,pos});band.note('drum',52,{at:at+beat*2.5,vel:.3*soft,side:s*.5+.15,pos});}
+    else if(kind==='bell')band.note('bell',86,{at:at+beat*(row.length-1),vel:.45*soft,side:s,pos});
+    else if(kind==='harp')band.gliss(answer?'As':'D',at+beat*4.2,!answer,.34*soft,1.3,pos);
+    else band.note('chime',answer?81:86,{at:at+beat*(row.length-1),vel:.4*soft,side:s*.8,pos});
   }
   // One step of the tune of a vision, at `at`; returns its length.
-  function sound(band,key,i,at,soft,s){
+  function sound(band,key,i,at,soft,s,pos=null){
     const [kind,beat,a,b,how,tint]=tunes[key],A=a.split(' '),B=b.split(' '),rest=kind==='chime'?3:4,round=A.length+B.length+2*rest,j=i%round;
     const answer=j>=A.length+rest,row=answer?B:A,k=answer?j-A.length-rest:j;
-    if(k===0){under(band,how,at,beat,row,soft,answer,s);colour(band,tint,at,beat,row,soft,answer,s);}
+    if(k===0){under(band,how,at,beat,row,soft,answer,s,pos);colour(band,tint,at,beat,row,soft,answer,s,pos);}
     if(k<row.length&&row[k]!=='.'){
       const n=band.deg(+row[k])+(kind==='flute'||kind==='chime'?12:0),len=held(row,k)*beat,late=(Math.random()-.5)*.016;
-      band.note(kind,n,{at:at+late+.01,vel:LEVEL[kind]*(k===0?1.08:.96)*soft,side:s,len:kind==='flute'?len*1.03:0});
-      if(kind==='harp'&&k%2===0)band.note('harp',n-12,{at:at+late+.03,vel:.42*soft,side:s-.15});
+      band.note(kind,n,{at:at+late+.01,vel:LEVEL[kind]*(k===0?1.08:.96)*soft,side:s,pos,len:kind==='flute'?len*1.03:0});
+      if(kind==='harp'&&k%2===0)band.note('harp',n-12,{at:at+late+.03,vel:.42*soft,side:s-.15,pos});
     }
     return beat;
   }
@@ -43915,10 +44055,12 @@ const music479=mind441.add((()=>{
     if(!tunes[now.key]||t-since<1.6||!band.has('harp'))return;
     if(next<ac.currentTime-.5)next=ac.currentTime+.08;
     if(next>ac.currentTime+.2)return;
-    // the pan follows the place of the vision; a breath of rest between the phrases
-    const o=now.show||now.home||now.set,x=o?.x??player.x,z=o?.z??player.z;
+    // the 3D position follows the place of the vision; a breath of rest between the phrases
+    const o=now.show||now.home||now.set||now.flow||now.levels?.findLast?.(l=>l.gone==null);
+    const x=o?.x??player.x,y=o?.y??((player.y??1.7)+(now.key==='scatter'||now.key==='pavilion'?5:1.6)),z=o?.z??player.z;
+    const pos=o?.x!=null?{x,y,z,ref:14,roll:.42}:null;
     const s=audio.side513?audio.side513(x,z)*.8:0,soft=(.92+.08*Math.sin(step*1.7))*Math.min(1,.62+(t-since)/20)*(step>40?.86:1);
-    next+=sound(band,now.key,step++,next,soft,s);
+    next+=sound(band,now.key,step++,next,soft,s,pos);
   }
   return {update,tunes,alive,sound,get now(){return now?.key??null;},clear(){now=null;audio.band?.guest(false);}};
 })());
@@ -44233,8 +44375,57 @@ const roam=(()=>{
   function hide(){
     if(!started)return;
     silent=!silent;document.body.classList.toggle('silent404',silent);
+    if(silent)setImmersed(false);else wakeHud();
     if(prefs.open)prefs.close();
     if(!silent)tip(isTouch?'介面已恢復':'介面已恢復　H 隱藏',1200);
+  }
+  const hudKey='pureland.hud.v1',IDLE_WAIT=isTouch?4800:4200;
+  let autoImmerse=true,immersed=false,wakeAt=performance.now(),hudHover=false,lastMouseX=-999,lastMouseY=-999,seenPrompt='';
+  try{if(window.localStorage.getItem(hudKey)==='stay')autoImmerse=false;}catch{}
+  const immerseBtn=el('immerse404');
+  function paintImmerse(){if(immerseBtn)pressed(immerseBtn,autoImmerse);}
+  function setImmersed(on){
+    if(on===immersed)return;
+    immersed=on;document.body.classList.toggle('immerse517',on);
+  }
+  function wakeHud(){
+    wakeAt=performance.now();
+    if(immersed)setImmersed(false);
+  }
+  if(immerseBtn){
+    paintImmerse();
+    immerseBtn.addEventListener('click',()=>{
+      autoImmerse=!autoImmerse;paintImmerse();wakeHud();
+      try{window.localStorage.setItem(hudKey,autoImmerse?'auto':'stay');}catch{}
+    });
+  }
+  for(const id of ['hud','place','action404','mindBtn442','pray','tour404','acts','joy']){
+    const node=el(id);if(!node)continue;
+    node.addEventListener('pointerenter',()=>{hudHover=true;wakeHud();});
+    node.addEventListener('pointerleave',()=>{hudHover=false;wakeAt=performance.now();});
+  }
+  addEventListener('pointerdown',wakeHud,true);
+  addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||locked())return;
+    if(Math.hypot(e.clientX-lastMouseX,e.clientY-lastMouseY)>2.5){
+      lastMouseX=e.clientX;lastMouseY=e.clientY;wakeHud();
+    }
+  },true);
+  addEventListener('wheel',wakeHud,{passive:true});
+  const quietMoveKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','ShiftLeft','ShiftRight']);
+  addEventListener('keydown',e=>{
+    const act=controls404.action?.(e.code)||e.code;
+    if(!locked()||!quietMoveKeys.has(act))wakeHud();
+  },true);
+  function tickImmerse(){
+    const curPrompt=!el('act404')?.hidden&&prompt?.textContent||'';
+    if(curPrompt&&curPrompt!==seenPrompt)wakeHud();
+    seenPrompt=curPrompt;
+    const focused=document.activeElement&&document.activeElement!==document.body&&document.activeElement!==canvas;
+    const modalOpen=prefs.open||map.open||wish442.open||!el('mirror405')?.hidden||(card.classList.contains('full')&&card.classList.contains('show'));
+    const hold=!autoImmerse||!started||silent||ritualOn||ceremony404.active||S6.pg?.lock||modalOpen||hudHover||focused||joyId!==null||touchVert!==0;
+    if(hold){if(immersed)setImmersed(false);wakeAt=performance.now();return;}
+    if(!immersed&&performance.now()-wakeAt>=IDLE_WAIT)setImmersed(true);
   }
   function setup(tab='image'){
     if(ritualOn||S6.pg?.lock||map.open)return;
@@ -44312,6 +44503,7 @@ const roam=(()=>{
     const nowLocked=locked();
     if(nowLocked&&(!pending||!ready()||document.hidden)){document.exitPointerLock?.();return;}
     pending=false;looks.clear();touch.cancel();aim.hidden=!nowLocked;
+    if(!nowLocked)wakeHud();
     if(nowLocked){
       hadLock=true;
       tip('移動滑鼠轉頭　左鍵互動　Esc 顯示游標',3550);
@@ -44400,6 +44592,7 @@ const roam=(()=>{
   function tick(t,dt){
     if(compareTriad())return;
     if(!started){opening(t);return;}
+    tickImmerse();
     if(ceremony404.tick(t,dt))return;
     tour404.tick(dt);
     review.tick();
@@ -44461,7 +44654,7 @@ const roam=(()=>{
   openView(directory);
   addEventListener('hashchange',()=>openView(directory));
   if(started)document.body.classList.remove('welcome404');
-  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,get silent(){return silent;},get quality(){return graphics404.pref.mode;}};
+  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,wake:wakeHud,get silent(){return silent;},get immersed(){return immersed;},get autoImmerse(){return autoImmerse;},get quality(){return graphics404.pref.mode;}};
 })();
 // END r404 roam
 // BEGIN r404 tourpaths
@@ -45938,7 +46131,8 @@ function tick() {
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
   flight404.sample(t);WALK.update(t);padma404.sample(t);
   roam.tick(t,dt);
-  camera.updateMatrixWorld();roam.touch.update(t);minimap404.tick();
+  camera.updateMatrixWorld();if(started&&!ritualOn)audio.pose517?.(camera.position.x,camera.position.y,camera.position.z,player.yaw,player.pitch);
+  roam.touch.update(t);minimap404.tick();
   sky.position.copy(camera.position);
   for (const f of FLOATERS) f.o.position.y = f.y + Math.sin(t * 0.21 + f.ph) * f.amp;
 
@@ -45994,9 +46188,23 @@ function tick() {
       for(const [x,z,r] of houses404.pools)bankDist=Math.min(bankDist,Math.hypot(player.x-x,player.z-z)-r);
       for(const [bx,,bz,r] of realm402.basins)bankDist=Math.min(bankDist,Math.hypot(player.x-bx,player.z-bz)-r+4);
       const wv=Math.max(0,1-Math.hypot(Math.max(0,bankDist),Math.max(0,player.feet-1))/13);
+      const inLecture=lecture404.floor(player.x,player.z)!=null&&player.feet<lecture404.platform+13.5;
+      const inGallery=poolTower404.clear(player.x,player.z,1.2)&&player.feet<poolTower404.floors[2]+7;
+      const inPalace=(!houseWell404&&houses404.floor(player.x,player.z,player.feet)!=null)||abode447.floor(player.x,player.z,player.feet)!=null||(typeof courtLevel==='number'&&courtLevel>.35&&player.feet<courtLevel+8.5);
+      const hallZone=inLecture?1:inGallery?.88:inPalace?.82:0,shelter=1-.52*hallZone;
+      let bestWd=1e9,fx=0,fy=WATER_Y+1.35,fz=0;
+      for(const q of ponds402){
+        const dx=player.x-q.x,dz=player.z-q.z,r=Math.hypot(dx,dz)||1,sp=Math.min(r,3.2);
+        const sx=q.x+dx/r*sp,sz=q.z+dz/r*sp,d=Math.hypot(player.x-sx,player.y-(WATER_Y+1.35),player.z-sz);
+        if(d<bestWd){bestWd=d;fx=sx;fy=WATER_Y+1.35;fz=sz;}
+      }
+      {const d=Math.hypot(player.x-courtSite404.x,player.y-(WATER_Y+.4),player.z-courtSite404.z);if(d<bestWd){bestWd=d;fx=courtSite404.x;fy=WATER_Y+.4;fz=courtSite404.z;}}
+      for(const [wx,wz] of houses404.pools){const d=Math.hypot(player.x-wx,player.y-(WATER_Y+.5),player.z-wz);if(d<bestWd){bestWd=d;fx=wx;fy=WATER_Y+.5;fz=wz;}}
+      for(const [bx,by,bz] of realm402.basins){const d=Math.hypot(player.x-bx,player.y-(by+.4),player.z-bz);if(d<bestWd){bestWd=d;fx=bx;fy=by+.4;fz=bz;}}
       audio.water.g.gain.setTargetAtTime(0.012 * wv, audio.ctx.currentTime, 0.5);
-      audio.wind.g.gain.setTargetAtTime(0.012 + 0.03 * audio.gust + 0.02 * audio.treeNear, audio.ctx.currentTime, 0.8);
+      audio.wind.g.gain.setTargetAtTime((0.012 + 0.03 * audio.gust + 0.02 * audio.treeNear) * shelter, audio.ctx.currentTime, 0.8);
       audio.wind.f.frequency.setTargetAtTime(380 + 500 * audio.gust, audio.ctx.currentTime, 0.8);
+      audio.space517?.({hall:hallZone,water:inPool?Math.max(wv,.85):wv,sky:Math.max(0,Math.min(1,(player.feet-8)/28)),fx,fy,fz,fLevel:Math.max(0,1-bestWd/36)});
       let nbd = 99; for (const b of birds) nbd = Math.min(nbd, b.pos.distanceTo(camera.position)); audio.birdNear = Math.max(0, Math.min(1, 1 - (nbd - 4) / 26));
     }
   }
@@ -46030,7 +46238,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:516, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:517, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,

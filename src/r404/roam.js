@@ -307,8 +307,57 @@ const roam=(()=>{
   function hide(){
     if(!started)return;
     silent=!silent;document.body.classList.toggle('silent404',silent);
+    if(silent)setImmersed(false);else wakeHud();
     if(prefs.open)prefs.close();
     if(!silent)tip(isTouch?'介面已恢復':'介面已恢復　H 隱藏',1200);
+  }
+  const hudKey='pureland.hud.v1',IDLE_WAIT=isTouch?4800:4200;
+  let autoImmerse=true,immersed=false,wakeAt=performance.now(),hudHover=false,lastMouseX=-999,lastMouseY=-999,seenPrompt='';
+  try{if(window.localStorage.getItem(hudKey)==='stay')autoImmerse=false;}catch{}
+  const immerseBtn=el('immerse404');
+  function paintImmerse(){if(immerseBtn)pressed(immerseBtn,autoImmerse);}
+  function setImmersed(on){
+    if(on===immersed)return;
+    immersed=on;document.body.classList.toggle('immerse517',on);
+  }
+  function wakeHud(){
+    wakeAt=performance.now();
+    if(immersed)setImmersed(false);
+  }
+  if(immerseBtn){
+    paintImmerse();
+    immerseBtn.addEventListener('click',()=>{
+      autoImmerse=!autoImmerse;paintImmerse();wakeHud();
+      try{window.localStorage.setItem(hudKey,autoImmerse?'auto':'stay');}catch{}
+    });
+  }
+  for(const id of ['hud','place','action404','mindBtn442','pray','tour404','acts','joy']){
+    const node=el(id);if(!node)continue;
+    node.addEventListener('pointerenter',()=>{hudHover=true;wakeHud();});
+    node.addEventListener('pointerleave',()=>{hudHover=false;wakeAt=performance.now();});
+  }
+  addEventListener('pointerdown',wakeHud,true);
+  addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||locked())return;
+    if(Math.hypot(e.clientX-lastMouseX,e.clientY-lastMouseY)>2.5){
+      lastMouseX=e.clientX;lastMouseY=e.clientY;wakeHud();
+    }
+  },true);
+  addEventListener('wheel',wakeHud,{passive:true});
+  const quietMoveKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyC','ShiftLeft','ShiftRight']);
+  addEventListener('keydown',e=>{
+    const act=controls404.action?.(e.code)||e.code;
+    if(!locked()||!quietMoveKeys.has(act))wakeHud();
+  },true);
+  function tickImmerse(){
+    const curPrompt=!el('act404')?.hidden&&prompt?.textContent||'';
+    if(curPrompt&&curPrompt!==seenPrompt)wakeHud();
+    seenPrompt=curPrompt;
+    const focused=document.activeElement&&document.activeElement!==document.body&&document.activeElement!==canvas;
+    const modalOpen=prefs.open||map.open||wish442.open||!el('mirror405')?.hidden||(card.classList.contains('full')&&card.classList.contains('show'));
+    const hold=!autoImmerse||!started||silent||ritualOn||ceremony404.active||S6.pg?.lock||modalOpen||hudHover||focused||joyId!==null||touchVert!==0;
+    if(hold){if(immersed)setImmersed(false);wakeAt=performance.now();return;}
+    if(!immersed&&performance.now()-wakeAt>=IDLE_WAIT)setImmersed(true);
   }
   function setup(tab='image'){
     if(ritualOn||S6.pg?.lock||map.open)return;
@@ -386,6 +435,7 @@ const roam=(()=>{
     const nowLocked=locked();
     if(nowLocked&&(!pending||!ready()||document.hidden)){document.exitPointerLock?.();return;}
     pending=false;looks.clear();touch.cancel();aim.hidden=!nowLocked;
+    if(!nowLocked)wakeHud();
     if(nowLocked){
       hadLock=true;
       tip('移動滑鼠轉頭　左鍵互動　Esc 顯示游標',3550);
@@ -474,6 +524,7 @@ const roam=(()=>{
   function tick(t,dt){
     if(compareTriad())return;
     if(!started){opening(t);return;}
+    tickImmerse();
     if(ceremony404.tick(t,dt))return;
     tour404.tick(dt);
     review.tick();
@@ -535,5 +586,5 @@ const roam=(()=>{
   openView(directory);
   addEventListener('hashchange',()=>openView(directory));
   if(started)document.body.classList.remove('welcome404');
-  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,get silent(){return silent;},get quality(){return graphics404.pref.mode;}};
+  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,wake:wakeHud,get silent(){return silent;},get immersed(){return immersed;},get autoImmerse(){return autoImmerse;},get quality(){return graphics404.pref.mode;}};
 })();

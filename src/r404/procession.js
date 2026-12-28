@@ -58,7 +58,7 @@ function homage404(T,flight){
     sound.setAttribute('aria-pressed',String(audio.on));sound.textContent=audio.on?'靜音':'開聲';
   }
   function notes(name,spot,index){
-    if(audio.on)audio.echo404?.(name,spot.x,spot.z,index);
+    if(audio.on)audio.echo404?.(name,spot.x,spot.z,index,spot.y);
   }
   function set(stage){
     state.stage=stage;state.age=0;state.wind=0;peal=0;
