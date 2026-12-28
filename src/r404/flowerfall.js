@@ -351,3 +351,93 @@ const flowerfall404=(()=>{
   function state(){return {...frame,hour,phase:phase,crest:rain.v,pouring:rain.on};}
   return {bless,state,update};
 })();
+
+// R518. Near-field luminous motes ("寶光微塵") wrapping periodically around the
+// visitor in world space so every courtyard, palace, orchard and flight altitude
+// breathes with subtle jewel-light air depth at zero per-frame CPU cost.
+const nearMotes518=(()=>{
+  const T=THREE,count=LOW?96:168;
+  let s=819241;
+  const rnd=()=>(s=Math.imul(1664525,s)+1013904223>>>0)/4294967296;
+  const g=new T.BufferGeometry();
+  const pos=new Float32Array(count*3),seed=new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    pos[i*3]=rnd()*18;pos[i*3+1]=rnd()*10;pos[i*3+2]=rnd()*18;
+    seed[i*3]=rnd();seed[i*3+1]=rnd();seed[i*3+2]=rnd();
+  }
+  g.setAttribute('position',new T.BufferAttribute(pos,3));
+  g.setAttribute('aSeed',new T.BufferAttribute(seed,3));
+  const h0=typeof innerHeight==='number'&&innerHeight>0?innerHeight:900;
+  const dpr0=typeof pixelRatio==='number'&&pixelRatio>0?Math.min(1.75,pixelRatio):1;
+  const u={
+    uTime:shared.uTime,uWind:shared.uWind,
+    uEye:{value:new T.Vector3()},
+    uFloor:{value:0},uWater:{value:0},uTree:{value:0},
+    uGain:{value:1},uMotion:{value:reduceMotion?.22:1},
+    uScale:{value:Math.max(300,h0*.5*dpr0)}
+  };
+  const m=new T.ShaderMaterial({
+    uniforms:u,
+    vertexShader:`
+      uniform float uTime,uWind,uFloor,uWater,uTree,uGain,uMotion,uScale;
+      uniform vec3 uEye;
+      attribute vec3 aSeed;
+      varying float vA;
+      varying vec3 vCol;
+      void main(){
+        float mt=uTime*uMotion;
+        vec3 p=position;
+        p.x+=mt*(.22+.52*uWind)+sin(mt*.45+aSeed.x*6.28318)*.55;
+        p.y+=mt*(.13+.15*aSeed.y)+cos(mt*.37+aSeed.x*9.42477)*.24;
+        p.z+=mt*(.11+.32*uWind)+cos(mt*.41+aSeed.z*6.28318)*.55;
+        vec3 d=p-uEye;
+        d.x=mod(d.x+9.,18.)-9.;
+        d.y=mod(d.y+3.,10.)-3.;
+        d.z=mod(d.z+9.,18.)-9.;
+        vec3 wp=uEye+d;
+        float dist=length(d);
+        float nearFade=smoothstep(1.35,3.0,dist);
+        float farFade=1.-smoothstep(6.2,8.9,dist);
+        float yFade=smoothstep(-3.,-1.6,d.y)*(1.-smoothstep(5.4,7.,d.y));
+        float floorFade=smoothstep(.15,1.15,wp.y-uFloor);
+        float tw=.54+.46*sin(mt*(1.1+aSeed.y*1.35)+aSeed.x*37.7);
+        vA=nearFade*farFade*yFade*floorFade*tw*uGain;
+        vec3 gold=vec3(1.,.91,.66);
+        vec3 jade=vec3(.92,.99,.84);
+        vec3 aqua=vec3(.68,.95,1.);
+        vec3 baseCol=mix(gold,jade,uTree*.42*aSeed.z);
+        vCol=mix(baseCol,aqua,uWater*(.34+.46*aSeed.z));
+        vec4 mv=modelViewMatrix*vec4(wp,1.);
+        gl_PointSize=clamp((.046+.046*aSeed.y)*uScale/max(-mv.z,.6),1.4,13.);
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader:`
+      varying float vA;
+      varying vec3 vCol;
+      void main(){
+        float r=length(gl_PointCoord-.5)*2.;
+        if(r>1.||vA<.005)discard;
+        float core=exp(-r*r*5.4);
+        float halo=(1.-smoothstep(0.,1.,r))*.38;
+        gl_FragColor=vec4(vCol*(core+halo)*vA*.68,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending
+  });
+  const pts=new T.Points(g,m);
+  pts.name='近場寶光微塵';pts.frustumCulled=false;pts.renderOrder=8;
+  scene.add(pts);
+  if(typeof MIRROR!=='undefined'&&MIRROR.hide)MIRROR.hide.push(pts);
+  function update(eye,floorY,waterNear,treeNear,gain=1){
+    u.uEye.value.copy(eye);
+    u.uFloor.value=Number.isFinite(floorY)?floorY:0;
+    u.uWater.value+=(Math.max(0,Math.min(1,waterNear))-u.uWater.value)*.08;
+    u.uTree.value+=(Math.max(0,Math.min(1,treeNear))-u.uTree.value)*.08;
+    u.uGain.value+=(Math.max(0,Math.min(1,gain))-u.uGain.value)*.08;
+    const h=typeof innerHeight==='number'&&innerHeight>0?innerHeight:900;
+    const dpr=typeof pixelRatio==='number'&&pixelRatio>0?Math.min(1.75,pixelRatio):1;
+    u.uScale.value=Math.max(300,h*.5*dpr);
+  }
+  return {points:pts,uniforms:u,count,update};
+})();

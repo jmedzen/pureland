@@ -741,3 +741,127 @@ body.immerse517 :is(#hud,#place,#map404,#pray,#joy,#acts,#tour404,#action404){
   opacity:0!important;pointer-events:none!important;transition:opacity 1.15s ease
 }
 body.immerse517 #aim404{opacity:.22;transition:opacity .9s ease}
+
+/* Mobile interactive text prompts: whisper-light translucent pills & compact footprint so the 3D scene leads. */
+body.touch #action404:not([hidden]){gap:5px}
+body.touch #action404,body.touch.motion404 #action404{
+  bottom:calc(var(--mapFoot404) + var(--map404)*.75 + 8px);max-width:calc(100vw - 24px)
+}
+body.touch :is(#act404,#wish405,#orbit404){
+  position:relative;padding:4px 10px;border-radius:999px;
+  font-size:11.5px;line-height:1.3;letter-spacing:.04em;
+  background:rgba(9,27,26,.42);border:1px solid rgba(234,215,167,.22);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:rgba(255,247,230,.92);text-shadow:0 1px 3px rgba(4,18,18,.55);
+  box-shadow:0 2px 10px rgba(4,18,18,.14)
+}
+body.touch :is(#act404,#wish405,#orbit404)::after{content:"";position:absolute;inset:-7px -3px}
+body.touch #wish405{background:rgba(13,42,39,.5);border-color:rgba(244,215,145,.32);color:#f6dca6}
+body.touch #orbit404{gap:4px}
+body.touch #orbit404 svg{width:14px;height:13px}
+body.touch #tip{
+  top:calc(env(safe-area-inset-top,0px) + 50px + var(--meter404,0px));
+  padding:3px 11px;border-radius:999px;max-width:min(84vw,290px);
+  font-size:11px;line-height:1.4;letter-spacing:.04em;
+  background:rgba(8,24,24,.52);border:1px solid rgba(234,215,167,.22);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:rgba(255,247,230,.92);text-shadow:0 1px 3px rgba(4,18,18,.6);box-shadow:none
+}
+body.touch #sutra:not(.full){
+  left:calc(env(safe-area-inset-left,0px) + 9px);
+  top:calc(env(safe-area-inset-top,0px) + 52px + var(--meter404,0px));bottom:auto;
+  width:min(56vw,224px);padding:5px 9px;border-radius:8px;text-align:left;
+  background:rgba(9,26,25,.42);border:1px solid rgba(234,215,167,.18);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 2px 10px rgba(4,18,18,.12)
+}
+body.touch #sutra:not(.full) .text{
+  font-size:11px;line-height:1.42;letter-spacing:.02em;
+  color:rgba(255,247,230,.9);text-shadow:0 1px 3px rgba(4,18,18,.5)
+}
+body.touch #sutra:not(.full) .src{
+  margin-top:2px;font-size:9.5px;letter-spacing:.03em;opacity:.88;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+body.touch #sutra:not(.full) .src::after{content:' · 全文'}
+body.touch.immerse517 #sutra:not(.full).show{opacity:.48;transition:opacity 1.15s ease}
+@media(max-width:760px),(max-height:520px){
+  body.touch:has(#tip.show) #sutra:not(.full){top:calc(env(safe-area-inset-top,0px) + 79px + var(--meter404,0px))}
+}
+@media(max-width:359px){
+  body.touch:has(#tip.show) #sutra:not(.full){top:calc(env(safe-area-inset-top,0px) + 96px + var(--meter404,0px))}
+}
+@media(min-width:761px) and (min-height:521px){
+  body.touch #tip{top:calc(max(22px,env(safe-area-inset-top,0px) + 12px) + 49px + var(--meter404,0px))}
+  body.touch #sutra:not(.full){left:2vw;top:calc(max(22px,env(safe-area-inset-top,0px) + 12px) + 49px + var(--meter404,0px))}
+  body.touch:has(#tip.show) #sutra:not(.full){top:calc(max(22px,env(safe-area-inset-top,0px) + 12px) + 79px + var(--meter404,0px))}
+}
+@media(max-height:520px) and (orientation:landscape){
+  body.touch #action404,body.touch.motion404 #action404{
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));
+    max-width:max(180px,calc(100vw - 380px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))
+  }
+  body.touch #sutra:not(.full),body.touch:has(#tip.show) #sutra:not(.full){
+    left:calc(9px + env(safe-area-inset-left,0px));
+    top:calc(50px + var(--meter404,0px));width:min(30vw,224px);max-width:min(30vw,224px)
+  }
+  body.touch:has(#sutra.show:not(.full)) #tip{
+    left:auto;right:calc(9px + env(safe-area-inset-right,0px));transform:none;
+    top:calc(50px + env(safe-area-inset-top,0px));max-width:min(44vw,260px)
+  }
+}
+
+/* R518. Luminous "念動即至" travel veil & delicate tap-point light ripple. */
+#travelVeil518{
+  position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 48%,rgba(255,248,224,.82),rgba(238,212,152,.44) 50%,rgba(16,58,62,.32))
+}
+#travelVeil518.on518{animation:travelFade518 .48s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes travelFade518{
+  0%{opacity:.92}
+  20%{opacity:.76}
+  100%{opacity:0}
+}
+.tapRing518{
+  position:fixed;z-index:5;pointer-events:none;width:46px;height:46px;margin:-23px 0 0 -23px;
+  border-radius:50%;border:1.5px solid rgba(255,232,168,.88);
+  box-shadow:0 0 14px rgba(255,214,122,.58),inset 0 0 10px rgba(255,244,210,.32);
+  animation:tapBloom518 .46s cubic-bezier(.16,.84,.38,1) forwards
+}
+.tapRing518.aqua518{
+  border-color:rgba(166,244,255,.9);
+  box-shadow:0 0 14px rgba(102,224,255,.58),inset 0 0 10px rgba(215,252,255,.32)
+}
+@keyframes tapBloom518{
+  0%{opacity:.92;transform:scale(.32)}
+  45%{opacity:.78}
+  100%{opacity:0;transform:scale(1.55)}
+}
+/* R518. Delicate Eight-Merit-Water caustic shimmer when wading waist/neck deep. */
+#wadeVeil518{
+  position:fixed;inset:auto 0 0 0;height:24vh;z-index:2;pointer-events:none;
+  opacity:var(--wade518,0);transition:opacity .7s ease;
+  background:
+    radial-gradient(66% 88% at 20% 100%,rgba(128,236,244,.32),rgba(128,236,244,0) 72%),
+    radial-gradient(60% 86% at 80% 100%,rgba(255,236,174,.24),rgba(255,236,174,0) 70%),
+    linear-gradient(to top,rgba(56,196,214,.30),rgba(130,235,240,.10) 48%,rgba(130,235,240,0));
+}
+#wadeVeil518::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(102deg,rgba(255,248,216,0) 0 18px,rgba(255,248,216,.15) 24px,rgba(150,246,255,.17) 30px,rgba(255,248,216,0) 42px);
+  mask-image:linear-gradient(to top,#000,rgba(0,0,0,.42) 45%,transparent);
+  -webkit-mask-image:linear-gradient(to top,#000,rgba(0,0,0,.42) 45%,transparent);
+  animation:wadeCaustic518 7.5s ease-in-out infinite alternate;
+}
+@keyframes wadeCaustic518{
+  0%{transform:translate3d(-3%,4px,0) scaleX(1.04);opacity:.54}
+  100%{transform:translate3d(3%,-3px,0) scaleX(.98);opacity:.9}
+}
+:is(.welcome404,.dedication404) #wadeVeil518,
+body:has(dialog[open]) #wadeVeil518{opacity:0}
+@media(prefers-reduced-motion:reduce){
+  #travelVeil518{display:none}
+  #wadeVeil518::after{animation:none;opacity:.58}
+  .tapRing518{animation:tapCalm518 .32s ease-out forwards}
+  @keyframes tapCalm518{0%{opacity:.7;transform:scale(.85)}100%{opacity:0;transform:scale(.95)}}
+}

@@ -7,6 +7,7 @@ function interactions404(T,ui){
   const ray=new T.Raycaster(),mouse=new T.Vector2(),point=V(),treeHit=V();
   const scratch=V(),local=V(),tint=new T.Color(),world=court.centre;
   const input=new Map(),labels={silken:'輕觸琉璃地',ruyi:'輕觸如意珠王',bell:'輕叩簷鈴',mani:'聽摩尼珠音',harp:'撥奏箜篌',chime:'輕叩摩尼珠',tree:'聽樹音',water:'輕撥池水',lotus:'輕觸蓮華',lamp:'引燈光',window:'映花窗'};
+  const touchLabels={silken:'琉璃地',ruyi:'如意珠王',bell:'叩簷鈴',mani:'摩尼珠音',harp:'撥箜篌',chime:'叩摩尼珠',tree:'聽樹音',water:'撥池水',lotus:'觸蓮華',lamp:'引燈光',window:'映花窗',shaft:'寶珠映光',listening:'聽五音',skyBell:'清風寶鈴',realm:'觀十方'};
   const treeSites=realm402.treeSets.flat();
   labels.shaft='輕觸寶珠，映光更盛';
   labels.listening='靜聽五音';
@@ -19,6 +20,23 @@ function interactions404(T,ui){
   const state={type:'',count:0,at:-100,target:V(),power:0,origin:V(),scale:1};
   let pinching=0,gesture=false,prevTap=-10,lastPrompt='',target=null,hovered=null,previousPointer=-1;
   let hovering=false,refresh=-1;
+  // R518. Gentle tap-point golden/aqua light ripple & subtle mobile haptics on confirmed interaction.
+  function haptic518(type){
+    if(!isTouch||typeof navigator==='undefined'||typeof navigator.vibrate!=='function')return;
+    const p=type==='harp'?8:(type==='bell'||type==='skyBell'||type==='chime'||type==='mani')?[10,26,6]:
+      (type==='water'||type==='lotus'||type==='silken')?10:14;
+    try{navigator.vibrate(p);}catch{}
+  }
+  function tapRipple518(x,y,type){
+    if(typeof document==='undefined'||!document.body?.appendChild)return;
+    const ring=document.createElement('span');
+    ring.className='tapRing518'+(type==='water'||type==='lotus'?' aqua518':'');
+    ring.style.left=x+'px';ring.style.top=y+'px';
+    document.body.appendChild(ring);
+    const done=()=>{ring.remove?.();};
+    ring.addEventListener?.('animationend',done,{once:true});
+    setTimeout(done,520);
+  }
   // Distance to entry, for a ray and ellipsoid aligned with the world axes.
   function ell(x,y,z,rx,ry,rz,maxDist){
     const a=ray.ray.origin,d=ray.ray.direction;
@@ -255,7 +273,8 @@ function interactions404(T,ui){
       if(q?.type==='harp'){
         const item=input.get(e.pointerId);item.string=q.note;
         canvas.setPointerCapture?.(e.pointerId);
-        perform(q);e.preventDefault();e.stopImmediatePropagation();return;
+        if(perform(q)){tapRipple518(e.clientX,e.clientY,'harp');haptic518('harp');}
+        e.preventDefault();e.stopImmediatePropagation();return;
       }
     }
     if(input.size===2&&hand){
@@ -280,7 +299,8 @@ function interactions404(T,ui){
         if(ready()){
           const q=query(...uv(e));
           if(q?.type==='harp'&&q.note!==item.string){
-            perform(q,item.string);item.string=q.note;
+            if(perform(q,item.string)){tapRipple518(e.clientX,e.clientY,'harp');haptic518('harp');}
+            item.string=q.note;
           }
         }
         e.stopImmediatePropagation();return;
@@ -299,11 +319,13 @@ function interactions404(T,ui){
       if(simT-prevTap<.387){hide();prevTap=-5;return;}
       prevTap=simT;
     }
-    if(locked())perform(query());
-    else{
+    if(locked()){
+      const q=query();if(perform(q)){tapRipple518(innerWidth*.5,innerHeight*.5,q.type);}
+    }else{
       // Keep direct taps on jewels and bells accurate on the very first
       // click. Once captured, the central reticle drives all interactions.
-      perform(query(...uv(e)));
+      const q=query(...uv(e));
+      if(perform(q)){tapRipple518(e.clientX,e.clientY,q.type);haptic518(q.type);}
       ui.clickCapture(e);
     }
   }
@@ -322,9 +344,14 @@ function interactions404(T,ui){
     if(e.pointerId===joyId)joyEnd(e);
   });
   addEventListener('keydown',e=>{
-    if(controls404.action(e.code)==='KeyE'&&!e.repeat&&ready()&&!e.ctrlKey&&!e.metaKey&&!e.altKey)perform(query());
+    if(controls404.action(e.code)==='KeyE'&&!e.repeat&&ready()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      const q=query();if(perform(q))tapRipple518(innerWidth*.5,innerHeight*.5,q.type);
+    }
   });
-  document.getElementById('act404').addEventListener('click',()=>perform(target||query()));
+  document.getElementById('act404').addEventListener('click',()=>{
+    const q=target||query();
+    if(perform(q)){tapRipple518(innerWidth*.5,innerHeight*.5,q.type);haptic518(q.type);}
+  });
   function update(t){
     strings404.tick(t);
     const age=t-state.at;
@@ -358,8 +385,9 @@ function interactions404(T,ui){
     lotusLight407.focus(gaze?.type==='lotus'?gaze.site:null);
     canvas.style.cursor=hovered?'pointer':'';
     const next=target?.type==='lotus'&&target.site?
-      (lotusLight407.state.site!==target.site?'輕觸寶蓮放光':lotusLight407.canReplay()?'重現寶蓮放光':'觀蓮華光'):
-      target?.type==='realm'?target.land+' · '+labels.realm:target?labels[target.type]:'';
+      (lotusLight407.state.site!==target.site?(isTouch?'寶蓮放光':'輕觸寶蓮放光'):lotusLight407.canReplay()?(isTouch?'重現蓮光':'重現寶蓮放光'):'觀蓮華光'):
+      target?.type==='realm'?(isTouch?target.land.replace(/淨土$/,'')+' · '+touchLabels.realm:target.land+' · '+labels.realm):
+      target?(isTouch?touchLabels[target.type]||labels[target.type]:labels[target.type]):'';
     if(lastPrompt!==next){
       prompt.textContent=next;lastPrompt=next;
     }

@@ -25,12 +25,15 @@ function jump(){
   // water settings add only the lift lost to immersion below the path.
   player.vy=Math.sqrt(JUMP_V**2+2*GRAVITY*Math.min(1.16,Math.max(0,-player.feet)));
   player.onGround=false;
+  audio.step518?.('jump',{x:player.x,y:player.feet,z:player.z});
 }
 function setFlying(on){
+  const changed=player.flying!==on;
   document.body.classList.toggle('motion404',on);
   player.flying=on;player.vy=0;
   btnFly.setAttribute('aria-pressed',String(on));btnFly.textContent=on?'落地':'飛行';
   btnUp.textContent=on?'上升':'跳躍';btnDown.hidden=!on;
+  if(changed&&started)audio.step518?.(on?'takeoff':'stone',{heavy:!on,x:player.x,y:player.feet,z:player.z});
   if(isTouch)tip(on?'按住「上升」或「下降」，點「落地」返回地面':'已切回步行',3000);
   else tip(on?controls404.flight():'已切回步行　'+bindings404.label('Space')+' 跳躍',3400);
 }

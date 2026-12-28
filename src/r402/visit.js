@@ -56,10 +56,25 @@ const visits402=(()=>{
   }
   // The tour passes 'cut' after a dissolve and 'glide' when the camera has
   // already flown to the stop. A glide keeps the picture that is on screen.
+  let travelVeilTimer518=0;
+  function flashTravelVeil518(){
+    if(reduceMotion)return;
+    const v=document.getElementById('travelVeil518');
+    if(!v)return;
+    clearTimeout(travelVeilTimer518);
+    const done=()=>{v.classList.remove('on518');};
+    v.classList.remove('on518');
+    void v.offsetWidth;
+    v.addEventListener?.('animationend',done,{once:true});
+    v.classList.add('on518');
+    travelVeilTimer518=setTimeout(done,2200);
+  }
   function travel(i,by=''){
     if(!started||ritualOn||S6.pg?.lock)return;
     const d=typeof i==='object'?i:destinations[i];
     if(!d)return;
+    const moved=Math.hypot(player.x-d.x,player.z-d.z,(player.feet||0)-(d.y||d.floor||0))>2.5;
+    if(!by&&moved){flashTravelVeil518();audio.step518?.('travel');}
     if(!by)tour.leave();
     if(panel.open)guide?.mark(d);
     skyCourt405.reveal(d);
@@ -127,6 +142,7 @@ const visits402=(()=>{
     if(!inPool||player.flying||!player.onGround||S6.pg?.lock||!started){lastX=player.x;lastZ=player.z;return;}
     if(travel>.71&&t-lastT>.18&&!reduceMotion){
       ripple(player.x,player.z,t);
+      audio.step518?.('water',{depth:depths[level],speed:typeof walk404!=='undefined'?walk404.velocity?.().speed??3.6:3.6,x:player.x,y:WATER_Y,z:player.z});
       lastX=player.x;lastZ=player.z;lastT=t;
     }
   }
@@ -168,5 +184,5 @@ const visits402=(()=>{
     }
     return null;
   }
-  return {travel,tour,destinations,update,passage,setDepth,waterFloor,ripple};
+  return {travel,tour,destinations,update,passage,setDepth,waterFloor,ripple,depth:()=>depths[level]};
 })();

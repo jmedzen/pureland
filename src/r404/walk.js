@@ -142,5 +142,6 @@ const walk404=(()=>{
       if(h>=9*k-.15&&Math.hypot(x-o.position.x,z-o.position.z)<17.12*k+.24)return 9*k;
     }
   }
-  return {move,stop,resolve,landing};
+  function velocity(){return {vx,vz,speed:Math.hypot(vx,vz)};}
+  return {move,stop,resolve,landing,velocity};
 })();

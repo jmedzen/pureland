@@ -63,6 +63,7 @@ function yieldingGlass404(T){
       airborne=false;
       if(!glassAt(p.x,p.z))return 0;
       press(0,t,p.x,p.z,-Math.sin(p.yaw),-Math.cos(p.yaw),1.42);
+      audio.step518?.('glass',{heavy:true,speed:5,x:p.x,y:0,z:p.z});
       start=t;depth=.019;progress=0;planted=true;count++;
     }else if(distance>.00002&&elapsed>.00001){
       const vx=dx/distance,vz=dz/distance;
@@ -76,6 +77,7 @@ function yieldingGlass404(T){
         // The leading sole may already be over a stair or the waterline.
         if(glassAt(p.x,p.z)&&glassAt(a,b)){
           press(next,t,a,b,vx,vz,.843+.035*speed);
+          audio.step518?.('glass',{speed,x:a,y:0,z:b});
           planted=true;next^=1;count++;
           start=t;depth=.0051+.00068*speed;
         }

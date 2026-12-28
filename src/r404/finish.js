@@ -16,12 +16,13 @@ bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmen
 bloom.enabled=budget404.bloom;
 composer.addPass(bloom);
 const film404=new ShaderPass({
-  uniforms:{tDiffuse:{value:null},exposure:{value:0},detail:{value:.265},shade:{value:.046}},
+  uniforms:{tDiffuse:{value:null},exposure:{value:0},detail:{value:.265},shade:{value:.046},mood518:{value:new THREE.Vector3(1,1,1)}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`
   varying vec2 vUv;
   uniform sampler2D tDiffuse;
   uniform float exposure,detail,shade;
+  uniform vec3 mood518;
   bool bad511(vec3 c){
     uvec3 e=floatBitsToUint(c)&0x7f800000u;
     return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;
@@ -42,7 +43,7 @@ const film404=new ShaderPass({
     c+=clamp(c-blur,-c*.48,c*.48)*detail;
     vec2 q=vUv-.5;
     float v=1.-shade*smoothstep(.035,.59,dot(q,q));
-    c*=vec3(1.065,1.007,.952)*exp2(exposure)*v*.962;
+    c*=vec3(1.065,1.007,.952)*mood518*exp2(exposure)*v*.962;
     c=max(c,vec3(0.));
     vec3 mapped=curve(c);
     // Shoulder on the maximum component retains the hue of bright jewels.

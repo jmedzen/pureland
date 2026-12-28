@@ -55,6 +55,7 @@ function startAudio(){
   };
   audio.wind=mkNoise('lowpass',500,.5,.025);
   audio.water=mkNoise('bandpass',1800,1.2,0);
+  const flightAir=mkNoise('bandpass',580,1.15,0);
   let fountainPan=null,fountainStream=null,fountainSparkle=null;
   if(ac.createPanner){
     fountainPan=ac.createPanner();
@@ -222,6 +223,78 @@ function startAudio(){
     strike('harp',n-12,{x:player.x-Math.cos(a)*5,y:ry-.6,z:player.z-Math.sin(a)*5,vel:.42,wait:.21+i*.32,s:-.6+i*.17});
   });};
   audio.pan404=panTo;audio.spatial404=spatial404;audio.side513=side;
+  // R518. Embodied movement foley: soft crystalline beryl steps, jade hall steps, depth-aware
+  // Eight-Merit-Water wading, takeoff/landing cushion, gentle travel shimmer, and flight breeze.
+  let lastStepAt=-1,stepIdx=0;
+  const glassNotes=[587.33,659.25,739.99,880,987.77];
+  audio.flight518=(flying,speed=0,alt=0)=>{
+    if(!ac||ac.state!=='running')return;
+    const t=ac.currentTime,on=live()&&flying;
+    const s=on?Math.max(0,Math.min(1,(speed-.45)/12.5)):0;
+    const hi=on?Math.max(0,Math.min(1,(alt-4)/45)):0;
+    flightAir.g.gain.setTargetAtTime(on?(.004*hi+.032*s*s):0,t,.18);
+    flightAir.f.frequency.setTargetAtTime(420+680*s+160*hi,t,.18);
+  };
+  audio.step518=(surface='glass',opts={})=>{
+    if(!live())return;
+    const t=ac.currentTime,heavy=!!opts.heavy;
+    if(!heavy&&surface!=='enterWater'&&surface!=='travel'&&surface!=='jump'&&surface!=='takeoff'&&t-lastStepAt<.15)return;
+    if(surface==='glass'||surface==='stone'||surface==='water')lastStepAt=t;
+    const spd=Math.max(0,Math.min(1,((opts.speed??3.6)-1.2)/7));
+    const dep=Math.max(0,Math.min(1,(opts.depth??0)/1.34));
+    const pan=opts.x!=null&&opts.z!=null?spatial404(opts.x,opts.y??(player.feet??0),opts.z,{dur:.48,ref:4,roll:.7}):bus;
+    const noiseHit=(type,f0,f1,q,dur,vol,delay=0)=>{
+      const s=ac.createBufferSource();s.buffer=nb;s.loop=true;
+      const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;
+      f.frequency.setValueAtTime(f0,t+delay);f.frequency.exponentialRampToValueAtTime(Math.max(60,f1),t+delay+dur);
+      const g=ac.createGain();g.gain.setValueAtTime(.0001,t+delay);
+      g.gain.exponentialRampToValueAtTime(vol,t+delay+Math.min(.022,dur*.25));
+      g.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);
+      s.connect(f).connect(g).connect(pan);
+      s.start(t+delay,Math.random()*2.2);s.stop(t+delay+dur+.02);
+      s.onended=()=>{s.disconnect();f.disconnect();g.disconnect();};
+    };
+    const toneHit=(f0,f1,dur,vol,delay=0,wave='sine')=>{
+      const o=ac.createOscillator(),g=ac.createGain();o.type=wave;
+      o.frequency.setValueAtTime(f0,t+delay);
+      if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+delay+dur);
+      g.gain.setValueAtTime(.0001,t+delay);
+      g.gain.exponentialRampToValueAtTime(vol,t+delay+Math.min(.014,dur*.2));
+      g.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);
+      o.connect(g).connect(pan);o.start(t+delay);o.stop(t+delay+dur+.02);
+      o.onended=()=>{o.disconnect();g.disconnect();};
+    };
+    if(surface==='glass'){
+      // Yielding Seven-Jewel beryl: soft velvet cushion + whisper crystal harmonic.
+      const base=glassNotes[stepIdx++%glassNotes.length]*(1+(Math.random()-.5)*.012);
+      noiseHit('lowpass',heavy?420:340,140,.8,heavy?.095:.055,heavy?.032:.014+.009*spd);
+      toneHit(base,base*.996,heavy?.28:.17,heavy?.026:.011+.007*spd);
+      toneHit(base*(heavy?.5:2),base*(heavy?.498:1.995),heavy?.22:.11,heavy?.018:.005+.004*spd,.008);
+    }else if(surface==='stone'){
+      // Jade steps, pavilions and lecture halls: warm hollow jade-stone resonance.
+      const j=1+(Math.random()-.5)*.08;
+      noiseHit('bandpass',1080*j,640*j,2.2,heavy?.07:.042,heavy?.034:.016+.01*spd);
+      toneHit((heavy?148:188)*j,(heavy?92:118)*j,heavy?.11:.065,heavy?.03:.014+.008*spd);
+    }else if(surface==='water'||surface==='enterWater'){
+      // Eight-Merit-Water pool: depth-modulated gentle wade swish + harmonic droplets.
+      const enter=surface==='enterWater'||heavy;
+      const hiF=(enter?1550:1280)-dep*520,loF=Math.max(240,hiF*.45);
+      noiseHit('bandpass',hiF,loF,1.1+dep*.5,enter?.32:.19+dep*.08,enter?.034:.015+.012*spd+.008*dep);
+      const drops=enter?4:2;
+      for(let i=0;i<drops;i++){
+        const df=[420,587,740,880][(stepIdx+i)%4]*(1-.22*dep);
+        toneHit(df*.62,df,enter?.12:.085,(enter?.018:.011)/(1+i*.45),i*.038);
+      }
+      stepIdx++;
+    }else if(surface==='jump'||surface==='takeoff'){
+      const fly=surface==='takeoff';
+      noiseHit('bandpass',320,fly?1120:760,1.2,fly?.24:.14,fly?.024:.015);
+      if(fly){toneHit(587.33,587.33,.32,.015,.01);toneHit(880,880,.36,.011,.05);}
+    }else if(surface==='travel'){
+      // Serene "念動即至" veil shimmer.
+      toneHit(587.33,587.33,.46,.014,0);toneHit(880,880,.52,.011,.05);toneHit(1174.66,1174.66,.44,.007,.11);
+    }
+  };
   // 箜篌, one string at a time, at the exact 3D point where the hand passes over it.
   audio.string404=(x,z,note,gain,wait,y)=>strike('konghou',note,{x,y,z,vel:.3+.58*gain,wait,ref:5.5,roll:.75});
   audio.echo404=(type,x,z,register,y)=>{

@@ -57,7 +57,7 @@ function canopyReview404(T,destinations,deva,button){
     recenter();orbit=true;
     button.setAttribute('aria-pressed','true');
     button.querySelector('span').textContent='退出環看';
-    tip(isTouch?'拖曳環看，雙指縮放。移動可退出。':'拖曳環看，滾輪縮放，0 回正。移動可退出。',3230);
+    tip(isTouch?'拖曳環看，雙指縮放':'拖曳環看，滾輪縮放，0 回正。移動可退出。',isTouch?2400:3230);
   }
   function tick(){
     if(!preset)return;
@@ -331,6 +331,76 @@ const roam=(()=>{
       try{window.localStorage.setItem(hudKey,autoImmerse?'auto':'stay');}catch{}
     });
   }
+  // R518. Optional mobile gyroscope look: lift the phone to gaze naturally at the canopy and triad.
+  const gyroBtn=el('gyro404');
+  let gyroOn=false,gyroLast=null;
+  function onGyro518(e){
+    if(!gyroOn||!ready()||e.alpha==null||e.beta==null)return;
+    const deg=Math.PI/180,ang=(screen.orientation?.angle??window.orientation??0)||0;
+    const yaw=e.alpha*deg;
+    const pitch=ang===90?-e.gamma*deg:ang===-90||ang===270?e.gamma*deg:e.beta*deg;
+    if(!gyroLast){gyroLast={yaw,pitch};return;}
+    let dy=yaw-gyroLast.yaw;
+    if(dy>Math.PI)dy-=2*Math.PI;else if(dy<-Math.PI)dy+=2*Math.PI;
+    let dp=pitch-gyroLast.pitch;
+    if(dp>Math.PI)dp-=2*Math.PI;else if(dp<-Math.PI)dp+=2*Math.PI;
+    gyroLast={yaw,pitch};
+    if(Math.abs(dy)>.6||Math.abs(dp)>.6)return;
+    if(Math.abs(dy)>.0004)player.yaw+=dy*.72;
+    if(Math.abs(dp)>.0004)player.pitch=clamp(player.pitch+dp*.68,-1.46,1.46);
+  }
+  async function toggleGyro518(){
+    if(gyroOn){
+      gyroOn=false;gyroLast=null;removeEventListener('deviceorientation',onGyro518);
+      if(gyroBtn)pressed(gyroBtn,false);tip('已關閉陀螺儀轉頭',1600);return;
+    }
+    if(typeof DeviceOrientationEvent==='undefined'){tip('此裝置不支援陀螺儀',2200);return;}
+    try{
+      if(typeof DeviceOrientationEvent.requestPermission==='function'){
+        const res=await DeviceOrientationEvent.requestPermission();
+        if(res!=='granted'){tip('未授權陀螺儀感測器',2400);return;}
+      }
+      gyroOn=true;gyroLast=null;addEventListener('deviceorientation',onGyro518);
+      if(gyroBtn)pressed(gyroBtn,true);tip('已開啟陀螺儀轉頭，舉起手機即可環視',2600);
+    }catch{tip('無法開啟陀螺儀感測器',2400);}
+  }
+  if(gyroBtn)gyroBtn.addEventListener('click',toggleGyro518);
+  // R518. Six-Watch luminous mood ("晝夜六時恆明光韻"): gentle color-temperature
+  // breathing across the 140s cycle while staying perpetually bright (常如晝日).
+  const moodKey518='pureland.sixwatch.v1',moodBtn518=el('sixWatch518');
+  let sixWatchOn=true;
+  try{if(window.localStorage.getItem(moodKey518)==='off')sixWatchOn=false;}catch{}
+  const paintSixWatch518=()=>{if(moodBtn518)pressed(moodBtn518,sixWatchOn);};
+  paintSixWatch518();
+  const watches518=[
+    [1.036,1.005,.956],
+    [.966,1.008,1.038],
+    [1.004,1.002,.994],
+    [1.034,.990,1.012],
+    [1.028,1.000,.968],
+    [.972,1.018,1.022]
+  ];
+  function updateSixWatch518(active){
+    const m=typeof film404!=='undefined'&&film404?.uniforms?.mood518?.value;
+    if(!m)return;
+    if(!active||!sixWatchOn){m.set(1,1,1);return;}
+    const cyc=((rain.t+95)%140+140)%140/140*watches518.length;
+    const i=Math.floor(cyc)%watches518.length,j=(i+1)%watches518.length;
+    const u=cyc-Math.floor(cyc),s=u*u*(3-2*u);
+    const a=watches518[i],b=watches518[j],amp=reduceMotion?.35:1,rv=rain.v||0;
+    const r=a[0]+(b[0]-a[0])*s+.014*rv;
+    const g=a[1]+(b[1]-a[1])*s+.004*rv;
+    const bl=a[2]+(b[2]-a[2])*s-.010*rv;
+    m.set(1+(r-1)*amp,1+(g-1)*amp,1+(bl-1)*amp);
+  }
+  if(moodBtn518){
+    moodBtn518.addEventListener('click',()=>{
+      sixWatchOn=!sixWatchOn;paintSixWatch518();
+      try{window.localStorage.setItem(moodKey518,sixWatchOn?'on':'off');}catch{}
+      if(!sixWatchOn)updateSixWatch518(false);
+      tip(sixWatchOn?'已開啟晝夜六時恆明光韻':'已關閉六時光韻（純色原光）',2000);
+    });
+  }
   for(const id of ['hud','place','action404','mindBtn442','pray','tour404','acts','joy']){
     const node=el(id);if(!node)continue;
     node.addEventListener('pointerenter',()=>{hudHover=true;wakeHud();});
@@ -351,11 +421,12 @@ const roam=(()=>{
   },true);
   function tickImmerse(){
     const curPrompt=!el('act404')?.hidden&&prompt?.textContent||'';
-    if(curPrompt&&curPrompt!==seenPrompt)wakeHud();
+    if(!isTouch&&curPrompt&&curPrompt!==seenPrompt)wakeHud();
     seenPrompt=curPrompt;
     const focused=document.activeElement&&document.activeElement!==document.body&&document.activeElement!==canvas;
     const modalOpen=prefs.open||map.open||wish442.open||!el('mirror405')?.hidden||(card.classList.contains('full')&&card.classList.contains('show'));
-    const hold=!autoImmerse||!started||silent||ritualOn||ceremony404.active||S6.pg?.lock||modalOpen||hudHover||focused||joyId!==null||touchVert!==0;
+    const arrival=el('arrival404'),loading=arrival&&!arrival.hidden&&!arrival.classList.contains('arrived404');
+    const hold=!autoImmerse||!started||loading||silent||ritualOn||ceremony404.active||S6.pg?.lock||modalOpen||hudHover||focused||joyId!==null||touchVert!==0;
     if(hold){if(immersed)setImmersed(false);wakeAt=performance.now();return;}
     if(!immersed&&performance.now()-wakeAt>=IDLE_WAIT)setImmersed(true);
   }
@@ -390,7 +461,7 @@ const roam=(()=>{
     if(started||prefs.open)return;
     enterWorld();
     const d=stops[0];visits402.travel(d);
-    tip(isTouch?'滑動轉頭，輕觸樹冠聽風':controls404.hint(),4550);
+    tip(isTouch?'滑動轉頭，輕點景物互動':controls404.hint(),isTouch?3000:4550);
   }
   now.addEventListener('click',e=>{start();if(e.detail&&clickLook&&ready())setCapture();});
   now.disabled=false;
@@ -522,8 +593,9 @@ const roam=(()=>{
     return true;
   }
   function tick(t,dt){
-    if(compareTriad())return;
-    if(!started){opening(t);return;}
+    if(compareTriad()){updateSixWatch518(false);return;}
+    if(!started){updateSixWatch518(false);opening(t);return;}
+    updateSixWatch518(true);
     tickImmerse();
     if(ceremony404.tick(t,dt))return;
     tour404.tick(dt);
@@ -572,7 +644,9 @@ const roam=(()=>{
       turn?THREE.MathUtils.lerp(rider(turn.from),rider(turn.to),turn.u):rider(frame);
     const fit=portraitLens*review.fit;
     const framed=fit!==1?2*Math.atan(fit*Math.tan(lens*Math.PI/360))*180/Math.PI:lens;
-    const f=keys.has('KeyQ')&&ready()?Math.min(framed,29*portraitLens):framed;
+    const flySpd=player.flying&&ready()&&!reduceMotion&&!review.active?(walk404.velocity?.().speed??0):0;
+    const flyBreath=flySpd>3?clamp((flySpd-3)*.34,0,3.6):0;
+    const f=keys.has('KeyQ')&&ready()?Math.min(framed,29*portraitLens):framed+flyBreath;
     if(Math.abs(f-camera.fov)>.003){
       camera.fov+=reduceMotion?f-camera.fov:(f-camera.fov)*(1-Math.exp(-tour404.zoomRate*dt));
       camera.updateProjectionMatrix();
@@ -586,5 +660,5 @@ const roam=(()=>{
   openView(directory);
   addEventListener('hashchange',()=>openView(directory));
   if(started)document.body.classList.remove('welcome404');
-  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,wake:wakeHud,get silent(){return silent;},get immersed(){return immersed;},get autoImmerse(){return autoImmerse;},get quality(){return graphics404.pref.mode;}};
+  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,wake:wakeHud,get silent(){return silent;},get immersed(){return immersed;},get autoImmerse(){return autoImmerse;},get sixWatch(){return sixWatchOn;},get quality(){return graphics404.pref.mode;}};
 })();

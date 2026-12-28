@@ -28,7 +28,7 @@ const wish442=(()=>{
     @keyframes bloom442{from{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r)*-.2)) rotate(calc(var(--a)*-1)) scale(.35)}}
     .welcome404 :is(#mindBtn442,#mind442),.silent404 :is(#mindBtn442,#mind442),.dedication404 :is(#mindBtn442,#mind442),
     body:has(#settings404[open]) :is(#mindBtn442,#mind442),body:has(#journey[open]) :is(#mindBtn442,#mind442){display:none!important}
-    body.touch #mindBtn442{left:calc(17px + env(safe-area-inset-left,0px));bottom:calc(152px + env(safe-area-inset-bottom,0px));font-size:14px;height:40px;padding:0 .9em}
+    body.touch #mindBtn442{left:calc(17px + env(safe-area-inset-left,0px));bottom:calc(152px + env(safe-area-inset-bottom,0px));font-size:13px;height:36px;padding:0 .82em;background:linear-gradient(125deg,#184f48b8,#103440b8)}
     body.touch #mindBtn442 kbd{display:none}
     @media(max-width:560px),(max-height:480px){#mind442 b{font-size:21px}#mind442 small{font-size:11px}}
     @media(prefers-reduced-motion:reduce){#mind442 button{animation:none}}`;
@@ -83,6 +83,7 @@ const wish442=(()=>{
   }
   function fire(w){
     if(w.call(simT)===false)return false;
+    if(isTouch&&typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')try{navigator.vibrate([12,28,16]);}catch{}
     verse(w);return true;
   }
   addEventListener('keydown',e=>{
@@ -102,7 +103,7 @@ const wish442=(()=>{
     if(open&&!roam.ready())show(false);
     prepare();
     if(roam.ready()&&!roam.review.stop){hint??=t+26;if(hint!==true&&t>hint){hint=true;let told=false;try{told=localStorage.getItem('pureland.mind.v1');localStorage.setItem('pureland.mind.v1','1');}catch{}
-      if(!told)tip(isTouch?'點左下「應念」，心中所願即現眼前':'按 X 應念，心中所願即現眼前',6200);}}
+      if(!told)tip(isTouch?'點「應念」，隨心變現':'按 X 應念，心中所願即現眼前',isTouch?3400:6200);}}
     // On a guided stop the eye follows what was called, until the visitor moves it.
     if(guide){
       const {d,at,yaw,pitch}=guide,[to,a,b,turn=0]=d.rise,k=mind441.smooth(t,at+a,at+b);
