@@ -1,5 +1,59 @@
 const shaftStones404=[[.985,.501,.076],[.97,.892,.791],[.03,.243,.923],[.276,.802,.994],
     [.985,.087,.05],[.016,.659,.36],[.56,.116,.869]];
+const berylCycle519=(()=>{
+  const T=THREE,HOLD=10,FADE=3.5,STEP=HOLD+FADE;
+  // Ordered around a natural spectral ring so every crossfade midpoint stays a pure, saturated crystal hue.
+  const phases=[
+    {name:'紺青琉璃',base:[.025,.220,1.000],pale:[.055,.500,1.000],tint:[.017,.367,.987],glow:[.050,.560,1.500],far:[.340,.400,.760],lo:[.027,.131,.504],hi:[.031,.483,.842]},
+    {name:'水精頗梨',base:[.018,.560,.860],pale:[.120,.820,.980],tint:[.022,.620,.920],glow:[.080,1.120,1.440],far:[.220,.560,.740],lo:[.016,.260,.440],hi:[.052,.580,.800]},
+    {name:'翡翠碧玉',base:[.016,.520,.280],pale:[.095,.780,.490],tint:[.014,.580,.340],glow:[.060,1.140,.620],far:[.210,.550,.410],lo:[.014,.245,.150],hi:[.038,.555,.355]},
+    {name:'金珀流光',base:[.720,.360,.032],pale:[.960,.660,.180],tint:[.780,.400,.045],glow:[1.320,.720,.105],far:[.640,.470,.220],lo:[.330,.152,.020],hi:[.660,.385,.068]},
+    {name:'赤珠紅蓮',base:[.740,.062,.220],pale:[.960,.340,.500],tint:[.790,.088,.260],glow:[1.320,.215,.500],far:[.630,.280,.400],lo:[.340,.034,.125],hi:[.650,.135,.305]},
+    {name:'紅碧璽光',base:[.600,.065,.640],pale:[.880,.360,.900],tint:[.660,.095,.700],glow:[1.160,.240,1.220],far:[.560,.295,.620],lo:[.280,.038,.325],hi:[.560,.155,.610]},
+    {name:'紫晶摩尼',base:[.320,.085,.940],pale:[.560,.350,1.000],tint:[.380,.135,.960],glow:[.620,.270,1.450],far:[.450,.330,.770],lo:[.175,.055,.480],hi:[.375,.195,.820]}
+  ];
+  const p0=phases[0];
+  const uniforms={
+    uBerylBase519:{value:new T.Vector3(...p0.base)},
+    uBerylPale519:{value:new T.Vector3(...p0.pale)},
+    uBerylTint519:{value:new T.Vector3(...p0.tint)},
+    uBerylGlow519:{value:new T.Vector3(...p0.glow)},
+    uBerylFar519:{value:new T.Vector3(...p0.far)},
+    uUnderLo519:{value:new T.Vector3(...p0.lo)},
+    uUnderHi519:{value:new T.Vector3(...p0.hi)},
+    uBerylShift519:{value:0}
+  };
+  const keys=[['base','uBerylBase519'],['pale','uBerylPale519'],['tint','uBerylTint519'],['glow','uBerylGlow519'],['far','uBerylFar519'],['lo','uUnderLo519'],['hi','uUnderHi519']];
+  let enabled=true,idx=0,nextIdx=0,blend=0,overrideT=null;
+  function applyPhase(a,b,s){
+    for(const [k,uk] of keys){
+      const va=a[k],vb=b[k];
+      uniforms[uk].value.set(va[0]+(vb[0]-va[0])*s,va[1]+(vb[1]-va[1])*s,va[2]+(vb[2]-va[2])*s);
+    }
+    const shA=a===p0?0:1,shB=b===p0?0:1;
+    uniforms.uBerylShift519.value=shA+(shB-shA)*s;
+  }
+  function update(t){
+    const clock=overrideT??t;
+    if(!enabled||(reduceMotion&&overrideT===null)){
+      idx=0;nextIdx=0;blend=0;applyPhase(p0,p0,0);return;
+    }
+    const n=phases.length,span=n*STEP,w=((clock%span)+span)%span;
+    idx=Math.floor(w/STEP)%n;
+    nextIdx=(idx+1)%n;
+    const local=w-idx*STEP;
+    const u=local<=HOLD?0:Math.min(1,(local-HOLD)/FADE);
+    blend=u*u*(3-2*u);
+    applyPhase(phases[idx],phases[nextIdx],blend);
+  }
+  return {
+    uniforms,phases,STEP,HOLD,FADE,update,
+    setEnabled(v){enabled=!!v;if(!enabled)update(0);},
+    get enabled(){return enabled;},
+    at(t){overrideT=Number.isFinite(t)?t:null;update(t||0);},
+    state(){return {enabled,index:idx,next:nextIdx,blend:+blend.toFixed(4),name:phases[blend>.5?nextIdx:idx].name,shift:+uniforms.uBerylShift519.value.toFixed(4)};}
+  };
+})();
 const shaftColour404=`vec3 shaftGem404(float h){
   float t=mod(floor(h+.5),7.);
   return ${shaftStones404.map((c,i)=>(i<6?'t<'+(i+.5)+'?':'')+'vec3('+c.join(',')+')').join(':')};
@@ -943,9 +997,10 @@ function goldshaft404(T){
   }
   place();
   const bed=new T.Mesh(new T.PlaneGeometry(3000,3000).rotateX(-PI/2),new T.ShaderMaterial({
-    uniforms:{...shared,...uniforms},vertexShader:VS_COMMON,
+    uniforms:{...shared,...uniforms,uUnderLo519:berylCycle519.uniforms.uUnderLo519,uUnderHi519:berylCycle519.uniforms.uUnderHi519},vertexShader:VS_COMMON,
     fragmentShader:FS_HEAD+shaftColour404+`
       uniform vec2 uShaftFlux404;
+      uniform vec3 uUnderLo519,uUnderHi519;
       void main(){
         vec2 p=vWPos.xz,cell=floor(p/14.+.5),q=p/14.-cell;
         float radius=length(q),key=mod(3.*cell.x+5.*cell.y,7.);
@@ -953,7 +1008,7 @@ function goldshaft404(T){
         float halo=exp(-abs(radius-.287)*101.);
         float rays=pow(.5+.5*cos(8.*atan(q.y,q.x+.00001)),3.)*exp(-radius*6.8);
         float sky=.5+.5*cos(.053*p.x-.047*p.y+1.286*sin(p.x*.062+p.y*.083));
-        vec3 below=mix(vec3(.027,.131,.504),vec3(.031,.483,.842),sky);
+        vec3 below=mix(uUnderLo519,uUnderHi519,sky);
         below+=vec3(1.88,1.019,.181)*(cone*.421+rays*.567+halo*.141);
         below+=shaftGem404(key)*(.233+.061*cos(.63*(uTime*uShaftFlux404.y)+.898*key))*cone;
         gl_FragColor=vec4(below,1.);

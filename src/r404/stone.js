@@ -199,11 +199,12 @@ function stone404(T,daylight){
       vec3 refl=mirror4(w,V,N,slope*.197,.12+.35*nv,nearField);
       float f=schlick4(nv),sun=1.-shade403(w,up404);
       vec3 hue=vec3(.5)+.5*cos(vec3(.0,2.0944,4.18879)+p.x*.074+p.y*.048);
-      vec3 jewel=mix(tile.jewel,vec3(.017,.367,.987),.062+.039*nearField);
+      vec3 jewel=mix(tile.jewel,uBerylTint519,.062+.039*nearField);
       jewel*=.82+.29*hue;
       if(salon>0.){
         vec3 pure=roomKind404==1?vec3(.012,.588,.554):roomKind404==0?vec3(.021,.35,.849):vec3(.026,.592,.688);
-        vec3 tone=mix(pure,vec3(.051,.653,.91),.21+.168*cos(p.x*.21+p.y*.13));
+        pure=mix(pure,uBerylBase519*.76+uBerylPale519*.28,uBerylShift519*.82);
+        vec3 tone=mix(pure,mix(vec3(.051,.653,.91),uBerylPale519,uBerylShift519*.85),.21+.168*cos(p.x*.21+p.y*.13));
         jewel=mix(jewel,tone,salon*.769);
         cord=max(cord,max(stripe4(abs(band404+.124)-.143,.03,aa),stripe4(band404+.549,.013,aa)));
       }
@@ -247,7 +248,8 @@ function stone404(T,daylight){
       // through, the plate is a clear sky blue instead of deep water; what is
       // already bright keeps its strength, so the pillars stand out as before.
       float dim421=1.-smoothstep(.0,.36,dot(inner,vec3(.24,.62,.14)));
-      vec3 clear421=mix(jewel,vec3(.05,.56,1.5),.7*smoothstep(.1,.7,jewel.b-jewel.r));
+      float onBeryl519=mix(smoothstep(.1,.7,jewel.b-jewel.r),1.-smoothstep(.14,.62,distance(tile.jewel,uBerylBase519)),uBerylShift519);
+      vec3 clear421=mix(jewel,uBerylGlow519,.7*onBeryl519);
       inner+=clear421*dim421*(.46+.18*sun)*(1.-.5*salon);
       inner+=jewel*((.028+.039*sun)*(1.-.733*see)+.185*facet);
       float glint=pow(sat4(dot(normalize(V+uSun403),N)),969.)*sun;
@@ -291,7 +293,8 @@ function stone404(T,daylight){
       float zone=1.-smoothstep(24.,112.,d);
       float skyLight=clamp(dot(diffuse,vec3(.206,.637,.157)),.06,1.);
       float visibility=clamp(.11+.467*sun+.42*skyLight,.223,1.);
-      vec3 reflected=mix(vec3(.174,.533,.898),vec3(.343,.582,.924),salon);
+      vec3 pen519=mix(vec3(.174,.533,.898),clamp(uBerylPale519*.74+vec3(.09,.12,.16),0.,1.),uBerylShift519);
+      vec3 reflected=mix(pen519,mix(vec3(.343,.582,.924),clamp(pen519*.78+vec3(.22,.25,.30),0.,1.),uBerylShift519),salon);
       vec3 occluded=col*mix(reflected,vec3(1.),visibility);
       occluded+=vec3(.17,.241,.31)*refl*(1.-visibility)*(.16+.84*f);
       col=mix(col,occluded,zone*.901);
@@ -455,7 +458,7 @@ function stone404(T,daylight){
     Object.assign(material.uniforms,daylight.uniforms,u,{uStillWater404:constant});
     if(LOW)material.defines.COMPACT403=1;
   }
-  apply(MIRROR.ground.material,glass,{...MIRROR.land.uniforms,...yieldGlass.uniforms,...shaftGlow404.uniforms,...wellLight405.uniforms});
+  apply(MIRROR.ground.material,glass,{...MIRROR.land.uniforms,...yieldGlass.uniforms,...shaftGlow404.uniforms,...berylCycle519.uniforms,...wellLight405.uniforms});
   apply(water.material,waterFS,{...MIRROR.pond.uniforms,
     uBloomPool407:{value:new T.Vector4(0,0,0,0)},uBloomLight407:{value:new T.Vector4()}});
   water.material.forceSinglePass=true;

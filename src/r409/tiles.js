@@ -9,6 +9,8 @@ const flowerTiles409=(()=>{
   const blocks=BLOCKS.length,{front,half,axis,branch}=avenues404;
   const f=v=>v.toFixed(3);
   const shader=`
+    uniform vec3 uBerylBase519,uBerylPale519,uBerylTint519,uBerylGlow519,uBerylFar519;
+    uniform float uBerylShift519;
     vec3 gem409(float k){
       k=mod(floor(k+.5),7.);
       return ${jewels.map((c,i)=>(i<6?'k<'+(i+.5)+'?':'')+'vec3('+c.map(f).join(',')+')').join(':')};
@@ -155,7 +157,9 @@ const flowerTiles409=(()=>{
       // flowers. Around the central seat the courses spread as lozenges.
       float key=tone+(p.y<${f(front)}?ring.x+ring.y:2.*max(ring.x,ring.y)+(max(ring.x,ring.y)>1.5&&mod(ring.x+ring.y,2.)>.5?1.:0.));
       float h=min(size.x,size.y),r=length(at),R=.94*h,i0;
-      vec3 ground=gem409(2.),flower=bloom409(key),milk=vec3(1.,.95,.90),azure=vec3(.055,.50,1.),gilt=gem409(0.);
+      vec3 ground=uBerylBase519,flower=bloom409(key),milk=vec3(1.,.95,.90),azure=uBerylPale519,gilt=gem409(0.);
+      float clash519=(1.-smoothstep(.16,.48,distance(flower,ground)))*uBerylShift519;
+      flower=mix(flower,mix(milk,azure,.42),clash519*.58);
       vec2 a=fold409(at,.5,i0),b=fold409(at,0.,i0);
       vec2 c=abs(at)-size,cc=-c,e=fold409(cc,.5,i0);
       float rc=length(c),Q=.47*h,cord=min(cc.x,cc.y);
@@ -229,7 +233,7 @@ const flowerTiles409=(()=>{
         o.glow=mid*(exp(-abs(dd+.30)*9.)*.30+.16*exp(-abs(deep.y)*5.)*smoothstep(0.,1.,-dd));
       }
       vec3 mean=flower*.42+ground*.30+azure*.14+mix(flower,milk,.5)*.08+gilt*.06;
-      mean=mix(mean,vec3(.34,.40,.76),smoothstep(4.,11.,wide));
+      mean=mix(mean,uBerylFar519,smoothstep(4.,11.,wide));
       float far=smoothstep(1.,3.2,wide);
       ink=mix(ink,mean,far);
       gold*=1.-.7*far;o.pearl*=1.-far;
