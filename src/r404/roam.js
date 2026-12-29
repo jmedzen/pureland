@@ -415,7 +415,7 @@ const roam=(()=>{
       tip(berylCycleOn?'已開啟琉璃寶地七彩流轉':'已固定為紺青琉璃寶地',2000);
     });
   }
-  for(const id of ['hud','place','action404','mindBtn442','pray','tour404','acts','joy']){
+  for(const id of ['hud','place','action404','mindBtn442','sitBtn520','sitBar520','pray','tour404','acts','joy']){
     const node=el(id);if(!node)continue;
     node.addEventListener('pointerenter',()=>{hudHover=true;wakeHud();});
     node.addEventListener('pointerleave',()=>{hudHover=false;wakeAt=performance.now();});
@@ -440,7 +440,8 @@ const roam=(()=>{
     const focused=document.activeElement&&document.activeElement!==document.body&&document.activeElement!==canvas;
     const modalOpen=prefs.open||map.open||wish442.open||!el('mirror405')?.hidden||(card.classList.contains('full')&&card.classList.contains('show'));
     const arrival=el('arrival404'),loading=arrival&&!arrival.hidden&&!arrival.classList.contains('arrived404');
-    const hold=!autoImmerse||!started||loading||silent||ritualOn||ceremony404.active||S6.pg?.lock||modalOpen||hudHover||focused||joyId!==null||touchVert!==0;
+    const sitting=typeof immersion520!=='undefined'&&immersion520.sit.active;
+    const hold=!autoImmerse||!started||loading||silent||sitting||ritualOn||ceremony404.active||S6.pg?.lock||modalOpen||hudHover||focused||joyId!==null||touchVert!==0;
     if(hold){if(immersed)setImmersed(false);wakeAt=performance.now();return;}
     if(!immersed&&performance.now()-wakeAt>=IDLE_WAIT)setImmersed(true);
   }

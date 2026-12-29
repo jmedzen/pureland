@@ -132,16 +132,17 @@ const visits402=(()=>{
     if(e.target===trigger&&(e.code==='Enter'||e.code==='Space')) e.stopImmediatePropagation();
   },true);
 
-  let lastX=0,lastZ=0,slot=0,lastT=-5,arrived=null,dwellUntil=-1;
+  let lastX=0,lastZ=0,slot=0,lastT=-5,wadeSide520=1,arrived=null,dwellUntil=-1;
   function ripple(x,z,t){
     if(!reduceMotion){ripples402.value[slot].set(x,z,t);slot=(slot+1)%ripples402.value.length;}
   }
   function update(t,inPool){
     realm402.update(t,started?player:camera.position);
-    const travel=Math.hypot(player.x-lastX,player.z-lastZ);
+    const dx=player.x-lastX,dz=player.z-lastZ,travel=Math.hypot(dx,dz);
     if(!inPool||player.flying||!player.onGround||S6.pg?.lock||!started){lastX=player.x;lastZ=player.z;return;}
-    if(travel>.71&&t-lastT>.18&&!reduceMotion){
-      ripple(player.x,player.z,t);
+    if(travel>.48&&t-lastT>.14&&!reduceMotion){
+      const inv=1/Math.max(.001,travel),lat=.14*wadeSide520;wadeSide520=-wadeSide520;
+      ripple(player.x-dz*inv*lat,player.z+dx*inv*lat,t);
       audio.step518?.('water',{depth:depths[level],speed:typeof walk404!=='undefined'?walk404.velocity?.().speed??3.6:3.6,x:player.x,y:WATER_Y,z:player.z});
       lastX=player.x;lastZ=player.z;lastT=t;
     }

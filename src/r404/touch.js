@@ -13,6 +13,8 @@ function interactions404(T,ui){
   labels.listening='靜聽五音';
   labels.skyBell='輕叩清風寶鈴';
   labels.realm='轉觀十方';
+  labels.bird520='與靈鳥和鳴';
+  touchLabels.bird520='靈鳥和鳴';
   const jewelLamps=[...court.lamps,...houses404.lights,...gates404.batches.at(-1).where.map(([x,,z])=>V(x,3.464,z))];
   const lights=daylight403.uniforms;
   const resonators=houses404.chimes.concat(poolTower404.chimes);
@@ -151,6 +153,10 @@ function interactions404(T,ui){
     }
     const invitation=hallWind404.pick(a,ell,Math.min(best,shield));
     if(invitation)return {type:'listening',...invitation,hit:ray.ray.at(invitation.t,V()),scale:1};
+    if(!id&&typeof immersion520!=='undefined'){
+      const kb=immersion520.pickBird(ray.ray);
+      if(kb&&kb.t<Math.min(best,shield))return kb;
+    }
     if(!id&&d.y<-.31&&a.y>.1&&a.y<7.4){
       const shaft=shaftGlow404.probe(ray.ray);
       if(shaft&&shield+.13>=shaft.t){
@@ -207,6 +213,7 @@ function interactions404(T,ui){
     state.type=type;state.count++;state.at=simT;state.scale=scale;
     state.origin.copy(center);state.target.copy(hit.hit);
     if(type==='realm'){state.power=0;return true;}
+    if(type==='bird520'){state.power=0;return typeof immersion520!=='undefined'&&immersion520.touchBird(simT);}
     let kind=0;
     if(type==='listening'){
       kind=10;tint.setRGB(1,.62,.234);state.power=0;
@@ -214,6 +221,7 @@ function interactions404(T,ui){
       state.power=0;
       shaftGlow404.light(hit.shaft);
       if(audio.on)audio.echo404?.('chime',center.x,center.z,hit.shaft.stone.tint%7,center.y);
+      if(started&&typeof immersion520!=='undefined')immersion520.onInteract(type,center,hit,simT);
       return true;
     }else if(type==='silken'){
       state.power=0;
@@ -257,6 +265,7 @@ function interactions404(T,ui){
     lights.uPulse404.value.set(center.x,center.y,center.z,scale);
     lights.uArrival404.value.set(state.at,kind,0,0);
     lights.uTint404.value.copy(tint);
+    if(started&&typeof immersion520!=='undefined')immersion520.onInteract(type,center,hit,simT);
     MIRROR.invalidate();
     return true;
   }

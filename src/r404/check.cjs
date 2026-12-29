@@ -15,7 +15,7 @@ const archived=/^(?:guanyin(?:face|crown|body|hands|robe|jewels|model)|padma(?:f
 for(const f of fs.readdirSync(__dirname).filter(f=>f.endsWith('.js'))){
   assert.equal(page.includes(read(f).trimEnd()),!archived.test(f),(archived.test(f)?'Remove ':'Re-embed ')+f);
 }
-for(const rev of ['r405','r406','r407','r408','r409',...fs.readdirSync(path.join(__dirname,'..')).filter(r=>/^r4[4-9]\d$/.test(r)&&r>'r440')])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
+for(const rev of ['r405','r406','r407','r408','r409',...fs.readdirSync(path.join(__dirname,'..')).filter(r=>/^r(?:4[4-9]\d|52\d)$/.test(r)&&r>'r440')])for(const f of fs.readdirSync(path.join(__dirname,'..',rev)).filter(f=>f.endsWith('.js'))){
   assert(page.includes(read('../'+rev+'/'+f).trimEnd()),'Re-embed '+f);
 }
 { // R496. The public copy is the same document in parts, each named after its content.
