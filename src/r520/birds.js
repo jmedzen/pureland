@@ -20,8 +20,12 @@
 
     // Attributes: aColor, aWing (0 body .. 1 tip), aFeat (across -1..1, along 0..1, kind), aMove (head, tail, leg)
     const add = (g, col, { wing = null, feat = null, head = 0, tail = 0, leg = 0, kind = 0 } = {}) => {
-      g = g.index ? g.toNonIndexed() : g;
       const n = g.attributes.position.count, pos = g.attributes.position;
+      if (!g.index) {
+        const ix = n > 65535 ? new Uint32Array(n) : new Uint16Array(n);
+        for (let i = 0; i < n; i++) ix[i] = i;
+        g.setIndex(new THREE.BufferAttribute(ix, 1));
+      }
       const isFn = typeof col === 'function';
       const cc = isFn ? null : (col.isColor ? col : new THREE.Color(col));
       const A = new Float32Array(n * 3), W = new Float32Array(n), F = new Float32Array(n * 3), M = new Float32Array(n * 3);
@@ -84,17 +88,16 @@
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
       g.setIndex(idx);
       g.computeVertexNormals();
-      const ng = g.toNonIndexed(), map = idx.map(k => FE[k]);
       if (opt.nrm) {
-        const na = ng.attributes.normal, nb = opt.nrm.clone().normalize();
+        const na = g.attributes.normal, nb = opt.nrm.clone().normalize();
         for (let i = 0; i < na.count; i++) {
-          const [u, tv] = map[i];
+          const [u, tv] = FE[i];
           const q = nb.clone().addScaledVector(d, 0.14 * tv).addScaledVector(sd, u * 0.08).normalize();
           na.setXYZ(i, q.x, q.y, q.z);
         }
       }
       const { nrm: _nr, seg: _sg, tilt: _tl, arch: _ar, drop: _dr, camber: _cb, asym: _as, sweep: _sw, invertUp: _iu, ...o2 } = opt;
-      add(ng, col, { ...o2, feat: i => map[i] });
+      add(g, col, { ...o2, feat: i => FE[i] });
     };
 
     const loftGrid = (rows, closedCol = true) => {
@@ -640,11 +643,10 @@
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
         g.setIndex(idx); g.computeVertexNormals();
-        const ng = g.toNonIndexed(), map = idx.map(k => FE[k]);
-        add(ng, (i) => {
-          const v = map[i][1];
+        add(g, (i) => {
+          const v = FE[i][1];
           return v < 0.55 ? cBase.clone().lerp(cMid, v / 0.55) : cMid.clone().lerp(cTip, (v - 0.55) / 0.45);
-        }, { tail: 1, kind: 9, feat: i => map[i] });
+        }, { tail: 1, kind: 9, feat: i => FE[i] });
       }
     }
 
@@ -702,7 +704,9 @@
         add(g, mixC(LC, '#141620', 0.24), { leg: 1, kind: 11 });
       }
     }
-    return mergeGeometries(parts);
+    const merged = mergeGeometries(parts);
+    for (const p of parts) p.dispose();
+    return typeof buffers406 !== 'undefined' ? buffers406.pack(merged) : merged;
   }
 
   const birdMatFor = (sp) => new THREE.ShaderMaterial({

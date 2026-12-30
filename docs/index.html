@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r521</title>
+<title>極樂世界 · 寶樹光庭 r522</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -1136,7 +1136,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R521</span>
+    <span class="release406" data-release>R522</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1203,7 +1203,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R521</span>
+  <span class="release406" data-release>R522</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1309,7 +1309,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R521</span>
+      <span class="release406" data-release>R522</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -6205,6 +6205,7 @@ const texels490=(()=>{
     return 0;
   }
   function watch(map,blob,geometry,meshes){
+    if(!able)return;
     // R496. The middle size follows once the visitor is inside.
     if(blob.half&&document.defaultView&&!blob.asked){
       blob.asked=true;
@@ -6214,7 +6215,6 @@ const texels490=(()=>{
         settle(map,image);
       });
     }
-    if(!able)return;
     // The picture may still be on its way.
     if(!map.image?.width){
       const wait=()=>{map.removeEventListener('ready493',wait);watch(map,blob,geometry,meshes);};
@@ -6303,7 +6303,7 @@ const texels490=(()=>{
     if(!e.full&&!busy&&!part496.gentle&&!e.failed&&share>.8&&!gone(e))begin(e);
     else if(e.full&&share<.55)drop(e);
   }
-  return {half,watch,also,leave,step,list,get able(){return able;}};
+  return {half,measure,watch,also,leave,step,list,get able(){return able;}};
 })();
 // END r490 texels
 graphics404.probe(renderer);
@@ -10002,8 +10002,12 @@ const birds = [], RAIL_PERCH = [], HALL_PERCH = [];
 
     // Attributes: aColor, aWing (0 body .. 1 tip), aFeat (across -1..1, along 0..1, kind), aMove (head, tail, leg)
     const add = (g, col, { wing = null, feat = null, head = 0, tail = 0, leg = 0, kind = 0 } = {}) => {
-      g = g.index ? g.toNonIndexed() : g;
       const n = g.attributes.position.count, pos = g.attributes.position;
+      if (!g.index) {
+        const ix = n > 65535 ? new Uint32Array(n) : new Uint16Array(n);
+        for (let i = 0; i < n; i++) ix[i] = i;
+        g.setIndex(new THREE.BufferAttribute(ix, 1));
+      }
       const isFn = typeof col === 'function';
       const cc = isFn ? null : (col.isColor ? col : new THREE.Color(col));
       const A = new Float32Array(n * 3), W = new Float32Array(n), F = new Float32Array(n * 3), M = new Float32Array(n * 3);
@@ -10066,17 +10070,16 @@ const birds = [], RAIL_PERCH = [], HALL_PERCH = [];
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
       g.setIndex(idx);
       g.computeVertexNormals();
-      const ng = g.toNonIndexed(), map = idx.map(k => FE[k]);
       if (opt.nrm) {
-        const na = ng.attributes.normal, nb = opt.nrm.clone().normalize();
+        const na = g.attributes.normal, nb = opt.nrm.clone().normalize();
         for (let i = 0; i < na.count; i++) {
-          const [u, tv] = map[i];
+          const [u, tv] = FE[i];
           const q = nb.clone().addScaledVector(d, 0.14 * tv).addScaledVector(sd, u * 0.08).normalize();
           na.setXYZ(i, q.x, q.y, q.z);
         }
       }
       const { nrm: _nr, seg: _sg, tilt: _tl, arch: _ar, drop: _dr, camber: _cb, asym: _as, sweep: _sw, invertUp: _iu, ...o2 } = opt;
-      add(ng, col, { ...o2, feat: i => map[i] });
+      add(g, col, { ...o2, feat: i => FE[i] });
     };
 
     const loftGrid = (rows, closedCol = true) => {
@@ -10622,11 +10625,10 @@ const birds = [], RAIL_PERCH = [], HALL_PERCH = [];
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
         g.setIndex(idx); g.computeVertexNormals();
-        const ng = g.toNonIndexed(), map = idx.map(k => FE[k]);
-        add(ng, (i) => {
-          const v = map[i][1];
+        add(g, (i) => {
+          const v = FE[i][1];
           return v < 0.55 ? cBase.clone().lerp(cMid, v / 0.55) : cMid.clone().lerp(cTip, (v - 0.55) / 0.45);
-        }, { tail: 1, kind: 9, feat: i => map[i] });
+        }, { tail: 1, kind: 9, feat: i => FE[i] });
       }
     }
 
@@ -10684,7 +10686,9 @@ const birds = [], RAIL_PERCH = [], HALL_PERCH = [];
         add(g, mixC(LC, '#141620', 0.24), { leg: 1, kind: 11 });
       }
     }
-    return mergeGeometries(parts);
+    const merged = mergeGeometries(parts);
+    for (const p of parts) p.dispose();
+    return typeof buffers406 !== 'undefined' ? buffers406.pack(merged) : merged;
   }
 
   const birdMatFor = (sp) => new THREE.ShaderMaterial({
@@ -28964,7 +28968,7 @@ async function netPalaces404(T,day,compact,blob){
     }
     const middle=sculpt(1);
     for(let lod=0;lod<4;lod++){
-      const geo=lod===1?middle:lod===0&&budget404.quick?
+      const geo=lod===1?middle:lod===0&&((compact&&!!document.defaultView)||budget404.quick)?
         buffers406.reserve(middle,()=>sculpt(0)):sculpt(lod);
       const m=new T.InstancedMesh(geo,mats,sites.length);
       m.name=(palace?'妙華宮殿 · 雙簷珠閣':'諸天童子 · 摩尼瓔珞')+' · '+lod;
@@ -32121,7 +32125,7 @@ function maitreyaSeat404(T,day,model){
   function build(level){
     const f=atelier404(T),{V,P,lathe,ring,rod,sweep,grid,part,ellipsoid,bead,geometry,mix,au,jade,crystal,nacre}=f;
     const close=level===0,far=level===2;
-    const seg=(n,m,k)=>close?(compact?max(m,Math.round(.76*n)):n):far?k:m;
+    const seg=(n,m,k)=>close?(compact?max(m,Math.round(.65*n)):n):far?k:m;
     const dot=(p,r,h,c,k=nacre)=>{
       // Reserve the exact polar/equatorial ratio for each stone. A cut
       // cabochon can then solve both interfaces in the fragment shader.
@@ -32302,7 +32306,11 @@ function maitreyaSeat404(T,day,model){
     const distance=d/(zoom*budget404.distance*(compact?.793:1));
     const level=d>285?3:distance<(selected===0?27:24)?0:distance<(selected===1?68:63)?1:2;
     if(level===selected)return;
-    for(const b of batches)b.mesh.visible=b.level===level;
+    for(const b of batches){
+      const on=b.level===level;
+      if(!on&&compact&&b.mesh.visible)b.mesh.geometry.dispose();
+      b.mesh.visible=on;
+    }
     selected=level;
   }
   update(camera.position);
@@ -32700,7 +32708,7 @@ function guanyinSeat404(T,day,model){
       au,jade,crystal,nacre}=f;
     const {sea,malachite,celadon,ice,lapis,opal,pearl,red,gold,wire,honey}=palette;
     const close=level===0,far=level===2;
-    const seg=(n,m,k)=>close?(compact?max(m,Math.round(n*.723)):n):far?k:m;
+    const seg=(n,m,k)=>close?(compact?max(m,Math.round(n*.64)):n):far?k:m;
     function add(g,name,offset=0,n=1,shadow=false){
       const mesh=new T.InstancedMesh(g,materials[far?1:0],n),at=[];
       mesh.name='觀世音菩薩 · '+name;mesh.layers.set(1);
@@ -32868,7 +32876,11 @@ function guanyinSeat404(T,day,model){
     const d=r/(zoom*budget404.distance*(compact?.793:1));
     const level=r>285?3:d<(selected===0?27:24)?0:d<(selected===1?68:63)?1:2;
     if(level===selected)return;
-    for(const b of batches)b.mesh.visible=b.level===level;
+    for(const b of batches){
+      const on=b.level===level;
+      if(!on&&compact&&b.mesh.visible)b.mesh.geometry.dispose();
+      b.mesh.visible=on;
+    }
     selected=level;
   }
   update(camera.position);
@@ -33002,25 +33014,49 @@ const packed408=(()=>{
     return {position,limb,relief,lods,normal:values(p.attributes.NORMAL,3),uv:values(p.attributes.TEXCOORD_0,2),index:values(p.indices,1),
       blob:payload.full?kit(payload):new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType})};
   }
-  async function bitmap(blob){
+  const rawOpts={colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'};
+  async function bitmap(blob,extra){
     if(typeof createImageBitmap==='function')
-      return createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
+      return createImageBitmap(blob,extra?{...rawOpts,...extra}:rawOpts);
     const url=URL.createObjectURL(blob),image=new Image();
     try{image.src=url;await image.decode();return image;}finally{URL.revokeObjectURL(url);}
   }
+  async function shrink(src,limit=1024){
+    if(src instanceof Blob&&typeof createImageBitmap==='function'&&typeof texels490!=='undefined'&&texels490.measure){
+      const sz=await texels490.measure(src);
+      if(sz&&Math.max(sz[0],sz[1])<=limit)return bitmap(src);
+      if(sz){
+        const s=limit/Math.max(sz[0],sz[1]),w=Math.max(1,Math.round(sz[0]*s)),h=Math.max(1,Math.round(sz[1]*s));
+        try{return await bitmap(src,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});}catch{}
+      }
+    }
+    const image=src instanceof Blob?await bitmap(src):src;
+    if(!image||Math.max(image.width,image.height)<=limit)return image;
+    const s=limit/Math.max(image.width,image.height);
+    const w=Math.max(1,Math.round(image.width*s)),h=Math.max(1,Math.round(image.height*s));
+    if(typeof createImageBitmap==='function'){
+      try{const out=await createImageBitmap(image,{...rawOpts,resizeWidth:w,resizeHeight:h,resizeQuality:'high'});image.close?.();return out;}catch{}
+    }
+    const copy=document.createElement('canvas');
+    copy.width=w;copy.height=h;
+    const ctx=copy.getContext('2d');
+    ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,w,h);
+    image.close?.();
+    if(typeof createImageBitmap==='function'){
+      try{const out=await createImageBitmap(copy,rawOpts);copy.width=copy.height=0;return out;}catch{}
+    }
+    return copy;
+  }
   async function decode(blob){
     if(!document.defaultView)return null;
-    if(blob.first)return bitmap(await blob.first());
+    // R522. Phones cap all nine painted statue maps at 1024 px (~48 MB total instead of ~192 MB).
+    if(blob.first){
+      const raw=await blob.first();
+      return LOW?shrink(raw,1024):bitmap(raw);
+    }
     // R490. A desktop starts with the second level and fetches the first when near.
     const soft=await texels490.half(blob);if(soft)return soft;
-    const image=await bitmap(blob);
-    if(!LOW)return image;
-    // A phone keeps a quarter of the texels. Six full maps need 512 MB.
-    const copy=document.createElement('canvas');
-    copy.width=image.width/2;copy.height=image.height/2;
-    const ctx=copy.getContext('2d');
-    ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,copy.width,copy.height);
-    image.close?.();return copy;
+    return LOW?shrink(blob,1024):bitmap(blob);
   }
   // R493. The pictures are decoded beside the building of the world, not in
   // between. ready() is awaited once, just before the first frame.
@@ -33086,7 +33122,7 @@ async function readMaitreya408(T,payload){
   base.flipY=false;base.wrapS=base.wrapT=T.RepeatWrapping;
   base.colorSpace=T.SRGBColorSpace;
   const blob=payload.full?packed408.kit(payload):new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType});
-  const read=async()=>blob.first?packed408.bitmap(await blob.first()):await texels490.half(blob)||packed408.bitmap(blob);
+  const read=async()=>LOW?packed408.decode(blob):blob.first?packed408.bitmap(await blob.first()):await texels490.half(blob)||packed408.bitmap(blob);
   if(document.defaultView)packed408.later(base,read);
   return {g,base,blob,rough:pbr.roughnessFactor??1,metal:pbr.metallicFactor??1};
 }
@@ -33315,18 +33351,16 @@ async function installSongGuanyin408(T,day,payload,model){
 TEXT.guanyin404={t:'其光柔軟普照一切，以此寶手接引眾生。',s:'《佛說觀無量壽佛經》觀世音觀',place:'左講堂 · 觀世音菩薩'};
 const guanyin404=await installSongGuanyin408(THREE,daylight403,songGLB408,seatedModel404(-1));
 // END r404 guanyin
-await Promise.all([
-  sangha417.mountTeacher('wenshu','文殊菩薩',
+await sangha417.mountTeacher('wenshu','文殊菩薩',
 // WENSHU GLB 408
 {glb:__early496("wenshu"),half:__late496("wenshu-2048"),full:__late496("wenshu-4096"),first:__early496("wenshu-1024")}
 // END WENSHU GLB 408
-  ),
-  sangha417.mountTeacher('puxian','普賢菩薩',
+);
+await sangha417.mountTeacher('puxian','普賢菩薩',
 // PUXIAN GLB 408
 {glb:__early496("puxian"),half:__late496("puxian-2048"),full:__late496("puxian-4096"),first:__early496("puxian-1024")}
 // END PUXIAN GLB 408
-  )
-]);
+);
 // BEGIN r404 padmapath
 // The inner and outer walkers accompany the *same* group around each pond.
 // The centre line in classic404 is a measured polyline. Keep its chord
@@ -48106,9 +48140,52 @@ const warm497=(()=>{
   }
   // R506. Afterwards the scene is gone through a few objects at a time, instead
   // of all of it in one picture every second.
+  // R522. On compact mobile devices, release GPU VBOs/VAOs of large inactive
+  // models far behind the visitor so WebGL buffer VRAM never grows unbounded.
   let round=[],place=0;const found=[];
+  function trimMobileGPU(){
+    if(!LOW||!document.defaultView||typeof roam==='undefined'||!roam.ready())return;
+    const liveG=new Set(),liveA=new Set();
+    const keep=g=>{
+      if(!g||liveG.has(g))return;
+      liveG.add(g);
+      if(g.index)liveA.add(g.index);
+      for(const k in g.attributes){const a=g.attributes[k];if(a){liveA.add(a);if(a.data)liveA.add(a.data);}}
+    };
+    for(let i=0;i<round.length;i++){
+      const o=round[i];
+      if(!o.isMesh||!o.geometry)continue;
+      const active=shown(o)&&((o.visible&&(!o.isInstancedMesh||o.count>0))||reach(o)<65);
+      if(active)keep(o.geometry);
+    }
+    UNDER.scene.traverse(o=>{if(o.isMesh&&o.geometry)keep(o.geometry);});
+    const tried=new Set();
+    for(let i=0;i<round.length;i++){
+      const g=round[i].geometry;
+      if(!g||liveG.has(g)||tried.has(g)||buffers406.waiting(g))continue;
+      tried.add(g);
+      const bytes=size(g);
+      if(bytes<131072)continue;
+      let sharedAttr=false;
+      if(g.index&&liveA.has(g.index))sharedAttr=true;
+      if(!sharedAttr)for(const k in g.attributes){
+        const a=g.attributes[k];
+        if(a&&(liveA.has(a)||(a.data&&liveA.has(a.data)))){sharedAttr=true;break;}
+      }
+      if(sharedAttr)continue;
+      const had=renderer.info.memory.geometries;
+      g.dispose();
+      if(renderer.info.memory.geometries<had){
+        sent.delete(g);
+        spent=Math.max(0,spent-bytes);
+      }
+    }
+  }
   function patrol(){
-    if(place>=round.length){round.length=place=0;scene.traverse(o=>{round.push(o);});return;}
+    if(place>=round.length){
+      if(round.length)trimMobileGPU();
+      round.length=place=0;scene.traverse(o=>{round.push(o);});return;
+    }
     for(let n=0;n<48&&place<round.length;n++){
       const o=round[place++];
       if(spent<ROOM)spot(o);
@@ -48429,7 +48506,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:521, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:522, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,

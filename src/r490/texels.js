@@ -42,6 +42,7 @@ const texels490=(()=>{
     return 0;
   }
   function watch(map,blob,geometry,meshes){
+    if(!able)return;
     // R496. The middle size follows once the visitor is inside.
     if(blob.half&&document.defaultView&&!blob.asked){
       blob.asked=true;
@@ -51,7 +52,6 @@ const texels490=(()=>{
         settle(map,image);
       });
     }
-    if(!able)return;
     // The picture may still be on its way.
     if(!map.image?.width){
       const wait=()=>{map.removeEventListener('ready493',wait);watch(map,blob,geometry,meshes);};
@@ -140,5 +140,5 @@ const texels490=(()=>{
     if(!e.full&&!busy&&!part496.gentle&&!e.failed&&share>.8&&!gone(e))begin(e);
     else if(e.full&&share<.55)drop(e);
   }
-  return {half,watch,also,leave,step,list,get able(){return able;}};
+  return {half,measure,watch,also,leave,step,list,get able(){return able;}};
 })();

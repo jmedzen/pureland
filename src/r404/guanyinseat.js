@@ -17,7 +17,7 @@ function guanyinSeat404(T,day,model){
       au,jade,crystal,nacre}=f;
     const {sea,malachite,celadon,ice,lapis,opal,pearl,red,gold,wire,honey}=palette;
     const close=level===0,far=level===2;
-    const seg=(n,m,k)=>close?(compact?max(m,Math.round(n*.723)):n):far?k:m;
+    const seg=(n,m,k)=>close?(compact?max(m,Math.round(n*.64)):n):far?k:m;
     function add(g,name,offset=0,n=1,shadow=false){
       const mesh=new T.InstancedMesh(g,materials[far?1:0],n),at=[];
       mesh.name='觀世音菩薩 · '+name;mesh.layers.set(1);
@@ -185,7 +185,11 @@ function guanyinSeat404(T,day,model){
     const d=r/(zoom*budget404.distance*(compact?.793:1));
     const level=r>285?3:d<(selected===0?27:24)?0:d<(selected===1?68:63)?1:2;
     if(level===selected)return;
-    for(const b of batches)b.mesh.visible=b.level===level;
+    for(const b of batches){
+      const on=b.level===level;
+      if(!on&&compact&&b.mesh.visible)b.mesh.geometry.dispose();
+      b.mesh.visible=on;
+    }
     selected=level;
   }
   update(camera.position);

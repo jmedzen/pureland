@@ -39,7 +39,7 @@ function maitreyaSeat404(T,day,model){
   function build(level){
     const f=atelier404(T),{V,P,lathe,ring,rod,sweep,grid,part,ellipsoid,bead,geometry,mix,au,jade,crystal,nacre}=f;
     const close=level===0,far=level===2;
-    const seg=(n,m,k)=>close?(compact?max(m,Math.round(.76*n)):n):far?k:m;
+    const seg=(n,m,k)=>close?(compact?max(m,Math.round(.65*n)):n):far?k:m;
     const dot=(p,r,h,c,k=nacre)=>{
       // Reserve the exact polar/equatorial ratio for each stone. A cut
       // cabochon can then solve both interfaces in the fragment shader.
@@ -220,7 +220,11 @@ function maitreyaSeat404(T,day,model){
     const distance=d/(zoom*budget404.distance*(compact?.793:1));
     const level=d>285?3:distance<(selected===0?27:24)?0:distance<(selected===1?68:63)?1:2;
     if(level===selected)return;
-    for(const b of batches)b.mesh.visible=b.level===level;
+    for(const b of batches){
+      const on=b.level===level;
+      if(!on&&compact&&b.mesh.visible)b.mesh.geometry.dispose();
+      b.mesh.visible=on;
+    }
     selected=level;
   }
   update(camera.position);

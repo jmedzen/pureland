@@ -36,7 +36,7 @@ async function readMaitreya408(T,payload){
   base.flipY=false;base.wrapS=base.wrapT=T.RepeatWrapping;
   base.colorSpace=T.SRGBColorSpace;
   const blob=payload.full?packed408.kit(payload):new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType});
-  const read=async()=>blob.first?packed408.bitmap(await blob.first()):await texels490.half(blob)||packed408.bitmap(blob);
+  const read=async()=>LOW?packed408.decode(blob):blob.first?packed408.bitmap(await blob.first()):await texels490.half(blob)||packed408.bitmap(blob);
   if(document.defaultView)packed408.later(base,read);
   return {g,base,blob,rough:pbr.roughnessFactor??1,metal:pbr.metallicFactor??1};
 }

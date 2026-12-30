@@ -241,9 +241,52 @@ const warm497=(()=>{
   }
   // R506. Afterwards the scene is gone through a few objects at a time, instead
   // of all of it in one picture every second.
+  // R522. On compact mobile devices, release GPU VBOs/VAOs of large inactive
+  // models far behind the visitor so WebGL buffer VRAM never grows unbounded.
   let round=[],place=0;const found=[];
+  function trimMobileGPU(){
+    if(!LOW||!document.defaultView||typeof roam==='undefined'||!roam.ready())return;
+    const liveG=new Set(),liveA=new Set();
+    const keep=g=>{
+      if(!g||liveG.has(g))return;
+      liveG.add(g);
+      if(g.index)liveA.add(g.index);
+      for(const k in g.attributes){const a=g.attributes[k];if(a){liveA.add(a);if(a.data)liveA.add(a.data);}}
+    };
+    for(let i=0;i<round.length;i++){
+      const o=round[i];
+      if(!o.isMesh||!o.geometry)continue;
+      const active=shown(o)&&((o.visible&&(!o.isInstancedMesh||o.count>0))||reach(o)<65);
+      if(active)keep(o.geometry);
+    }
+    UNDER.scene.traverse(o=>{if(o.isMesh&&o.geometry)keep(o.geometry);});
+    const tried=new Set();
+    for(let i=0;i<round.length;i++){
+      const g=round[i].geometry;
+      if(!g||liveG.has(g)||tried.has(g)||buffers406.waiting(g))continue;
+      tried.add(g);
+      const bytes=size(g);
+      if(bytes<131072)continue;
+      let sharedAttr=false;
+      if(g.index&&liveA.has(g.index))sharedAttr=true;
+      if(!sharedAttr)for(const k in g.attributes){
+        const a=g.attributes[k];
+        if(a&&(liveA.has(a)||(a.data&&liveA.has(a.data)))){sharedAttr=true;break;}
+      }
+      if(sharedAttr)continue;
+      const had=renderer.info.memory.geometries;
+      g.dispose();
+      if(renderer.info.memory.geometries<had){
+        sent.delete(g);
+        spent=Math.max(0,spent-bytes);
+      }
+    }
+  }
   function patrol(){
-    if(place>=round.length){round.length=place=0;scene.traverse(o=>{round.push(o);});return;}
+    if(place>=round.length){
+      if(round.length)trimMobileGPU();
+      round.length=place=0;scene.traverse(o=>{round.push(o);});return;
+    }
     for(let n=0;n<48&&place<round.length;n++){
       const o=round[place++];
       if(spent<ROOM)spot(o);

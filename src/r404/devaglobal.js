@@ -69,7 +69,7 @@ async function netPalaces404(T,day,compact,blob){
     }
     const middle=sculpt(1);
     for(let lod=0;lod<4;lod++){
-      const geo=lod===1?middle:lod===0&&budget404.quick?
+      const geo=lod===1?middle:lod===0&&((compact&&!!document.defaultView)||budget404.quick)?
         buffers406.reserve(middle,()=>sculpt(0)):sculpt(lod);
       const m=new T.InstancedMesh(geo,mats,sites.length);
       m.name=(palace?'妙華宮殿 · 雙簷珠閣':'諸天童子 · 摩尼瓔珞')+' · '+lod;

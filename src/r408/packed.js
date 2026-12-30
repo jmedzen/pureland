@@ -62,25 +62,49 @@ const packed408=(()=>{
     return {position,limb,relief,lods,normal:values(p.attributes.NORMAL,3),uv:values(p.attributes.TEXCOORD_0,2),index:values(p.indices,1),
       blob:payload.full?kit(payload):new Blob([data.slice(start,start+v.byteLength)],{type:image.mimeType})};
   }
-  async function bitmap(blob){
+  const rawOpts={colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'};
+  async function bitmap(blob,extra){
     if(typeof createImageBitmap==='function')
-      return createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none',imageOrientation:'none'});
+      return createImageBitmap(blob,extra?{...rawOpts,...extra}:rawOpts);
     const url=URL.createObjectURL(blob),image=new Image();
     try{image.src=url;await image.decode();return image;}finally{URL.revokeObjectURL(url);}
   }
+  async function shrink(src,limit=1024){
+    if(src instanceof Blob&&typeof createImageBitmap==='function'&&typeof texels490!=='undefined'&&texels490.measure){
+      const sz=await texels490.measure(src);
+      if(sz&&Math.max(sz[0],sz[1])<=limit)return bitmap(src);
+      if(sz){
+        const s=limit/Math.max(sz[0],sz[1]),w=Math.max(1,Math.round(sz[0]*s)),h=Math.max(1,Math.round(sz[1]*s));
+        try{return await bitmap(src,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});}catch{}
+      }
+    }
+    const image=src instanceof Blob?await bitmap(src):src;
+    if(!image||Math.max(image.width,image.height)<=limit)return image;
+    const s=limit/Math.max(image.width,image.height);
+    const w=Math.max(1,Math.round(image.width*s)),h=Math.max(1,Math.round(image.height*s));
+    if(typeof createImageBitmap==='function'){
+      try{const out=await createImageBitmap(image,{...rawOpts,resizeWidth:w,resizeHeight:h,resizeQuality:'high'});image.close?.();return out;}catch{}
+    }
+    const copy=document.createElement('canvas');
+    copy.width=w;copy.height=h;
+    const ctx=copy.getContext('2d');
+    ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,w,h);
+    image.close?.();
+    if(typeof createImageBitmap==='function'){
+      try{const out=await createImageBitmap(copy,rawOpts);copy.width=copy.height=0;return out;}catch{}
+    }
+    return copy;
+  }
   async function decode(blob){
     if(!document.defaultView)return null;
-    if(blob.first)return bitmap(await blob.first());
+    // R522. Phones cap all nine painted statue maps at 1024 px (~48 MB total instead of ~192 MB).
+    if(blob.first){
+      const raw=await blob.first();
+      return LOW?shrink(raw,1024):bitmap(raw);
+    }
     // R490. A desktop starts with the second level and fetches the first when near.
     const soft=await texels490.half(blob);if(soft)return soft;
-    const image=await bitmap(blob);
-    if(!LOW)return image;
-    // A phone keeps a quarter of the texels. Six full maps need 512 MB.
-    const copy=document.createElement('canvas');
-    copy.width=image.width/2;copy.height=image.height/2;
-    const ctx=copy.getContext('2d');
-    ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,copy.width,copy.height);
-    image.close?.();return copy;
+    return LOW?shrink(blob,1024):bitmap(blob);
   }
   // R493. The pictures are decoded beside the building of the world, not in
   // between. ready() is awaited once, just before the first frame.
