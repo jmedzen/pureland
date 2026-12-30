@@ -63,9 +63,26 @@ async function run(browser,width,height,touch,drag=false){
     await search('不存在景點');assert(await page.isVisible('#journeyEmpty404'));await go('#journeyAll404');
     assert.equal(await visible(),ui.ids.length);
     for(const [q,k] of [['黄金柱','ground'],['两位行走菩萨','walkers'],['树上花果','visions'],['十方佛國土','visions'],
-      ['小花盖','visions'],['八楞','ground'],['宋式观世音','westHall'],['彌勒','eastHall'],['光中现佛','pond']]){
+      ['小花盖','visions'],['八楞','ground'],['宋式观世音','westHall'],['彌勒','eastHall'],['光中现佛','pond'],
+      ['菩萨闻法','listen'],['地面讲课','listen'],['观音菩萨','listen']]){
       await search(q);assert(await page.isVisible(entry(k)),q);
     }
+    // Search goes to the speaker, not just to the first court of the tour.
+    for(const [q,title] of [['文殊慈颜','文殊慈顏'],['普贤眼神','普賢慈顏'],['普賢慈顏','普賢慈顏'],
+      ['普贤菩萨','普賢菩薩'],['白象','普賢菩薩'],['青狮','文殊菩薩'],['文殊','文殊菩薩']]){
+      await search(q);assert((await page.innerText(entry('listen'))).includes(title),q);
+    }
+    await go(entry('listen'));
+    await wait(()=>__pureLand.tour404.state?.phase==='rest'&&__pureLand.tour404.state.key==='wenshu');
+    await wait(()=>__pureLand.roam.touch.query()?.site?.group?.speaker==='wenshu');
+    await go('#tourNext404');
+    await wait(()=>__pureLand.tour404.state?.phase==='rest'&&__pureLand.tour404.state.key==='puxian');
+    await wait(()=>__pureLand.roam.touch.query()?.site?.group?.speaker==='puxian');
+    await go('#tourStop404');await waitFrame();
+    if(touch)await go('#act404');else await key('e');
+    await wait(()=>__pureLand.hallWind404.state.manual&&__pureLand.hallWind404.state.site?.group?.speaker==='puxian');
+    assert.equal((await state()).last,'listening');
+    await go('#journeyBtn');
     // A detail starts the tour at that detail. The drawer makes way.
     await search('彌勒慈顏');await screenshot('search');await go(entry('eastHall'));
     await wait(()=>__pureLand.tour404.state?.phase==='rest');

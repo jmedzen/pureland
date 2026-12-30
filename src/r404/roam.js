@@ -39,10 +39,12 @@ function canopyReview404(T,destinations,deva,button){
     // Keep the eye above the hall floor when looking up from a lotus.
     // Crossing that boundary would make flight physics cancel the orbit.
     const range=Math.hypot(dx,dy,dz),pitchOffset=pitch-d.pitch;
-    const floorLimit=d.altar?Math.asin(T.MathUtils.clamp((centre.y-lecture404.platform-EYE-.04)/range,-1,1))-pitchOffset:0;
+    const indoor=d.altar&&d.sel!=='assembly';
+    const floor=indoor?lecture404.platform:0;
+    const floorLimit=d.altar?Math.asin(T.MathUtils.clamp((centre.y-floor-EYE-.04)/range,-1,1))-pitchOffset:0;
     // The two full views start between the front pillars. A circular path
     // would cross both. Ease inside their lotus feet as the camera turns.
-    const front=d.altar?lecture404.unit*Math.hypot(2.6,.67):Infinity;
+    const front=indoor?lecture404.unit*Math.hypot(2.6,.67):Infinity;
     const inset=Math.max(0,range-front+lecture404.unit*.296+.54);
     frame={centre,altar:d.altar,bearing:d.altar?d.bearing:deva.a,range,yawOffset:axis-d.yaw,pitchOffset,inset,fit:1,
       hall,hand,face,span:d.altar?d.arc:hand?.856:face?1.186:hall?.926:1.218,
@@ -175,6 +177,28 @@ const roam=(()=>{
   }
   const [hx,hz]=lecture404.site;
   const gathering=assembly404.groups[4],aisle=17.1;
+  // Look over the front petals so the clouds and both mounts stay visible.
+  // The two southern views keep the great figures clear of the teachers.
+  const southCourt=key=>assembly404.groups.find(s=>s.speaker===key&&s.cz>0);
+  function speakerView(key,name,desc,angle){
+    const g=southCourt(key),yaw=g.rot+angle;
+    const distance=()=>Math.max(4.62,2.85/camera.aspect);
+    return {key,name,desc,sel:'assembly',yaw,y:4.04-EYE,
+      get x(){return g.x+distance()*Math.sin(yaw);},get z(){return g.z+distance()*Math.cos(yaw);},
+      get pitch(){return Math.atan2(3.37-4.04,distance());}};
+  }
+  // Orbit the face from outside the lotus. Use the same seat transform as
+  // the mounted figure. The long lens keeps the front row out of the way.
+  function speakerFace(key,name,desc,u,v,w){
+    const g=southCourt(key),s=assembly404.slots[g.first],yaw=s.yaw;
+    const a=Math.sin(yaw),b=Math.cos(yaw),distance=3.65;
+    const x=s.x+s.H*(b*u+a*w),z=s.z+s.H*(b*w-a*u);
+    const y=s.seatY+.02+s.H*(.066+v);
+    return {key:key+'Face',name,desc,sel:'assembly',altar:[x,y,z],bearing:yaw,
+      x:x+distance*a,y:y-EYE,z:z+distance*b,yaw,pitch:0,focus:distance,
+      arc:1.22,down:-.38,up:.38,
+      get lens(){return .14*Math.max(1,.9/camera.aspect);}};
+  }
   const shrineStops=[
     {key:'homage',name:'來覲供養',desc:'隨蓮奉華',sel:'pilgrim404',x:-17,y:63,z:19,yaw:0,pitch:-.18},
     {key:'standards',name:'寶蓋懸空',desc:'蓋下瞻佛',sel:'floralCanopy404',x:0,y:24.87,z:-33.5,yaw:0,pitch:.302},
@@ -189,8 +213,12 @@ const roam=(()=>{
     {key:'shizhiBase',name:'勢至華臺',desc:'覆蓮金飾',sel:'shizhi',x:-SIDE_X,z:-85,yaw:0,pitch:.201},
     {key:'goldWalk',name:'講堂金道',desc:'兩道繞三聖',sel:'triad',x:144,z:-133,yaw:.083,pitch:.087},
     {key:'precinct',name:'俯觀雙道',desc:'主道與兩廂',sel:'triad',x:0,y:238-EYE,z:-53,yaw:0,pitch:-.995},
-    {key:'listen',name:'菩薩聞法',desc:'眾會聽五音',sel:'assembly',x:gathering.x+aisle*Math.sin(gathering.rot),
+    {key:'listen',name:'菩薩聞法',desc:'觀音說法，眾會聽五音',sel:'assembly',x:gathering.x+aisle*Math.sin(gathering.rot),
       z:gathering.z+aisle*Math.cos(gathering.rot),yaw:gathering.rot,pitch:Math.atan2(3.9-EYE,aisle)},
+    speakerView('wenshu','文殊菩薩','青獅座上說法',-.17),
+    speakerView('puxian','普賢菩薩','白象座上說法',.12),
+    speakerFace('puxian','普賢慈顏','垂眸含笑',.0096,.869,.041),
+    speakerFace('wenshu','文殊慈顏','眉眼與微笑',-.0078,.853,.050),
     {key:'eastHall',name:'藍琉璃殿',desc:'右側七寶講堂',sel:'netHall',x:hx-28,y:16.6,z:hz+43,yaw:Math.atan2(-28,43),pitch:.002},
     {key:'westHall',name:'碧琉璃殿',desc:'左側七寶講堂',sel:'netHall',x:-hx+30,y:23.6,z:hz-42,yaw:Math.atan2(30,-42),pitch:-.156},
     {key:'sanctum',name:'講堂內殿',desc:'七寶講堂聞法',sel:'gather404',x:hx-14.42,floor:lecture404.platform,z:hz,yaw:-Math.PI/2,pitch:.211},
@@ -652,7 +680,9 @@ const roam=(()=>{
     }
     const frame=review.tracking&&review.stop.key;
     const walker=review.stop?.walker;
-    if(walker)lens=view;
+    // Both portrait presets already account for tall screens in the lens.
+    // Keep that fit through the first zoom gesture and on return to 64°.
+    if(walker||review.stop?.sel==='assembly')lens=view;
     const padmaFit=walker?Math.max(1,(walker==='pair'?1.16:review.stop.radius<1?.721:.432)/camera.aspect):1;
     const rider=key=>key==='tiara'?.318:key==='contemplation'?.269:key==='posture'?.716:1;
     const turn=review.stop?.turn;

@@ -11,6 +11,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 STATUES = {  # marker: (name, file, arrives late)
     'MAITREYA GLB': ('maitreya', 'maitreya-smile-web', True), 'SONG GLB': ('song', 'song-guanyin', True),
+    'WENSHU GLB': ('wenshu', 'teachers/wenshu', False), 'PUXIAN GLB': ('puxian', 'teachers/puxian', False),
     'WALKER WHITE': ('white', 'walk/white', True), 'WALKER ROSE': ('rose', 'walk/rose', True),
     'PAINTED BUDDHA': ('buddha', 'triad/buddha', False), 'PAINTED GUANYIN': ('guanyin', 'triad/guanyin', False),
     'PAINTED SHIZHI': ('shizhi', 'triad/shizhi', False)}

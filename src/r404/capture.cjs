@@ -14,7 +14,7 @@ const keys=(process.argv[3]||[
   'songGuanyin,songQuarter,songFace,songSide,songHand,songLotus,maitreya,maitreyaFace,maitreyaSide,maitreyaHands,lotusThrone',
   'flowerCanopy,heavenlyCrown,florets,flowerWeave,flowerBanners,streamers,standards,rainFlowers',
   'gallery,ensemble,galleryLamp,galleryInlay,galleryStairs,balcony,skyWell,lightRise,lights,skyInner,skyMusic,skyBell,skyWalk,shoreLamp,lotusLight,padmaPair,treeMirror,rails,finial,channels,spring,waterPulse,jewelBird,lotus,ponds,plan',
-  'listen,sanctum,bridge,tree,branch,crystal,crown,fruitLight,tenLands,avenue,rotunda,loggia,upper,petal,harp',
+  'listen,wenshu,puxian,puxianFace,wenshuFace,sanctum,bridge,tree,branch,crystal,crown,fruitLight,tenLands,avenue,rotunda,loggia,upper,petal,harp',
   'child,childFront,face,mani,hands,shrine,tile',
   'padmaBlue,padmaBlueFace,padmaBlueQuarter,padmaBlueSide,padmaBlueBack,padma,padmaFace,padmaQuarter,padmaSide,padmaBack',
   'pilgrim,tiara,posture,contemplation,offering,homage'

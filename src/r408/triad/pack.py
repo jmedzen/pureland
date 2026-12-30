@@ -111,6 +111,7 @@ def write(name,source,quality,out=None,fix=False,limb=None,lods=None,shape=None,
     if limb:
         limb=np.rint(np.clip(limb(p,index),0,1)*255).astype('u1')
         parts.append((limb,4,34962))
+    if lods:
         whole=lambda a:np.rint((a-low)/span*65535).astype('<u2')
         for level in lods(p,n,uv,limb,index,image):
             if not isinstance(level,tuple):
@@ -137,13 +138,13 @@ def write(name,source,quality,out=None,fix=False,limb=None,lods=None,shape=None,
       'materials':[{'name':name,'pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicFactor':0,'roughnessFactor':.5}}],
       'textures':[{'extensions':{'EXT_texture_webp':{'source':0}}}],
       'images':[{'name':name,'mimeType':'image/webp','bufferView':4}],'bufferViews':views,'buffers':[{'byteLength':len(body)}]}
-    if limb is not None:
-        prim=doc['meshes'][0]['primitives'][0];prim['attributes']['_LIMB']=4
+    if limb is not None or extra:
+        prim=doc['meshes'][0]['primitives'][0]
         kind={'<u2':5123,'<u4':5125,'<i2':5122,'|u1':5121}
         def accessor(view,shape):
             a=parts[view][0];doc['accessors'].append({'bufferView':view,'componentType':kind[a.dtype.str],'type':shape,'count':len(a),**({} if shape=='SCALAR' else {'normalized':True})})
             return len(doc['accessors'])-1
-        accessor(5,'VEC4')
+        if limb is not None:prim['attributes']['_LIMB']=accessor(5,'VEC4')
         # Distance levels travel as extras, so other viewers see one figure.
         prim['extras']={'lods':[{k:accessor(v,{'indices':'SCALAR','_LIMB':'VEC4'}.get(k,'VEC3')) for k,v in level.items()} for level in extra]}
     head=json.dumps(doc,separators=(',',':')).encode();head+=b' '*(-len(head)%4)

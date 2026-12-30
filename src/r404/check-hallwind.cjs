@@ -74,6 +74,16 @@ module.exports=function checkHallWind(a){
     for(let i=0;i<13;i++)a.tick();
     assert.equal(state.site,listener.site);assert(!state.manual);
     assert.equal(a.pickPassage()[0],'assembly');
+    assert.equal(listener.site.group.speaker,'guanyin');
+    for(const key of ['wenshu','puxian']){
+      const hit=go(key);
+      assert.equal(hit?.type,'listening');
+      assert.equal(hit.site.group.speaker,key);
+      const [near,far]=a.assembly404.meshes.meshOf[key].levels;
+      assert.equal(near.count,1);assert.equal(far.count,1);
+      assert(abs(near.instanceMatrix.array[12]-hit.site.x)<.001);
+      assert(abs(near.instanceMatrix.array[14]-hit.site.z)<.001);
+    }
     go('tree');
     for(const s of sites){
       const hit=go(stand(s));

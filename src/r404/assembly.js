@@ -5,14 +5,14 @@
 const assembly404=(()=>{
   const {sin,cos,atan2,PI}=Math;
   const groups=[],slots=[];
-  function court(cx,cz,yaw){
+  function court(cx,cz,yaw,speaker){
     // Keep both ends of the fan equally far from the centre. A low device
     // sees the same teacher and aisle from every approach.
     const reach=13.8,back=(reach*cos(13.25*PI/180)+2.16-2.95)/2;
     const x=cx-back*sin(yaw),z=cz-back*cos(yaw);
-    const g={cx,cz,x,z,rot:yaw,n:0,first:slots.length};
+    const g={cx,cz,x,z,rot:yaw,speaker,n:0,first:slots.length};
     groups.push(g);
-    slots.push({x,z,H:3.8,yaw,kind:'teach',seatY:1.2});
+    slots.push({x,z,H:3.8,yaw,kind:'teach',speaker,seatY:1.2});
     function row(count,r,step){
       for(let j=0;j<count;j++){
         const i=j-(count-1)*.5,a=yaw+i*step*PI/180;
@@ -26,11 +26,16 @@ const assembly404=(()=>{
     row(LOW?2:4,8.19,LOW?48:42.8);
     row(4,reach,26.5);
   }
-  for(const s of [-1,1]){
+  // One of each teacher on either side. Going around the six clearings
+  // the order repeats twice, keeping like figures three courts apart.
+  for(const [s,north,south,inner] of [
+    [-1,'wenshu','puxian','guanyin'],
+    [ 1,'puxian','guanyin','wenshu']
+  ]){
     // Open towards the pool walks, and towards the central gold way.
-    court(s*120,-72,0);
-    court(s*120,72,PI);
-    court(s*24,120,-s*PI/2);
+    court(s*120,-72,0,north);
+    court(s*120,72,PI,south);
+    court(s*24,120,-s*PI/2,inner);
   }
 
   const supports=[];

@@ -32,7 +32,7 @@ const sights404=[
       'padma','padmaFace','padmaQuarter','padmaSide','padmaBack']},
   {key:'ground',area:'pools',name:'琉璃地與金幢',desc:'寶地與地下金柱',tint:'#538e95',
     stops:['beryl','softness','goldShaft','shaftPanel','shaftCrown']},
-  {key:'listen',area:'pools',name:'菩薩聞法',desc:'眾會聽五音',tint:'#408863',stops:['listen']},
+  {key:'listen',area:'pools',name:'菩薩聞法',desc:'觀音、文殊與普賢',tint:'#408863',stops:['listen','wenshu','puxian','puxianFace','wenshuFace']},
 
   {key:'tree',area:'trees',name:'七寶樹',desc:'枝葉、寶花與根',tint:'#408863',
     stops:['tree','bridge','bank','root','branch','branchSide','petalSide','crown','petalBelow','crystal']},
@@ -85,4 +85,4 @@ function flies404(a,b){
 // Stops where something unfolds are given the time to finish.
 const rest404={mindSumeru:18,mindForms:54,mindScatter:12,mindFeast:14,mindAbode:13,mindWind:14,mindMani:15,mindPalm:11,mindGreat:24,mindPavilion:34,mindTremor:26,mindSmile:27,
   lotusLight:12,lightRise:11.5,tenLands:12,fruitLight:8,treeMirror:10,skyWell:8,waterPulse:8,
-  rainFlowers:9,flowerCanopy:7.5,panorama:8,skyWalk:8,listen:9};
+  rainFlowers:9,flowerCanopy:7.5,panorama:8,skyWalk:8,listen:9,wenshu:9,puxian:9};

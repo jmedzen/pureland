@@ -63,8 +63,10 @@ for field in ('votive','pilgrim'):
         raw=base64.b64encode((here/(field+'.bin')).read_bytes()).decode()
         a,b='// '+tag+'\n','\n// END '+tag
         result=result[:result.index(a)+len(a)]+"'"+raw+"'"+result[result.index(b):]
-# The hall figures and the walkers, each packed beside its own notes.
-for tag,name in [('MAITREYA GLB','maitreya-smile-web'),('SONG GLB','song-guanyin'),('WALKER WHITE','walk/white'),('WALKER ROSE','walk/rose')]:
+# The hall figures, ground teachers and walkers.
+for tag,name in [('MAITREYA GLB','maitreya-smile-web'),('SONG GLB','song-guanyin'),
+                 ('WENSHU GLB','teachers/wenshu'),('PUXIAN GLB','teachers/puxian'),
+                 ('WALKER WHITE','walk/white'),('WALKER ROSE','walk/rose')]:
     if f'// {tag} 408' in result:
         raw=base64.b64encode(pack494((here.parent/'r408'/(name+'.glb')).read_bytes())).decode()
         a,b=f'// {tag} 408\n',f'\n// END {tag} 408'

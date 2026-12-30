@@ -125,14 +125,17 @@ const sangha417=await(async payload=>{
   const kasaya=['#ffa632','#ff8a3c','#f7c14a','#e8705a'].map(lin),sage=['#fff3e4','#ffe0ea','#dff3ff'].map(lin);
   const sets=[];
   // Moves a guest between the two levels as the visitor comes and goes.
-  function group(kind,at,colours){
+  function group(kind,at,colours,finish=kind==='disciple'?plain:material){
     if(!models[kind]||!at.length)return null;
-    const levels=models[kind].map((shape,l)=>{
-      const g=new T.BufferGeometry();
-      for(const k of ['position','facing','dye'])g.setAttribute(k,shape.attributes[k]);
-      g.setIndex(shape.index);g.boundingBox=shape.boundingBox;g.boundingSphere=shape.boundingSphere;
-      g.setAttribute('robe',new T.InstancedBufferAttribute(new Float32Array(at.length*3),3));
-      const m=new T.InstancedMesh(g,kind==='disciple'?plain:material,at.length);
+    const levels=models[kind].map(shape=>{
+      // Only the vertex-coloured figures need a separate robe per sitter.
+      const g=colours?new T.BufferGeometry():shape;
+      if(colours){
+        for(const k of ['position','facing','dye'])g.setAttribute(k,shape.attributes[k]);
+        g.setIndex(shape.index);g.boundingBox=shape.boundingBox;g.boundingSphere=shape.boundingSphere;
+        g.setAttribute('robe',new T.InstancedBufferAttribute(new Float32Array(at.length*3),3));
+      }
+      const m=new T.InstancedMesh(g,finish,at.length);
       m.name=`聞法眾 · ${kind}`;m.count=0;m.frustumCulled=false;scene.add(m);
       return m;
     });
@@ -140,7 +143,7 @@ const sangha417=await(async payload=>{
     sets.push(set);return set;
   }
   function seat(set,eye){
-    const reach=(LOW?13:26)*(set.kind==='teacher'?1.5:1);
+    const reach=(LOW?13:26)*(set.at[0].kind==='teach'?1.5:1);
     const near=set.at.map(s=>hypot(eye.x-s.x,eye.z-s.z,max(0,eye.y-s.y-s.H))<reach),key=near.join();
     if(key===set.key)return;
     set.key=key;
@@ -148,9 +151,13 @@ const sangha417=await(async payload=>{
     set.at.forEach((s,i)=>{
       const m=set.levels[near[i]?0:1],k=m.count++;
       pose.position.set(s.x,s.y,s.z);pose.rotation.set(0,s.yaw,0);pose.scale.setScalar(s.H);pose.updateMatrix();
-      m.setMatrixAt(k,pose.matrix);m.geometry.attributes.robe.setXYZ(k,...set.colours[i%set.colours.length]);
+      m.setMatrixAt(k,pose.matrix);
+      if(set.colours)m.geometry.attributes.robe.setXYZ(k,...set.colours[i%set.colours.length]);
     });
-    for(const m of set.levels){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;m.geometry.attributes.robe.needsUpdate=true;}
+    for(const m of set.levels){
+      m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;
+      if(set.colours)m.geometry.attributes.robe.needsUpdate=true;
+    }
   }
   // One transform for each seat, whichever level is shown. The survey of the
   // assembly measures the figures from here.
@@ -161,12 +168,32 @@ const sangha417=await(async payload=>{
     set.at.forEach((s,i)=>{
       pose.position.set(s.x,s.y,s.z);pose.rotation.set(0,s.yaw,0);pose.scale.setScalar(s.H);pose.updateMatrix();pose.matrix.toArray(array,i*16);
     });
-    meshOf[kind]={geometry:set.levels[0].geometry,instanceMatrix:{array},count:set.at.length};
+    meshOf[kind]={geometry:set.levels[0].geometry,levels:set.levels,instanceMatrix:{array},count:set.at.length};
   }
   const from=kind=>assembly404.slots.filter(s=>s.kind===kind).map(s=>({...s,y:(s.seatY||0)+.02+s.H*.066}));
   register('bodhi',group('listener',from('bodhi'),robes));
   register('monk',group('disciple',from('monk'),kasaya));
-  register('teach',group('teacher',from('teach'),sage));
+  const teachers=from('teach').map((s,i)=>({...s,robe:sage[i%sage.length]}));
+  const atPulpit=key=>teachers.filter(s=>s.speaker===key);
+  const guanyin=atPulpit('guanyin');
+  register('guanyin',group('teacher',guanyin,guanyin.map(s=>s.robe)));
+  // The lion and elephant include their cloud bases. The complete figures
+  // run from y=0 to y=1 and face +Z, just like the original seated teacher.
+  async function mountTeacher(key,name,payload){
+    const {g,lods,map,blob}=await packed408.mesh(T,payload);
+    g.computeBoundingBox();g.computeBoundingSphere();
+    const far=new T.BufferGeometry();
+    for(const [k,a] of Object.entries(g.attributes))far.setAttribute(k,a);
+    far.setIndex(new T.BufferAttribute(lods[0].index,1));
+    far.boundingBox=g.boundingBox;far.boundingSphere=g.boundingSphere;
+    models[key]=[g,far];
+    const paint=songMaterial408(T,daylight403,map);
+    paint.name=name+' · 柔光彩繪';
+    const set=group(key,atPulpit(key),null,paint);
+    for(const m of set.levels)m.name='說法 · '+name;
+    seat(set,camera.position);register(key,set);
+    texels490.watch(map,blob,g,set.levels);
+  }
   // Those who carry flowers to the Buddhas of the ten directions.
   if(models.listener&&OFFER.figs){
     const m=OFFER.figs,n=m.instanceMatrix.count,g=models.listener[LOW?1:0].clone();
@@ -202,6 +229,8 @@ const sangha417=await(async payload=>{
     }
     flight404.dress=bare;
     for(const b of flight404.batches)bare(b);
+    const drawSeat=flight404.draw;
+    flight404.draw=eye=>{drawSeat(eye);fly(eye);};
     const n=flight404.travellers.length;
     for(const shape of models.listener){
       const g=new T.BufferGeometry();
@@ -259,5 +288,5 @@ const sangha417=await(async payload=>{
   }
   function update(eye){for(const s of sets)seat(s,eye);fly(eye);small.place?.();}
   update(camera.position);
-  return {models,material,group,sets,update,robes,body};
+  return {models,material,group,sets,update,robes,body,mountTeacher};
 })(sanghaBlob417);

@@ -5,10 +5,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const docs=path.join(__dirname,'../../docs'),page=fs.readFileSync(path.join(docs,'index.html'),'utf8');
 const tags=[...page.matchAll(/<script async src="data\/([^"]+)" onload="([^"]+)" onerror="([^"]+)"><\/script>/g)];
 const loader=page.match(/<script>\n(\/\/ The parts of the world[\s\S]*?)<\/script>/)[1];
-assert.equal(tags.length,28,'Early parts');
+assert.equal(tags.length,32,'Early parts');
 assert.equal(page.split('await window.__ready496;').length,2,'The world must wait for its parts');
 assert(page.indexOf('await window.__ready496;')<page.indexOf('__early496("scene1")'));
 const early=tags.map(t=>t[1].split('.')[0]),file=n=>tags[early.indexOf(n)]?.[1]??fs.readdirSync(path.join(docs,'data')).find(f=>f.startsWith(n+'.'));
+for(const key of ['wenshu','puxian']){
+  assert(early.includes(key)&&early.includes(key+'-1024'));
+  for(const side of [2048,4096])assert(file(key+'-'+side)&&!early.includes(key+'-'+side));
+}
 
 // serve(file, how often it was asked for before) answers 'ok', 'fail', 'empty' or 'hang'.
 async function visit(serve){
@@ -35,12 +39,12 @@ const whole=v=>{for(const n of early)assert(v.box.__early496(n).length>1000,n);}
 (async()=>{
   { const v=await visit(()=>'ok');await v.run(1000);
     assert(v.ready&&v.notice.hidden);assert.equal(v.step.textContent,'正在下載場景資料 100%');whole(v);
-    assert.throws(()=>v.box.__early496('scene1'),/未到齊/);assert.equal(v.urls.length,28); }
+    assert.throws(()=>v.box.__early496('scene1'),/未到齊/);assert.equal(v.urls.length,early.length); }
   { // scene11 fails, then succeeds.
     const v=await visit((n,k)=>n==='scene11'&&k<2?'fail':'ok');
     await v.run(500);assert(!v.ready,'The world must not start with a part missing');assert(v.notice.hidden);
     await v.run(4000);assert(v.ready&&v.notice.hidden);whole(v);
-    assert.deepEqual(v.urls.slice(28),[1,2].map(k=>'https://example.test/pureland/data/'+file('scene11')+'?again='+k)); }
+    assert.deepEqual(v.urls.slice(early.length),[1,2].map(k=>'https://example.test/pureland/data/'+file('scene11')+'?again='+k)); }
   { // It always fails: five attempts, then the words and the button.
     const v=await visit(n=>n==='scene11'?'fail':'ok');
     await v.run(60000);assert(!v.ready);assert.equal(v.asked[file('scene11')],4);

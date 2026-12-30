@@ -61,11 +61,11 @@ const grace443=mind441.add((()=>{
       halo.put(player.x,player.feet+.02,player.z,3.1+.1*lit,(t*.22)%1.4,Math.min(1,.4+.12*lit)*Math.min(1,lit),t*.3,0);}
     halo.end();
     const S=S6.sun;sun.begin();
-    if(S?.group.visible){
-      S.petals.visible=false;for(const o of S.veil)o.visible=false;const k=Math.min(1,S6.ten/10);opened+=(k-opened)*(1-Math.exp(-2.2*dt));
-      face.copy(camera.position).sub(S.group.position).normalize();face.y+=.42;face.normalize();q.setFromUnitVectors(mind441.up,face);
+    if(S?.group.visible&&S6.ten>=10){
+      S.petals.visible=false;for(const o of S.veil)o.visible=false;opened+=(1-opened)*(1-Math.exp(-2.2*dt));
       const p=S.group.position;
-      sun.put(p.x,p.y,p.z,.3+.36*opened,.12+.88*opened,S.mat.uniforms.uFade.value*smooth(opened,0,.09),t*.35,gold,q,t*.7);
+      face.set(0,1,0);q.setFromUnitVectors(mind441.up,face);
+      sun.put(p.x,p.y,p.z,.52+.22*opened,.28+.72*opened,S.mat.uniforms.uFade.value*smooth(opened,0,.09),t*.28,gold,q,t*.5);
     }else opened=0;
     sun.end();
   }

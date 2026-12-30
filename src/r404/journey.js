@@ -24,7 +24,8 @@ function journeyGuide404(panel,directory,begin){
   holdPreview404(panel,id('Peek'));
   const scroller=panel.querySelector('.stops404');
   const variants={台:'臺',華:'花',黄:'黃',宝:'寶',观:'觀',弥:'彌',萨:'薩',盖:'蓋',莲:'蓮',讲:'講',楞:'稜',棱:'稜',
-    国:'國',现:'現',树:'樹',变:'變',发:'發',经:'經',红:'紅',蓝:'藍',双:'雙',两:'兩',并:'並'};
+    国:'國',现:'現',树:'樹',变:'變',发:'發',经:'經',红:'紅',蓝:'藍',双:'雙',两:'兩',并:'並',
+    贤:'賢',狮:'獅',闻:'聞',说:'說',课:'課',听:'聽',众:'眾',颜:'顏',脸:'臉'};
   const normalize=s=>s.toLowerCase().replace(/./gu,c=>variants[c]||c).replace(/\s+/g,'');
   const aliases={
     lotusLight:'蓮花放光 蓮華現佛 花中現佛 光中出佛 紫金色 佛身 寶池 觀佛',
@@ -42,7 +43,9 @@ function journeyGuide404(panel,directory,begin){
     tenLands:'寶蓋 十方佛國土 映現十方佛國 蓋中佛土 蓋中十方 近觀 小花蓋 樹上花果',
     fruitLight:'寶果 發光 放光 花蓋 寶蓋 小花蓋 幻化 花果變化 寶果放光',
     shaftPanel:'黄金柱 黃金柱 地下金幢 七宝金床 寶石 侧面',
-    listen:'听法 聽法 說法 说法 听众 眾會',sanctum:'听法 聽法 說法 说法 七寶講堂 五音',
+    listen:'聽法 說法 聽眾 眾會 地面講課 觀音菩薩',sanctum:'聽法 說法 七寶講堂 五音',
+    wenshu:'文殊說法',puxian:'普賢說法',
+    wenshuFace:'文殊微笑 文殊眼神 文殊臉部',puxianFace:'普賢微笑 普賢眼神 普賢臉部',
     standards:'花蓋 華蓋 蓋下',flowerBanners:'垂珠 寶幡 寶幔 瓔珞',
     shaftCrown:'黃金柱 柱頭 八面金幢 八方柱 琉璃地下',
     goldShaft:'黃金柱 地下金柱 金剛七寶金幢 八方柱 琉璃地下',

@@ -13,7 +13,7 @@ async function check(browser,touch){
   const errors=[],click=selector=>touch?page.tap(selector):page.click(selector);
   const snap=name=>out?page.screenshot({path:path.join(out,label+'-'+name+'.png')}):Promise.resolve();
   const scene=()=>page.evaluate(()=>{const w=__pureLand,city=w.skyCourt405;
-    return {q:w.graphics(),view:w.view404(),perf:w.performance406(),pulse:city.bells[0].pulse,
+    return {q:w.graphics(),view:w.view404(),perf:w.performance406(),lean:{...w.lean481.stats},pulse:city.bells[0].pulse,
       guided:city.flow.guided,lost:__RT.renderer.getContext().isContextLost(),error:__RT.renderer.getContext().getError()};
   });
   async function visit(key){
@@ -61,7 +61,10 @@ async function check(browser,touch){
     // The R408 tree reuses the middle mesh on compact devices, leaving
     // just the two separate celestial detail buffers to defer.
     assert.equal(start.perf.reserved,touch?2:0);assert.equal(start.perf.loaded,0);
-    assert.equal(start.perf.models,15);assert(start.perf.bytesSaved>50000000);
+    // The rebuilt desktop octagonal pavilion and corridor ceiling no longer
+    // match their R406 indices. The compact versions still use both lists.
+    assert.equal(start.perf.models,touch?15:13);assert(start.perf.bytesSaved>50000000);
+    assert(start.lean.models>0&&start.lean.meshes>0);
     await snap('intro');
     await click('#guide404');
     for(const [x,y] of touch?[[320,568],[568,320],[844,390],[width,height]]:[[width,height]]){
@@ -97,7 +100,25 @@ async function check(browser,touch){
     await page.evaluate(()=>advance(21));
     assert.equal((await scene()).pulse,0);
     const pond=await visit('panorama');
-    if(touch)assert(pond.perf.trianglesSaved>800000);
+    // distance406 skips every surface handled by lean481. These are disjoint.
+    if(touch)assert(pond.perf.trianglesSaved+pond.lean.saved>800000);
+    for(const key of ['wenshu','puxian']){
+      const teacher=await visit(key);
+      assert.equal(teacher.view.target,'listening');
+      const levels=await page.evaluate(key=>__pureLand.assembly404.meshes.meshOf[key].levels.map(m=>
+        [m.count,m.material.uniforms.uSong.value.image?.width>0]),key);
+      assert.deepEqual(levels,[[1,true],[1,true]],key+' close and distant seats');
+      await visit(key+'Face');
+      await page.evaluate(()=>advance(20));
+      const before=(await scene()).view.fov;
+      assert(before>9&&before<21&&await page.isVisible('#orbit404'),key+' portrait');
+      await snap(key+'Face');
+      // Zoom out one step. A tall screen must keep the same horizontal fit.
+      await page.keyboard.press('-');
+      await page.evaluate(()=>advance(16));
+      const wider=(await scene()).view.fov;
+      assert(wider>before&&wider<before*1.15,key+' continuous zoom');
+    }
     await page.evaluate(()=>__pureLand.roam.scale('high'));
     for(const k of ['branch','child','shrine','padmaFace','padmaBlueFace','skyBell']){
       const hi=await visit(k);

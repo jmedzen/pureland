@@ -157,6 +157,10 @@ function visibility404(T,plants){
   // The pair of galleries shares its draws. Leave out the one not in view.
   for(const {mesh} of poolGallery404.batches)single(mesh);
   for(const {mesh} of canals404.batches)single(mesh);
+  // Each teacher has just two seats, often on opposite sides of the eye.
+  // Register both detail levels even when their starting count is zero.
+  for(const set of sangha417.sets)if(set.at[0].kind==='teach')
+    for(const mesh of set.levels)single(mesh);
   // The shell still shares its draw calls across the two halls. Even small
   // batches span both sides of the court. Preserve the full sort sphere.
   const halls=new Set(),shrine=new Set();

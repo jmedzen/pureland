@@ -2,6 +2,28 @@
 // aisle, each seat and the unoccupied space at the former tree seats.
 'use strict';
 const assert=require('node:assert/strict');
+// A split UV is fine, a slit through a lip or an eyelid is visible from
+// the side. Count the actual edges after unpacking and welding positions.
+function checkFace(g,key){
+  const [x,y]=key==='wenshu'?[-.008,.842]:[.009,.860];
+  const p=g.attributes.position,ix=g.index.array,ids=new Map(),edges=new Map();
+  const face=new Uint32Array(p.count);
+  for(let i=0;i<p.count;i++){
+    const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i);
+    if(Math.abs(X-x)>.033||Math.abs(Y-y)>.026||Z<.026)continue;
+    const point=[X,Y,Z].join(',');
+    if(!ids.has(point))ids.set(point,ids.size+1);
+    face[i]=ids.get(point);
+  }
+  for(let i=0;i<ix.length;i++){
+    const a=face[ix[i]],b=face[ix[i%3===2?i-2:i+1]];
+    if(!a||!b)continue;
+    assert.notEqual(a,b,key+' collapsed face edge');
+    const pair=Math.min(a,b)*(ids.size+1)+Math.max(a,b);
+    edges.set(pair,(edges.get(pair)||0)+1);
+  }
+  assert(edges.size>1000&&[...edges.values()].every(n=>n===2),key+' open face seam');
+}
 module.exports=function checkAssembly(a){
   const {assembly404:b,gates404:g,window:win,LOW}=a;
   const {abs,hypot,sin,cos,min,max}=Math;
@@ -12,8 +34,8 @@ module.exports=function checkAssembly(a){
   function inspect(slots,{seats,meshOf}){
     const counts={};
     for(const [i,s] of slots.entries()){
-      const figure=meshOf[s.kind],k=counts[s.kind]||0,e=figure.instanceMatrix.array;
-      counts[s.kind]=k+1;
+      const key=s.speaker||s.kind,figure=meshOf[key],k=counts[key]||0,e=figure.instanceMatrix.array;
+      counts[key]=k+1;
       close(e[16*k+12],s.x);close(e[16*k+14],s.z);
       close(e[16*k+8],s.H*sin(s.yaw));close(e[16*k+10],s.H*cos(s.yaw));
       let r2=0,top=0;
@@ -62,6 +84,43 @@ module.exports=function checkAssembly(a){
   }
   close(plinths.mesh.geometry.boundingBox.max.y,hearts.at.find(p=>p[1]>0)[1],.03);
   assert.equal(b.groups.length,6);
+  // Both sides have all three speakers. Each seat is occupied exactly once
+  // across the live levels, including while one of a pair is close to us.
+  const teachers=['guanyin','puxian','wenshu'];
+  for(const side of [-1,1]){
+    const half=b.groups.filter(g=>Math.sign(g.cx)===side);
+    assert.deepEqual(Array.from(half,g=>g.speaker).sort(),teachers);
+  }
+  for(const key of teachers){
+    const {count,levels}=b.meshes.meshOf[key];
+    assert.equal(count,2);
+    assert.equal(levels.length,2);
+    const seen=new Set();
+    for(const m of levels){
+      for(let i=0;i<m.count;i++){
+        const e=m.instanceMatrix.array.subarray(i*16,i*16+16);
+        const s=all.find(s=>s.speaker===key&&hypot(s.x-e[12],s.z-e[14])<.001);
+        assert(s&&!seen.has(s),'Misplaced or duplicated '+key);
+        close(e[13],s.seatY+.02+s.H*.066);close(e[5],s.H);
+        close(e[8],s.H*sin(s.yaw));close(e[10],s.H*cos(s.yaw));
+        seen.add(s);
+      }
+    }
+    assert.equal(seen.size,2);
+    if(key==='guanyin')continue;
+    const [near,far]=levels.map(m=>m.geometry);
+    // The two eyelids and lips are sculpted directly into the near mesh.
+    assert.equal(near.index.count/3,key==='wenshu'?27233:26134);
+    checkFace(near,key);
+    assert(far.index.count>0&&far.index.count<3000*3);
+    for(const name of ['position','normal','uv','relief408']){
+      const attr=near.attributes[name];
+      assert.equal(far.attributes[name],attr);assert.equal(attr.count,near.attributes.position.count);
+      assert(attr.array.every(Number.isFinite));
+    }
+    for(const g of [near,far])assert(g.index.array.every(i=>i<g.attributes.position.count));
+    close(near.boundingBox.min.y,0);close(near.boundingBox.max.y,1);
+  }
   // A hidden figure still blocks a walk. Sample the old plinths in
   // both layouts, offset just enough to resolve a circular obstacle.
   function open(x,z,dx,dz){
@@ -134,6 +193,8 @@ module.exports=function checkAssembly(a){
   for(const q of b.groups){
     const {x,z,rot,first,n}=q;
     const fx=sin(rot),fz=cos(rot),teacher=all[first];
+    assert.equal(teacher.kind,'teach');assert.equal(teacher.speaker,q.speaker);
+    assert(all.slice(first+1,first+n+1).every(s=>s.kind!=='teach'&&!s.speaker));
     close(teacher.x,x);close(teacher.z,z);close(teacher.yaw,rot);
     assert.equal(n,LOW?6:8);
     let end=0;

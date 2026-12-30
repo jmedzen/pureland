@@ -1,6 +1,6 @@
-# 極樂世界 · 寶樹光庭 R520
+# 極樂世界 · 寶樹光庭 R521
 
-R520 版的[遊戲檔](index.html)加入應念化現的景象，並重修全境的造像、樓閣與寶幢。R411 到 R440 逐一精細化樓閣簷角、寶幢、諸天童子與垂珠。R441 到 R460 依經文加入變現：足下生蓮、散花成蓋、念佛光攝、丈六金身、佛微笑放光、寶樹與花蓋中的十方佛土。宮殿的柱子全部改為透光琉璃，「遊境」改為選一處主景後自動巡看。
+R521 版的[遊戲檔](index.html)加入應念化現的景象，並重修全境的造像、樓閣與寶幢。R411 到 R440 逐一精細化樓閣簷角、寶幢、諸天童子與垂珠。R441 到 R460 依經文加入變現：足下生蓮、散花成蓋、念佛光攝、丈六金身、佛微笑放光、寶樹與花蓋中的十方佛土。宮殿的柱子全部改為透光琉璃，「遊境」改為選一處主景後自動巡看。
 
 R461 到 R475 重做了珠光變現、須彌山與七金山、風吹散華，新增樓閣重重。後加的蓮花一律改用七寶池的蓮花，蓮蓬寬大平整。三聖與諸菩薩都帶微笑。七寶欄楯與柱的位置重新對齊，寶樹光庭移入自己的一格，黃金道筆直通過。
 
@@ -19,6 +19,8 @@ R518 全面強化視聽觸感與手機體驗：新增材質腳步聲、涉水與
 R519 新增琉璃寶地七彩流轉（`寶地七彩`）：全境琉璃花塼基底、水邸內殿琉璃地、廊下透光琉璃與地下金幢光床依光譜色環同步漸變七種寶石色澤（紺青琉璃、水精頗梨、翡翠碧玉、金珀流光、赤珠紅蓮、紅碧璽光、紫晶摩尼），每色停留 10 秒並以 3.5 秒平滑轉換；可於「設定 → 畫質 → 寶光流轉」隨時切換回固定紺青琉璃。
 
 R520 深化「有情應機」與「靜心觀想」五大沉浸體驗：念佛時鄰近聖眾與童子泛起圓光蓮韻唱和、駐足時微禮生蓮，迦陵頻伽隨靜立來儀和鳴並於行飛時展翅伴飛；八功德水涉水推開連續水波與左右交替漣漪，琉璃地與金道行步留七寶微蓮餘韻（附「步履微蓮」開關）；飛行支援順視仰升俯滑、低空掠水激波與高速流風光絲；輕觸珠燈或寶鈴引動鄰近迴廊「帝網重重」3D 聲光連鎖回響；並新增「敷蓮靜坐・隨息觀想」模式（`Z` 鍵、左下「靜坐」鈕或「應念 `X` → 坐」），自生雙層七寶蓮臺承座，配合呼吸蓮環與隨息念佛自在安住。
+
+R521 修正念佛日輪金蓮改為十念具足時定點化現於世界座標（不再跟隨鏡頭視線移動），修復地面靜立仰望時空中飛行菩薩身相與蓮花座分離不同步的問題；全面高質化白鵠、孔雀、鸚鵡、舍利、迦陵頻伽、共命之鳥六種飛鳥模型與各向異性羽絲光澤著色（3D 海鷗弧翼、四層覆羽、雕塑鳥喙／羽冠／脛羽爪趾與五重孔雀百眼屏）；並於地面六處聞法集會加入文殊（青獅）與普賢（白象）主講造像及遊境近觀視角。
 
 R481 到 R510 是性能優化，物件的形狀、顏色與透光感不變：
 
@@ -69,7 +71,7 @@ R481 到 R510 是性能優化，物件的形狀、顏色與透光感不變：
 
 舊裝置可先用[省電入口](https://jmedzen.github.io/pureland/?lite=1)，從載入時就採用精簡配置。這個連結本身不會覆寫先前的畫質設定。只要瀏覽器能恢復 WebGL 繪圖環境，就能在原地繼續漫遊。
 
-按 **M** 或點「遊境」，選一處**主景**，畫面會自動巡看它的各個角度與細節。146 個景點歸在 26 處主景之下，搜尋細節的名稱也找得到，並從那一處看起。巡看時按任一移動鍵、點畫面或點「停下」，就從原處開始漫遊。預設點一下鎖定滑鼠，移動滑鼠轉頭，按 **Esc** 顯示游標。偏好按住拖曳可到設定切換。右下小地圖隨你轉向，前方永遠朝上，標出寶池、主要道路與三聖，金蓮花指向阿彌陀佛。
+按 **M** 或點「遊境」，選一處**主景**，畫面會自動巡看它的各個角度與細節。150 個景點歸在 26 處主景之下，搜尋細節的名稱也找得到，並從那一處看起。巡看時按任一移動鍵、點畫面或點「停下」，就從原處開始漫遊。預設點一下鎖定滑鼠，移動滑鼠轉頭，按 **Esc** 顯示游標。偏好按住拖曳可到設定切換。右下小地圖隨你轉向，前方永遠朝上，標出寶池、主要道路與三聖，金蓮花指向阿彌陀佛。
 
 | 想看什麼 | 到景點後試試 |
 |---|---|
@@ -78,7 +80,7 @@ R481 到 R510 是性能優化，物件的形狀、顏色與透光感不變：
 | [寶果化蓋](https://jmedzen.github.io/pureland/#view=fruitLight)與[蓋映十方](https://jmedzen.github.io/pureland/#view=tenLands) | 有的果只現花蓋。對準花蓋或蓋中佛土可持續觀看，移開後重新計時 18 秒。按 **E**、輕觸佛土或點「轉觀十方」換景。 |
 | [天人奏樂](https://jmedzen.github.io/pureland/#view=ensemble)與[金鈿蓮紋](https://jmedzen.github.io/pureland/#view=galleryInlay) | 走到觀池寶樓一層，聽箜篌、琵琶與腰鼓。垂珠、樂者和藻井的影子隨視角移動。到[池岸珠燈](https://jmedzen.github.io/pureland/#view=shoreLamp)看七寶欄楯。 |
 | [白衣觀音](https://jmedzen.github.io/pureland/#view=padmaBlue)與[紅衣觀音](https://jmedzen.github.io/pureland/#view=padma) | 從[雙尊經行](https://jmedzen.github.io/pureland/#view=padmaPair)看兩尊持蓮菩薩並行。九池共用這兩款造像，沿內外兩道分成 40 對。各有全身、正面、斜側、側面與背面五個視角。試著從[白衣側面](https://jmedzen.github.io/pureland/#view=padmaBlueSide)或[紅衣斜側](https://jmedzen.github.io/pureland/#view=padmaQuarter)旋轉觀察。移動時退出隨行。 |
-| [菩薩聞法](https://jmedzen.github.io/pureland/#view=listen)與[講堂內殿](https://jmedzen.github.io/pureland/#view=sanctum) | 面向會眾稍歇或按 **E**，依次觀察集會、四方風動、五音和華雨。開啟「聲音」聽寶樹，按 **T** 讀相應經文。 |
+| [菩薩聞法](https://jmedzen.github.io/pureland/#view=listen)與[講堂內殿](https://jmedzen.github.io/pureland/#view=sanctum) | 地面六處由觀音、[文殊](https://jmedzen.github.io/pureland/#view=wenshu)、[普賢](https://jmedzen.github.io/pureland/#view=puxian)各主講兩席。可在「遊境」搜尋「文殊」或「普賢」，近看青獅與白象。搜尋「[文殊慈顏](https://jmedzen.github.io/pureland/#view=wenshuFace)」或「[普賢慈顏](https://jmedzen.github.io/pureland/#view=puxianFace)」，點「環看」可從側面看微笑與垂眸。面向會眾稍歇或按 **E**，依次觀察集會、四方風動、五音和華雨。開啟「聲音」聽寶樹，按 **T** 讀相應經文。 |
 | [八稜幢首](https://jmedzen.github.io/pureland/#view=shaftCrown)、[七寶金幢](https://jmedzen.github.io/pureland/#view=goldShaft)與[幢身側面](https://jmedzen.github.io/pureland/#view=shaftPanel) | 在琉璃上看寶珠自行映光。點一顆珠或瞄準後按 **E** 可暫時加強它的映色。長按 **Q** 細看金縷與對側稜面，按 **T** 重讀第二觀。 |
 | [琉璃地](https://jmedzen.github.io/pureland/#view=beryl)與[七寶柔軟](https://jmedzen.github.io/pureland/#view=softness) | 離開幢首，輕觸空曠地面，再試行走和跳落。足下短暫下陷，折光回復。 |
 | [三聖全景](https://jmedzen.github.io/pureland/#view=panorama)與[來覲供養](https://jmedzen.github.io/pureland/#view=homage) | 看池岸、兩座講堂和三聖的相對位置。進入供養後可選擇先向哪一座呈華，也可選「自動」。[天華寶蓋](https://jmedzen.github.io/pureland/#view=flowerCanopy)、[華間細觀](https://jmedzen.github.io/pureland/#view=florets)、[微風垂幡](https://jmedzen.github.io/pureland/#view=streamers)可分開看。 |

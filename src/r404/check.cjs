@@ -30,7 +30,7 @@ for(const f of ['realms.webp','triad.webp','votive.bin','pilgrim.bin'])assert(pa
 { // R494. The statues are packed on the way in. What comes out must be the very file.
   const vm=require('node:vm'),box={Uint8Array,Uint16Array,Uint32Array,Int32Array,ArrayBuffer,DataView,TextDecoder,Array,Error,Math,Blob,Response,DecompressionStream,bytes406:b=>new Uint8Array(Buffer.from(b,'base64'))};
   vm.runInNewContext(read('../r494/unpack.js')+'\nthis.unpack=unpack494;',box);
-  globalThis.statues494=(async()=>{for(const [tag,f] of [['MAITREYA GLB','maitreya-smile-web'],['SONG GLB','song-guanyin'],['WALKER WHITE','walk/white'],['WALKER ROSE','walk/rose'],['PAINTED BUDDHA','triad/buddha'],['PAINTED GUANYIN','triad/guanyin'],['PAINTED SHIZHI','triad/shizhi']]){
+  globalThis.statues494=(async()=>{for(const [tag,f] of [['MAITREYA GLB','maitreya-smile-web'],['SONG GLB','song-guanyin'],['WENSHU GLB','teachers/wenshu'],['PUXIAN GLB','teachers/puxian'],['WALKER WHITE','walk/white'],['WALKER ROSE','walk/rose'],['PAINTED BUDDHA','triad/buddha'],['PAINTED GUANYIN','triad/guanyin'],['PAINTED SHIZHI','triad/shizhi']]){
     const at=page.indexOf('// '+tag+' 408\n'),a=page.indexOf("'",at)+1,packed=Buffer.from(page.slice(a,page.indexOf("'",a)),'base64');
     assert(at>0&&read('../r408/'+f+'.glb',null).equals(Buffer.from(await box.unpack.open(packed.toString('base64')))),f+' has changed');
   }})();
@@ -178,19 +178,19 @@ function bells(a){
 function visibility(a){
   const {TONGZI,roam,visits402,visibility:v,daylight403:day,camera}=a;
   const directory=[...visits402.destinations,...a.closeups403,...roam.stops];
-  assert.equal(directory.filter(d=>!d.mind).length,134);
+  assert.equal(directory.filter(d=>!d.mind).length,138);
   for(const pose of require('../r408/quad-tree/views.json')){
     const d=directory.find(item=>item.key===pose.key);
     assert(d,'Missing tree camera '+pose.key);
     for(const field of ['x','y','z','yaw','pitch'])eps(d[field],pose[field]);
   }
   assert(directory.some(d=>d.key==='lotusLight'&&d.bloom),'Missing lotus light');
-  for(const key of ['skyWell','skyInner','skyMusic','skyBell','lights','lightRise','galleryInlay','treeMirror','shoreLamp','fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','songQuarter','songSide','songHand','songLotus'])
+  for(const key of ['skyWell','skyInner','skyMusic','skyBell','lights','lightRise','galleryInlay','treeMirror','shoreLamp','fruitLight','tenLands','listen','wenshu','puxian','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','songQuarter','songSide','songHand','songLotus'])
     assert(directory.some(d=>d.key===key),'Missing destination '+key);
   assert.equal(new Set(directory.map(d=>d.key).filter(Boolean)).size,directory.length);
   // One bell cannot disappear into another hall when the camera turns.
   // The source list must be restored for ray queries and the next pass.
-  for(const key of ['padmaPair','padmaBlueSide','padmaSide','tile','beryl','tree','face','fruitLight','tenLands','listen','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','maitreyaFace']){
+  for(const key of ['padmaPair','padmaBlueSide','padmaSide','tile','beryl','tree','face','fruitLight','tenLands','listen','wenshu','puxian','wenshuFace','puxianFace','shaftPanel','shaftCrown','goldShaft','songGuanyin','songFace','maitreyaFace']){
     visits402.travel(directory.find(d=>d.key===key));a.tick();
     const head=TONGZI.kids.find(k=>k.sz>2);
     const active=TONGZI.batches.find(b=>b.palace&&!b.lod).m;
@@ -203,6 +203,12 @@ function visibility(a){
       let before=0,after=0;
       try{
         v.begin(pass,camera);
+        if(pass==='eye'&&['listen','wenshu','puxian','wenshuFace','puxianFace'].includes(key)){
+          const speaker=key==='listen'?'guanyin':key.replace(/Face$/,'');
+          const [near,far]=a.assembly404.meshes.meshOf[speaker].levels;
+          assert.equal(near.count,1,'Missing teacher at '+key);
+          assert.equal(far.count,0,'Off-camera seat drawn at '+key);
+        }
         for(let i=0;i<meshes.length;i++){
           const mesh=meshes[i];before+=originals[i][2];after+=mesh.count;
           assert(mesh.count>=0&&mesh.count<=originals[i][2]);
@@ -334,7 +340,22 @@ function motion(a){
   }
   // Looking up from a lotus must never cause floor collision to drop
   // orbit. Check both pitch limits before recentring every portrait.
-  const altars=roam.stops.filter(s=>s.altar);
+  const portraits=roam.stops.filter(s=>s.altar&&s.sel==='assembly');
+  assert.deepEqual(Array.from(portraits,s=>s.key).sort(),['puxianFace','wenshuFace']);
+  for(const d of portraits){
+    v.travel(d);steps(2);
+    a.window.document.getElementById('orbit404').click();
+    for(const k of [-1,1]){
+      p.pitch=k*1.55;p.yaw=d.bearing+k*2;steps(3);
+      assert(roam.review.active,d.key+' orbit interrupted');
+      const [x,y,z]=d.altar;
+      eps(Math.hypot(p.x-x,p.y-y,p.z-z),d.focus);
+      assert(p.feet>0&&Math.hypot(p.x-x,p.z-z)>3.18);
+    }
+    roam.review.recenter();steps(2);eps(p.x,d.x);eps(p.z,d.z);eps(p.feet,d.y);
+    keys.add('KeyW');steps(2);keys.clear();assert(!roam.review.active);
+  }
+  const altars=roam.stops.filter(s=>s.altar&&s.sel!=='assembly');
   assert.equal(altars.length,12);
   const {site:[hx,hz],unit,columns,platform}=a.lecture404;
   let clearance=Infinity;
