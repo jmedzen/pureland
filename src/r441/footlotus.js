@@ -3,7 +3,7 @@
 // and is open when the visitor reaches it. On a gold road the flowers keep to the
 // lapis on either side, so the road itself stays clear.
 const footlotus441=mind441.add((()=>{
-  const {flowers,glows,motes,chime,smooth,lapis}=mind441,N=LOW?10:18;
+  const {flowers,glows,motes,smooth,lapis}=mind441,N=LOW?10:18;
   const set=flowers(N+1,{glass:.84,name:'足下七寶蓮華'}),light=glows(N+1),live=[],
     // the wide flower one stands on lies low and open, its level heart under the feet
     bed=flowers(1,{full:true,pod:.62,glass:.86,name:'足下寶蓮 · 立處'});bed.mesh.scale.y=.2;
@@ -42,14 +42,14 @@ const footlotus441=mind441.add((()=>{
     if(foot&&still>1.1&&walked>1.5&&!seat&&lapis(player.x,player.z,1.2)){
       seat={x:player.x,z:player.z,at:t,tone:tone++%7,end:null};walked=0;
       for(const f of live)if(Math.hypot(f.x-player.x,f.z-player.z)<2.3)f.at=Math.min(f.at,t-LIFE+1.9); // the smaller flowers give way
-      motes.gather(t,player.x,.25,player.z,26,2.6,.05,1.7,seat.tone);chime(2,.55);chime(4,.4,player.x,player.z,.34);
+      motes.gather(t,player.x,.25,player.z,26,2.6,.05,1.7,seat.tone);
     }
     set.begin();light.begin();bed.begin();
     for(let i=live.length-1;i>=0;i--){
       const f=live[i],age=t-f.at;
       if(age>LIFE||age<-1){live.splice(i,1);continue;}
       const go=smooth(age,LIFE-1.9,LIFE),show=smooth(age,0,.75)*(1-go),open=reduceMotion?1:smooth(age,.12,1.75);
-      if(!f.rang&&age>.55){f.rang=true;chime(f.tone+(f.tone>4?1:0),.3,f.x,f.z);motes.burst(t,f.x,.16,f.z,7,.4*f.s,.42,.035,2.2,f.tone);}
+      if(!f.rang&&age>.55){f.rang=true;motes.burst(t,f.x,.16,f.z,7,.4*f.s,.42,.035,2.2,f.tone);}
       if(!f.gone&&go>.02){f.gone=true;motes.burst(t,f.x,.2,f.z,12,.5*f.s,.55,.042,2.6,f.tone);}
       set.put(f.x,-.16+.19*smooth(age,0,.9)+.16*go,f.z,f.s*(.55+.45*smooth(age,0,1.3)),open,show,f.spin+(reduceMotion?0:.5*t*.3),f.tone,null,t*.9+f.spin);
       light.put(f.x,.016,f.z,1.75*f.s,smooth(age,.35,2.4),show*.8,f.spin,f.tone);
