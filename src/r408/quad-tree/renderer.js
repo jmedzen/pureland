@@ -83,6 +83,7 @@ async function treeRenderer408(payload,prepared){
     g.addGroup(0,startAt,0)
     g.addGroup(startAt,endAt-startAt,1)
     if(endAt<g.index.count)g.addGroup(endAt,g.index.count-endAt,0)
+    if(typeof buffers406!=='undefined')buffers406.pack(g)
     precise=g
     return g
   }
@@ -98,6 +99,7 @@ async function treeRenderer408(payload,prepared){
     const mat=k==='lens'||k==='polish'||k==='high'?material:baseMaterial
     for(let i=0;i<meshes.length;i++){
       const o=meshes[i],g=arr[i]
+      if(k!=='base'&&typeof buffers406!=='undefined')buffers406.pack(g)
       if(o.geometry!==g){
         o.geometry=g
         for(const m of proxies[i])m.geometry=g

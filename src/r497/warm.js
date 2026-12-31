@@ -114,33 +114,39 @@ const warm497=(()=>{
     // The shafts of the palaces get their glass first, so that it is ready too.
     for(let i=0;i<600&&!liuli455.ready;i++)liuli455.update(0);
     // R509. The canopies that open from the fruits, and the light of every wish, come at any moment.
-    const soonest=/^(寶果|寶蓋|應念寶光)/,list=census(),first=list.filter(e=>e.near||long(e.m)>LARGE||soonest.test(e.o.name)||soonest.test(e.o.parent?.name));
+    const soonest=/^(寶果|寶蓋|應念寶光)/,list=census(),first=list.filter(e=>e.near||(!LOW&&long(e.m)>LARGE)||soonest.test(e.o.name)||soonest.test(e.o.parent?.name));
     const below=[];UNDER.scene.traverse(o=>{if(paints(o))below.push(o);});
     // The lands inside the canopies are a small world of their own.
-    if(landStage410.shown<0)landStage410.build(0);
-    const {world,targets}=landStage410,within=[];
-    world.traverse(o=>{if(paints(o))each(o,(m,i)=>within.push({o,m,i,k:-1,linked:true}));});
-    // Their shadow is drawn with one plain material in place of all the others.
-    const {shadow}=landStage410,cast=[];
-    for(const f of [0,1,3]){const e=within.find(e=>form(e.o)===f&&!e.m.transparent);if(e)cast.push({o:e.o,m:shadow.material,i:0,k:-1,like:shadow.target,linked:true});}
+    // On compact mobile devices, defer building and warming them until resting after entry.
+    const within=[],cast=[];let world=null,targets=null;
+    const jobs=[inTurns([...new Set(first.map(e=>e.o))]),compile(below,UNDER.scene,UNDER.rt)];
+    if(!LOW){
+      if(landStage410.shown<0)landStage410.build(0);
+      ({world,targets}=landStage410);
+      world.traverse(o=>{if(paints(o))each(o,(m,i)=>within.push({o,m,i,k:-1,linked:true}));});
+      // Their shadow is drawn with one plain material in place of all the others.
+      const {shadow}=landStage410;
+      for(const f of [0,1,3]){const e=within.find(e=>form(e.o)===f&&!e.m.transparent);if(e)cast.push({o:e.o,m:shadow.material,i:0,k:-1,like:shadow.target,linked:true});}
+      jobs.push(compile([...new Set(within.map(e=>e.o))],world,targets[0]));
+    }
     // A driver that never answers must not hold the door.
-    await Promise.race([Promise.all([inTurns([...new Set(first.map(e=>e.o))]),compile(below,UNDER.scene,UNDER.rt),compile([...new Set(within.map(e=>e.o))],world,targets[0])]).catch(e=>console.warn(e)),
+    await Promise.race([Promise.all(jobs).catch(e=>console.warn(e)),
       new Promise(r=>setTimeout(r,20000))]);
     stats.linked=performance.now()-begun;
     for(const e of first)e.linked=true;
     // The shadow map must exist before anything that reads it can be drawn.
     daylight403.update(renderer,camera);
-    for(const e of first)if(long(e.m)>LARGE)for(const k of inMirror(e.o)?[0,1]:[0])touch({...e,k});
+    for(const e of first)if(long(e.m)>LARGE)for(const k of (!LOW&&inMirror(e.o))?[0,1]:[0])touch({...e,k});
     for(const e of list)for(const k of inMirror(e.o)?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))calm.push({...e,k});
     // What stands nearest in the list of the scene is asked for first.
     calm.sort((a,b)=>(b.linked?1:0)-(a.linked?1:0)||long(b.m)-long(a.m));
     for(const e of within)for(const like of [targets[2],targets[0]])calm.unshift({...e,like});
     calm.unshift(...cast);
-    for(const e of first)if(soonest.test(e.o.name)||soonest.test(e.o.parent?.name))for(const k of inMirror(e.o)?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))touch({...e,k});
+    for(const e of first)if(soonest.test(e.o.name)||soonest.test(e.o.parent?.name))for(const k of (!LOW&&inMirror(e.o))?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))touch({...e,k});
     guard();
     // While the door is still closed, as many of the others as fit in a
     // moment. The card tells when it has caught up.
-    const gl=renderer.getContext(),end=performance.now()+(LOW?1200:2500);
+    const gl=renderer.getContext(),end=performance.now()+(LOW?250:2500);
     while(performance.now()<end){
       for(let n=0;n<6&&calm[0]?.linked;n++)touch(calm.shift());
       const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
@@ -319,7 +325,17 @@ const warm497=(()=>{
   }
   // R505. Things that appear later are made while the visitor rests, one piece
   // to a picture, or now and then on a long walk.
-  const later=[()=>landStage410.study()];let since=0;
+  function warmLand(){
+    if(landStage410.shown<0)landStage410.build(0);
+    const {world,targets,shadow}=landStage410,within=[],cast=[];
+    world.traverse(o=>{if(paints(o))each(o,(m,i)=>within.push({o,m,i,k:-1,linked:true}));});
+    for(const f of [0,1,3]){const e=within.find(e=>form(e.o)===f&&!e.m.transparent);if(e)cast.push({o:e.o,m:shadow.material,i:0,k:-1,like:shadow.target,linked:true});}
+    compile([...new Set(within.map(e=>e.o))],world,targets[0]).catch(none);
+    for(const e of within)for(const like of [targets[2],targets[0]])calm.unshift({...e,like});
+    calm.unshift(...cast);
+    return true;
+  }
+  const later=[...(LOW?[warmLand]:[]),()=>landStage410.study()];let since=0;
   function make(){
     if(!later.length||part496.left||!roam.ready()||++since<(calmFor>12?8:24))return;
     since=0;if(later[0]())later.shift();

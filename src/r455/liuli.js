@@ -66,6 +66,7 @@ const liuli455=(()=>{
     const n=g.attributes.position.count,a=new Float32Array(3*n);
     for(let i=0;i<n;i++){const v=fill(i);if(v){a[3*i]=v[0];a[3*i+1]=v[1];a[3*i+2]=v[2];}}
     g.setAttribute('axis455',new T.BufferAttribute(a,3));
+    if(typeof buffers406!=='undefined')buffers406.pack(g);
   }
   function split(m){
     const g=m.geometry;if(!g.index)return 0;

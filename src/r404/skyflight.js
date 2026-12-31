@@ -47,12 +47,12 @@ async function pilgrims404(T,day,route,blob){
   // Keep the lower levels resident. Attach the close-up to the scene only
   // when needed, even if a desktop has already prepared it in the background.
   const tiers=[null,model(1),model(2),model(3)];
+  const glowPool=glowBillboards(travellers.length,6);
   const per=travellers.length/paths.length;
   for(const [i,tr] of travellers.entries()){
     tr.p=new T.Vector3();tr.s=0;tr.a=0;tr.u=0;tr.vow=0;
     tr.tone=(tr.pa.k*3+i%per+1)%4;tr.seed=(i*.381966%1)*Math.PI*2;
-    tr.glow=glowSprite(['#ffcc86','#8adfff','#ffcf64','#ff9fc7'][tr.tone],1.2,1,.38);
-    tr.glow.renderOrder=6;scene.add(tr.glow);
+    tr.glowColor=C(['#ffcc86','#8adfff','#ffcf64','#ff9fc7'][tr.tone],1.2);
   }
   function point(tr,u){
     tr.u=u;tr.pa.cu.getPointAt(u,tr.p);
@@ -76,14 +76,13 @@ async function pilgrims404(T,day,route,blob){
   }
   function draw(eye){
     for(const {m} of batches)m.count=0;
+    glowPool.begin();
     const zoom=Math.max(1,Math.min(6,.625/Math.tan(camera.fov*Math.PI/360)))*budget404.distance;
     for(const [i,tr] of travellers.entries()){
-      const {p,s,a,glow}=tr;
-      glow.position.copy(p);glow.position.y+=.419*s;
-      const distance=glow.position.distanceTo(eye)/s;
-      glow.scale.setScalar(2.73*s);
-      glow.material.opacity=.332*Math.min(1,s)*Math.min(1,Math.max(0,(distance-2.4)*.082));
-      glow.visible=glow.material.opacity>.009;
+      const {p,s,a,glowColor:gc}=tr,gy=p.y+.419*s;
+      const distance=Math.hypot(p.x-eye.x,gy-eye.y,p.z-eye.z)/s;
+      const op=.332*Math.min(1,s)*Math.min(1,Math.max(0,(distance-2.4)*.082));
+      if(op>.009)glowPool.put(p.x,gy,p.z,2.73*s,gc.r,gc.g,gc.b,op);
       const d=distance/zoom;
       const lod=d<4.37&&!budget404.quick?0:d<9.8?1:d<31.5?2:3;
       const {m,ids}=tiers[lod]??(tiers[lod]=model(lod));
@@ -92,6 +91,7 @@ async function pilgrims404(T,day,route,blob){
       m.setMatrixAt(j,pos.matrix);
       m.setColorAt(j,colour.setRGB(tr.tone+4*tr.vow,tr.seed,tr.incline));
     }
+    glowPool.end();
     for(const {m} of batches)if(m.visible=m.count>0){
       m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;
     }

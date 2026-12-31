@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r524</title>
+<title>極樂世界 · 寶樹光庭 r525</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -1311,7 +1311,7 @@ body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R524</span>
+    <span class="release406" data-release>R525</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1378,7 +1378,7 @@ body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R524</span>
+  <span class="release406" data-release>R525</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1484,7 +1484,7 @@ body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R524</span>
+      <span class="release406" data-release>R525</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -6233,38 +6233,96 @@ const graphics404=displayPreferences404(),budget404=graphics404.params;
 const buffers406=(()=>{
   const packed=new WeakMap(),pending=new WeakMap(),lazyJobs=new WeakMap(),lazyLoaded=new WeakMap();
   const stats={bytesSaved:0,streams:0,reserved:0,loaded:0};
+  const canHalf=()=>typeof document!=='undefined'&&!!document.defaultView&&typeof renderer!=='undefined'&&!!renderer?.capabilities?.isWebGL2&&typeof THREE.DataUtils?.toHalfFloat==='function'&&typeof THREE.Float16BufferAttribute==='function';
+  function toHalf(source,itemSize,name){
+    const n=source.length;
+    for(let j=0;j<n;j++){const v=source[j];if(!(v>=-2048&&v<=2048))return null;}
+    const half=new Uint16Array(n),cv=THREE.DataUtils.toHalfFloat;
+    for(let j=0;j<n;j++)half[j]=cv(source[j]);
+    const out=new THREE.Float16BufferAttribute(half,itemSize);
+    out.name=name;
+    return out;
+  }
   function convert(key,a){
-    if(!a||a.count<1024||a.usage!==THREE.StaticDrawUsage||a.normalized||
-      a.isInstancedBufferAttribute||a.isInterleavedBufferAttribute||
-      !(a.array instanceof Float32Array))return a;
+    if(!a||a.count<1024||a.usage!==THREE.StaticDrawUsage||
+      a.isInstancedBufferAttribute||a.isInterleavedBufferAttribute)return a;
+    if(key==='jewel'&&a.normalized&&a.array instanceof Uint16Array){
+      if(packed.has(a))return packed.get(a);
+      const source=a.array,data=new Uint8Array(source.length);
+      for(let j=0,n=source.length;j<n;j++)data[j]=(source[j]*255+32768)>>>16;
+      const out=new THREE.BufferAttribute(data,a.itemSize,true);
+      out.name=a.name;
+      stats.bytesSaved+=source.byteLength-data.byteLength;
+      stats.streams++;
+      packed.set(a,out);
+      return out;
+    }
+    if(a.normalized||!(a.array instanceof Float32Array))return a;
     const source=a.array;
     if(packed.has(a))return packed.get(a);
-    let data,normalized=false;
+    let data,normalized=false,out=null;
     if(key==='finish'||key==='organ404'||key==='flex'){
       // Material and joint ids include negative sentinels. Some flex and
-      // ornament channels also encode fractional data. Leave those alone.
+      // ornament channels also encode fractional data.
+      let ints=true;
       for(let j=0;j<source.length;j++){
         const v=source[j];
-        if((v|0)!==v||v< -128||v>127)return a;
+        if((v|0)!==v||v< -128||v>127){ints=false;break;}
       }
-      data=new Int8Array(source);
-    }else if(key==='normal'||key==='jewel'||key==='uv'){
-      const signed=key==='normal',low=signed?-1:0,max=signed?32767:65535;
-      // UVs can be world-space or repeated. Never clamp extended colours,
-      // wrapped coordinates or attributes outside the representable range.
-      for(let j=0,n=source.length;j<n;j++){const v=source[j];if(!(v>=low&&v<=1))return a;}
-      data=signed?new Int16Array(source.length):new Uint16Array(source.length);
-      for(let j=0,n=source.length;j<n;j++)data[j]=Math.floor(source[j]*max+.5);
+      if(ints)data=new Int8Array(source);
+      else if(key==='flex'&&canHalf()){
+        out=toHalf(source,a.itemSize,a.name);
+        if(!out)return a;
+      }else return a;
+    }else if(key==='normal'){
+      let ok=true;
+      for(let j=0,n=source.length;j<n;j++){const v=source[j];if(!(v>=-1.005&&v<=1.005)){ok=false;break;}}
+      if(!ok)return a;
+      data=new Int16Array(source.length);
+      for(let j=0,n=source.length;j<n;j++){
+        const v=source[j]<-1?-1:source[j]>1?1:source[j];
+        data[j]=Math.floor(v*32767+.5);
+      }
       normalized=true;
+    }else if(key==='jewel'){
+      let unit=true;
+      for(let j=0,n=source.length;j<n;j++){const v=source[j];if(!(v>=0&&v<=1)){unit=false;break;}}
+      if(unit){
+        data=new Uint8Array(source.length);
+        for(let j=0,n=source.length;j<n;j++)data[j]=Math.floor(source[j]*255+.5);
+        normalized=true;
+      }else if(canHalf()){
+        out=toHalf(source,a.itemSize,a.name);
+        if(!out)return a;
+      }else return a;
+    }else if(key==='uv'){
+      // UVs can be world-space or repeated. Use Uint16 normalized for [0,1],
+      // and Float16 on live WebGL2 when values lie within safe half-float range.
+      let unit=true;
+      for(let j=0,n=source.length;j<n;j++){const v=source[j];if(!(v>=0&&v<=1)){unit=false;break;}}
+      if(unit){
+        data=new Uint16Array(source.length);
+        for(let j=0,n=source.length;j<n;j++)data[j]=Math.floor(source[j]*65535+.5);
+        normalized=true;
+      }else if(canHalf()){
+        out=toHalf(source,a.itemSize,a.name);
+        if(!out)return a;
+      }else return a;
+    }else if(key==='axis455'||key==='current404'){
+      if(!canHalf())return a;
+      out=toHalf(source,a.itemSize,a.name);
+      if(!out)return a;
     }else return a;
-    const out=new THREE.BufferAttribute(data,a.itemSize,normalized);
-    out.name=a.name;
-    stats.bytesSaved+=source.byteLength-data.byteLength;
+    if(!out){
+      out=new THREE.BufferAttribute(data,a.itemSize,normalized);
+      out.name=a.name;
+    }
+    stats.bytesSaved+=source.byteLength-out.array.byteLength;
     stats.streams++;
     packed.set(a,out);
     return out;
   }
-  const keys=['normal','jewel','finish','organ404','flex','uv'];
+  const keys=['normal','jewel','finish','organ404','flex','uv','axis455','current404'];
   function pack(g){
     if(!g)return g;
     for(const k of keys){
@@ -8674,6 +8732,60 @@ const GLOW = glowTexture();
 function glowSprite(color, k, size, opacity = 1) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: C(color, k), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   s.scale.set(size, size, 1); s.renderOrder = 5; return s;
+}
+function glowBillboards(count, order = 5) {
+  const quad = new THREE.PlaneGeometry(1, 1);
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position', quad.attributes.position);
+  geo.setAttribute('uv', quad.attributes.uv);
+  geo.setIndex(quad.index);
+  const posScale = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  const colAlpha = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aPosScale', posScale);
+  geo.setAttribute('aColAlpha', colAlpha);
+  geo.instanceCount = 0;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uMap: { value: GLOW } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    vertexShader: `
+      attribute vec4 aPosScale, aColAlpha;
+      varying vec2 vUv; varying vec4 vCol;
+      void main() {
+        vUv = uv; vCol = aColAlpha;
+        vec4 mv = viewMatrix * vec4(aPosScale.xyz, 1.0);
+        mv.xy += position.xy * aPosScale.w;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform sampler2D uMap; varying vec2 vUv; varying vec4 vCol;
+      void main() {
+        vec4 tex = texture2D(uMap, vUv);
+        gl_FragColor = vec4(tex.rgb * vCol.rgb, tex.a * vCol.a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false; mesh.renderOrder = order; mesh.visible = false;
+  scene.add(mesh);
+  let n = 0;
+  return {
+    mesh,
+    begin() { n = 0; },
+    put(x, y, z, scale, r, g, b, opacity) {
+      if (n >= count || opacity <= 0.001) return;
+      posScale.setXYZW(n, x, y, z, scale);
+      colAlpha.setXYZW(n, r, g, b, opacity);
+      n++;
+    },
+    end() {
+      geo.instanceCount = n;
+      mesh.visible = n > 0;
+      if (n) for (const a of [posScale, colAlpha]) {
+        a.clearUpdateRanges?.(); a.addUpdateRange?.(0, n * 4); a.needsUpdate = true;
+      }
+    }
+  };
 }
 
 await arrival404.stage(9,'盛開池中蓮華');
@@ -14973,16 +15085,18 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
   const _podUp = new THREE.Vector3(0, 1, 0), _podM = new THREE.Matrix4(), _podP = new THREE.Vector3(), _podQ = new THREE.Quaternion(), _podS = new THREE.Vector3();
   // the light of each flower, brighter for the higher grades
   scene.add(glowPoints(all.map(o => ({ p: V(o.x, WATER_Y + 0.42 * o.S, o.z), c: C(GRADES[o.k].l, 0.18 + 0.4 * GLK[o.k]), s: 1.25 * o.S * (0.6 + 0.6 * GLK[o.k]) })), { size: 1, twinkle: 0.15 }));   // a small light in the heart of each flower, not a haze above it
+  const gradeGlowPool = glowBillboards(GRADES.length * 2 + 1, 5);
+  const myGlowCol = C('#ffe0a0', 0.9);
+  let myGlowOp = 0;
   GRADES.forEach((gr, k) => {
     if (!k) {   // the great pool, where one is born, is itself the pool of 上品上生
       const lab = labelSprite(gr.name + '蓮池', gr.sub); lab.position.set(-12, 2.55, P + .92); lab.scale.multiplyScalar(1.25); scene.add(lab); S6.greatLab = lab; return;
     }
     const pool = GRADE_POOLS[k - 1], o = all.find(a => a.k === k && a.main);
     const x = pool.x, z = pool.z, S = o.S;
-    const soul = glowSprite(gr.l, 1.1, 2.6, 0.5); soul.position.set(x, WATER_Y + 0.85, z); scene.add(soul);   // the one born within, a small light
-    const glow = glowSprite(gr.l, 1.0, 5.5 + 4 * GLK[k], 0.0); glow.position.set(x, WATER_Y + 1.2, z); scene.add(glow);
+    const soulCol = C(gr.l, 1.1), glowCol = C(gr.l, 1.0), glowSize = 5.5 + 4 * GLK[k];
     const lab = labelSprite(gr.name + '蓮池', gr.sub); lab.position.set(x, 3.4, z + pool.hz + 2.2); lab.scale.multiplyScalar(1.25); scene.add(lab);
-    nine.push({ ...gr, k, x, z, S, soul, glow, lab, o });
+    nine.push({ ...gr, k, x, z, S, soulCol, glowCol, glowSize, lab, o });
   });
   function setLotus(meshes, idx, base, o, spin = 0, scale = 1) {
     RINGS.forEach((r, ri) => {
@@ -15041,7 +15155,6 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
   // the golden seed-head one sits and then stands upon
   const myPod = new THREE.Mesh(REF_POD.pod, refPodMat), mySeeds = new THREE.Mesh(REF_POD.seeds, refSeedMat);
   for (const m of [myPod, mySeeds]) { m.position.set(MY.x, WATER_Y + 0.05, MY.z); m.scale.set(MY_R * 0.6, MY_R * 0.35, MY_R * 0.6); m.renderOrder = 8; m.visible = false; scene.add(m); }
-  const myGlow = glowSprite('#ffe0a0', 0.9, 5, 0); myGlow.position.set(MY.x, WATER_Y + 1.4, MY.z); scene.add(myGlow);
   // R511. Seen from its own heart the flower is close to the eye: the same petals, cut finer.
   const nearSet = lotusSet(1, { mat: myMat, renderOrder: 9, geos: REF_RINGS.map(r => cupPetalGeometry(r, LOW ? 12 : 18, LOW ? 24 : 36)) });
   nearSet.visible = false;
@@ -15250,10 +15363,11 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
         _podM.compose(_podP.set(n.x, WATER_Y + 0.05, n.z), _podQ.setFromAxisAngle(_podUp, n.rot), _podS.setScalar(n.S * 0.92 * (0.25 + 0.75 * n.open))); podI.setMatrixAt(i, _podM); seedI.setMatrixAt(i, _podM); podI.instanceMatrix.needsUpdate = seedI.instanceMatrix.needsUpdate = true; }
     });
     if (S6.greatLab) { const d = Math.hypot(player.x, player.z - (P + 7)) - (player.feet > 8 ? player.feet : 0); S6.greatLab.material.opacity = Math.max(0, Math.min(1, (46 - d) / 14)); }
+    gradeGlowPool.begin();
     for (const n of nine) {
       const op = n.o.open;
-      n.soul.material.opacity = 0.35 + 0.45 * op;
-      n.glow.material.opacity = 0.32 * op;
+      gradeGlowPool.put(n.x, WATER_Y + 0.85, n.z, 2.6, n.soulCol.r, n.soulCol.g, n.soulCol.b, 0.35 + 0.45 * op);
+      gradeGlowPool.put(n.x, WATER_Y + 1.2, n.z, n.glowSize, n.glowCol.r, n.glowCol.g, n.glowCol.b, 0.32 * op);
       const d = Math.hypot(player.x - n.x, player.z - (n.z + 7)) - (player.feet > 8 ? player.feet : 0);
       n.lab.material.opacity = Math.max(0, Math.min(1, (46 - d) / 14));
     }
@@ -15286,9 +15400,9 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
       const o = !pg.lock ? 1 : T < BT.open0 ? 0 : ease((T - BT.open0) / (BT.open1 - BT.open0));
       setMine(o);
       myMat.uniforms.uOpacity.value = 0.4 + 0.32 * o;
-      myGlow.material.opacity = 0.08 + 0.4 * (1 - o) * (0.85 + 0.15 * Math.sin(t * 1.4));
+      myGlowOp = 0.08 + 0.4 * (1 - o) * (0.85 + 0.15 * Math.sin(t * 1.4));
       const rf = pg.lock ? Math.min(ease((T - BT.rays0) / 1.6), 1 - ease((T - BT.rays1) / 2.2)) : 0;
-      rayMat.uniforms.uFade.value = rf; rays.visible = rf > 0.001; myGlow.material.opacity += 0.45 * rf;   // the body itself grows bright where the rays meet
+      rayMat.uniforms.uFade.value = rf; rays.visible = rf > 0.001; myGlowOp += 0.45 * rf;   // the body itself grows bright where the rays meet
       if (pg.lock) {
         // rise to stand on the open flower, then step forward and down onto the water
         const a = ease((T - BT.stand) / (BT.step - BT.stand)), b = ease((T - BT.step) / (BT.done - BT.step));
@@ -15315,7 +15429,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
       if (!pg.lock) o = 1; else o = T < PG_T.open0 ? 0 : ease((T - PG_T.open0) / (PG_T.open1 - PG_T.open0));
       setMine(o);
       myMat.uniforms.uOpacity.value = 0.4 + 0.32 * o;   // seen from within, the closed petals are a thin veil of light
-      myGlow.material.opacity = pg.moved ? 0.08 + 0.4 * (1 - o) * (0.85 + 0.15 * Math.sin(t * 1.4)) : 0;
+      myGlowOp = pg.moved ? 0.08 + 0.4 * (1 - o) * (0.85 + 0.15 * Math.sin(t * 1.4)) : 0;
       const rf = pg.lock ? Math.min(ease((T - PG_T.rays0) / 2.5), 1 - ease((T - PG_T.rays1) / 4)) : 0;
       rayMat.uniforms.uFade.value = rf; rays.visible = rf > 0.001;
       const since = pg.lock ? 0 : t - pg.ended;
@@ -15330,6 +15444,8 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
       if (pg.lock && T >= PG_T.open0 && !pg.beat.sound) { pg.beat.sound = 1; if (audio.puguan) audio.puguan(); }
       if (pg.lock && T >= PG_T.end) endPuguan();
     }
+    gradeGlowPool.put(MY.x, WATER_Y + 1.4, MY.z, 5, myGlowCol.r, myGlowCol.g, myGlowCol.b, myGlowOp);
+    gradeGlowPool.end();
   };
   S6.passage = () => {
     if (S6.override && simT < S6.override.until) return S6.override.sel;
@@ -21502,6 +21618,7 @@ async function treeRenderer408(payload,prepared){
     g.addGroup(0,startAt,0)
     g.addGroup(startAt,endAt-startAt,1)
     if(endAt<g.index.count)g.addGroup(endAt,g.index.count-endAt,0)
+    if(typeof buffers406!=='undefined')buffers406.pack(g)
     precise=g
     return g
   }
@@ -21517,6 +21634,7 @@ async function treeRenderer408(payload,prepared){
     const mat=k==='lens'||k==='polish'||k==='high'?material:baseMaterial
     for(let i=0;i<meshes.length;i++){
       const o=meshes[i],g=arr[i]
+      if(k!=='base'&&typeof buffers406!=='undefined')buffers406.pack(g)
       if(o.geometry!==g){
         o.geometry=g
         for(const m of proxies[i])m.geometry=g
@@ -28645,7 +28763,7 @@ function devaLight404(T,day,pilgrim=false){
   }).join('\n');
   const empty=()=>Array.from({length:8},()=>new T.Vector4(0,0,0,-100));
   const material=new T.ShaderMaterial({
-    side:T.DoubleSide,defines:pilgrim?{PILGRIM404:1}:{},uniforms:{...day.uniforms,uTime:shared.uTime,uStill404:{value:reduceMotion?1:0},
+    side:T.DoubleSide,defines:{...(pilgrim?{PILGRIM404:1}:{}),...(LOW?{COMPACT403:1}:{})},uniforms:{...day.uniforms,uTime:shared.uTime,uStill404:{value:reduceMotion?1:0},
       uSupport404:{value:empty()},uPeal404:{value:empty()},
       uRegard404:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},
       uVow404:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}},
@@ -28981,7 +29099,11 @@ function devaLight404(T,day,pilgrim=false){
       vec3 insideMani(vec3 origin,vec3 d,vec3 viewIn){
         vec3 colour=vec3(0.);
         vec3 transmittance=vec3(1.);
+        #ifdef COMPACT403
+        for(int bounce=0;bounce<2;bounce++){
+        #else
         for(int bounce=0;bounce<3;bounce++){
+        #endif
           vec3 p=origin+.002*d;
           vec4 collision=vec4(0.,1.,0.,128.);
           for(int i=0;i<${maniFacets404};i++){
@@ -29077,6 +29199,7 @@ function devaLight404(T,day,pilgrim=false){
             float filigree=(1.-smoothstep(-.047,.055+a,min(k,flower)))*exp(-a*.55);
             float hem=trim*(1.-smoothstep(.037,.086,min(vTex.y,1.-vTex.y)));
             float b=max(hem,filigree*mix(.269,.844,trim));
+            #ifndef COMPACT403
             {
               // R428. A woven eight-petal flower in every lozenge, held round
               // wherever the cloth is stretched over a knee or a shoulder.
@@ -29104,6 +29227,7 @@ function devaLight404(T,day,pilgrim=false){
                 b=max(hem,mix(.24,bead*.86,seen));
               }
             }
+            #endif
             albedo=mix(albedo,vec3(1.,.57,.161),b);metal=max(metal,b*.86);
           }
         }
@@ -30390,12 +30514,12 @@ async function pilgrims404(T,day,route,blob){
   // Keep the lower levels resident. Attach the close-up to the scene only
   // when needed, even if a desktop has already prepared it in the background.
   const tiers=[null,model(1),model(2),model(3)];
+  const glowPool=glowBillboards(travellers.length,6);
   const per=travellers.length/paths.length;
   for(const [i,tr] of travellers.entries()){
     tr.p=new T.Vector3();tr.s=0;tr.a=0;tr.u=0;tr.vow=0;
     tr.tone=(tr.pa.k*3+i%per+1)%4;tr.seed=(i*.381966%1)*Math.PI*2;
-    tr.glow=glowSprite(['#ffcc86','#8adfff','#ffcf64','#ff9fc7'][tr.tone],1.2,1,.38);
-    tr.glow.renderOrder=6;scene.add(tr.glow);
+    tr.glowColor=C(['#ffcc86','#8adfff','#ffcf64','#ff9fc7'][tr.tone],1.2);
   }
   function point(tr,u){
     tr.u=u;tr.pa.cu.getPointAt(u,tr.p);
@@ -30419,14 +30543,13 @@ async function pilgrims404(T,day,route,blob){
   }
   function draw(eye){
     for(const {m} of batches)m.count=0;
+    glowPool.begin();
     const zoom=Math.max(1,Math.min(6,.625/Math.tan(camera.fov*Math.PI/360)))*budget404.distance;
     for(const [i,tr] of travellers.entries()){
-      const {p,s,a,glow}=tr;
-      glow.position.copy(p);glow.position.y+=.419*s;
-      const distance=glow.position.distanceTo(eye)/s;
-      glow.scale.setScalar(2.73*s);
-      glow.material.opacity=.332*Math.min(1,s)*Math.min(1,Math.max(0,(distance-2.4)*.082));
-      glow.visible=glow.material.opacity>.009;
+      const {p,s,a,glowColor:gc}=tr,gy=p.y+.419*s;
+      const distance=Math.hypot(p.x-eye.x,gy-eye.y,p.z-eye.z)/s;
+      const op=.332*Math.min(1,s)*Math.min(1,Math.max(0,(distance-2.4)*.082));
+      if(op>.009)glowPool.put(p.x,gy,p.z,2.73*s,gc.r,gc.g,gc.b,op);
       const d=distance/zoom;
       const lod=d<4.37&&!budget404.quick?0:d<9.8?1:d<31.5?2:3;
       const {m,ids}=tiers[lod]??(tiers[lod]=model(lod));
@@ -30435,6 +30558,7 @@ async function pilgrims404(T,day,route,blob){
       m.setMatrixAt(j,pos.matrix);
       m.setColorAt(j,colour.setRGB(tr.tone+4*tr.vow,tr.seed,tr.incline));
     }
+    glowPool.end();
     for(const {m} of batches)if(m.visible=m.count>0){
       m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;
     }
@@ -33172,7 +33296,11 @@ function maitreyaSeatLight404(T,uniforms,compact,far){
         vec3 axes=vec3(1.,aspect,1.);
         vec3 x=normalize(smoothN*axes),ray=refract(-v,n,.642);
         float lengthInside=0.;
+        #ifdef COMPACT403
+        for(int flight=0;flight<1;flight++){
+        #else
         for(int flight=0;flight<2;flight++){
+        #endif
           vec3 d=ray/axes;
           float reach=max(.001,-2.*dot(x,d)/max(.0001,dot(d,d)));
           x=normalize(x+d*reach);
@@ -45272,7 +45400,7 @@ const greatbody458=wish442.add((()=>{
   // 寶蓮花. R468: the pool's own lotus, its 蓮蓬 broad and level under the knees, the petals laid open about it.
   const seat=mind441.flowers(1,{full:true,pod:.76,rings:4,wide:.16,soft:0,glass:.9,order:-3.05,name:'大身寶蓮'}),rose=new T.Color(LOTUS_KINDS[2].color),SEAT=.6;
   let bud=null;
-  let body=null,depth=null,show=null;const m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),dir=new T.Vector3(),scale=new T.Vector3();
+  let body=null,depth=null,show=null;const m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),dir=new T.Vector3(),scale=new T.Vector3(),eu=new T.Euler(),pTmp=new T.Vector3();
   function dress(){
     if(!bud){const L=emanation408.levels;bud=new T.InstancedMesh(L[LOW?L.length-1:Math.min(1,L.length-1)],emanation408.ring([],0).material,LOW?28:56);
       bud.frustumCulled=false;bud.renderOrder=-3.2;bud.name='圓光化佛 · 大身';root.add(bud);}
@@ -45315,8 +45443,8 @@ const greatbody458=wish442.add((()=>{
     uni.uShow.value=vis;uni.uGrow.value=g;root.visible=vis>.003;
     const s=h/body.userData.h;for(const o of [body,depth]){o.scale.setScalar(s);o.position.set(x,y-body.userData.y*s,z);o.rotation.y=face;}
     halo.position.set(x-Math.sin(face)*.26*h,y+.62*h,z-Math.cos(face)*.26*h);halo.rotation.y=face;halo.scale.setScalar(h*(.66+.06*g)*(.4+.6*in0));
-    if(bud){q.setFromEuler(new T.Euler(0,face,0));const n=bud.count,c=Math.cos(face),e=Math.sin(face),R=h*(.66+.06*g)*(.4+.6*in0)*.735;
-      for(let i=0;i<n;i++){const a=i/n*6.2832+t*.02,sz=h*.062*vis;v.set(Math.sin(a)*R,y+.62*h+Math.cos(a)*R-.5*sz,-.25*h);bud.setMatrixAt(i,m.compose(new T.Vector3(x+v.x*c+v.z*e,v.y,z-v.x*e+v.z*c),q,scale.setScalar(sz)));}
+    if(bud){q.setFromEuler(eu.set(0,face,0));const n=bud.count,c=Math.cos(face),e=Math.sin(face),R=h*(.66+.06*g)*(.4+.6*in0)*.735;
+      for(let i=0;i<n;i++){const a=i/n*6.2832+t*.02,sz=h*.062*vis;v.set(Math.sin(a)*R,y+.62*h+Math.cos(a)*R-.5*sz,-.25*h);bud.setMatrixAt(i,m.compose(pTmp.set(x+v.x*c+v.z*e,v.y,z-v.x*e+v.z*c),q,scale.setScalar(sz)));}
       bud.instanceMatrix.needsUpdate=true;bud.visible=vis>.2;}
     seat.begin();seat.put(0,0,0,1/.78,.12+.88*smooth(age,.4,3.8),vis,0,rose,null,t*.5);seat.end();seat.mesh.position.set(x,y-.478*SEAT*h,z);seat.mesh.rotation.y=face;seat.mesh.scale.set(h*SEAT,h*SEAT,h*SEAT*(1-.5*g));
     if(g>.9&&!f.end&&Math.random()<dt*14){const a=Math.random()*6.283,r=3+9*Math.random();motes.one(t,player.x+Math.sin(a)*r,player.feet+7+4*Math.random(),player.z+Math.cos(a)*r,0,-1.1,0,.07,5,2);}
@@ -47809,6 +47937,7 @@ const liuli455=(()=>{
     const n=g.attributes.position.count,a=new Float32Array(3*n);
     for(let i=0;i<n;i++){const v=fill(i);if(v){a[3*i]=v[0];a[3*i+1]=v[1];a[3*i+2]=v[2];}}
     g.setAttribute('axis455',new T.BufferAttribute(a,3));
+    if(typeof buffers406!=='undefined')buffers406.pack(g);
   }
   function split(m){
     const g=m.geometry;if(!g.index)return 0;
@@ -48797,33 +48926,39 @@ const warm497=(()=>{
     // The shafts of the palaces get their glass first, so that it is ready too.
     for(let i=0;i<600&&!liuli455.ready;i++)liuli455.update(0);
     // R509. The canopies that open from the fruits, and the light of every wish, come at any moment.
-    const soonest=/^(寶果|寶蓋|應念寶光)/,list=census(),first=list.filter(e=>e.near||long(e.m)>LARGE||soonest.test(e.o.name)||soonest.test(e.o.parent?.name));
+    const soonest=/^(寶果|寶蓋|應念寶光)/,list=census(),first=list.filter(e=>e.near||(!LOW&&long(e.m)>LARGE)||soonest.test(e.o.name)||soonest.test(e.o.parent?.name));
     const below=[];UNDER.scene.traverse(o=>{if(paints(o))below.push(o);});
     // The lands inside the canopies are a small world of their own.
-    if(landStage410.shown<0)landStage410.build(0);
-    const {world,targets}=landStage410,within=[];
-    world.traverse(o=>{if(paints(o))each(o,(m,i)=>within.push({o,m,i,k:-1,linked:true}));});
-    // Their shadow is drawn with one plain material in place of all the others.
-    const {shadow}=landStage410,cast=[];
-    for(const f of [0,1,3]){const e=within.find(e=>form(e.o)===f&&!e.m.transparent);if(e)cast.push({o:e.o,m:shadow.material,i:0,k:-1,like:shadow.target,linked:true});}
+    // On compact mobile devices, defer building and warming them until resting after entry.
+    const within=[],cast=[];let world=null,targets=null;
+    const jobs=[inTurns([...new Set(first.map(e=>e.o))]),compile(below,UNDER.scene,UNDER.rt)];
+    if(!LOW){
+      if(landStage410.shown<0)landStage410.build(0);
+      ({world,targets}=landStage410);
+      world.traverse(o=>{if(paints(o))each(o,(m,i)=>within.push({o,m,i,k:-1,linked:true}));});
+      // Their shadow is drawn with one plain material in place of all the others.
+      const {shadow}=landStage410;
+      for(const f of [0,1,3]){const e=within.find(e=>form(e.o)===f&&!e.m.transparent);if(e)cast.push({o:e.o,m:shadow.material,i:0,k:-1,like:shadow.target,linked:true});}
+      jobs.push(compile([...new Set(within.map(e=>e.o))],world,targets[0]));
+    }
     // A driver that never answers must not hold the door.
-    await Promise.race([Promise.all([inTurns([...new Set(first.map(e=>e.o))]),compile(below,UNDER.scene,UNDER.rt),compile([...new Set(within.map(e=>e.o))],world,targets[0])]).catch(e=>console.warn(e)),
+    await Promise.race([Promise.all(jobs).catch(e=>console.warn(e)),
       new Promise(r=>setTimeout(r,20000))]);
     stats.linked=performance.now()-begun;
     for(const e of first)e.linked=true;
     // The shadow map must exist before anything that reads it can be drawn.
     daylight403.update(renderer,camera);
-    for(const e of first)if(long(e.m)>LARGE)for(const k of inMirror(e.o)?[0,1]:[0])touch({...e,k});
+    for(const e of first)if(long(e.m)>LARGE)for(const k of (!LOW&&inMirror(e.o))?[0,1]:[0])touch({...e,k});
     for(const e of list)for(const k of inMirror(e.o)?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))calm.push({...e,k});
     // What stands nearest in the list of the scene is asked for first.
     calm.sort((a,b)=>(b.linked?1:0)-(a.linked?1:0)||long(b.m)-long(a.m));
     for(const e of within)for(const like of [targets[2],targets[0]])calm.unshift({...e,like});
     calm.unshift(...cast);
-    for(const e of first)if(soonest.test(e.o.name)||soonest.test(e.o.parent?.name))for(const k of inMirror(e.o)?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))touch({...e,k});
+    for(const e of first)if(soonest.test(e.o.name)||soonest.test(e.o.parent?.name))for(const k of (!LOW&&inMirror(e.o))?[0,1]:[0])if(!(mark(e.m).done&1<<form(e.o)+4*k))touch({...e,k});
     guard();
     // While the door is still closed, as many of the others as fit in a
     // moment. The card tells when it has caught up.
-    const gl=renderer.getContext(),end=performance.now()+(LOW?1200:2500);
+    const gl=renderer.getContext(),end=performance.now()+(LOW?250:2500);
     while(performance.now()<end){
       for(let n=0;n<6&&calm[0]?.linked;n++)touch(calm.shift());
       const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
@@ -49002,7 +49137,17 @@ const warm497=(()=>{
   }
   // R505. Things that appear later are made while the visitor rests, one piece
   // to a picture, or now and then on a long walk.
-  const later=[()=>landStage410.study()];let since=0;
+  function warmLand(){
+    if(landStage410.shown<0)landStage410.build(0);
+    const {world,targets,shadow}=landStage410,within=[],cast=[];
+    world.traverse(o=>{if(paints(o))each(o,(m,i)=>within.push({o,m,i,k:-1,linked:true}));});
+    for(const f of [0,1,3]){const e=within.find(e=>form(e.o)===f&&!e.m.transparent);if(e)cast.push({o:e.o,m:shadow.material,i:0,k:-1,like:shadow.target,linked:true});}
+    compile([...new Set(within.map(e=>e.o))],world,targets[0]).catch(none);
+    for(const e of within)for(const like of [targets[2],targets[0]])calm.unshift({...e,like});
+    calm.unshift(...cast);
+    return true;
+  }
+  const later=[...(LOW?[warmLand]:[]),()=>landStage410.study()];let since=0;
   function make(){
     if(!later.length||part496.left||!roam.ready()||++since<(calmFor>12?8:24))return;
     since=0;if(later[0]())later.shift();
@@ -50475,7 +50620,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { hearing523, part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:524, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { hearing523, part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:525, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,

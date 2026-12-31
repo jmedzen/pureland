@@ -3,38 +3,96 @@
 const buffers406=(()=>{
   const packed=new WeakMap(),pending=new WeakMap(),lazyJobs=new WeakMap(),lazyLoaded=new WeakMap();
   const stats={bytesSaved:0,streams:0,reserved:0,loaded:0};
+  const canHalf=()=>typeof document!=='undefined'&&!!document.defaultView&&typeof renderer!=='undefined'&&!!renderer?.capabilities?.isWebGL2&&typeof THREE.DataUtils?.toHalfFloat==='function'&&typeof THREE.Float16BufferAttribute==='function';
+  function toHalf(source,itemSize,name){
+    const n=source.length;
+    for(let j=0;j<n;j++){const v=source[j];if(!(v>=-2048&&v<=2048))return null;}
+    const half=new Uint16Array(n),cv=THREE.DataUtils.toHalfFloat;
+    for(let j=0;j<n;j++)half[j]=cv(source[j]);
+    const out=new THREE.Float16BufferAttribute(half,itemSize);
+    out.name=name;
+    return out;
+  }
   function convert(key,a){
-    if(!a||a.count<1024||a.usage!==THREE.StaticDrawUsage||a.normalized||
-      a.isInstancedBufferAttribute||a.isInterleavedBufferAttribute||
-      !(a.array instanceof Float32Array))return a;
+    if(!a||a.count<1024||a.usage!==THREE.StaticDrawUsage||
+      a.isInstancedBufferAttribute||a.isInterleavedBufferAttribute)return a;
+    if(key==='jewel'&&a.normalized&&a.array instanceof Uint16Array){
+      if(packed.has(a))return packed.get(a);
+      const source=a.array,data=new Uint8Array(source.length);
+      for(let j=0,n=source.length;j<n;j++)data[j]=(source[j]*255+32768)>>>16;
+      const out=new THREE.BufferAttribute(data,a.itemSize,true);
+      out.name=a.name;
+      stats.bytesSaved+=source.byteLength-data.byteLength;
+      stats.streams++;
+      packed.set(a,out);
+      return out;
+    }
+    if(a.normalized||!(a.array instanceof Float32Array))return a;
     const source=a.array;
     if(packed.has(a))return packed.get(a);
-    let data,normalized=false;
+    let data,normalized=false,out=null;
     if(key==='finish'||key==='organ404'||key==='flex'){
       // Material and joint ids include negative sentinels. Some flex and
-      // ornament channels also encode fractional data. Leave those alone.
+      // ornament channels also encode fractional data.
+      let ints=true;
       for(let j=0;j<source.length;j++){
         const v=source[j];
-        if((v|0)!==v||v< -128||v>127)return a;
+        if((v|0)!==v||v< -128||v>127){ints=false;break;}
       }
-      data=new Int8Array(source);
-    }else if(key==='normal'||key==='jewel'||key==='uv'){
-      const signed=key==='normal',low=signed?-1:0,max=signed?32767:65535;
-      // UVs can be world-space or repeated. Never clamp extended colours,
-      // wrapped coordinates or attributes outside the representable range.
-      for(let j=0,n=source.length;j<n;j++){const v=source[j];if(!(v>=low&&v<=1))return a;}
-      data=signed?new Int16Array(source.length):new Uint16Array(source.length);
-      for(let j=0,n=source.length;j<n;j++)data[j]=Math.floor(source[j]*max+.5);
+      if(ints)data=new Int8Array(source);
+      else if(key==='flex'&&canHalf()){
+        out=toHalf(source,a.itemSize,a.name);
+        if(!out)return a;
+      }else return a;
+    }else if(key==='normal'){
+      let ok=true;
+      for(let j=0,n=source.length;j<n;j++){const v=source[j];if(!(v>=-1.005&&v<=1.005)){ok=false;break;}}
+      if(!ok)return a;
+      data=new Int16Array(source.length);
+      for(let j=0,n=source.length;j<n;j++){
+        const v=source[j]<-1?-1:source[j]>1?1:source[j];
+        data[j]=Math.floor(v*32767+.5);
+      }
       normalized=true;
+    }else if(key==='jewel'){
+      let unit=true;
+      for(let j=0,n=source.length;j<n;j++){const v=source[j];if(!(v>=0&&v<=1)){unit=false;break;}}
+      if(unit){
+        data=new Uint8Array(source.length);
+        for(let j=0,n=source.length;j<n;j++)data[j]=Math.floor(source[j]*255+.5);
+        normalized=true;
+      }else if(canHalf()){
+        out=toHalf(source,a.itemSize,a.name);
+        if(!out)return a;
+      }else return a;
+    }else if(key==='uv'){
+      // UVs can be world-space or repeated. Use Uint16 normalized for [0,1],
+      // and Float16 on live WebGL2 when values lie within safe half-float range.
+      let unit=true;
+      for(let j=0,n=source.length;j<n;j++){const v=source[j];if(!(v>=0&&v<=1)){unit=false;break;}}
+      if(unit){
+        data=new Uint16Array(source.length);
+        for(let j=0,n=source.length;j<n;j++)data[j]=Math.floor(source[j]*65535+.5);
+        normalized=true;
+      }else if(canHalf()){
+        out=toHalf(source,a.itemSize,a.name);
+        if(!out)return a;
+      }else return a;
+    }else if(key==='axis455'||key==='current404'){
+      if(!canHalf())return a;
+      out=toHalf(source,a.itemSize,a.name);
+      if(!out)return a;
     }else return a;
-    const out=new THREE.BufferAttribute(data,a.itemSize,normalized);
-    out.name=a.name;
-    stats.bytesSaved+=source.byteLength-data.byteLength;
+    if(!out){
+      out=new THREE.BufferAttribute(data,a.itemSize,normalized);
+      out.name=a.name;
+    }
+    stats.bytesSaved+=source.byteLength-out.array.byteLength;
     stats.streams++;
     packed.set(a,out);
     return out;
   }
-  const keys=['normal','jewel','finish','organ404','flex','uv'];
+  const keys=['normal','jewel','finish','organ404','flex','uv','axis455','current404'];
   function pack(g){
     if(!g)return g;
     for(const k of keys){

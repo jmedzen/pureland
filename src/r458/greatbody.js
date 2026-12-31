@@ -76,7 +76,7 @@ const greatbody458=wish442.add((()=>{
   // 寶蓮花. R468: the pool's own lotus, its 蓮蓬 broad and level under the knees, the petals laid open about it.
   const seat=mind441.flowers(1,{full:true,pod:.76,rings:4,wide:.16,soft:0,glass:.9,order:-3.05,name:'大身寶蓮'}),rose=new T.Color(LOTUS_KINDS[2].color),SEAT=.6;
   let bud=null;
-  let body=null,depth=null,show=null;const m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),dir=new T.Vector3(),scale=new T.Vector3();
+  let body=null,depth=null,show=null;const m=new T.Matrix4(),q=new T.Quaternion(),v=new T.Vector3(),dir=new T.Vector3(),scale=new T.Vector3(),eu=new T.Euler(),pTmp=new T.Vector3();
   function dress(){
     if(!bud){const L=emanation408.levels;bud=new T.InstancedMesh(L[LOW?L.length-1:Math.min(1,L.length-1)],emanation408.ring([],0).material,LOW?28:56);
       bud.frustumCulled=false;bud.renderOrder=-3.2;bud.name='圓光化佛 · 大身';root.add(bud);}
@@ -119,8 +119,8 @@ const greatbody458=wish442.add((()=>{
     uni.uShow.value=vis;uni.uGrow.value=g;root.visible=vis>.003;
     const s=h/body.userData.h;for(const o of [body,depth]){o.scale.setScalar(s);o.position.set(x,y-body.userData.y*s,z);o.rotation.y=face;}
     halo.position.set(x-Math.sin(face)*.26*h,y+.62*h,z-Math.cos(face)*.26*h);halo.rotation.y=face;halo.scale.setScalar(h*(.66+.06*g)*(.4+.6*in0));
-    if(bud){q.setFromEuler(new T.Euler(0,face,0));const n=bud.count,c=Math.cos(face),e=Math.sin(face),R=h*(.66+.06*g)*(.4+.6*in0)*.735;
-      for(let i=0;i<n;i++){const a=i/n*6.2832+t*.02,sz=h*.062*vis;v.set(Math.sin(a)*R,y+.62*h+Math.cos(a)*R-.5*sz,-.25*h);bud.setMatrixAt(i,m.compose(new T.Vector3(x+v.x*c+v.z*e,v.y,z-v.x*e+v.z*c),q,scale.setScalar(sz)));}
+    if(bud){q.setFromEuler(eu.set(0,face,0));const n=bud.count,c=Math.cos(face),e=Math.sin(face),R=h*(.66+.06*g)*(.4+.6*in0)*.735;
+      for(let i=0;i<n;i++){const a=i/n*6.2832+t*.02,sz=h*.062*vis;v.set(Math.sin(a)*R,y+.62*h+Math.cos(a)*R-.5*sz,-.25*h);bud.setMatrixAt(i,m.compose(pTmp.set(x+v.x*c+v.z*e,v.y,z-v.x*e+v.z*c),q,scale.setScalar(sz)));}
       bud.instanceMatrix.needsUpdate=true;bud.visible=vis>.2;}
     seat.begin();seat.put(0,0,0,1/.78,.12+.88*smooth(age,.4,3.8),vis,0,rose,null,t*.5);seat.end();seat.mesh.position.set(x,y-.478*SEAT*h,z);seat.mesh.rotation.y=face;seat.mesh.scale.set(h*SEAT,h*SEAT,h*SEAT*(1-.5*g));
     if(g>.9&&!f.end&&Math.random()<dt*14){const a=Math.random()*6.283,r=3+9*Math.random();motes.one(t,player.x+Math.sin(a)*r,player.feet+7+4*Math.random(),player.z+Math.cos(a)*r,0,-1.1,0,.07,5,2);}

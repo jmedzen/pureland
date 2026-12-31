@@ -17,7 +17,7 @@ function devaLight404(T,day,pilgrim=false){
   }).join('\n');
   const empty=()=>Array.from({length:8},()=>new T.Vector4(0,0,0,-100));
   const material=new T.ShaderMaterial({
-    side:T.DoubleSide,defines:pilgrim?{PILGRIM404:1}:{},uniforms:{...day.uniforms,uTime:shared.uTime,uStill404:{value:reduceMotion?1:0},
+    side:T.DoubleSide,defines:{...(pilgrim?{PILGRIM404:1}:{}),...(LOW?{COMPACT403:1}:{})},uniforms:{...day.uniforms,uTime:shared.uTime,uStill404:{value:reduceMotion?1:0},
       uSupport404:{value:empty()},uPeal404:{value:empty()},
       uRegard404:{value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},
       uVow404:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}},
@@ -353,7 +353,11 @@ function devaLight404(T,day,pilgrim=false){
       vec3 insideMani(vec3 origin,vec3 d,vec3 viewIn){
         vec3 colour=vec3(0.);
         vec3 transmittance=vec3(1.);
+        #ifdef COMPACT403
+        for(int bounce=0;bounce<2;bounce++){
+        #else
         for(int bounce=0;bounce<3;bounce++){
+        #endif
           vec3 p=origin+.002*d;
           vec4 collision=vec4(0.,1.,0.,128.);
           for(int i=0;i<${maniFacets404};i++){
@@ -449,6 +453,7 @@ function devaLight404(T,day,pilgrim=false){
             float filigree=(1.-smoothstep(-.047,.055+a,min(k,flower)))*exp(-a*.55);
             float hem=trim*(1.-smoothstep(.037,.086,min(vTex.y,1.-vTex.y)));
             float b=max(hem,filigree*mix(.269,.844,trim));
+            #ifndef COMPACT403
             {
               // R428. A woven eight-petal flower in every lozenge, held round
               // wherever the cloth is stretched over a knee or a shoulder.
@@ -476,6 +481,7 @@ function devaLight404(T,day,pilgrim=false){
                 b=max(hem,mix(.24,bead*.86,seen));
               }
             }
+            #endif
             albedo=mix(albedo,vec3(1.,.57,.161),b);metal=max(metal,b*.86);
           }
         }

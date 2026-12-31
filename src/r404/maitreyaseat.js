@@ -370,7 +370,11 @@ function maitreyaSeatLight404(T,uniforms,compact,far){
         vec3 axes=vec3(1.,aspect,1.);
         vec3 x=normalize(smoothN*axes),ray=refract(-v,n,.642);
         float lengthInside=0.;
+        #ifdef COMPACT403
+        for(int flight=0;flight<1;flight++){
+        #else
         for(int flight=0;flight<2;flight++){
+        #endif
           vec3 d=ray/axes;
           float reach=max(.001,-2.*dot(x,d)/max(.0001,dot(d,d)));
           x=normalize(x+d*reach);
