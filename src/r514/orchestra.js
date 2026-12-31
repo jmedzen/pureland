@@ -54,7 +54,7 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
   const bank={},voices=new Set(),MAX=compact?44:96,tables={warm:[],air:[]};
   // A note arrives from the maker: two channels of numbers and what is to be known about them.
   function add(e){
-    const buffer=ac.createBuffer(2,e.ch[0].length,e.sr);e.ch.forEach((d,c)=>buffer.copyToChannel?buffer.copyToChannel(d,c):buffer.getChannelData(c).set(d));
+    const buffer=ac.createBuffer(e.ch.length,e.ch[0].length,e.sr);e.ch.forEach((d,c)=>buffer.copyToChannel?buffer.copyToChannel(d,c):buffer.getChannelData(c).set(d));
     const z={i:e.i,v:e.v,m:e.m,g:e.g,d:e.d,loop:e.loop,buffer};(tables[e.i]||(bank[e.i]??=[])).push(z);
   }
   const has=k=>!!bank[k]?.length;

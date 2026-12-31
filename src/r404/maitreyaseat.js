@@ -19,7 +19,10 @@ function maitreyaSeat404(T,day,model){
   const {light,gold,ivory,moon,pearl,coral,ruby,teal,blue,lapis,aquamarine}=colours;
   const plane=lecture404.platform;
   const bottom=(plane-y)/scale;
+  const deferClose=compact&&!!document.defaultView;
+  let builtClose=null;
   function add(g,name,level,center=0,count=1,shadow=false){
+    if(Array.isArray(shadow)){shadow.push(g);return;}
     const at=[],mesh=new T.InstancedMesh(g,materials[level===2?1:0],count);
     mesh.name='彌勒菩薩 · '+name;
     mesh.layers.set(1);
@@ -36,8 +39,9 @@ function maitreyaSeat404(T,day,model){
     if(shadow)day.cast(mesh);
     batches.push({mesh,at,level,far:level!==0});
   }
-  function build(level){
+  function build(level,capture=null){
     const f=atelier404(T),{V,P,lathe,ring,rod,sweep,grid,part,ellipsoid,bead,geometry,mix,au,jade,crystal,nacre}=f;
+    const put=(g,name,lvl,center=0,count=1,shadow=false)=>add(g,name,lvl,center,count,capture||shadow);
     const close=level===0,far=level===2;
     const seg=(n,m,k)=>close?(compact?max(m,Math.round(.65*n)):n):far?k:m;
     const dot=(p,r,h,c,k=nacre)=>{
@@ -76,7 +80,7 @@ function maitreyaSeat404(T,day,model){
       [2.899,.031,'ffe6b1'],[2.66,.048,'ffdec2'],[1.506,.054,ivory],[.001,.057,ivory]],nacre,seg(128,80,48),'db376a');
     for(const [r,h,w] of [[2.99,.009,.021],[3.091,-.044,.012],[3.122,-.101,.021]])
       ring(V(0,h),r,w,light,au,seg(144,80,48),seg(7,5,4));
-    add(geometry(),'琉璃金輪與蓮心',level,offset,1,true);
+    put(geometry(),'琉璃金輪與蓮心',level,offset,1,true);
 
     // One sixteenth of the chased girdle. The little network lies over,
     // rather than inside, the curved waist of the polished stone.
@@ -209,20 +213,50 @@ function maitreyaSeat404(T,day,model){
         sweep(blade,t=>.01+.013*sin(PI*t),gold,au,seg(12,7,3),5);
       }
     }
-    add(geometry(),'十六分寶蓮 · 三重仰蓮與覆蓮',level,offset,16,true);
-    maitreyaBack404(f,{add,level,close,far,seg,dot,colours});
+    put(geometry(),'十六分寶蓮 · 三重仰蓮與覆蓮',level,offset,16,true);
+    maitreyaBack404(f,{add:put,level,close,far,seg,dot,colours});
   }
-  for(let level=0;level<levelCount;level++)build(level);
+  for(let level=deferClose?1:0;level<levelCount;level++)build(level);
+  if(deferClose){
+    const mid=batches.filter(b=>b.level===1);
+    const getClose=k=>{
+      if(!builtClose){builtClose=[];build(0,builtClose);}
+      const g=builtClose[k];builtClose[k]=null;
+      return g;
+    };
+    const closeBatches=[];
+    for(let k=0;k<mid.length;k++){
+      const src=mid[k],g=buffers406.lazy(src.mesh.geometry,()=>getClose(k));
+      const mesh=new T.InstancedMesh(g,materials[0],src.at.length);
+      mesh.name=src.mesh.name;mesh.layers.set(1);
+      for(let i=0;i<src.at.length;i++){
+        const [px,py,pz,S,A]=src.at[i];
+        node.position.set(px,py,pz);node.rotation.y=A;
+        node.scale.setScalar(S);node.updateMatrix();
+        mesh.setMatrixAt(i,node.matrix);
+      }
+      mesh.computeBoundingSphere();mesh.visible=false;scene.add(mesh);
+      if(k<2)day.cast(mesh);
+      closeBatches.push({mesh,at:src.at,level:0,far:false});
+    }
+    batches.unshift(...closeBatches);
+  }
   let selected=-1;
   function update(eye){
     const zoom=max(1,min(3.8,.625/Math.tan(camera.fov*PI/360)));
     const d=Math.hypot(eye.x-x,eye.z-z,max(0,y-eye.y,eye.y-y-H));
     const distance=d/(zoom*budget404.distance*(compact?.793:1));
     const level=d>285?3:distance<(selected===0?27:24)?0:distance<(selected===1?68:63)?1:2;
+    if(deferClose&&level!==0&&d>90){
+      let dropped=false;
+      for(const b of batches)if(b.level===0&&buffers406.unload(b.mesh.geometry))dropped=true;
+      if(dropped)builtClose=null;
+    }
     if(level===selected)return;
+    if(deferClose&&level===0)for(const b of batches)if(b.level===0)buffers406.ensure(b.mesh.geometry);
     for(const b of batches){
       const on=b.level===level;
-      if(!on&&compact&&b.mesh.visible)b.mesh.geometry.dispose();
+      if(!on&&compact&&b.mesh.visible&&!buffers406.waiting(b.mesh.geometry))b.mesh.geometry.dispose();
       b.mesh.visible=on;
     }
     selected=level;

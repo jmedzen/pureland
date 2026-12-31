@@ -381,11 +381,13 @@ function hangingJewels404(T,mount,low){
   }
   const uniforms={...daylight403.uniforms,uBannerTime:{value:0},uBannerWind:{value:reduceMotion?0:1},
     uBannerCall:{value:-100}};
-  const node=new T.Object3D();
-  for(let level=0;level<3;level++){
-    const geo=bannerGeometry404(T,plan,level,low);
+  const node=new T.Object3D(),deferClose=low&&!!document.defaultView;
+  let midGeo=null;
+  for(const level of [1,2,0]){
+    const built=level===0&&deferClose?buffers406.lazy(midGeo,()=>bannerGeometry404(T,plan,0,low)):bannerGeometry404(T,plan,level,low);
+    if(level===1)midGeo=built;
     const shader=bannerLustre404(T,level,low,uniforms);
-    const mesh=new T.InstancedMesh(geo,shader,at.length);
+    const mesh=new T.InstancedMesh(built,shader,at.length);
     mesh.layers.set(1);mesh.name='垂幡 · 蓮紋金縷瓔珞';mesh.frustumCulled=false;
     for(const [i,[x,y,z,a]] of anchors.entries()){
       node.position.set(x,y,z);node.rotation.y=a;node.updateMatrix();mesh.setMatrixAt(i,node.matrix);
@@ -393,8 +395,10 @@ function hangingJewels404(T,mount,low){
     const matrices=mesh.instanceMatrix.array.slice();
     mesh.count=0;mesh.visible=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     canIn.add(mesh);
-    batches.push({mesh,at,level,far:level!==0,matrices,ids:new Int8Array(at.length).fill(-1)});
+    const entry={mesh,at,level,far:level!==0,matrices,ids:new Int8Array(at.length).fill(-1)};
+    if(level===0)batches.unshift(entry);else batches.push(entry);
   }
+  let idleClose=0;
   const veil=bannerVeil404(T,plan,uniforms,anchors,canIn,low);
   let last=-100;
   const bless=t=>{if(Number.isFinite(t))last=t;};
@@ -436,6 +440,12 @@ function hangingJewels404(T,mount,low){
           ids[count]=i;dirty=true;
         }
         count++;
+      }
+      if(deferClose&&level===0){
+        if(count>0){buffers406.ensure(mesh.geometry);idleClose=0;}
+        else if(++idleClose>180&&Math.hypot(eye.x-TX,eye.z-TZ)>60*scale){
+          buffers406.unload(mesh.geometry);idleClose=0;
+        }
       }
       mesh.count=count;mesh.visible=count>0;
       if(dirty)mesh.instanceMatrix.needsUpdate=true;

@@ -19,7 +19,7 @@ function lotusRadiance407(T,source){
     m.name=name;m.renderOrder=order;
     root.add(m);return m;
   }
-  const detailed=source.geometry;
+  const getDetailed=()=>source.geometry;
   const gold=HOLY_KIT.holyMat({...HOLY_KIT.BUDDHA_COL,
     robe:'#a84264',hair:'#514184',face:'#ffd17e',skin:'#ffd17e',
     orn:'#ffe6b0',spark:.77,opacity:.965});
@@ -63,11 +63,11 @@ function lotusRadiance407(T,source){
     col *= pfS;`);
   // Exact matching geometry in the prepass removes back surfaces of the
   // translucent robe. The prepass is disabled along with the last trace.
-  const depth=mount('蓮華化佛 · 深度',detailed,new T.MeshBasicMaterial({
+  const depth=mount('蓮華化佛 · 深度',getDetailed(),new T.MeshBasicMaterial({
     transparent:true,colorWrite:false,depthWrite:true,polygonOffset:true,
     polygonOffsetFactor:2,polygonOffsetUnits:32
   }),6.7);
-  const body=mount('蓮華化佛 · 紫金身',detailed,gold,6.8);
+  const body=mount('蓮華化佛 · 紫金身',getDetailed(),gold,6.8);
 
   // A pair of shallow convex aureoles, fixed to the sculpture's local back.
   // The two rims separate in profile. Their facets, veins and fine pearl
@@ -311,6 +311,8 @@ function lotusRadiance407(T,source){
       depth.position.z=body.position.z=.02;
       mandorla.position.z=core.position.z=-.3;nimbus.position.set(0,.842,-.262);
     }else if(body.visible){
+      if(source.geometry?.userData?.deferredGolden&&typeof statues404!=='undefined')statues404.ensureGolden?.();
+      const detailed=getDetailed();
       if(body.material!==gold){
         body.material=gold;depth.position.z=body.position.z=0;
         mandorla.position.z=core.position.z=-.241;nimbus.position.set(0,.779,-.174);
@@ -326,5 +328,8 @@ function lotusRadiance407(T,source){
       depth.geometry=body.geometry=next;
     }
   }
-  return {root,body,depth,phase,draw};
+  function syncGolden(){
+    if(body.material===gold)depth.geometry=body.geometry=getDetailed();
+  }
+  return {root,body,depth,phase,draw,syncGolden};
 }

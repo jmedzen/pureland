@@ -8,7 +8,7 @@ const lean481=(()=>{
   const T=THREE,table=new Map(),levels=new WeakMap(),solos=[],twins=[],taken=new WeakSet();
   const stats={models:0,meshes:0,saved:0,extra:0};
   const box=new T.Box3(),lift=new T.Vector3();
-  let on=true,pixels=0,limit=0,eye=null,mirror=false,view=null;
+  let on=true,pixels=0,limit=0,eye=null,mirror=false,view=null,pruned=false,seenFrames=0;
   // A model is recognised by its size and by a sample of its coordinates.
   // Any change to the generator simply leaves that model at full detail.
   const word=new Float32Array(1),bits=new Uint32Array(word.buffer);
@@ -25,24 +25,25 @@ const lean481=(()=>{
       const data=new Uint8Array(await new Response(stream).arrayBuffer()),mark=data.indexOf(10);
       const rows=JSON.parse(new TextDecoder().decode(data.subarray(0,mark)));
       // Three byte planes: a triangle strip of small steps compresses well.
+      // R523. Retain the compact 3-byte plane slice until a geometry matches, then drop it.
       let at=mark+1;
       for(const [key,list] of rows){
         const out=[];
         for(const [count,error,groups] of list){
-          const code=new Uint32Array(count);
-          for(let k=0;k<3;k++)for(let i=0;i<count;i++)code[i]|=data[at++]<<8*k;
-          out.push({code,error,groups});
+          const raw=data.slice(at,at+3*count);at+=3*count;
+          out.push({raw,count,error,groups});
         }
         table.set(key,out);
       }
       stats.models=table.size;
     }catch(e){table.clear();console.warn('輕身索引無法使用，保留原模型',e);}
   }
-  function decode(code,vertices){
-    const out=vertices<65535?new Uint16Array(code.length):new Uint32Array(code.length);
+  function decode(raw,count,vertices){
+    const out=vertices<65535?new Uint16Array(count):new Uint32Array(count);
     let last=0;
-    for(let i=0;i<code.length;i++){
-      const c=code[i];last+=(c>>>1)^-(c&1);
+    for(let i=0;i<count;i++){
+      const c=raw[i]|(raw[i+count]<<8)|(raw[i+2*count]<<16);
+      last+=(c>>>1)^-(c&1);
       if(last<0||last>=vertices)throw Error('lean index');
       out[i]=last;
     }
@@ -57,7 +58,10 @@ const lean481=(()=>{
     let list=null;
     const rows=table.get(sign(g));
     if(rows)try{
-      list=rows.map(r=>({error:r.error,tris:r.code.length/3,groups:r.groups,index:r.index??=decode(r.code,g.attributes.position.count)}));
+      list=rows.map(r=>{
+        if(!r.index&&r.raw){r.index=decode(r.raw,r.count,g.attributes.position.count);r.raw=null;}
+        return {error:r.error,tris:r.count/3,groups:r.groups,index:r.index};
+      });
     }catch(e){console.warn(e);}
     levels.set(g,{list,index:g.index,groups:g.groups.length,known:table.size});
     return list;
@@ -84,13 +88,32 @@ const lean481=(()=>{
     const height=renderer.domElement.height||innerHeight*pixelRatio;
     pixels=height*.5*Math.abs(cam.projectionMatrix.elements[5]);
     if(mirror)pixels*=budget404.water;
-    limit=on&&pixels>0?(budget404.economy?.66:budget404.quick?.57:budget404.balanced?.48:budget404.mode==="high"?.25:.4)/pixels:0;
+    const baseErr=budget404.economy?.66:budget404.quick?.57:budget404.balanced?.48:budget404.mode==="high"?.25:.4;
+    const err=LOW&&graphics404.pref.mode!=='high'?Math.max(baseErr,.55):baseErr;
+    limit=on&&pixels>0?err/pixels:0;
     // R499. A reflection is drawn at half size and then broken up by the water.
     // One of its own pixels is close enough there.
     if(limit)limit*=lean481.scale*(mirror?lean481.echo:1);
     eye=cam;view=cam.matrixWorldInverse.elements;
     if(!mirror){stats.saved=0;stats.extra=0;}
     if(!limit||pass==='sun'||pass==='below')return;
+    // R523. On compact browsers, drop unmatched desktop-only table rows once late parts finish arriving.
+    if(LOW&&!pruned&&!mirror&&document.defaultView&&typeof part496!=='undefined'&&part496.left===0&&++seenFrames>90){
+      pruned=true;
+      const used=new Set();
+      scene.traverse(o=>{
+        if(!o.isMesh)return;
+        if(o.geometry)used.add(sign(o.geometry));
+        if(o.userData?.base500)used.add(sign(o.userData.base500));
+      });
+      if(typeof daylight403!=='undefined')for(const [src,px] of daylight403.pair){
+        if(src.geometry)used.add(sign(src.geometry));
+        if(px.userData?.base500)used.add(sign(px.userData.base500));
+      }
+      for(const [key,rows] of table){
+        if(!used.has(key)&&!rows.some(r=>r.index))table.delete(key);
+      }
+    }
     // Models drawn once, wherever they stand.
     for(const s of solos){
       const m=s.mesh;

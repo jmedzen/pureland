@@ -2,7 +2,7 @@
 // *rendered* pixels. Keep the full surface for a close-up, a zoom, or the
 // explicit highest preset. No mesh processing runs on the visitor's device.
 async function distance406(T,payload){
-  const source=new Map(),entries=[],active=[];
+  const source=new Map(),entries=[],active=[],pendingGolden=new Map();
   const world=new T.Matrix4(),instance=new T.Matrix4(),p=new T.Vector3();
   const stats={models:0,last:0,trianglesSaved:0};
   // The golden set owns these levels, whichever set is on show.
@@ -26,8 +26,9 @@ async function distance406(T,payload){
         const {name,vertices,count,error,offset}=item;
         const meshes=source.get(name)||[scene.getObjectByName(name)];
         const base=meshes?.[0].geometry;
-        if(!base||base.attributes.position.count!==vertices||base.index.count!==item.source||
-          base.groups.length||count<=0||count>=item.source||count%3||!(error>0))continue;
+        const deferred=source.has(name)&&!!base?.userData?.deferredGolden;
+        if(!base||base.groups.length||count<=0||count>=item.source||count%3||!(error>0))continue;
+        if(!deferred&&(base.attributes.position.count!==vertices||base.index.count!==item.source))continue;
         const indices=vertices<65535?new Uint16Array(count):new Uint32Array(count);
         let pos=mark+1+offset,vertex=0;
         for(let i=0;i<count;i++){
@@ -39,6 +40,12 @@ async function distance406(T,payload){
           vertex+=(code>>>1)^-(code&1);
           if(vertex<0||vertex>=vertices)throw Error('invalid mesh index');
           indices[i]=vertex;
+        }
+        if(deferred){
+          let slot=pendingGolden.get(name);
+          if(!slot){slot={meshes,vertices,sourceCount:item.source,options:[]};pendingGolden.set(name,slot);}
+          slot.options.push({indices,error});
+          continue;
         }
         // Only the much shorter index buffer is new. In particular the
         // colour and depth prepass must still use identical silhouettes.
@@ -55,7 +62,7 @@ async function distance406(T,payload){
         model.options.sort((a,b)=>b.error-a.error);
         entries.push(model);
       }
-      stats.models=entries.length;
+      stats.models=entries.length+pendingGolden.size;
     }catch(e){
       entries.length=0;
       console.warn('遠景索引無法使用，保留原模型',e);
@@ -118,5 +125,40 @@ async function distance406(T,payload){
   function reduced(base){
     return entries.find(m=>m.base===base)?.options[0]?.distant;
   }
-  return {begin,end,stats,reduced};
+  function bindGolden(key,g){
+    const p=pendingGolden.get(key);
+    if(!p)return;
+    unbindGolden(key);
+    if(g.attributes.position.count!==p.vertices||g.index.count!==p.sourceCount)return;
+    if(!g.boundingSphere)g.computeBoundingSphere();
+    const options=p.options.map(({indices,error})=>{
+      const distant=new T.BufferGeometry();
+      distant.attributes=g.attributes;
+      distant.setIndex(new T.BufferAttribute(indices,1));
+      distant.boundingSphere=g.boundingSphere;
+      distant.boundingBox=g.boundingBox;
+      return {distant,error};
+    }).sort((a,b)=>b.error-a.error);
+    entries.push({meshes:p.meshes,base:g,options,shown:[0,0],goldenKey:key});
+  }
+  function unbindGolden(key){
+    const target=source.get(key)?.[0];
+    const i=entries.findIndex(e=>e.goldenKey===key||(target&&e.meshes[0]===target));
+    if(i<0)return;
+    const [e]=entries.splice(i,1);
+    if(!pendingGolden.has(key)){
+      pendingGolden.set(key,{
+        meshes:e.meshes,
+        vertices:e.base.attributes.position.count,
+        sourceCount:e.base.index.count,
+        options:e.options.map(o=>({indices:o.distant.index.array,error:o.error}))
+      });
+    }
+    for(const m of e.meshes)if(m.geometry!==e.base)m.geometry=e.base;
+    for(const opt of e.options){
+      opt.distant.attributes={};
+      opt.distant.dispose();
+    }
+  }
+  return {begin,end,stats,reduced,bindGolden,unbindGolden};
 }

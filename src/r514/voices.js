@@ -7,8 +7,8 @@
 //   wind     a breath whose strength decides how bright the tone is, air around the partials, a late vibrato.
 //   metal    modes of bars, bowls and small bells, each of them a pair that beats slowly.
 //   reeds, glass and the ground: clouds of partials woven into loops without a seam (after Paul Nasca's PADsynth).
-function voices514(){
-  const SR=32000,TAU=2*Math.PI;
+function voices514(compact=false){
+  const SR=compact?24000:32000,TAU=2*Math.PI;
   let seed=1;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;},G=()=>R()+R()+R()-1.5;
   const hz=m=>440*2**((m-69)/12),bump=(f,c,w)=>Math.exp(-(((f-c)/w)**2));
   const pair=sec=>{const n=Math.floor(sec*SR);return [new Float32Array(n),new Float32Array(n)];};
@@ -61,18 +61,18 @@ function voices514(){
     for(const [c,,g] of o.wood)ring(out,c*(.97+.06*R()),.022*g*(v?1.2:.8),.16,{turn:.6,rise:.002});
     return o.glide?bend(out,t=>o.glide*(v?1.25:.7)*Math.exp(-t/.05)):out;
   }
-  const HARP={long:8.6,fall:.55,max:7,stiff:3e-5,place:.44,slope:.72,top:[1500,2700],damp:1700,soft:.0022,halo:.34,wood:[[190,60,.3],[340,90,.3],[610,140,.25],[1150,300,.25],[2600,600,.35]],nail:[1500,1.1,.05,.03]};
-  const KONGHOU={long:7,fall:.55,max:5.6,stiff:6e-5,place:.29,slope:.95,top:[2100,3900],damp:2300,soft:.0014,halo:.42,glide:7,wood:[[260,80,.3],[520,130,.3],[1400,420,.4],[2700,700,.5]],nail:[2600,1.2,.06,.022]};
-  const PIPA={long:3.4,fall:.5,max:3,stiff:1.1e-4,place:.13,slope:.92,top:[2600,4600],damp:3400,soft:.0008,halo:.16,glide:11,wood:[[430,110,.8],[880,200,.9],[1750,420,.6],[3100,700,.35]],nail:[3300,1.3,.11,.018]};
+  const HARP={long:8.6,fall:.55,max:compact?4.5:7,stiff:3e-5,place:.44,slope:.72,top:[1500,2700],damp:1700,soft:.0022,halo:.34,wood:[[190,60,.3],[340,90,.3],[610,140,.25],[1150,300,.25],[2600,600,.35]],nail:[1500,1.1,.05,.03]};
+  const KONGHOU={long:7,fall:.55,max:compact?3.8:5.6,stiff:6e-5,place:.29,slope:.95,top:[2100,3900],damp:2300,soft:.0014,halo:.42,glide:7,wood:[[260,80,.3],[520,130,.3],[1400,420,.4],[2700,700,.5]],nail:[2600,1.2,.06,.022]};
+  const PIPA={long:3.4,fall:.5,max:compact?2.4:3,stiff:1.1e-4,place:.13,slope:.92,top:[2600,4600],damp:3400,soft:.0008,halo:.16,glide:11,wood:[[430,110,.8],[880,200,.9],[1750,420,.6],[3100,700,.35]],nail:[3300,1.3,.11,.018]};
 
   function wheel(m){ // 輪指: the five fingers of the pipa, one after another
-    const a=string(m,0,PIPA),b=string(m,1,PIPA),out=pair(3.4);let t=0,j=0;
-    while(t<3.1){const s=j%5===0?b:a,n0=Math.floor(t*SR),g=(j%5===0?.55:.62+.12*R())*Math.min(1,.5+t*1.4)*Math.min(1,(3.3-t)*1.3),n=Math.min(s[0].length,out[0].length-n0);
+    const end=compact?2.4:3.3,a=string(m,0,PIPA),b=string(m,1,PIPA),out=pair(compact?2.5:3.4);let t=0,j=0;
+    while(t<(compact?2.2:3.1)){const s=j%5===0?b:a,n0=Math.floor(t*SR),g=(j%5===0?.55:.62+.12*R())*Math.min(1,.5+t*1.4)*Math.min(1,(end-t)*1.3),n=Math.min(s[0].length,out[0].length-n0);
       for(let c=0;c<2;c++)for(let i=0;i<n;i++)out[c][n0+i]+=s[c][i]*g*Math.exp(-i/(SR*.5));t+=.087*(.94+.12*R());j++;}
     return out;
   }
   function flute(m){
-    const f0=hz(m),sec=5,out=pair(sec),n=out[0].length,H=[];for(let h=1;h<=12&&f0*h<9500;h++)H.push(h);
+    const f0=hz(m),sec=compact?3.4:5,out=pair(sec),n=out[0].length,H=[];for(let h=1;h<=12&&f0*h<9500;h++)H.push(h);
     // 笛膜: the thin skin which gives the upper partials their light.
     const base=H.map(h=>[1,.42,.26,.11,.085,.05,.035,.022,.014,.01,.007,.005][h-1]*(h===1?1:(700/f0)**.35)*(1+.8*bump(f0*h,3100,900)));
     const ph=H.map(()=>R()*TAU),wide=H.map(h=>h===1?.08:.15+.3*R()),drift=[R()*9,R()*9,R()*9];
@@ -94,7 +94,7 @@ function voices514(){
   }
   // 磬: a bowl of clear metal. Every mode is a pair, so that the tone slowly turns.
   function chime(m,v){
-    const f0=hz(m),long=6.8*(f0/520)**-.5,out=pair(Math.min(6,Math.max(2.4,long*.9)));
+    const f0=hz(m),long=6.8*(f0/520)**-.5,out=pair(Math.min(compact?4:6,Math.max(compact?2:2.4,long*.9)));
     for(const [q,a,t] of [[1,1,1],[2.002,.2,.6],[2.76,.15,.3],[4.07,.07,.2],[5.43,.085,.14],[8.2,.03,.07]])for(const d of [-1,1])
       ring(out,f0*q+d*(.16+.22*R())*Math.sqrt(q),.16*a,long*t*(.9+.2*R()),{turn:d*(.12+.3*R()),side:d*.25,rise:q<1.5?.004:.0015,ph:Math.PI/2+.4*G()});
     for(const [h,g] of [[2,1],[3,.5],[4,.6]])for(let j=0;j<3;j++)ring(out,f0*h*2**(5*G()/1200),.012*g,long*.55,{turn:TAU*R(),rise:.3+.2*R(),side:G()*.7});
@@ -148,7 +148,7 @@ function voices514(){
     const w=[];for(let i=0;i+8<=Math.max(8,e.length);i++){let s=0;for(let j=0;j<8;j++)s+=e[i+j]||0;w.push(s/(8*hop));}
     w.sort((a,b)=>a-b);return 10*Math.log10((held?w[w.length>>1]:w[w.length-1])+1e-14)-.691;
   }
-  const LOOPS={warm:1<<17,air:1<<17,sheng:1<<17,halo:1<<17};
+  const LOOPS=compact?{warm:1<<16,air:1<<16,sheng:1<<16,halo:1<<16}:{warm:1<<17,air:1<<17,sheng:1<<17,halo:1<<17};
   // One note, ready to be played: `g` brings every one of them to the same loudness.
   function make({i,m,v=1}){
     seed=1+((m*7919+v*104729+i.length*1299709+i.charCodeAt(0)*15485863)%2147483000);
@@ -156,12 +156,16 @@ function voices514(){
     if(LOOPS[i]){out=weave(i,m,LOOPS[i]);loop=[0,LOOPS[i]/SR];if(i==='warm'||i==='air')return {i,v,m,sr:SR,d:loop[1],loop,g:1,ch:out};}
     else out=i==='harp'?string(m,v,HARP):i==='konghou'?string(m,v,KONGHOU):i==='pipa'?string(m,v,PIPA):i==='roll'?wheel(m):i==='flute'?flute(m):i==='chime'?chime(m,v):i==='drum'?drum(m):
       i==='bell'?bells([[0,hz(m+12)*[1,1.12,.94][v]*1.01,1,0],[.07+.03*v,hz(m+19),.35,.3]],3.2):
-      bells(Array.from({length:30},(_,k)=>[.15+k*.2*(.75+.5*R()),hz([110,107,105,102,100,98,95,93,90,88][Math.floor(k/3)]+(R()<.3?2:0)),(.35+.65*R())*Math.sin(Math.PI*(k+2)/33),G()*.8]),9);
+      bells(Array.from({length:30},(_,k)=>[.15+k*(compact?.15:.2)*(.75+.5*R()),hz([110,107,105,102,100,98,95,93,90,88][Math.floor(k/3)]+(R()<.3?2:0)),(.35+.65*R())*Math.sin(Math.PI*(k+2)/33),G()*.8]),compact?6:9);
     const n=out[0].length;
     // A string is let go before the end of its memory, never cut.
     if(!loop){const k=Math.floor(n*.3);for(const d of out)for(let j=0;j<k;j++)d[n-k+j]*=.5+.5*Math.cos(Math.PI*j/k);}
-    let top=0;for(const d of out)for(let j=0;j<n;j++){const a=Math.abs(d[j]);if(a>top)top=a;}
     const L=loud(out,i==='flute'||i==='roll'||!!loop);
+    if(compact&&!['warm','air','halo','breeze'].includes(i)){
+      for(let j=0;j<n;j++)out[0][j]=(out[0][j]+out[1][j])*.70710678;
+      out=[out[0]];
+    }
+    let top=0;for(const d of out)for(let j=0;j<n;j++){const a=Math.abs(d[j]);if(a>top)top=a;}
     return {i,v,m:i==='drum'?50:i==='bell'||i==='breeze'?86:m,sr:SR,d:n/SR,loop,g:10**((-23-L)/20),peak:top,ch:out};
   }
   // What is made, in the order of need. A phone makes fewer and stretches them a little further.

@@ -2,11 +2,128 @@
 // removes channel clipping, preserving the gold core and the cool water below.
 // R511 folds the bit-level NaN/Inf guard directly into bloom high-pass and
 // film404, eliminating a separate full-screen HDR pass every frame.
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.106,.311,1.904);
-bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader
-  .replace('void main() {',`bool bad511(vec3 c){uvec3 e=floatBitsToUint(c)&0x7f800000u;return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;}\nvoid main() {`)
-  .replace('vec4 texel = texture2D( tDiffuse, vUv );','vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = bad511(texel.rgb) ? vec3(0.0) : clamp(texel.rgb, 0.0, 60.0);');
-{
+// R523. On compact mobile GPUs (TBDR), use a 3-mip Dual Kawase bloom (5 RT passes
+// + additive blend) instead of UnrealBloomPass's 5-mip separable Gaussian (12 switches),
+// cutting bloom FBO switches by >55% and fillrate sharply while preserving the same roll-off.
+class DualKawaseBloom523 extends Pass{
+  constructor(resolution,strength,radius,threshold){
+    super();
+    this.strength=strength;this.radius=radius;this.threshold=threshold;
+    this.needsSwap=false;
+    const mk=(w,h)=>{
+      const rt=new THREE.WebGLRenderTarget(Math.max(4,w),Math.max(4,h),{
+        type:colourType404,depthBuffer:false,stencilBuffer:false,
+        minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,
+        wrapS:THREE.ClampToEdgeWrapping,wrapT:THREE.ClampToEdgeWrapping
+      });
+      rt.texture.generateMipmaps=false;
+      return rt;
+    };
+    const w0=Math.max(4,resolution.x>>1),h0=Math.max(4,resolution.y>>1);
+    this.renderTargetBright=mk(w0,h0);
+    this.renderTargetsHorizontal=[mk(w0>>1,h0>>1),mk(w0>>2,h0>>2)];
+    this.renderTargetsVertical=[mk(w0>>1,h0>>1),mk(w0,h0)];
+    const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+    this.highPass=new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms:{tDiffuse:{value:null},uTexel:{value:new THREE.Vector2(1/w0,1/h0)},uThresh:{value:threshold}},
+      depthTest:false,depthWrite:false,vertexShader:vs,
+      fragmentShader:`
+        uniform sampler2D tDiffuse;uniform vec2 uTexel;uniform float uThresh;varying vec2 vUv;
+        bool bad511(vec3 c){uvec3 e=floatBitsToUint(c)&0x7f800000u;return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;}
+        vec3 safe(vec2 uv){vec3 c=texture2D(tDiffuse,uv).rgb;return bad511(c)?vec3(0.):clamp(c,0.,60.);}
+        void main(){
+          vec2 d=uTexel*.5;
+          vec3 c=(safe(vUv+vec2(-d.x,-d.y))+safe(vUv+vec2(d.x,-d.y))+safe(vUv+vec2(-d.x,d.y))+safe(vUv+vec2(d.x,d.y)))*.25;
+          float v=dot(c,vec3(.2126,.7152,.0722));
+          float w=smoothstep(uThresh,uThresh+.35,v);
+          gl_FragColor=vec4(c*w,1.);
+        }`
+    }));
+    this.downQuad=new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms:{tDiffuse:{value:null},uHalf:{value:new THREE.Vector2()}},
+      depthTest:false,depthWrite:false,vertexShader:vs,
+      fragmentShader:`
+        uniform sampler2D tDiffuse;uniform vec2 uHalf;varying vec2 vUv;
+        void main(){
+          vec3 s=texture2D(tDiffuse,vUv).rgb*4.;
+          s+=texture2D(tDiffuse,vUv-uHalf).rgb;
+          s+=texture2D(tDiffuse,vUv+uHalf).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(uHalf.x,-uHalf.y)).rgb;
+          s+=texture2D(tDiffuse,vUv-vec2(uHalf.x,-uHalf.y)).rgb;
+          gl_FragColor=vec4(s*.125,1.);
+        }`
+    }));
+    this.upQuad=new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms:{tDiffuse:{value:null},tPrev:{value:null},uHalf:{value:new THREE.Vector2()}},
+      depthTest:false,depthWrite:false,vertexShader:vs,
+      fragmentShader:`
+        uniform sampler2D tDiffuse,tPrev;uniform vec2 uHalf;varying vec2 vUv;
+        void main(){
+          vec2 h=uHalf;
+          vec3 s=texture2D(tDiffuse,vUv+vec2(-h.x*2.,0.)).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(-h.x,h.y)).rgb*2.;
+          s+=texture2D(tDiffuse,vUv+vec2(0.,h.y*2.)).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(h.x,h.y)).rgb*2.;
+          s+=texture2D(tDiffuse,vUv+vec2(h.x*2.,0.)).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(h.x,-h.y)).rgb*2.;
+          s+=texture2D(tDiffuse,vUv+vec2(0.,-h.y*2.)).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(-h.x,-h.y)).rgb*2.;
+          vec3 prev=texture2D(tPrev,vUv).rgb;
+          gl_FragColor=vec4(s*(1./12.)*.85+prev*.35,1.);
+        }`
+    }));
+    this.addQuad=new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms:{tDiffuse:{value:null},uStrength:{value:strength}},
+      blending:THREE.AdditiveBlending,transparent:true,depthTest:false,depthWrite:false,vertexShader:vs,
+      fragmentShader:'uniform sampler2D tDiffuse;uniform float uStrength;varying vec2 vUv;void main(){gl_FragColor=vec4(texture2D(tDiffuse,vUv).rgb*uStrength,1.);}'
+    }));
+  }
+  setSize(w,h){
+    const s=budget404.mode==='high'?.85:.65;
+    const bw=Math.max(4,Math.round(w*s)),bh=Math.max(4,Math.round(h*s));
+    const w0=Math.max(4,bw>>1),h0=Math.max(4,bh>>1);
+    const w1=Math.max(4,w0>>1),h1=Math.max(4,h0>>1);
+    const w2=Math.max(4,w1>>1),h2=Math.max(4,h1>>1);
+    this.renderTargetBright.setSize(w0,h0);
+    this.renderTargetsHorizontal[0].setSize(w1,h1);
+    this.renderTargetsHorizontal[1].setSize(w2,h2);
+    this.renderTargetsVertical[0].setSize(w1,h1);
+    this.renderTargetsVertical[1].setSize(w0,h0);
+  }
+  render(renderer,writeBuffer,readBuffer){
+    if(!this.enabled)return;
+    const prevRT=renderer.getRenderTarget(),prevClear=renderer.autoClear;
+    const bright=this.renderTargetBright,[d1,d2]=this.renderTargetsHorizontal,[u1,u0]=this.renderTargetsVertical;
+    const hp=this.highPass.material.uniforms,dn=this.downQuad.material.uniforms,up=this.upQuad.material.uniforms;
+    const sp=1+this.radius;
+    renderer.autoClear=true;
+    hp.tDiffuse.value=readBuffer.texture;hp.uTexel.value.set(1/Math.max(1,readBuffer.width),1/Math.max(1,readBuffer.height));hp.uThresh.value=this.threshold;
+    renderer.setRenderTarget(bright);this.highPass.render(renderer);
+    dn.tDiffuse.value=bright.texture;dn.uHalf.value.set(.5/bright.width,.5/bright.height);
+    renderer.setRenderTarget(d1);this.downQuad.render(renderer);
+    dn.tDiffuse.value=d1.texture;dn.uHalf.value.set(.5/d1.width,.5/d1.height);
+    renderer.setRenderTarget(d2);this.downQuad.render(renderer);
+    up.tDiffuse.value=d2.texture;up.tPrev.value=d1.texture;up.uHalf.value.set(.5*sp/d2.width,.5*sp/d2.height);
+    renderer.setRenderTarget(u1);this.upQuad.render(renderer);
+    up.tDiffuse.value=u1.texture;up.tPrev.value=bright.texture;up.uHalf.value.set(.5*sp/u1.width,.5*sp/u1.height);
+    renderer.setRenderTarget(u0);this.upQuad.render(renderer);
+    this.addQuad.material.uniforms.tDiffuse.value=u0.texture;
+    this.addQuad.material.uniforms.uStrength.value=this.strength;
+    renderer.autoClear=false;renderer.setRenderTarget(readBuffer);this.addQuad.render(renderer);
+    renderer.autoClear=prevClear;renderer.setRenderTarget(prevRT);
+  }
+  dispose(){
+    this.renderTargetBright.dispose();
+    for(const t of [...this.renderTargetsHorizontal,...this.renderTargetsVertical])t.dispose();
+    for(const q of [this.highPass,this.downQuad,this.upQuad,this.addQuad]){q.material.dispose();q.dispose();}
+  }
+}
+const bloom=LOW?new DualKawaseBloom523(new THREE.Vector2(innerWidth,innerHeight),.106,.311,1.904):
+  new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.106,.311,1.904);
+if(!LOW){
+  bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader
+    .replace('void main() {',`bool bad511(vec3 c){uvec3 e=floatBitsToUint(c)&0x7f800000u;return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;}\nvoid main() {`)
+    .replace('vec4 texel = texture2D( tDiffuse, vUv );','vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = bad511(texel.rgb) ? vec3(0.0) : clamp(texel.rgb, 0.0, 60.0);');
   const resizeBloom=bloom.setSize.bind(bloom);
   bloom.setSize=(w,h)=>{
     const s=budget404.mode==='high'?1:.65;

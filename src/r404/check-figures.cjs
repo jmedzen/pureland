@@ -12,8 +12,8 @@ module.exports=source=>{
     return source.slice(i,j);
   }
   const triad=section('/* ---------- 第四階段','/* ---------- 天雨');
-  // Pinned anew for the smile: three added lines in softFace(), nothing else.
-  assert.equal(digest(triad),'da03ef30f15725dbbf810c0aa64a974d3e73d8059fea960a127d7ce35eb7ec39',
+  // Pinned anew for the smile (R470), then for R522 compact-browser golden triad deferral (blankGolden / deferGolden404; figureGeo unchanged).
+  assert.equal(digest(triad),'ac0a7e1011af5bdfc1fc7c420c46c85c32817e77e8887ac6af6a833d2ae1fa03',
     'Protected triad, throne or canopy changed');
   let actors=section('/* ---------- 觀經第五觀：其摩尼水','/* ---------- player & controls');
   for(const [rev,id] of [['r405','walkers'],['r404','routes']]){

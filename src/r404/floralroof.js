@@ -156,8 +156,8 @@ const floralRoof404=(()=>{
   const {sin,cos,PI}=Math,tau=2*PI;
   const root=new T.Group(),batches=[],clusters=[],petals=[[],[],[]];
   root.name='空中化成華蓋';root.position.set(TX,ptop,TZ);canIn.add(root);
-  const light=canopyRadiance404(T,daylight403);
-  const kits=[0,1,2].map(l=>floralGoldsmith404(T,l,l<2));
+  const light=canopyRadiance404(T,daylight403),deferClose=LOW&&!!document.defaultView;
+  const kits=[deferClose?null:floralGoldsmith404(T,0,true),floralGoldsmith404(T,1,true),floralGoldsmith404(T,2,false)];
   const form=new T.Object3D();
   function site(a,r,y,size,tilt,tint){
     form.position.set(sin(a)*r,y,cos(a)*r);form.rotation.set(tilt,a,0,'YXZ');
@@ -165,8 +165,11 @@ const floralRoof404=(()=>{
     return {matrix:form.matrix.clone(),tint:new T.Color('#'+tint),size,tier:-1};
   }
   function process(label,model,sites,detail,band=''){
-    const levels=kits.map((kit,lod)=>{
-      const g=model(kit),mesh=new T.InstancedMesh(g,light,sites.length);
+    const midG=model(kits[1]),farG=model(kits[2]);
+    const nearG=deferClose?buffers406.lazy(midG,()=>model(kits[0]??(kits[0]=floralGoldsmith404(T,0,true)))):model(kits[0]);
+    const geos=[nearG,midG,farG];
+    const levels=geos.map((g,lod)=>{
+      const mesh=new T.InstancedMesh(g,light,sites.length);
       mesh.name=label+' · '+['近','中','遠'][lod];
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*sites.length),3).setUsage(T.DynamicDrawUsage);
@@ -179,7 +182,7 @@ const floralRoof404=(()=>{
       p.local=sphere.clone().applyMatrix4(p.matrix);
       p.axis=detail===1||band?new T.Vector3(0,1,0).transformDirection(p.matrix):null;
     }
-    batches.push({label,levels,sites,detail,band});
+    batches.push({label,levels,sites,detail,band,idleClose:0});
   }
 
   // Every second station in a garland opens into a pearl flower or
@@ -294,8 +297,9 @@ const floralRoof404=(()=>{
     const gain=projection*CAN_S*budget404.distance*(LOW?.793:1);
     const mirror=budget404.mirror&&camera.position.y>0;
     const baseY=canG.position.y;
-    let total=0;
-    for(const {levels,sites,detail,band} of batches){
+    let total=0,anyClose=false,unloadedAny=false;
+    for(const b of batches){
+      const {levels,sites,detail,band}=b;
       const fine=band==='small'?.074:.119,mid=band?.024:.033;
       let changed=false;
       for(const p of sites){
@@ -317,21 +321,31 @@ const floralRoof404=(()=>{
         if(tier>=0)total++;
         if(tier!==p.tier){p.tier=tier;changed=true;}
       }
-      if(!changed)continue;
-      for(const m of levels)m.count=0;
-      for(const p of sites){
-        if(p.tier<0)continue;
-        const m=levels[p.tier],i=m.count++;
-        m.setMatrixAt(i,p.matrix);m.setColorAt(i,p.tint);
+      if(changed){
+        for(const m of levels)m.count=0;
+        for(const p of sites){
+          if(p.tier<0)continue;
+          const m=levels[p.tier],i=m.count++;
+          m.setMatrixAt(i,p.matrix);m.setColorAt(i,p.tint);
+        }
+        if(deferClose&&levels[0].count>0){buffers406.ensure(levels[0].geometry);b.idleClose=0;}
+        for(const m of levels){
+          m.visible=m.count>0;
+          if(m.visible){
+            m.instanceMatrix.needsUpdate=true;
+            m.instanceColor.needsUpdate=true;
+          }
+        }
       }
-      for(const m of levels){
-        m.visible=m.count>0;
-        if(m.visible){
-          m.instanceMatrix.needsUpdate=true;
-          m.instanceColor.needsUpdate=true;
+      if(deferClose){
+        if(levels[0].count>0){anyClose=true;b.idleClose=0;}
+        else if(++b.idleClose>180&&Math.hypot(camera.position.x-TX,camera.position.z-TZ)>75*CAN_S){
+          if(buffers406.unload(levels[0].geometry))unloadedAny=true;
+          b.idleClose=0;
         }
       }
     }
+    if(deferClose&&unloadedAny&&!anyClose&&batches.every(b=>b.levels[0].count===0))kits[0]=null;
     root.visible=total>0;
   }
   return {update,bless,batches,root};

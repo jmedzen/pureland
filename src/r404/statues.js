@@ -83,9 +83,37 @@ const statues404=(()=>{
     if(id===first)refresh();
     else try{select(id,false);}catch(e){console.warn('造像無法載入，改用金身三聖',e);refresh();}
   }
+  function ensureGolden(){
+    if(!original||typeof HOLY_KIT==='undefined'||!HOLY_KIT?.figureGeo)return;
+    for(const fig of original.figures){
+      const oldGeo=fig.body.geometry;
+      if(!oldGeo?.userData?.deferredGolden)continue;
+      const nextGeo=buffers406.pack(HOLY_KIT.figureGeo(fig.key,true));
+      fig.body.geometry=nextGeo;
+      const pre=fig.grp.children.find(o=>o!==fig.body&&o.geometry===oldGeo&&o.material?.colorWrite===false);
+      if(pre)pre.geometry=nextGeo;
+      oldGeo.dispose();
+      if(typeof distant406!=='undefined')distant406.bindGolden?.(fig.key,nextGeo);
+    }
+  }
+  function releaseGolden(){
+    if(!LOW||!document.defaultView||!original||typeof HOLY_KIT==='undefined'||!HOLY_KIT?.blankGolden||current?.id!==painted408.id)return;
+    for(const fig of original.figures){
+      const oldGeo=fig.body.geometry;
+      if(!oldGeo||oldGeo.userData?.deferredGolden)continue;
+      if(typeof distant406!=='undefined')distant406.unbindGolden?.(fig.key);
+      const blank=HOLY_KIT.blankGolden();
+      fig.body.geometry=blank;
+      const pre=fig.grp.children.find(o=>o!==fig.body&&o.geometry===oldGeo&&o.material?.colorWrite===false);
+      if(pre)pre.geometry=blank;
+      oldGeo.dispose();
+    }
+    if(typeof lotusLight407!=='undefined')lotusLight407.syncGolden?.();
+  }
   // Each author supplies three independent pairs in unit-height local
   // coordinates. The plinth, lotus and canopy are never passed to a maker.
   function assemble(item){
+    if(item.id!==painted408.id)ensureGolden();
     if(item.id===first)return original;
     const model=item.make(THREE,anchors),used=new Set();
     for(const fn of [model.animate,model.dispose]){
@@ -125,6 +153,7 @@ const statues404=(()=>{
       // The replacement is already on screen. A third-party cleanup
       // must not interrupt rendering or leave the picker on the old set.
       try{old.dispose?.();}catch{console.warn('無法釋放舊造像資源');}
+      if(current.id===painted408.id)releaseGolden();
     }
     let stored=true;
     if(save)try{localStorage.setItem(key,id);}catch{stored=false;}
@@ -139,6 +168,6 @@ const statues404=(()=>{
       document.getElementById('statueNote404').textContent='造像動態無法播放，已回復金身三聖。';
     }
   }
-  return {init,emanations,register,prepare,wanted,select,update,get selected(){return current.id;},get golden(){return original.figures;},
+  return {init,emanations,register,prepare,wanted,select,update,ensureGolden,get selected(){return current.id;},get golden(){return original.figures;},
     get choices(){return Array.from(catalogue.values(),({id,title,preview})=>({id,title,preview}));}};
 })();

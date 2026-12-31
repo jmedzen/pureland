@@ -1,7 +1,7 @@
 // Only static vertex streams are compacted. The input coordinates, index
 // order, light maps and animated instance data keep their original precision.
 const buffers406=(()=>{
-  const packed=new WeakMap(),pending=new WeakMap();
+  const packed=new WeakMap(),pending=new WeakMap(),lazyJobs=new WeakMap(),lazyLoaded=new WeakMap();
   const stats={bytesSaved:0,streams:0,reserved:0,loaded:0};
   function convert(key,a){
     if(!a||a.count<1024||a.usage!==THREE.StaticDrawUsage||a.normalized||
@@ -71,6 +71,37 @@ const buffers406=(()=>{
       g[key]=built[key];
     pending.delete(g);stats.loaded++;
   }
+  function lazy(base,build){
+    if(!base.boundingBox)base.computeBoundingBox();
+    if(!base.boundingSphere)base.computeBoundingSphere();
+    const g=new THREE.BufferGeometry();
+    g.attributes={...base.attributes};g.index=base.index;
+    g.userData=base.userData;
+    g.boundingBox=base.boundingBox.clone().expandByScalar(.04*base.boundingSphere.radius);
+    g.boundingSphere=base.boundingSphere.clone();g.boundingSphere.radius*=1.04;
+    lazyJobs.set(g,{base,build});
+    return g;
+  }
+  function ensure(g){
+    const job=lazyJobs.get(g);
+    if(!job)return false;
+    const built=pack(job.build());
+    for(const key of ['attributes','index','userData','boundingBox','boundingSphere','groups','drawRange'])
+      g[key]=built[key];
+    lazyJobs.delete(g);lazyLoaded.set(g,job);
+    return true;
+  }
+  function unload(g){
+    const job=lazyLoaded.get(g);
+    if(!job)return false;
+    g.dispose();
+    const {base}=job;
+    g.attributes={...base.attributes};g.index=base.index;
+    g.userData=base.userData;g.groups=[];
+    g.drawRange={start:0,count:Infinity};
+    lazyLoaded.delete(g);lazyJobs.set(g,job);
+    return true;
+  }
   function prepare(scene){
     // Keep only enough workspace for the small objects built while roaming.
     scratch406.limit=4;
@@ -80,10 +111,10 @@ const buffers406=(()=>{
     const seen=new Set();
     scene.traverse(o=>{
       const g=o.geometry;
-      if(!g||seen.has(g))return;
+      if(!g||seen.has(g)||lazyJobs.has(g))return;
       seen.add(g);
       pack(g);
     });
   }
-  return {pack,reserve,light,load,prepare,stats,waiting:g=>pending.has(g)};
+  return {pack,reserve,light,load,lazy,ensure,unload,prepare,stats,waiting:g=>pending.has(g)||lazyJobs.has(g)};
 })();

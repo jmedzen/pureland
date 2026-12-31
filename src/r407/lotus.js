@@ -218,5 +218,5 @@ const lotusLight407=(()=>{
     if(beam.z<0||beam.z>=1||Math.abs(beam.x)>.7||Math.abs(beam.y)>.75)return null;
     return ['lotus407',LOTUS_KINDS[f.tone].name+'蓮放光 · 光中現佛'];
   }
-  return {stop,arrive,pick,focus,request,canReplay,update,passage,state,get model(){return model;}};
+  return {stop,arrive,pick,focus,request,canReplay,update,passage,state,syncGolden(){model?.syncGolden?.();},get model(){return model;}};
 })();

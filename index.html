@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r523</title>
+<title>極樂世界 · 寶樹光庭 r524</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -1311,7 +1311,7 @@ body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R523</span>
+    <span class="release406" data-release>R524</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1378,7 +1378,7 @@ body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R523</span>
+  <span class="release406" data-release>R524</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1484,7 +1484,7 @@ body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R523</span>
+      <span class="release406" data-release>R524</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -6135,7 +6135,7 @@ const graphics404=displayPreferences404(),budget404=graphics404.params;
 // Only static vertex streams are compacted. The input coordinates, index
 // order, light maps and animated instance data keep their original precision.
 const buffers406=(()=>{
-  const packed=new WeakMap(),pending=new WeakMap();
+  const packed=new WeakMap(),pending=new WeakMap(),lazyJobs=new WeakMap(),lazyLoaded=new WeakMap();
   const stats={bytesSaved:0,streams:0,reserved:0,loaded:0};
   function convert(key,a){
     if(!a||a.count<1024||a.usage!==THREE.StaticDrawUsage||a.normalized||
@@ -6205,6 +6205,37 @@ const buffers406=(()=>{
       g[key]=built[key];
     pending.delete(g);stats.loaded++;
   }
+  function lazy(base,build){
+    if(!base.boundingBox)base.computeBoundingBox();
+    if(!base.boundingSphere)base.computeBoundingSphere();
+    const g=new THREE.BufferGeometry();
+    g.attributes={...base.attributes};g.index=base.index;
+    g.userData=base.userData;
+    g.boundingBox=base.boundingBox.clone().expandByScalar(.04*base.boundingSphere.radius);
+    g.boundingSphere=base.boundingSphere.clone();g.boundingSphere.radius*=1.04;
+    lazyJobs.set(g,{base,build});
+    return g;
+  }
+  function ensure(g){
+    const job=lazyJobs.get(g);
+    if(!job)return false;
+    const built=pack(job.build());
+    for(const key of ['attributes','index','userData','boundingBox','boundingSphere','groups','drawRange'])
+      g[key]=built[key];
+    lazyJobs.delete(g);lazyLoaded.set(g,job);
+    return true;
+  }
+  function unload(g){
+    const job=lazyLoaded.get(g);
+    if(!job)return false;
+    g.dispose();
+    const {base}=job;
+    g.attributes={...base.attributes};g.index=base.index;
+    g.userData=base.userData;g.groups=[];
+    g.drawRange={start:0,count:Infinity};
+    lazyLoaded.delete(g);lazyJobs.set(g,job);
+    return true;
+  }
   function prepare(scene){
     // Keep only enough workspace for the small objects built while roaming.
     scratch406.limit=4;
@@ -6214,12 +6245,12 @@ const buffers406=(()=>{
     const seen=new Set();
     scene.traverse(o=>{
       const g=o.geometry;
-      if(!g||seen.has(g))return;
+      if(!g||seen.has(g)||lazyJobs.has(g))return;
       seen.add(g);
       pack(g);
     });
   }
-  return {pack,reserve,light,load,prepare,stats,waiting:g=>pending.has(g)};
+  return {pack,reserve,light,load,lazy,ensure,unload,prepare,stats,waiting:g=>pending.has(g)||lazyJobs.has(g)};
 })();
 // END r406 buffers
 const LOW = graphics404.compact;
@@ -12268,9 +12299,37 @@ const statues404=(()=>{
     if(id===first)refresh();
     else try{select(id,false);}catch(e){console.warn('造像無法載入，改用金身三聖',e);refresh();}
   }
+  function ensureGolden(){
+    if(!original||typeof HOLY_KIT==='undefined'||!HOLY_KIT?.figureGeo)return;
+    for(const fig of original.figures){
+      const oldGeo=fig.body.geometry;
+      if(!oldGeo?.userData?.deferredGolden)continue;
+      const nextGeo=buffers406.pack(HOLY_KIT.figureGeo(fig.key,true));
+      fig.body.geometry=nextGeo;
+      const pre=fig.grp.children.find(o=>o!==fig.body&&o.geometry===oldGeo&&o.material?.colorWrite===false);
+      if(pre)pre.geometry=nextGeo;
+      oldGeo.dispose();
+      if(typeof distant406!=='undefined')distant406.bindGolden?.(fig.key,nextGeo);
+    }
+  }
+  function releaseGolden(){
+    if(!LOW||!document.defaultView||!original||typeof HOLY_KIT==='undefined'||!HOLY_KIT?.blankGolden||current?.id!==painted408.id)return;
+    for(const fig of original.figures){
+      const oldGeo=fig.body.geometry;
+      if(!oldGeo||oldGeo.userData?.deferredGolden)continue;
+      if(typeof distant406!=='undefined')distant406.unbindGolden?.(fig.key);
+      const blank=HOLY_KIT.blankGolden();
+      fig.body.geometry=blank;
+      const pre=fig.grp.children.find(o=>o!==fig.body&&o.geometry===oldGeo&&o.material?.colorWrite===false);
+      if(pre)pre.geometry=blank;
+      oldGeo.dispose();
+    }
+    if(typeof lotusLight407!=='undefined')lotusLight407.syncGolden?.();
+  }
   // Each author supplies three independent pairs in unit-height local
   // coordinates. The plinth, lotus and canopy are never passed to a maker.
   function assemble(item){
+    if(item.id!==painted408.id)ensureGolden();
     if(item.id===first)return original;
     const model=item.make(THREE,anchors),used=new Set();
     for(const fn of [model.animate,model.dispose]){
@@ -12310,6 +12369,7 @@ const statues404=(()=>{
       // The replacement is already on screen. A third-party cleanup
       // must not interrupt rendering or leave the picker on the old set.
       try{old.dispose?.();}catch{console.warn('無法釋放舊造像資源');}
+      if(current.id===painted408.id)releaseGolden();
     }
     let stored=true;
     if(save)try{localStorage.setItem(key,id);}catch{stored=false;}
@@ -12324,7 +12384,7 @@ const statues404=(()=>{
       document.getElementById('statueNote404').textContent='造像動態無法播放，已回復金身三聖。';
     }
   }
-  return {init,emanations,register,prepare,wanted,select,update,get selected(){return current.id;},get golden(){return original.figures;},
+  return {init,emanations,register,prepare,wanted,select,update,ensureGolden,get selected(){return current.id;},get golden(){return original.figures;},
     get choices(){return Array.from(catalogue.values(),({id,title,preview})=>({id,title,preview}));}};
 })();
 // END r404 statues
@@ -13904,12 +13964,28 @@ const holy = [];   // { key, x, z, seat, H, r } for passages
   sanctuarySite404.seats(SEATS);
   const BUDDHA_COL = { robe: '#cc5c30', face: '#ffcc66', hair: '#4862a8', orn: '#fff0c8', skin: '#ffc862', kasaya: 1, opacity: 0.86, spark: 1 };   // 閻浮檀金色 body, a 袈裟 of soft coral-red light
   const BODHI_COL = { robe: '#d0a0d8', face: '#ffc46e', hair: '#3a55c8', orn: '#ffd98e', skin: '#ffb38e', scarf: '#9fd8ff', opacity: 0.84, combed: 1 };   // 紫金色；觀音臂如紅蓮花色
-  HOLY_KIT = { figureGeo, holyMat, miniGeo, BUDDHA_COL, BODHI_COL };
+  // R522. Defer the golden triad's high-poly sculpt when painted is active on compact browsers.
+  const blankGolden = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2));
+    g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(3), 1));
+    g.setAttribute('aAO', new THREE.BufferAttribute(new Float32Array([1, 1, 1, 1, 1, 1]), 2));
+    g.setAttribute('aLoc', new THREE.BufferAttribute(new Float32Array(12), 4));
+    g.setIndex([0, 1, 2]);
+    g.boundingBox = new THREE.Box3(new THREE.Vector3(-0.3, 0, -0.3), new THREE.Vector3(0.3, 1, 0.3));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.5, 0), 0.5);
+    g.userData.deferredGolden = true;
+    return g;
+  };
+  const deferGolden404 = LOW && !!document.defaultView && statues404.wanted() === 'painted';
+  HOLY_KIT = { figureGeo, holyMat, miniGeo, BUDDHA_COL, BODHI_COL, blankGolden };
   window.__HOLY = HOLY_KIT;   // for checking the figures from outside
   for (const st of SEATS) {
     const buddha = st.key === 'buddha';
     const grp = new THREE.Group(); grp.position.set(st.x, st.y, st.z); grp.scale.setScalar(st.H); scene.add(grp);
-    const body = new THREE.Mesh(figureGeo(st.key, true), holyMat(buddha ? BUDDHA_COL : BODHI_COL));
+    const body = new THREE.Mesh(deferGolden404 ? blankGolden() : figureGeo(st.key, true), holyMat(buddha ? BUDDHA_COL : BODHI_COL));
     body.renderOrder = 8; grp.add(body);
     const pre = new THREE.Mesh(body.geometry, new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 })); pre.renderOrder = 7.95; grp.add(pre);
     const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4).translate(0, 0.4, 0), haloMat(buddha ? '#ffe2a6' : '#ffd8c0', buddha));
@@ -14522,11 +14598,128 @@ RT.update=(dt,startedNow)=>{
 // removes channel clipping, preserving the gold core and the cool water below.
 // R511 folds the bit-level NaN/Inf guard directly into bloom high-pass and
 // film404, eliminating a separate full-screen HDR pass every frame.
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.106,.311,1.904);
-bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader
-  .replace('void main() {',`bool bad511(vec3 c){uvec3 e=floatBitsToUint(c)&0x7f800000u;return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;}\nvoid main() {`)
-  .replace('vec4 texel = texture2D( tDiffuse, vUv );','vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = bad511(texel.rgb) ? vec3(0.0) : clamp(texel.rgb, 0.0, 60.0);');
-{
+// R523. On compact mobile GPUs (TBDR), use a 3-mip Dual Kawase bloom (5 RT passes
+// + additive blend) instead of UnrealBloomPass's 5-mip separable Gaussian (12 switches),
+// cutting bloom FBO switches by >55% and fillrate sharply while preserving the same roll-off.
+class DualKawaseBloom523 extends Pass{
+  constructor(resolution,strength,radius,threshold){
+    super();
+    this.strength=strength;this.radius=radius;this.threshold=threshold;
+    this.needsSwap=false;
+    const mk=(w,h)=>{
+      const rt=new THREE.WebGLRenderTarget(Math.max(4,w),Math.max(4,h),{
+        type:colourType404,depthBuffer:false,stencilBuffer:false,
+        minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,
+        wrapS:THREE.ClampToEdgeWrapping,wrapT:THREE.ClampToEdgeWrapping
+      });
+      rt.texture.generateMipmaps=false;
+      return rt;
+    };
+    const w0=Math.max(4,resolution.x>>1),h0=Math.max(4,resolution.y>>1);
+    this.renderTargetBright=mk(w0,h0);
+    this.renderTargetsHorizontal=[mk(w0>>1,h0>>1),mk(w0>>2,h0>>2)];
+    this.renderTargetsVertical=[mk(w0>>1,h0>>1),mk(w0,h0)];
+    const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+    this.highPass=new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms:{tDiffuse:{value:null},uTexel:{value:new THREE.Vector2(1/w0,1/h0)},uThresh:{value:threshold}},
+      depthTest:false,depthWrite:false,vertexShader:vs,
+      fragmentShader:`
+        uniform sampler2D tDiffuse;uniform vec2 uTexel;uniform float uThresh;varying vec2 vUv;
+        bool bad511(vec3 c){uvec3 e=floatBitsToUint(c)&0x7f800000u;return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;}
+        vec3 safe(vec2 uv){vec3 c=texture2D(tDiffuse,uv).rgb;return bad511(c)?vec3(0.):clamp(c,0.,60.);}
+        void main(){
+          vec2 d=uTexel*.5;
+          vec3 c=(safe(vUv+vec2(-d.x,-d.y))+safe(vUv+vec2(d.x,-d.y))+safe(vUv+vec2(-d.x,d.y))+safe(vUv+vec2(d.x,d.y)))*.25;
+          float v=dot(c,vec3(.2126,.7152,.0722));
+          float w=smoothstep(uThresh,uThresh+.35,v);
+          gl_FragColor=vec4(c*w,1.);
+        }`
+    }));
+    this.downQuad=new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms:{tDiffuse:{value:null},uHalf:{value:new THREE.Vector2()}},
+      depthTest:false,depthWrite:false,vertexShader:vs,
+      fragmentShader:`
+        uniform sampler2D tDiffuse;uniform vec2 uHalf;varying vec2 vUv;
+        void main(){
+          vec3 s=texture2D(tDiffuse,vUv).rgb*4.;
+          s+=texture2D(tDiffuse,vUv-uHalf).rgb;
+          s+=texture2D(tDiffuse,vUv+uHalf).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(uHalf.x,-uHalf.y)).rgb;
+          s+=texture2D(tDiffuse,vUv-vec2(uHalf.x,-uHalf.y)).rgb;
+          gl_FragColor=vec4(s*.125,1.);
+        }`
+    }));
+    this.upQuad=new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms:{tDiffuse:{value:null},tPrev:{value:null},uHalf:{value:new THREE.Vector2()}},
+      depthTest:false,depthWrite:false,vertexShader:vs,
+      fragmentShader:`
+        uniform sampler2D tDiffuse,tPrev;uniform vec2 uHalf;varying vec2 vUv;
+        void main(){
+          vec2 h=uHalf;
+          vec3 s=texture2D(tDiffuse,vUv+vec2(-h.x*2.,0.)).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(-h.x,h.y)).rgb*2.;
+          s+=texture2D(tDiffuse,vUv+vec2(0.,h.y*2.)).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(h.x,h.y)).rgb*2.;
+          s+=texture2D(tDiffuse,vUv+vec2(h.x*2.,0.)).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(h.x,-h.y)).rgb*2.;
+          s+=texture2D(tDiffuse,vUv+vec2(0.,-h.y*2.)).rgb;
+          s+=texture2D(tDiffuse,vUv+vec2(-h.x,-h.y)).rgb*2.;
+          vec3 prev=texture2D(tPrev,vUv).rgb;
+          gl_FragColor=vec4(s*(1./12.)*.85+prev*.35,1.);
+        }`
+    }));
+    this.addQuad=new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms:{tDiffuse:{value:null},uStrength:{value:strength}},
+      blending:THREE.AdditiveBlending,transparent:true,depthTest:false,depthWrite:false,vertexShader:vs,
+      fragmentShader:'uniform sampler2D tDiffuse;uniform float uStrength;varying vec2 vUv;void main(){gl_FragColor=vec4(texture2D(tDiffuse,vUv).rgb*uStrength,1.);}'
+    }));
+  }
+  setSize(w,h){
+    const s=budget404.mode==='high'?.85:.65;
+    const bw=Math.max(4,Math.round(w*s)),bh=Math.max(4,Math.round(h*s));
+    const w0=Math.max(4,bw>>1),h0=Math.max(4,bh>>1);
+    const w1=Math.max(4,w0>>1),h1=Math.max(4,h0>>1);
+    const w2=Math.max(4,w1>>1),h2=Math.max(4,h1>>1);
+    this.renderTargetBright.setSize(w0,h0);
+    this.renderTargetsHorizontal[0].setSize(w1,h1);
+    this.renderTargetsHorizontal[1].setSize(w2,h2);
+    this.renderTargetsVertical[0].setSize(w1,h1);
+    this.renderTargetsVertical[1].setSize(w0,h0);
+  }
+  render(renderer,writeBuffer,readBuffer){
+    if(!this.enabled)return;
+    const prevRT=renderer.getRenderTarget(),prevClear=renderer.autoClear;
+    const bright=this.renderTargetBright,[d1,d2]=this.renderTargetsHorizontal,[u1,u0]=this.renderTargetsVertical;
+    const hp=this.highPass.material.uniforms,dn=this.downQuad.material.uniforms,up=this.upQuad.material.uniforms;
+    const sp=1+this.radius;
+    renderer.autoClear=true;
+    hp.tDiffuse.value=readBuffer.texture;hp.uTexel.value.set(1/Math.max(1,readBuffer.width),1/Math.max(1,readBuffer.height));hp.uThresh.value=this.threshold;
+    renderer.setRenderTarget(bright);this.highPass.render(renderer);
+    dn.tDiffuse.value=bright.texture;dn.uHalf.value.set(.5/bright.width,.5/bright.height);
+    renderer.setRenderTarget(d1);this.downQuad.render(renderer);
+    dn.tDiffuse.value=d1.texture;dn.uHalf.value.set(.5/d1.width,.5/d1.height);
+    renderer.setRenderTarget(d2);this.downQuad.render(renderer);
+    up.tDiffuse.value=d2.texture;up.tPrev.value=d1.texture;up.uHalf.value.set(.5*sp/d2.width,.5*sp/d2.height);
+    renderer.setRenderTarget(u1);this.upQuad.render(renderer);
+    up.tDiffuse.value=u1.texture;up.tPrev.value=bright.texture;up.uHalf.value.set(.5*sp/u1.width,.5*sp/u1.height);
+    renderer.setRenderTarget(u0);this.upQuad.render(renderer);
+    this.addQuad.material.uniforms.tDiffuse.value=u0.texture;
+    this.addQuad.material.uniforms.uStrength.value=this.strength;
+    renderer.autoClear=false;renderer.setRenderTarget(readBuffer);this.addQuad.render(renderer);
+    renderer.autoClear=prevClear;renderer.setRenderTarget(prevRT);
+  }
+  dispose(){
+    this.renderTargetBright.dispose();
+    for(const t of [...this.renderTargetsHorizontal,...this.renderTargetsVertical])t.dispose();
+    for(const q of [this.highPass,this.downQuad,this.upQuad,this.addQuad]){q.material.dispose();q.dispose();}
+  }
+}
+const bloom=LOW?new DualKawaseBloom523(new THREE.Vector2(innerWidth,innerHeight),.106,.311,1.904):
+  new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.106,.311,1.904);
+if(!LOW){
+  bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader
+    .replace('void main() {',`bool bad511(vec3 c){uvec3 e=floatBitsToUint(c)&0x7f800000u;return any(equal(e,uvec3(0x7f800000u)))||max(c.r,max(c.g,c.b))>6e4||min(c.r,min(c.g,c.b))<-.001;}\nvoid main() {`)
+    .replace('vec4 texel = texture2D( tDiffuse, vUv );','vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = bad511(texel.rgb) ? vec3(0.0) : clamp(texel.rgb, 0.0, 60.0);');
   const resizeBloom=bloom.setSize.bind(bloom);
   bloom.setSize=(w,h)=>{
     const s=budget404.mode==='high'?1:.65;
@@ -15975,8 +16168,8 @@ placeEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' 
 //   wind     a breath whose strength decides how bright the tone is, air around the partials, a late vibrato.
 //   metal    modes of bars, bowls and small bells, each of them a pair that beats slowly.
 //   reeds, glass and the ground: clouds of partials woven into loops without a seam (after Paul Nasca's PADsynth).
-function voices514(){
-  const SR=32000,TAU=2*Math.PI;
+function voices514(compact=false){
+  const SR=compact?24000:32000,TAU=2*Math.PI;
   let seed=1;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;},G=()=>R()+R()+R()-1.5;
   const hz=m=>440*2**((m-69)/12),bump=(f,c,w)=>Math.exp(-(((f-c)/w)**2));
   const pair=sec=>{const n=Math.floor(sec*SR);return [new Float32Array(n),new Float32Array(n)];};
@@ -16029,18 +16222,18 @@ function voices514(){
     for(const [c,,g] of o.wood)ring(out,c*(.97+.06*R()),.022*g*(v?1.2:.8),.16,{turn:.6,rise:.002});
     return o.glide?bend(out,t=>o.glide*(v?1.25:.7)*Math.exp(-t/.05)):out;
   }
-  const HARP={long:8.6,fall:.55,max:7,stiff:3e-5,place:.44,slope:.72,top:[1500,2700],damp:1700,soft:.0022,halo:.34,wood:[[190,60,.3],[340,90,.3],[610,140,.25],[1150,300,.25],[2600,600,.35]],nail:[1500,1.1,.05,.03]};
-  const KONGHOU={long:7,fall:.55,max:5.6,stiff:6e-5,place:.29,slope:.95,top:[2100,3900],damp:2300,soft:.0014,halo:.42,glide:7,wood:[[260,80,.3],[520,130,.3],[1400,420,.4],[2700,700,.5]],nail:[2600,1.2,.06,.022]};
-  const PIPA={long:3.4,fall:.5,max:3,stiff:1.1e-4,place:.13,slope:.92,top:[2600,4600],damp:3400,soft:.0008,halo:.16,glide:11,wood:[[430,110,.8],[880,200,.9],[1750,420,.6],[3100,700,.35]],nail:[3300,1.3,.11,.018]};
+  const HARP={long:8.6,fall:.55,max:compact?4.5:7,stiff:3e-5,place:.44,slope:.72,top:[1500,2700],damp:1700,soft:.0022,halo:.34,wood:[[190,60,.3],[340,90,.3],[610,140,.25],[1150,300,.25],[2600,600,.35]],nail:[1500,1.1,.05,.03]};
+  const KONGHOU={long:7,fall:.55,max:compact?3.8:5.6,stiff:6e-5,place:.29,slope:.95,top:[2100,3900],damp:2300,soft:.0014,halo:.42,glide:7,wood:[[260,80,.3],[520,130,.3],[1400,420,.4],[2700,700,.5]],nail:[2600,1.2,.06,.022]};
+  const PIPA={long:3.4,fall:.5,max:compact?2.4:3,stiff:1.1e-4,place:.13,slope:.92,top:[2600,4600],damp:3400,soft:.0008,halo:.16,glide:11,wood:[[430,110,.8],[880,200,.9],[1750,420,.6],[3100,700,.35]],nail:[3300,1.3,.11,.018]};
 
   function wheel(m){ // 輪指: the five fingers of the pipa, one after another
-    const a=string(m,0,PIPA),b=string(m,1,PIPA),out=pair(3.4);let t=0,j=0;
-    while(t<3.1){const s=j%5===0?b:a,n0=Math.floor(t*SR),g=(j%5===0?.55:.62+.12*R())*Math.min(1,.5+t*1.4)*Math.min(1,(3.3-t)*1.3),n=Math.min(s[0].length,out[0].length-n0);
+    const end=compact?2.4:3.3,a=string(m,0,PIPA),b=string(m,1,PIPA),out=pair(compact?2.5:3.4);let t=0,j=0;
+    while(t<(compact?2.2:3.1)){const s=j%5===0?b:a,n0=Math.floor(t*SR),g=(j%5===0?.55:.62+.12*R())*Math.min(1,.5+t*1.4)*Math.min(1,(end-t)*1.3),n=Math.min(s[0].length,out[0].length-n0);
       for(let c=0;c<2;c++)for(let i=0;i<n;i++)out[c][n0+i]+=s[c][i]*g*Math.exp(-i/(SR*.5));t+=.087*(.94+.12*R());j++;}
     return out;
   }
   function flute(m){
-    const f0=hz(m),sec=5,out=pair(sec),n=out[0].length,H=[];for(let h=1;h<=12&&f0*h<9500;h++)H.push(h);
+    const f0=hz(m),sec=compact?3.4:5,out=pair(sec),n=out[0].length,H=[];for(let h=1;h<=12&&f0*h<9500;h++)H.push(h);
     // 笛膜: the thin skin which gives the upper partials their light.
     const base=H.map(h=>[1,.42,.26,.11,.085,.05,.035,.022,.014,.01,.007,.005][h-1]*(h===1?1:(700/f0)**.35)*(1+.8*bump(f0*h,3100,900)));
     const ph=H.map(()=>R()*TAU),wide=H.map(h=>h===1?.08:.15+.3*R()),drift=[R()*9,R()*9,R()*9];
@@ -16062,7 +16255,7 @@ function voices514(){
   }
   // 磬: a bowl of clear metal. Every mode is a pair, so that the tone slowly turns.
   function chime(m,v){
-    const f0=hz(m),long=6.8*(f0/520)**-.5,out=pair(Math.min(6,Math.max(2.4,long*.9)));
+    const f0=hz(m),long=6.8*(f0/520)**-.5,out=pair(Math.min(compact?4:6,Math.max(compact?2:2.4,long*.9)));
     for(const [q,a,t] of [[1,1,1],[2.002,.2,.6],[2.76,.15,.3],[4.07,.07,.2],[5.43,.085,.14],[8.2,.03,.07]])for(const d of [-1,1])
       ring(out,f0*q+d*(.16+.22*R())*Math.sqrt(q),.16*a,long*t*(.9+.2*R()),{turn:d*(.12+.3*R()),side:d*.25,rise:q<1.5?.004:.0015,ph:Math.PI/2+.4*G()});
     for(const [h,g] of [[2,1],[3,.5],[4,.6]])for(let j=0;j<3;j++)ring(out,f0*h*2**(5*G()/1200),.012*g,long*.55,{turn:TAU*R(),rise:.3+.2*R(),side:G()*.7});
@@ -16116,7 +16309,7 @@ function voices514(){
     const w=[];for(let i=0;i+8<=Math.max(8,e.length);i++){let s=0;for(let j=0;j<8;j++)s+=e[i+j]||0;w.push(s/(8*hop));}
     w.sort((a,b)=>a-b);return 10*Math.log10((held?w[w.length>>1]:w[w.length-1])+1e-14)-.691;
   }
-  const LOOPS={warm:1<<17,air:1<<17,sheng:1<<17,halo:1<<17};
+  const LOOPS=compact?{warm:1<<16,air:1<<16,sheng:1<<16,halo:1<<16}:{warm:1<<17,air:1<<17,sheng:1<<17,halo:1<<17};
   // One note, ready to be played: `g` brings every one of them to the same loudness.
   function make({i,m,v=1}){
     seed=1+((m*7919+v*104729+i.length*1299709+i.charCodeAt(0)*15485863)%2147483000);
@@ -16124,12 +16317,16 @@ function voices514(){
     if(LOOPS[i]){out=weave(i,m,LOOPS[i]);loop=[0,LOOPS[i]/SR];if(i==='warm'||i==='air')return {i,v,m,sr:SR,d:loop[1],loop,g:1,ch:out};}
     else out=i==='harp'?string(m,v,HARP):i==='konghou'?string(m,v,KONGHOU):i==='pipa'?string(m,v,PIPA):i==='roll'?wheel(m):i==='flute'?flute(m):i==='chime'?chime(m,v):i==='drum'?drum(m):
       i==='bell'?bells([[0,hz(m+12)*[1,1.12,.94][v]*1.01,1,0],[.07+.03*v,hz(m+19),.35,.3]],3.2):
-      bells(Array.from({length:30},(_,k)=>[.15+k*.2*(.75+.5*R()),hz([110,107,105,102,100,98,95,93,90,88][Math.floor(k/3)]+(R()<.3?2:0)),(.35+.65*R())*Math.sin(Math.PI*(k+2)/33),G()*.8]),9);
+      bells(Array.from({length:30},(_,k)=>[.15+k*(compact?.15:.2)*(.75+.5*R()),hz([110,107,105,102,100,98,95,93,90,88][Math.floor(k/3)]+(R()<.3?2:0)),(.35+.65*R())*Math.sin(Math.PI*(k+2)/33),G()*.8]),compact?6:9);
     const n=out[0].length;
     // A string is let go before the end of its memory, never cut.
     if(!loop){const k=Math.floor(n*.3);for(const d of out)for(let j=0;j<k;j++)d[n-k+j]*=.5+.5*Math.cos(Math.PI*j/k);}
-    let top=0;for(const d of out)for(let j=0;j<n;j++){const a=Math.abs(d[j]);if(a>top)top=a;}
     const L=loud(out,i==='flute'||i==='roll'||!!loop);
+    if(compact&&!['warm','air','halo','breeze'].includes(i)){
+      for(let j=0;j<n;j++)out[0][j]=(out[0][j]+out[1][j])*.70710678;
+      out=[out[0]];
+    }
+    let top=0;for(const d of out)for(let j=0;j<n;j++){const a=Math.abs(d[j]);if(a>top)top=a;}
     return {i,v,m:i==='drum'?50:i==='bell'||i==='breeze'?86:m,sr:SR,d:n/SR,loop,g:10**((-23-L)/20),peak:top,ch:out};
   }
   // What is made, in the order of need. A phone makes fewer and stretches them a little further.
@@ -16204,7 +16401,7 @@ function orchestra514(ac,dest,{compact=false,random=Math.random}={}){
   const bank={},voices=new Set(),MAX=compact?44:96,tables={warm:[],air:[]};
   // A note arrives from the maker: two channels of numbers and what is to be known about them.
   function add(e){
-    const buffer=ac.createBuffer(2,e.ch[0].length,e.sr);e.ch.forEach((d,c)=>buffer.copyToChannel?buffer.copyToChannel(d,c):buffer.getChannelData(c).set(d));
+    const buffer=ac.createBuffer(e.ch.length,e.ch[0].length,e.sr);e.ch.forEach((d,c)=>buffer.copyToChannel?buffer.copyToChannel(d,c):buffer.getChannelData(c).set(d));
     const z={i:e.i,v:e.v,m:e.m,g:e.g,d:e.d,loop:e.loop,buffer};(tables[e.i]||(bank[e.i]??=[])).push(z);
   }
   const has=k=>!!bank[k]?.length;
@@ -16389,11 +16586,11 @@ function startAudio(){
   // The instruments are built in a worker, the most needed notes first. Where there is no worker they are
   // built here, one at a time with a rest between them.
   {
-    const batches=voices514().list(LOW),jobs=batches.flat(),first=batches[0].length;let done=0,worker=null,url='',ended=false;
+    const batches=voices514(LOW).list(LOW),jobs=batches.flat(),first=batches[0].length;let done=0,worker=null,url='',ended=false;
     const got=e=>{band.add(e);done++;if(done===3)band.begin();if(done===first)band.open();if(done===jobs.length&&worker){worker.terminate();URL.revokeObjectURL(url);worker=null;}};
-    const here=()=>{if(ended)return;ended=true;const maker=voices514();let k=done;const one=()=>{if(k>=jobs.length)return;got(maker.make(jobs[k++]));setTimeout(one,LOW?90:45);};one();};
+    const here=()=>{if(ended)return;ended=true;const maker=voices514(LOW);let k=done;const one=()=>{if(k>=jobs.length)return;got(maker.make(jobs[k++]));setTimeout(one,LOW?90:45);};one();};
     try{
-      url=URL.createObjectURL(new Blob(['const maker=('+voices514+')();onmessage=q=>{for(const j of q.data){const e=maker.make(j);postMessage(e,e.ch.map(d=>d.buffer));}};'],{type:'text/javascript'}));
+      url=URL.createObjectURL(new Blob(['const maker=('+voices514+')('+(LOW?'true':'false')+');onmessage=q=>{for(const j of q.data){const e=maker.make(j);postMessage(e,e.ch.map(d=>d.buffer));}};'],{type:'text/javascript'}));
       worker=new Worker(url);
       worker.onmessage=m=>got(m.data);
       worker.onerror=e=>{e.preventDefault?.();worker?.terminate();worker=null;here();};
@@ -32528,7 +32725,10 @@ function maitreyaSeat404(T,day,model){
   const {light,gold,ivory,moon,pearl,coral,ruby,teal,blue,lapis,aquamarine}=colours;
   const plane=lecture404.platform;
   const bottom=(plane-y)/scale;
+  const deferClose=compact&&!!document.defaultView;
+  let builtClose=null;
   function add(g,name,level,center=0,count=1,shadow=false){
+    if(Array.isArray(shadow)){shadow.push(g);return;}
     const at=[],mesh=new T.InstancedMesh(g,materials[level===2?1:0],count);
     mesh.name='彌勒菩薩 · '+name;
     mesh.layers.set(1);
@@ -32545,8 +32745,9 @@ function maitreyaSeat404(T,day,model){
     if(shadow)day.cast(mesh);
     batches.push({mesh,at,level,far:level!==0});
   }
-  function build(level){
+  function build(level,capture=null){
     const f=atelier404(T),{V,P,lathe,ring,rod,sweep,grid,part,ellipsoid,bead,geometry,mix,au,jade,crystal,nacre}=f;
+    const put=(g,name,lvl,center=0,count=1,shadow=false)=>add(g,name,lvl,center,count,capture||shadow);
     const close=level===0,far=level===2;
     const seg=(n,m,k)=>close?(compact?max(m,Math.round(.65*n)):n):far?k:m;
     const dot=(p,r,h,c,k=nacre)=>{
@@ -32585,7 +32786,7 @@ function maitreyaSeat404(T,day,model){
       [2.899,.031,'ffe6b1'],[2.66,.048,'ffdec2'],[1.506,.054,ivory],[.001,.057,ivory]],nacre,seg(128,80,48),'db376a');
     for(const [r,h,w] of [[2.99,.009,.021],[3.091,-.044,.012],[3.122,-.101,.021]])
       ring(V(0,h),r,w,light,au,seg(144,80,48),seg(7,5,4));
-    add(geometry(),'琉璃金輪與蓮心',level,offset,1,true);
+    put(geometry(),'琉璃金輪與蓮心',level,offset,1,true);
 
     // One sixteenth of the chased girdle. The little network lies over,
     // rather than inside, the curved waist of the polished stone.
@@ -32718,20 +32919,50 @@ function maitreyaSeat404(T,day,model){
         sweep(blade,t=>.01+.013*sin(PI*t),gold,au,seg(12,7,3),5);
       }
     }
-    add(geometry(),'十六分寶蓮 · 三重仰蓮與覆蓮',level,offset,16,true);
-    maitreyaBack404(f,{add,level,close,far,seg,dot,colours});
+    put(geometry(),'十六分寶蓮 · 三重仰蓮與覆蓮',level,offset,16,true);
+    maitreyaBack404(f,{add:put,level,close,far,seg,dot,colours});
   }
-  for(let level=0;level<levelCount;level++)build(level);
+  for(let level=deferClose?1:0;level<levelCount;level++)build(level);
+  if(deferClose){
+    const mid=batches.filter(b=>b.level===1);
+    const getClose=k=>{
+      if(!builtClose){builtClose=[];build(0,builtClose);}
+      const g=builtClose[k];builtClose[k]=null;
+      return g;
+    };
+    const closeBatches=[];
+    for(let k=0;k<mid.length;k++){
+      const src=mid[k],g=buffers406.lazy(src.mesh.geometry,()=>getClose(k));
+      const mesh=new T.InstancedMesh(g,materials[0],src.at.length);
+      mesh.name=src.mesh.name;mesh.layers.set(1);
+      for(let i=0;i<src.at.length;i++){
+        const [px,py,pz,S,A]=src.at[i];
+        node.position.set(px,py,pz);node.rotation.y=A;
+        node.scale.setScalar(S);node.updateMatrix();
+        mesh.setMatrixAt(i,node.matrix);
+      }
+      mesh.computeBoundingSphere();mesh.visible=false;scene.add(mesh);
+      if(k<2)day.cast(mesh);
+      closeBatches.push({mesh,at:src.at,level:0,far:false});
+    }
+    batches.unshift(...closeBatches);
+  }
   let selected=-1;
   function update(eye){
     const zoom=max(1,min(3.8,.625/Math.tan(camera.fov*PI/360)));
     const d=Math.hypot(eye.x-x,eye.z-z,max(0,y-eye.y,eye.y-y-H));
     const distance=d/(zoom*budget404.distance*(compact?.793:1));
     const level=d>285?3:distance<(selected===0?27:24)?0:distance<(selected===1?68:63)?1:2;
+    if(deferClose&&level!==0&&d>90){
+      let dropped=false;
+      for(const b of batches)if(b.level===0&&buffers406.unload(b.mesh.geometry))dropped=true;
+      if(dropped)builtClose=null;
+    }
     if(level===selected)return;
+    if(deferClose&&level===0)for(const b of batches)if(b.level===0)buffers406.ensure(b.mesh.geometry);
     for(const b of batches){
       const on=b.level===level;
-      if(!on&&compact&&b.mesh.visible)b.mesh.geometry.dispose();
+      if(!on&&compact&&b.mesh.visible&&!buffers406.waiting(b.mesh.geometry))b.mesh.geometry.dispose();
       b.mesh.visible=on;
     }
     selected=level;
@@ -33126,13 +33357,16 @@ function guanyinSeat404(T,day,model){
   const palette={sea:'008477',malachite:'15ad96',celadon:'74dfca',ice:'bbf5e3',
     lapis:'1f70d7',opal:'b7d9ff',pearl:'fff4ed',red:'c62b47',
     gold:'efa744',wire:'ffe9ae',honey:'f9c16b'};
-  function build(level){
+  const deferClose=compact&&!!document.defaultView;
+  let builtClose=null;
+  function build(level,capture=null){
     const f=atelier404(T),{V,P,lathe,ring,sweep,grid,part,ellipsoid,bead,geometry,mix,
       au,jade,crystal,nacre}=f;
     const {sea,malachite,celadon,ice,lapis,opal,pearl,red,gold,wire,honey}=palette;
     const close=level===0,far=level===2;
     const seg=(n,m,k)=>close?(compact?max(m,Math.round(n*.64)):n):far?k:m;
     function add(g,name,offset=0,n=1,shadow=false){
+      if(capture){capture.push(g);return;}
       const mesh=new T.InstancedMesh(g,materials[far?1:0],n),at=[];
       mesh.name='觀世音菩薩 · '+name;mesh.layers.set(1);
       const X=x+sin(yaw)*offset*scale,Z=z+cos(yaw)*offset*scale;
@@ -33291,17 +33525,46 @@ function guanyinSeat404(T,day,model){
     add(geometry(),'金剛摩尼華與珠絡',centre,count,true);
     guanyinScreen404(f,{add,seg,dot,close,far,palette});
   }
-  for(let i=0;i<3;i++)build(i);
+  for(let i=deferClose?1:0;i<3;i++)build(i);
+  if(deferClose){
+    const mid=batches.filter(b=>b.level===1);
+    const getClose=k=>{
+      if(!builtClose){builtClose=[];build(0,builtClose);}
+      const g=builtClose[k];builtClose[k]=null;
+      return g;
+    };
+    const closeBatches=[];
+    for(let k=0;k<mid.length;k++){
+      const src=mid[k],g=buffers406.lazy(src.mesh.geometry,()=>getClose(k));
+      const mesh=new T.InstancedMesh(g,materials[0],src.at.length);
+      mesh.name=src.mesh.name;mesh.layers.set(1);
+      for(let i=0;i<src.at.length;i++){
+        const [X,Y,Z,S,A]=src.at[i];
+        pose.position.set(X,Y,Z);pose.scale.setScalar(S);pose.rotation.y=A;pose.updateMatrix();
+        mesh.setMatrixAt(i,pose.matrix);
+      }
+      mesh.computeBoundingSphere();mesh.visible=false;scene.add(mesh);
+      if(k<2)day.cast(mesh);
+      closeBatches.push({mesh,at:src.at,level:0,far:false});
+    }
+    batches.unshift(...closeBatches);
+  }
   let selected=-1;
   function update(eye){
     const zoom=max(1,min(3.8,.625/Math.tan(camera.fov*PI/360)));
     const r=Math.hypot(eye.x-x,eye.z-z,max(0,y-eye.y,eye.y-y-H));
     const d=r/(zoom*budget404.distance*(compact?.793:1));
     const level=r>285?3:d<(selected===0?27:24)?0:d<(selected===1?68:63)?1:2;
+    if(deferClose&&level!==0&&r>90){
+      let dropped=false;
+      for(const b of batches)if(b.level===0&&buffers406.unload(b.mesh.geometry))dropped=true;
+      if(dropped)builtClose=null;
+    }
     if(level===selected)return;
+    if(deferClose&&level===0)for(const b of batches)if(b.level===0)buffers406.ensure(b.mesh.geometry);
     for(const b of batches){
       const on=b.level===level;
-      if(!on&&compact&&b.mesh.visible)b.mesh.geometry.dispose();
+      if(!on&&compact&&b.mesh.visible&&!buffers406.waiting(b.mesh.geometry))b.mesh.geometry.dispose();
       b.mesh.visible=on;
     }
     selected=level;
@@ -34567,7 +34830,7 @@ function installTransmission404(T,main){
     const visibility=camera.layers.mask,clear=r.autoClear;
     try{
       render(r,w,b,dt,mask);
-      const shift=budget404.mode==='high'?1:RT.still&&budget404.full?1:2;
+      const shift=LOW?2:budget404.mode==='high'?1:RT.still&&budget404.full?1:2;
       back.setSize(Math.max(4,b.width>>shift),Math.max(4,b.height>>shift));
       copy.material.uniforms.tex.value=b.texture;
       r.setRenderTarget(back);copy.render(r);
@@ -35423,7 +35686,7 @@ const lean481=(()=>{
   const T=THREE,table=new Map(),levels=new WeakMap(),solos=[],twins=[],taken=new WeakSet();
   const stats={models:0,meshes:0,saved:0,extra:0};
   const box=new T.Box3(),lift=new T.Vector3();
-  let on=true,pixels=0,limit=0,eye=null,mirror=false,view=null;
+  let on=true,pixels=0,limit=0,eye=null,mirror=false,view=null,pruned=false,seenFrames=0;
   // A model is recognised by its size and by a sample of its coordinates.
   // Any change to the generator simply leaves that model at full detail.
   const word=new Float32Array(1),bits=new Uint32Array(word.buffer);
@@ -35440,24 +35703,25 @@ const lean481=(()=>{
       const data=new Uint8Array(await new Response(stream).arrayBuffer()),mark=data.indexOf(10);
       const rows=JSON.parse(new TextDecoder().decode(data.subarray(0,mark)));
       // Three byte planes: a triangle strip of small steps compresses well.
+      // R523. Retain the compact 3-byte plane slice until a geometry matches, then drop it.
       let at=mark+1;
       for(const [key,list] of rows){
         const out=[];
         for(const [count,error,groups] of list){
-          const code=new Uint32Array(count);
-          for(let k=0;k<3;k++)for(let i=0;i<count;i++)code[i]|=data[at++]<<8*k;
-          out.push({code,error,groups});
+          const raw=data.slice(at,at+3*count);at+=3*count;
+          out.push({raw,count,error,groups});
         }
         table.set(key,out);
       }
       stats.models=table.size;
     }catch(e){table.clear();console.warn('輕身索引無法使用，保留原模型',e);}
   }
-  function decode(code,vertices){
-    const out=vertices<65535?new Uint16Array(code.length):new Uint32Array(code.length);
+  function decode(raw,count,vertices){
+    const out=vertices<65535?new Uint16Array(count):new Uint32Array(count);
     let last=0;
-    for(let i=0;i<code.length;i++){
-      const c=code[i];last+=(c>>>1)^-(c&1);
+    for(let i=0;i<count;i++){
+      const c=raw[i]|(raw[i+count]<<8)|(raw[i+2*count]<<16);
+      last+=(c>>>1)^-(c&1);
       if(last<0||last>=vertices)throw Error('lean index');
       out[i]=last;
     }
@@ -35472,7 +35736,10 @@ const lean481=(()=>{
     let list=null;
     const rows=table.get(sign(g));
     if(rows)try{
-      list=rows.map(r=>({error:r.error,tris:r.code.length/3,groups:r.groups,index:r.index??=decode(r.code,g.attributes.position.count)}));
+      list=rows.map(r=>{
+        if(!r.index&&r.raw){r.index=decode(r.raw,r.count,g.attributes.position.count);r.raw=null;}
+        return {error:r.error,tris:r.count/3,groups:r.groups,index:r.index};
+      });
     }catch(e){console.warn(e);}
     levels.set(g,{list,index:g.index,groups:g.groups.length,known:table.size});
     return list;
@@ -35499,13 +35766,32 @@ const lean481=(()=>{
     const height=renderer.domElement.height||innerHeight*pixelRatio;
     pixels=height*.5*Math.abs(cam.projectionMatrix.elements[5]);
     if(mirror)pixels*=budget404.water;
-    limit=on&&pixels>0?(budget404.economy?.66:budget404.quick?.57:budget404.balanced?.48:budget404.mode==="high"?.25:.4)/pixels:0;
+    const baseErr=budget404.economy?.66:budget404.quick?.57:budget404.balanced?.48:budget404.mode==="high"?.25:.4;
+    const err=LOW&&graphics404.pref.mode!=='high'?Math.max(baseErr,.55):baseErr;
+    limit=on&&pixels>0?err/pixels:0;
     // R499. A reflection is drawn at half size and then broken up by the water.
     // One of its own pixels is close enough there.
     if(limit)limit*=lean481.scale*(mirror?lean481.echo:1);
     eye=cam;view=cam.matrixWorldInverse.elements;
     if(!mirror){stats.saved=0;stats.extra=0;}
     if(!limit||pass==='sun'||pass==='below')return;
+    // R523. On compact browsers, drop unmatched desktop-only table rows once late parts finish arriving.
+    if(LOW&&!pruned&&!mirror&&document.defaultView&&typeof part496!=='undefined'&&part496.left===0&&++seenFrames>90){
+      pruned=true;
+      const used=new Set();
+      scene.traverse(o=>{
+        if(!o.isMesh)return;
+        if(o.geometry)used.add(sign(o.geometry));
+        if(o.userData?.base500)used.add(sign(o.userData.base500));
+      });
+      if(typeof daylight403!=='undefined')for(const [src,px] of daylight403.pair){
+        if(src.geometry)used.add(sign(src.geometry));
+        if(px.userData?.base500)used.add(sign(px.userData.base500));
+      }
+      for(const [key,rows] of table){
+        if(!used.has(key)&&!rows.some(r=>r.index))table.delete(key);
+      }
+    }
     // Models drawn once, wherever they stand.
     for(const s of solos){
       const m=s.mesh;
@@ -37527,8 +37813,8 @@ const floralRoof404=(()=>{
   const {sin,cos,PI}=Math,tau=2*PI;
   const root=new T.Group(),batches=[],clusters=[],petals=[[],[],[]];
   root.name='空中化成華蓋';root.position.set(TX,ptop,TZ);canIn.add(root);
-  const light=canopyRadiance404(T,daylight403);
-  const kits=[0,1,2].map(l=>floralGoldsmith404(T,l,l<2));
+  const light=canopyRadiance404(T,daylight403),deferClose=LOW&&!!document.defaultView;
+  const kits=[deferClose?null:floralGoldsmith404(T,0,true),floralGoldsmith404(T,1,true),floralGoldsmith404(T,2,false)];
   const form=new T.Object3D();
   function site(a,r,y,size,tilt,tint){
     form.position.set(sin(a)*r,y,cos(a)*r);form.rotation.set(tilt,a,0,'YXZ');
@@ -37536,8 +37822,11 @@ const floralRoof404=(()=>{
     return {matrix:form.matrix.clone(),tint:new T.Color('#'+tint),size,tier:-1};
   }
   function process(label,model,sites,detail,band=''){
-    const levels=kits.map((kit,lod)=>{
-      const g=model(kit),mesh=new T.InstancedMesh(g,light,sites.length);
+    const midG=model(kits[1]),farG=model(kits[2]);
+    const nearG=deferClose?buffers406.lazy(midG,()=>model(kits[0]??(kits[0]=floralGoldsmith404(T,0,true)))):model(kits[0]);
+    const geos=[nearG,midG,farG];
+    const levels=geos.map((g,lod)=>{
+      const mesh=new T.InstancedMesh(g,light,sites.length);
       mesh.name=label+' · '+['近','中','遠'][lod];
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*sites.length),3).setUsage(T.DynamicDrawUsage);
@@ -37550,7 +37839,7 @@ const floralRoof404=(()=>{
       p.local=sphere.clone().applyMatrix4(p.matrix);
       p.axis=detail===1||band?new T.Vector3(0,1,0).transformDirection(p.matrix):null;
     }
-    batches.push({label,levels,sites,detail,band});
+    batches.push({label,levels,sites,detail,band,idleClose:0});
   }
 
   // Every second station in a garland opens into a pearl flower or
@@ -37665,8 +37954,9 @@ const floralRoof404=(()=>{
     const gain=projection*CAN_S*budget404.distance*(LOW?.793:1);
     const mirror=budget404.mirror&&camera.position.y>0;
     const baseY=canG.position.y;
-    let total=0;
-    for(const {levels,sites,detail,band} of batches){
+    let total=0,anyClose=false,unloadedAny=false;
+    for(const b of batches){
+      const {levels,sites,detail,band}=b;
       const fine=band==='small'?.074:.119,mid=band?.024:.033;
       let changed=false;
       for(const p of sites){
@@ -37688,21 +37978,31 @@ const floralRoof404=(()=>{
         if(tier>=0)total++;
         if(tier!==p.tier){p.tier=tier;changed=true;}
       }
-      if(!changed)continue;
-      for(const m of levels)m.count=0;
-      for(const p of sites){
-        if(p.tier<0)continue;
-        const m=levels[p.tier],i=m.count++;
-        m.setMatrixAt(i,p.matrix);m.setColorAt(i,p.tint);
+      if(changed){
+        for(const m of levels)m.count=0;
+        for(const p of sites){
+          if(p.tier<0)continue;
+          const m=levels[p.tier],i=m.count++;
+          m.setMatrixAt(i,p.matrix);m.setColorAt(i,p.tint);
+        }
+        if(deferClose&&levels[0].count>0){buffers406.ensure(levels[0].geometry);b.idleClose=0;}
+        for(const m of levels){
+          m.visible=m.count>0;
+          if(m.visible){
+            m.instanceMatrix.needsUpdate=true;
+            m.instanceColor.needsUpdate=true;
+          }
+        }
       }
-      for(const m of levels){
-        m.visible=m.count>0;
-        if(m.visible){
-          m.instanceMatrix.needsUpdate=true;
-          m.instanceColor.needsUpdate=true;
+      if(deferClose){
+        if(levels[0].count>0){anyClose=true;b.idleClose=0;}
+        else if(++b.idleClose>180&&Math.hypot(camera.position.x-TX,camera.position.z-TZ)>75*CAN_S){
+          if(buffers406.unload(levels[0].geometry))unloadedAny=true;
+          b.idleClose=0;
         }
       }
     }
+    if(deferClose&&unloadedAny&&!anyClose&&batches.every(b=>b.levels[0].count===0))kits[0]=null;
     root.visible=total>0;
   }
   return {update,bless,batches,root};
@@ -41036,11 +41336,13 @@ function hangingJewels404(T,mount,low){
   }
   const uniforms={...daylight403.uniforms,uBannerTime:{value:0},uBannerWind:{value:reduceMotion?0:1},
     uBannerCall:{value:-100}};
-  const node=new T.Object3D();
-  for(let level=0;level<3;level++){
-    const geo=bannerGeometry404(T,plan,level,low);
+  const node=new T.Object3D(),deferClose=low&&!!document.defaultView;
+  let midGeo=null;
+  for(const level of [1,2,0]){
+    const built=level===0&&deferClose?buffers406.lazy(midGeo,()=>bannerGeometry404(T,plan,0,low)):bannerGeometry404(T,plan,level,low);
+    if(level===1)midGeo=built;
     const shader=bannerLustre404(T,level,low,uniforms);
-    const mesh=new T.InstancedMesh(geo,shader,at.length);
+    const mesh=new T.InstancedMesh(built,shader,at.length);
     mesh.layers.set(1);mesh.name='垂幡 · 蓮紋金縷瓔珞';mesh.frustumCulled=false;
     for(const [i,[x,y,z,a]] of anchors.entries()){
       node.position.set(x,y,z);node.rotation.y=a;node.updateMatrix();mesh.setMatrixAt(i,node.matrix);
@@ -41048,8 +41350,10 @@ function hangingJewels404(T,mount,low){
     const matrices=mesh.instanceMatrix.array.slice();
     mesh.count=0;mesh.visible=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     canIn.add(mesh);
-    batches.push({mesh,at,level,far:level!==0,matrices,ids:new Int8Array(at.length).fill(-1)});
+    const entry={mesh,at,level,far:level!==0,matrices,ids:new Int8Array(at.length).fill(-1)};
+    if(level===0)batches.unshift(entry);else batches.push(entry);
   }
+  let idleClose=0;
   const veil=bannerVeil404(T,plan,uniforms,anchors,canIn,low);
   let last=-100;
   const bless=t=>{if(Number.isFinite(t))last=t;};
@@ -41091,6 +41395,12 @@ function hangingJewels404(T,mount,low){
           ids[count]=i;dirty=true;
         }
         count++;
+      }
+      if(deferClose&&level===0){
+        if(count>0){buffers406.ensure(mesh.geometry);idleClose=0;}
+        else if(++idleClose>180&&Math.hypot(eye.x-TX,eye.z-TZ)>60*scale){
+          buffers406.unload(mesh.geometry);idleClose=0;
+        }
       }
       mesh.count=count;mesh.visible=count>0;
       if(dirty)mesh.instanceMatrix.needsUpdate=true;
@@ -42453,7 +42763,7 @@ function lotusRadiance407(T,source){
     m.name=name;m.renderOrder=order;
     root.add(m);return m;
   }
-  const detailed=source.geometry;
+  const getDetailed=()=>source.geometry;
   const gold=HOLY_KIT.holyMat({...HOLY_KIT.BUDDHA_COL,
     robe:'#a84264',hair:'#514184',face:'#ffd17e',skin:'#ffd17e',
     orn:'#ffe6b0',spark:.77,opacity:.965});
@@ -42497,11 +42807,11 @@ function lotusRadiance407(T,source){
     col *= pfS;`);
   // Exact matching geometry in the prepass removes back surfaces of the
   // translucent robe. The prepass is disabled along with the last trace.
-  const depth=mount('蓮華化佛 · 深度',detailed,new T.MeshBasicMaterial({
+  const depth=mount('蓮華化佛 · 深度',getDetailed(),new T.MeshBasicMaterial({
     transparent:true,colorWrite:false,depthWrite:true,polygonOffset:true,
     polygonOffsetFactor:2,polygonOffsetUnits:32
   }),6.7);
-  const body=mount('蓮華化佛 · 紫金身',detailed,gold,6.8);
+  const body=mount('蓮華化佛 · 紫金身',getDetailed(),gold,6.8);
 
   // A pair of shallow convex aureoles, fixed to the sculpture's local back.
   // The two rims separate in profile. Their facets, veins and fine pearl
@@ -42745,6 +43055,8 @@ function lotusRadiance407(T,source){
       depth.position.z=body.position.z=.02;
       mandorla.position.z=core.position.z=-.3;nimbus.position.set(0,.842,-.262);
     }else if(body.visible){
+      if(source.geometry?.userData?.deferredGolden&&typeof statues404!=='undefined')statues404.ensureGolden?.();
+      const detailed=getDetailed();
       if(body.material!==gold){
         body.material=gold;depth.position.z=body.position.z=0;
         mandorla.position.z=core.position.z=-.241;nimbus.position.set(0,.779,-.174);
@@ -42760,7 +43072,10 @@ function lotusRadiance407(T,source){
       depth.geometry=body.geometry=next;
     }
   }
-  return {root,body,depth,phase,draw};
+  function syncGolden(){
+    if(body.material===gold)depth.geometry=body.geometry=getDetailed();
+  }
+  return {root,body,depth,phase,draw,syncGolden};
 }
 // END r407 radiance
 // BEGIN r407 lotus
@@ -42984,7 +43299,7 @@ const lotusLight407=(()=>{
     if(beam.z<0||beam.z>=1||Math.abs(beam.x)>.7||Math.abs(beam.y)>.75)return null;
     return ['lotus407',LOTUS_KINDS[f.tone].name+'蓮放光 · 光中現佛'];
   }
-  return {stop,arrive,pick,focus,request,canReplay,update,passage,state,get model(){return model;}};
+  return {stop,arrive,pick,focus,request,canReplay,update,passage,state,syncGolden(){model?.syncGolden?.();},get model(){return model;}};
 })();
 // END r407 lotus
 // BEGIN r468 poollotus
@@ -47168,7 +47483,7 @@ buffers406.prepare(scene);
 // *rendered* pixels. Keep the full surface for a close-up, a zoom, or the
 // explicit highest preset. No mesh processing runs on the visitor's device.
 async function distance406(T,payload){
-  const source=new Map(),entries=[],active=[];
+  const source=new Map(),entries=[],active=[],pendingGolden=new Map();
   const world=new T.Matrix4(),instance=new T.Matrix4(),p=new T.Vector3();
   const stats={models:0,last:0,trianglesSaved:0};
   // The golden set owns these levels, whichever set is on show.
@@ -47192,8 +47507,9 @@ async function distance406(T,payload){
         const {name,vertices,count,error,offset}=item;
         const meshes=source.get(name)||[scene.getObjectByName(name)];
         const base=meshes?.[0].geometry;
-        if(!base||base.attributes.position.count!==vertices||base.index.count!==item.source||
-          base.groups.length||count<=0||count>=item.source||count%3||!(error>0))continue;
+        const deferred=source.has(name)&&!!base?.userData?.deferredGolden;
+        if(!base||base.groups.length||count<=0||count>=item.source||count%3||!(error>0))continue;
+        if(!deferred&&(base.attributes.position.count!==vertices||base.index.count!==item.source))continue;
         const indices=vertices<65535?new Uint16Array(count):new Uint32Array(count);
         let pos=mark+1+offset,vertex=0;
         for(let i=0;i<count;i++){
@@ -47205,6 +47521,12 @@ async function distance406(T,payload){
           vertex+=(code>>>1)^-(code&1);
           if(vertex<0||vertex>=vertices)throw Error('invalid mesh index');
           indices[i]=vertex;
+        }
+        if(deferred){
+          let slot=pendingGolden.get(name);
+          if(!slot){slot={meshes,vertices,sourceCount:item.source,options:[]};pendingGolden.set(name,slot);}
+          slot.options.push({indices,error});
+          continue;
         }
         // Only the much shorter index buffer is new. In particular the
         // colour and depth prepass must still use identical silhouettes.
@@ -47221,7 +47543,7 @@ async function distance406(T,payload){
         model.options.sort((a,b)=>b.error-a.error);
         entries.push(model);
       }
-      stats.models=entries.length;
+      stats.models=entries.length+pendingGolden.size;
     }catch(e){
       entries.length=0;
       console.warn('遠景索引無法使用，保留原模型',e);
@@ -47284,7 +47606,42 @@ async function distance406(T,payload){
   function reduced(base){
     return entries.find(m=>m.base===base)?.options[0]?.distant;
   }
-  return {begin,end,stats,reduced};
+  function bindGolden(key,g){
+    const p=pendingGolden.get(key);
+    if(!p)return;
+    unbindGolden(key);
+    if(g.attributes.position.count!==p.vertices||g.index.count!==p.sourceCount)return;
+    if(!g.boundingSphere)g.computeBoundingSphere();
+    const options=p.options.map(({indices,error})=>{
+      const distant=new T.BufferGeometry();
+      distant.attributes=g.attributes;
+      distant.setIndex(new T.BufferAttribute(indices,1));
+      distant.boundingSphere=g.boundingSphere;
+      distant.boundingBox=g.boundingBox;
+      return {distant,error};
+    }).sort((a,b)=>b.error-a.error);
+    entries.push({meshes:p.meshes,base:g,options,shown:[0,0],goldenKey:key});
+  }
+  function unbindGolden(key){
+    const target=source.get(key)?.[0];
+    const i=entries.findIndex(e=>e.goldenKey===key||(target&&e.meshes[0]===target));
+    if(i<0)return;
+    const [e]=entries.splice(i,1);
+    if(!pendingGolden.has(key)){
+      pendingGolden.set(key,{
+        meshes:e.meshes,
+        vertices:e.base.attributes.position.count,
+        sourceCount:e.base.index.count,
+        options:e.options.map(o=>({indices:o.distant.index.array,error:o.error}))
+      });
+    }
+    for(const m of e.meshes)if(m.geometry!==e.base)m.geometry=e.base;
+    for(const opt of e.options){
+      opt.distant.attributes={};
+      opt.distant.dispose();
+    }
+  }
+  return {begin,end,stats,reduced,bindGolden,unbindGolden};
 }
 // END r406 distance
 // BEGIN r455 liuli
@@ -50022,7 +50379,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { hearing523, part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:523, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { hearing523, part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:524, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,

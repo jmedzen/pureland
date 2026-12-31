@@ -12,13 +12,16 @@ function guanyinSeat404(T,day,model){
   const palette={sea:'008477',malachite:'15ad96',celadon:'74dfca',ice:'bbf5e3',
     lapis:'1f70d7',opal:'b7d9ff',pearl:'fff4ed',red:'c62b47',
     gold:'efa744',wire:'ffe9ae',honey:'f9c16b'};
-  function build(level){
+  const deferClose=compact&&!!document.defaultView;
+  let builtClose=null;
+  function build(level,capture=null){
     const f=atelier404(T),{V,P,lathe,ring,sweep,grid,part,ellipsoid,bead,geometry,mix,
       au,jade,crystal,nacre}=f;
     const {sea,malachite,celadon,ice,lapis,opal,pearl,red,gold,wire,honey}=palette;
     const close=level===0,far=level===2;
     const seg=(n,m,k)=>close?(compact?max(m,Math.round(n*.64)):n):far?k:m;
     function add(g,name,offset=0,n=1,shadow=false){
+      if(capture){capture.push(g);return;}
       const mesh=new T.InstancedMesh(g,materials[far?1:0],n),at=[];
       mesh.name='觀世音菩薩 · '+name;mesh.layers.set(1);
       const X=x+sin(yaw)*offset*scale,Z=z+cos(yaw)*offset*scale;
@@ -177,17 +180,46 @@ function guanyinSeat404(T,day,model){
     add(geometry(),'金剛摩尼華與珠絡',centre,count,true);
     guanyinScreen404(f,{add,seg,dot,close,far,palette});
   }
-  for(let i=0;i<3;i++)build(i);
+  for(let i=deferClose?1:0;i<3;i++)build(i);
+  if(deferClose){
+    const mid=batches.filter(b=>b.level===1);
+    const getClose=k=>{
+      if(!builtClose){builtClose=[];build(0,builtClose);}
+      const g=builtClose[k];builtClose[k]=null;
+      return g;
+    };
+    const closeBatches=[];
+    for(let k=0;k<mid.length;k++){
+      const src=mid[k],g=buffers406.lazy(src.mesh.geometry,()=>getClose(k));
+      const mesh=new T.InstancedMesh(g,materials[0],src.at.length);
+      mesh.name=src.mesh.name;mesh.layers.set(1);
+      for(let i=0;i<src.at.length;i++){
+        const [X,Y,Z,S,A]=src.at[i];
+        pose.position.set(X,Y,Z);pose.scale.setScalar(S);pose.rotation.y=A;pose.updateMatrix();
+        mesh.setMatrixAt(i,pose.matrix);
+      }
+      mesh.computeBoundingSphere();mesh.visible=false;scene.add(mesh);
+      if(k<2)day.cast(mesh);
+      closeBatches.push({mesh,at:src.at,level:0,far:false});
+    }
+    batches.unshift(...closeBatches);
+  }
   let selected=-1;
   function update(eye){
     const zoom=max(1,min(3.8,.625/Math.tan(camera.fov*PI/360)));
     const r=Math.hypot(eye.x-x,eye.z-z,max(0,y-eye.y,eye.y-y-H));
     const d=r/(zoom*budget404.distance*(compact?.793:1));
     const level=r>285?3:d<(selected===0?27:24)?0:d<(selected===1?68:63)?1:2;
+    if(deferClose&&level!==0&&r>90){
+      let dropped=false;
+      for(const b of batches)if(b.level===0&&buffers406.unload(b.mesh.geometry))dropped=true;
+      if(dropped)builtClose=null;
+    }
     if(level===selected)return;
+    if(deferClose&&level===0)for(const b of batches)if(b.level===0)buffers406.ensure(b.mesh.geometry);
     for(const b of batches){
       const on=b.level===level;
-      if(!on&&compact&&b.mesh.visible)b.mesh.geometry.dispose();
+      if(!on&&compact&&b.mesh.visible&&!buffers406.waiting(b.mesh.geometry))b.mesh.geometry.dispose();
       b.mesh.visible=on;
     }
     selected=level;

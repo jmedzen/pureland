@@ -18,11 +18,11 @@ function startAudio(){
   // The instruments are built in a worker, the most needed notes first. Where there is no worker they are
   // built here, one at a time with a rest between them.
   {
-    const batches=voices514().list(LOW),jobs=batches.flat(),first=batches[0].length;let done=0,worker=null,url='',ended=false;
+    const batches=voices514(LOW).list(LOW),jobs=batches.flat(),first=batches[0].length;let done=0,worker=null,url='',ended=false;
     const got=e=>{band.add(e);done++;if(done===3)band.begin();if(done===first)band.open();if(done===jobs.length&&worker){worker.terminate();URL.revokeObjectURL(url);worker=null;}};
-    const here=()=>{if(ended)return;ended=true;const maker=voices514();let k=done;const one=()=>{if(k>=jobs.length)return;got(maker.make(jobs[k++]));setTimeout(one,LOW?90:45);};one();};
+    const here=()=>{if(ended)return;ended=true;const maker=voices514(LOW);let k=done;const one=()=>{if(k>=jobs.length)return;got(maker.make(jobs[k++]));setTimeout(one,LOW?90:45);};one();};
     try{
-      url=URL.createObjectURL(new Blob(['const maker=('+voices514+')();onmessage=q=>{for(const j of q.data){const e=maker.make(j);postMessage(e,e.ch.map(d=>d.buffer));}};'],{type:'text/javascript'}));
+      url=URL.createObjectURL(new Blob(['const maker=('+voices514+')('+(LOW?'true':'false')+');onmessage=q=>{for(const j of q.data){const e=maker.make(j);postMessage(e,e.ch.map(d=>d.buffer));}};'],{type:'text/javascript'}));
       worker=new Worker(url);
       worker.onmessage=m=>got(m.data);
       worker.onerror=e=>{e.preventDefault?.();worker?.terminate();worker=null;here();};
