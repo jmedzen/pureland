@@ -44,7 +44,7 @@ function journeyGuide404(panel,directory,begin){
     fruitLight:'寶果 發光 放光 花蓋 寶蓋 小花蓋 幻化 花果變化 寶果放光',
     shaftPanel:'黄金柱 黃金柱 地下金幢 七宝金床 寶石 侧面',
     listen:'聽法 說法 聽眾 眾會 地面講課 觀音菩薩',sanctum:'聽法 說法 七寶講堂 五音',
-    wenshu:'文殊說法',puxian:'普賢說法',
+    wenshu:'文殊說法 文殊講席 華嚴聞法 淨行品 聽經',puxian:'普賢說法 普賢講席 華嚴聞法 普賢行願品 聽經',
     wenshuFace:'文殊微笑 文殊眼神 文殊臉部',puxianFace:'普賢微笑 普賢眼神 普賢臉部',
     standards:'花蓋 華蓋 蓋下',flowerBanners:'垂珠 寶幡 寶幔 瓔珞',
     shaftCrown:'黃金柱 柱頭 八面金幢 八方柱 琉璃地下',

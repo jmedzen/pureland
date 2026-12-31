@@ -91,7 +91,7 @@ async function check(browser,touch){
     const bell=await visit('skyBell');
     assert.equal(bell.view.target,'skyBell');
     await snap('bell');
-    await click('#act404');
+    await click('#h-interact');
     const hit=await scene();
     assert.equal(hit.view.interactions,bell.view.interactions+1);
     assert.equal(hit.view.last,'skyBell');assert.equal(hit.pulse,1);
@@ -104,7 +104,7 @@ async function check(browser,touch){
     if(touch)assert(pond.perf.trianglesSaved+pond.lean.saved>800000);
     for(const key of ['wenshu','puxian']){
       const teacher=await visit(key);
-      assert.equal(teacher.view.target,'listening');
+      assert.equal(teacher.view.target,'hearBodhi');
       const levels=await page.evaluate(key=>__pureLand.assembly404.meshes.meshOf[key].levels.map(m=>
         [m.count,m.material.uniforms.uSong.value.image?.width>0]),key);
       assert.deepEqual(levels,[[1,true],[1,true]],key+' close and distant seats');

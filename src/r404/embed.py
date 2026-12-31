@@ -35,8 +35,17 @@ for ext, tag in [('css','style'),('html','intro')]:
     if start not in result:continue
     assert result.count(start)==result.count(end)==1
     value=(here/f'{tag}.{ext}').read_text().replace('{{release}}',release)
+    value+='\n'+(here.parent/'r523'/f'panel.{ext}').read_text()
     result=result[:result.index(start)+len(start)]+'\n'+value+result[result.index(end):]
 assert '{{release}}' not in result
+# Keep both talks playable from disk. The web build extracts these markers
+# into two independent lazy parts, requested only on taking a seat.
+for key in ('wenshu','puxian'):
+    tag=f'{key.upper()} VOICE 523'
+    a,b=f'// {tag}\n',f'\n// END {tag}'
+    assert result.count(a)==result.count(b)==1
+    data=base64.b64encode((here.parent/'r523'/'audio'/f'{key}.mp3').read_bytes()).decode()
+    result=result[:result.index(a)+len(a)]+"'"+data+"'"+result[result.index(b):]
 trees=here.parent/'r408'/'quad-tree'
 bundle=None
 if not args.tree_reference:

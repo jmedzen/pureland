@@ -116,6 +116,12 @@ def split(html, out, pack):
         a, b = f'// {tag}\n', f'\n// END {tag}'
         i, j = html.index(a) + len(a), html.index(b)
         html = html[:i] + part(name, html[i:j].strip("'"), when) + html[j:]
+    for key in ('wenshu', 'puxian'):
+        tag = key.upper() + ' VOICE 523'
+        a, b = f'// {tag}\n', f'\n// END {tag}'
+        if a in html:
+            i, j = html.index(a) + len(a), html.index(b)
+            html = html[:i] + part('voice-' + key, html[i:j].strip("'"), True) + html[j:]
     # The finest cut of the jewel trees, inside the package of the grove.
     m = re.search(r'"near":\{"data":"([A-Za-z0-9+/=]{100000,})"', html)
     html = html[:m.start(1) - 1] + part('grove', m[1], True) + html[m.end(1) + 1:]

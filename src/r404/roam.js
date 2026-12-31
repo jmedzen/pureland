@@ -329,6 +329,7 @@ const roam=(()=>{
     else tip(isTouch?'滑動轉頭，左側移動':'按住滑鼠左鍵拖曳轉頭　P 鎖定滑鼠',1850);
   }
   function clickCapture(e){
+    if(hearing523?.modal||hearing523?.locked||hearing523?.inCourt)return;
     if(clickLook&&ready()&&!locked()&&!review.active&&e.pointerType==='mouse'&&e.button===0&&
        !e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey)setCapture();
   }
@@ -443,7 +444,7 @@ const roam=(()=>{
       tip(berylCycleOn?'已開啟琉璃寶地七彩流轉':'已固定為紺青琉璃寶地',2000);
     });
   }
-  for(const id of ['hud','place','action404','mindBtn442','sitBtn520','sitBar520','pray','tour404','acts','joy']){
+  for(const id of ['hud','place','action404','pray','tour404','acts','joy']){
     const node=el(id);if(!node)continue;
     node.addEventListener('pointerenter',()=>{hudHover=true;wakeHud();});
     node.addEventListener('pointerleave',()=>{hudHover=false;wakeAt=performance.now();});
@@ -462,11 +463,11 @@ const roam=(()=>{
     if(!locked()||!quietMoveKeys.has(act))wakeHud();
   },true);
   function tickImmerse(){
-    const curPrompt=!el('act404')?.hidden&&prompt?.textContent||'';
+    const curPrompt=hearing523?.target||(!hearing523&&!el('act404')?.hidden&&prompt?.textContent)||'';
     if(!isTouch&&curPrompt&&curPrompt!==seenPrompt)wakeHud();
     seenPrompt=curPrompt;
     const focused=document.activeElement&&document.activeElement!==document.body&&document.activeElement!==canvas;
-    const modalOpen=prefs.open||map.open||wish442.open||!el('mirror405')?.hidden||(card.classList.contains('full')&&card.classList.contains('show'));
+    const modalOpen=prefs.open||map.open||hearing523?.modal||hearing523?.focused||!el('mirror405')?.hidden||(card.classList.contains('full')&&card.classList.contains('show'));
     const arrival=el('arrival404'),loading=arrival&&!arrival.hidden&&!arrival.classList.contains('arrived404');
     const sitting=typeof immersion520!=='undefined'&&immersion520.sit.active;
     const hold=!autoImmerse||!started||loading||silent||sitting||ritualOn||ceremony404.active||S6.pg?.lock||modalOpen||hudHover||focused||joyId!==null||touchVert!==0;
@@ -516,6 +517,7 @@ const roam=(()=>{
   // At first launch the public API does not exist yet. The inspection
   // lens, glass budget and passage must match a later trip via the guide.
   function arrive(d,soft){
+    hearing523?.arrive(d);
     lotusLight407.arrive(d,simT);
     treeMirror405.arrive(d,simT);
     flowerView(d);fruitCanopy404.arrive(d,simT);ground404.yieldGlass.begin(d);
@@ -540,7 +542,10 @@ const roam=(()=>{
   }
   const directory=[...stops,...closeups403,...visits402.destinations];
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-  function zoom(delta){view=clamp(view+delta,27,84);}
+  function zoom(delta){
+    if(hearing523?.lens)return hearing523.zoom(delta);
+    view=clamp(view+delta,27,84);
+  }
   canvas.addEventListener('wheel',e=>{
     if(!ready()||e.ctrlKey)return;
     e.preventDefault();zoom(Math.sign(e.deltaY)*Math.min(8,.046*Math.abs(e.deltaY)));
@@ -644,6 +649,7 @@ const roam=(()=>{
     if(ceremony404.tick(t,dt))return;
     tour404.tick(dt);
     review.tick();
+    if(hearing523?.lens)return;
     const nearTree=Math.abs(player.x-courtSite404.x)<24&&Math.abs(player.z-courtSite404.z)<27;
     const portrait=camera.aspect<.98&&view===64;
     const nearHouse=portrait&&(poolTower404.clear(player.x,player.z,7)||Math.hypot(Math.abs(player.x)-hx,player.z-hz)<59||houses404.sites.some(d=>Math.hypot(player.x-d.x,player.z-d.z)<37.));
@@ -706,5 +712,5 @@ const roam=(()=>{
   openView(directory);
   addEventListener('hashchange',()=>openView(directory));
   if(started)document.body.classList.remove('welcome404');
-  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,wake:wakeHud,get silent(){return silent;},get immersed(){return immersed;},get autoImmerse(){return autoImmerse;},get sixWatch(){return sixWatchOn;},get berylCycle(){return berylCycleOn;},get quality(){return graphics404.pref.mode;}};
+  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,wake:wakeHud,hide,get silent(){return silent;},get immersed(){return immersed;},get autoImmerse(){return autoImmerse;},get sixWatch(){return sixWatchOn;},get berylCycle(){return berylCycleOn;},get quality(){return graphics404.pref.mode;}};
 })();

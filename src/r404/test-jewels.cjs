@@ -16,7 +16,11 @@ function illumination(pulse){
   const off={value:flux.value.clone()},silent={value:event.value.clone()},time={value:clock.value};
   off.value.x=0;silent.value.w=-1;
   function frame(){
-    drawGold();
+    // Each capture gets the same jitter sequence. The glass reflection
+    // and the lens both accumulate history across frames, even at dt=0.
+    const lens=__RT.composer.passes.find(pass=>pass.copy?.uniforms?.diameter);
+    lens?.reset();__RT.pass.frame=0;__RT.reset=true;
+    for(let i=0;i<4;i++)drawGold();
     const image=new Uint8Array(w*h*4);
     g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,image);return image;
   }
@@ -131,9 +135,9 @@ async function inspect(browser,phone,reduced){
       assert.equal(c.age,-1,'extra pulse still active');
       assert.equal(c.label,a.label,'inspection passage was replaced');
       assert.equal(c.error,0);assert(!c.lost);
-      await page.keyboard.press('t');
+      await page.locator('#place').click();
       assert((await read(1)).text.includes(verse));
-      await page.keyboard.press('t');
+      await page.locator('#sutra').click();
       console.log(phone?'portrait':'desktop',reduced?'reduced':'normal',key,a.width,a.height,'seven colours, return and passage OK');
     }
     const before=await page.evaluate(()=>__pureLand.view404());

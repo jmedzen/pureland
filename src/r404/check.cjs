@@ -22,9 +22,16 @@ for(const rev of ['r405','r406','r407','r408','r409',...fs.readdirSync(path.join
   const docs=read('../../docs/index.html'),named=new Set(docs.match(/[\w-]+\.[0-9a-f]{10}\.js/g)),kept=require('node:fs').readdirSync(require('node:path').join(__dirname,'../../docs/data'));
   assert.deepEqual([...named].sort(),kept.sort(),'Pages build has missing or stale parts');
   for(const f of kept)assert.equal(require('node:crypto').createHash('sha256').update(read('../../docs/data/'+f)).digest('hex').slice(0,10),f.split('.')[1],f+' is damaged');
+  for(const key of ['wenshu','puxian']){
+    const audio=read('../r523/audio/'+key+'.mp3',null).toString('base64'),name='voice-'+key;
+    const f=kept.find(f=>f.startsWith(name+'.'));
+    assert.ok(page.includes("'"+audio+"'")&&docs.includes('__late496("'+name+'")'),key+' should be embedded offline and lazy on the web');
+    assert.ok(f&&read('../../docs/data/'+f).includes('"'+audio+'"'),key+' differs from the approved recording');
+  }
   const tail=s=>s.slice(s.lastIndexOf('// END LEAN REST 481'));
   assert.equal(tail(page),tail(docs),'Pages build differs from the offline game');
 }
+for(const f of ['panel.html','panel.css'])assert(page.includes(read('../r523/'+f)),'Re-embed '+f);
 for(const f of ['intro.html','style.css'])assert(page.includes(read(f).replaceAll('{{release}}',release)),'Re-embed '+f);
 for(const f of ['realms.webp','triad.webp','votive.bin','pilgrim.bin'])assert(page.includes(read(f,null).toString('base64')),f+' has changed');
 { // R494. The statues are packed on the way in. What comes out must be the very file.

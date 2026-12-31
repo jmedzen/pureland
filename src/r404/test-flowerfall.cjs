@@ -9,7 +9,10 @@ const url=pathToFileURL(path.resolve(__dirname,'../../index.html')).href;
 const out=process.argv[2];if(out)fs.mkdirSync(out,{recursive:true});
 function examine(){
   const world=window.__pureLand,weather=world.flowerfall404,group=window.__flowers;
+  // The renderer attaches additional distance proxies to this group.
+  // Compare matching full and distant source batches for each flower.
   const geometry=group.children.map(m=>({
+    name:m.name,
     volume:m.geometry.boundingSphere.radius,triangles:m.geometry.index.count/3,
     solid:m.isInstancedMesh&&m.geometry.attributes.normal.count===m.geometry.attributes.position.count,
     shaded:!!m.material.uniforms.uDepth403.value
@@ -102,7 +105,10 @@ async function test(browser,mobile){
   assert(r.local>0&&r.active>0&&!r.expired&&!r.ended);
   assert.equal(r.watches.length,6);assert.equal(new Set(r.watches).size,6);
   assert(r.geometry.every(q=>q.solid&&q.shaded&&q.volume>.72&&q.triangles>125));
-  assert(r.geometry[0].triangles>r.geometry.at(-1).triangles*9);
+  for(const flower of ['曼陀羅華','重瓣天華']){
+    const levels=['珠蕊','華冠','遠華'].map(level=>r.geometry.find(q=>q.name===flower+' · '+level).triangles);
+    assert(levels[0]>levels[1]&&levels[1]>levels[2]&&levels[0]>levels[2]*9,flower);
+  }
   assert(r.speed>0&&(mobile?r.speed<.4:r.speed>.68));
   if(!mobile)assert(r.melting>0);
   assert.equal(r.residue,0);

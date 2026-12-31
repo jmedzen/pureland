@@ -244,8 +244,7 @@ const treeMirror405=(()=>{
   function offer(hit){
     target=hit?.type==='tree'?hit:null;
     button.hidden=!target||opened;
-    const k=el('wishKey');
-    k.hidden=controls404.action('KeyB')!=='KeyB';
+    el('wishKey').textContent=bindings404.label('KeyE');
   }
   function engage(){
     if(opened){close();return;}
@@ -265,10 +264,8 @@ const treeMirror405=(()=>{
   }
   function keyboard(e){
     if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||!roam.ready())return false;
-    if(e.code==='KeyB'&&controls404.action('KeyB')==='KeyB'&&(opened||target))engage();
-    else if(opened&&e.code==='Escape')close();
-    else if(opened&&(e.code==='BracketLeft'||e.code==='BracketRight'))select((direction+(e.code==='BracketLeft'?9:1))%10,simT);
-    else return false;
+    if(!opened||e.code!=='Escape')return false;
+    close();
     e.preventDefault?.();return true;
   }
   // R460. The land in the tree is now the living land of R410, with its own depth, water and

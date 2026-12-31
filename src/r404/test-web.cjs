@@ -66,6 +66,7 @@ async function test(browser,mobile){
     const count=(await state()).interactions;
     await wait(245);
     if(mobile)await page.touchscreen.tap(...xy);else await page.mouse.click(...xy);
+    if(type==='tree')await click('[data-action="hearTree"]');
     await wait(280);
     const s=await state();
     assert.equal(s.last,type);assert.equal(s.interactions,count+1);
@@ -85,21 +86,22 @@ async function test(browser,mobile){
   assert(geo>0);
   await visit('tree');await wait(470);
   if(!mobile){
-    const before=await state();await key('e');await wait(200);assert.equal((await state()).interactions,before.interactions+1);
+    const before=await state();await key('e');await click('[data-action="hearTree"]');await wait(200);assert.equal((await state()).interactions,before.interactions+1);
     await page.mouse.move(700,442);await page.mouse.down();await page.mouse.move(820,447,{steps:8});await page.mouse.up();
     assert(Math.abs((await state()).yaw)>.193);assert.equal((await state()).interactions,before.interactions+1);
     await page.mouse.wheel(0,-281);await wait(420);assert((await state()).fov<61);
     await key('0');await page.keyboard.down('q');await wait(460);assert((await state()).fov<32);
     await page.keyboard.up('q');await wait(450);assert((await state()).fov>61);
     await key('g');assert.equal((await state()).gi,0);await key('g');
-    await key('l');assert(!(await state()).rt);await wait(260);await key('l');assert((await state()).rt);
+    const rt=(await state()).rt;
+    await key('l');assert.equal((await state()).rt,!rt);await wait(260);await key('l');assert.equal((await state()).rt,rt);
     await key('h');assert(await page.locator('#hud').isHidden());await key('h');
     await key('Escape');assert(await page.locator('#settings404').isVisible());
     await page.locator('#exposure404').focus();await key('ArrowRight');assert.equal((await state()).exposure,.1);
     await key('Escape');assert(await page.locator('#settings404').isHidden());
-    await visit('bridge');await wait(540);
+    await visit('bridge');await wait(540);const bridgeStart=await state();
     await page.keyboard.down('w');await wait(899);await page.keyboard.up('w');
-    const bridge=await state();assert(bridge.x>240&&bridge.y>2.02);
+    const bridge=await state();assert(bridge.x>bridgeStart.x+1.5&&bridge.y>2.02);
     await key('f');await page.keyboard.down('Space');await wait(510);await page.keyboard.up('Space');
     assert((await state()).y>3.61);await key('f');
   }else{

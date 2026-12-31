@@ -411,58 +411,16 @@ const immersion520=(()=>{
 
   // ---- #5 Seated Seven-Jewel Lotus Contemplation & Mindful Breath Guide (敷蓮靜坐・隨息觀想) ----
   const sit520=(()=>{
-    const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
+    let phase='吸氣 · 澄心',ringScale=1;
     const chantKey='pureland.sitchant.v1';
     let active=false,t0=-10,outAt=-10,drop=0,chantOn=true,lastBreathCycle=-1,blessNext=0;
     let seatX=0,seatY=0,seatZ=0,seatSpin=0;
     try{if(typeof localStorage!=='undefined'&&localStorage.getItem(chantKey)==='off')chantOn=false;}catch{}
 
-    // Bottom-left Sit pill button next to #mindBtn442
-    const btn=make('button','','');
-    btn.id='sitBtn520';btn.type='button';btn.setAttribute('aria-pressed','false');
-    btn.title='敷蓮靜坐・隨息觀想 (Z)';
-    btn.append(make('span','','靜坐'));
-    {const k=make('kbd','','Z');btn.append(k);}
-
-    // Serene bottom-center contemplation bar
-    const bar=make('section','','');
-    bar.id='sitBar520';bar.hidden=true;bar.setAttribute('aria-label','敷蓮靜坐與隨息導引');
-    const lotusWrap=make('div','sitLotus520');
-    lotusWrap.setAttribute('aria-hidden','true');
-    if(typeof lotusWrap.innerHTML==='string'){
-      lotusWrap.innerHTML=`<svg viewBox="-28 -28 56 56" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.35">
-        <circle class="sitHalo520" r="22" stroke-dasharray="2 3.5" opacity=".55"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" fill="currentColor" fill-opacity=".22"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(60)" fill="currentColor" fill-opacity=".18"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(-60)" fill="currentColor" fill-opacity=".18"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(120)" fill="currentColor" fill-opacity=".14"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(-120)" fill="currentColor" fill-opacity=".14"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(180)" fill="currentColor" fill-opacity=".14"/>
-        <circle r="3.2" fill="currentColor" fill-opacity=".7"/>
-      </svg>`;
-    }
-    const textCol=make('div','sitText520');
-    const phaseEl=make('span','sitPhase520','吸氣 · 澄心');
-    const subEl=make('small','sitSub520','隨息觀想 · 環視自在');
-    textCol.append(phaseEl,subEl);
-
-    const chantBtn=make('button','sitToggle520','隨息念佛');
-    chantBtn.id='sitChant520';chantBtn.type='button';
-    const paintChant=()=>{chantBtn.setAttribute('aria-pressed',String(chantOn));};
-    paintChant();
-    chantBtn.addEventListener('click',e=>{
-      e.stopPropagation();
-      chantOn=!chantOn;paintChant();
+    function toggleChant(){
+      chantOn=!chantOn;
       try{localStorage?.setItem(chantKey,chantOn?'on':'off');}catch{}
-      subEl.textContent=chantOn?'吐氣稱名 · 蓮光相應':'寂靜止觀 · 諦聽法音';
-    });
-
-    const riseBtn=make('button','sitRise520','起身');
-    riseBtn.id='sitRise520';riseBtn.type='button';
-
-    bar.append(lotusWrap,textCol,chantBtn,riseBtn);
-    document.body?.appendChild?.(btn);
-    document.body?.appendChild?.(bar);
+    }
 
     function enter(){
       if(active||!started||!roam.ready()||S6.pg?.lock||ceremony404.active||ritualOn)return false;
@@ -473,10 +431,8 @@ const immersion520=(()=>{
       seatX=player.x;seatZ=player.z;
       seatY=player.flying?player.feet-.46:max(WATER_Y+.03,player.feet+.02);
       seatSpin=player.yaw;
-      bar.hidden=false;
-      btn.setAttribute('aria-pressed','true');
+      phase='吸氣 · 澄心';ringScale=.82;
       document.body?.classList?.add?.('sitting520');
-      subEl.textContent=chantOn?'吐氣稱名 · 蓮光相應':'寂靜止觀 · 諦聽法音';
       mind441.motes.gather(simT,seatX,seatY+.35,seatZ,26,2.2,.042,1.35,0);
       mind441.motes.burst(simT+.2,seatX,seatY+.12,seatZ,18,1.35,1.2,.038,2.2,1);
       mind441.chime(0,.46,seatX,seatZ,.02,seatY+.6);
@@ -489,8 +445,6 @@ const immersion520=(()=>{
     function leave(quiet=false){
       if(!active)return false;
       active=false;outAt=simT;
-      bar.hidden=true;
-      btn.setAttribute('aria-pressed','false');
       document.body?.classList?.remove?.('sitting520');
       document.documentElement?.style?.setProperty?.('--breath520','0');
       if(!quiet){
@@ -504,9 +458,6 @@ const immersion520=(()=>{
 
     function toggle(){return active?leave():enter();}
 
-    btn.addEventListener('click',e=>{e.stopPropagation();btn.blur?.();toggle();});
-    riseBtn.addEventListener('click',e=>{e.stopPropagation();riseBtn.blur?.();leave();});
-
     // Add '坐 · 敷蓮靜坐' petal to 應念 ring (no `stop` property -> keeps directory count intact)
     wish442.add({
       key:'sit520',char:'坐',name:'敷蓮靜坐',colour:'#e6be6a',text:'pg1',
@@ -517,13 +468,6 @@ const immersion520=(()=>{
     addEventListener('keydown',e=>{
       if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
       const act=controls404.action?.(e.code)||e.code;
-      if(e.code==='KeyZ'){
-        if(!started||S6.pg?.lock||ceremony404.active||ritualOn)return;
-        if(document.getElementById('settings404')?.open||document.getElementById('journey')?.open)return;
-        e.preventDefault();
-        toggle();
-        return;
-      }
       if(!active)return;
       if(e.code==='Escape'||moveCodes.has(act)||moveCodes.has(e.code)){
         if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation?.();}
@@ -547,22 +491,20 @@ const immersion520=(()=>{
 
           // 10.0s mindful breath cycle: 4.0s inhale -> 1.5s hold -> 4.5s exhale
           const age=max(0,t-t0),cyc=Math.floor(age/10),u=age-cyc*10;
-          let label='吸氣 · 澄心',ringScale=.84,veil=.05;
+          let veil;
           if(u<4){
             const k=smooth(u,0,4);
-            label='吸氣 · 澄心';ringScale=.82+.26*k;veil=.04+.19*k;
+            phase='吸氣 · 澄心';ringScale=.82+.26*k;veil=.04+.19*k;
           }else if(u<5.5){
-            label='安住 · 觀照';ringScale=1.08;veil=.23;
+            phase='安住 · 觀照';ringScale=1.08;veil=.23;
           }else{
             const k=1-smooth(u,5.5,10);
-            label=chantOn?'吐氣 · 稱名':'吐氣 · 放捨';ringScale=.82+.26*k;veil=.04+.19*k;
+            phase=chantOn?'吐氣 · 稱名':'吐氣 · 放捨';ringScale=.82+.26*k;veil=.04+.19*k;
             if(chantOn&&cyc>=1&&lastBreathCycle!==cyc){
               lastBreathCycle=cyc;
               S6.recite?.();
             }
           }
-          if(phaseEl.textContent!==label)phaseEl.textContent=label;
-          bar.style?.setProperty?.('--lotus520',ringScale.toFixed(3));
           document.documentElement?.style?.setProperty?.('--breath520',(reduceMotion?veil*.35:veil).toFixed(3));
 
           if(t>=blessNext){
@@ -596,7 +538,9 @@ const immersion520=(()=>{
     }
 
     return {
-      enter,leave,toggle,update,btn,bar,
+      enter,leave,toggle,update,toggleChant,
+      get phase(){return phase;},
+      get ringScale(){return reduceMotion?1:ringScale;},
       get active(){return active;},
       get t0(){return t0;},
       get sitDrop(){return drop;},
@@ -630,7 +574,7 @@ const immersion520=(()=>{
     // Stillness timer & calm proximity greeting
     if(started&&roam.ready()&&moveSpd<.42&&!player.flying)stillTime+=dt;
     else stillTime=0;
-    if(stillTime>=1.08)checkProximityGreeting(t);
+    if(!hearing523?.focused&&stillTime>=1.08)checkProximityGreeting(t);
 
     // Fire due Nianfo chorus waves
     for(let i=pendingWaves.length-1;i>=0;i--){

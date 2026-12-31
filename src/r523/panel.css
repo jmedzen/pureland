@@ -1,0 +1,235 @@
+/* The full HUD stays in the world. Only the listening aisle and seated
+   views use the unobstructed composition of the teaching court. */
+.enter404 div:has(#listen523){width:max-content;gap:clamp(4px,.62vw,12px)}
+.enter404 :is(#enter,#contemplate,#listen523){white-space:nowrap;letter-spacing:.10em;font-size:clamp(14px,1.04vw,18px);padding:.7em .24em}
+#listen523:hover,#listen523:focus-visible{color:#ffda8e;text-shadow:0 0 12px #ffda8e70}
+@media(max-width:380px),(max-height:500px){
+  .enter404 :is(#enter,#contemplate,#listen523){font-size:13px;padding:.6em .14em}
+}
+body.hearing :is(#act404,#wish405),
+body.hearing-court :is(#hud,#place,#sutra:not(.full),#tip,#pray,#action404,#restore404,#map404,#aim404),
+body.hearing.locked-lotus :is(#joy,#acts),body.hearing.clear-lotus :is(#joy,#acts){display:none!important}
+body.hearing-court #joy{bottom:max(108px,22vh);left:max(14px,env(safe-area-inset-left));opacity:.58;transform:scale(.77);transform-origin:left bottom}
+body.hearing-court #acts{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}
+#hearing[data-court=no] .h-top,#hearing[data-court=no]::before{display:none}
+body.silent404 #hearing:not(:has(dialog[open])),body.touring404 #hearing,body:has(#settings404[open],#journey[open]) #hearing{display:none}
+body.immerse517 #hearing[data-court=no]:not(:has(dialog[open])) #h-interact{opacity:0;pointer-events:none;transition:opacity 1.15s}
+@media(min-width:761px) and (min-height:521px){
+  body.hearing:not(.touch) #sutra:not(.full){bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+body.hearing:has(#h-actions[open]) :is(#tip,#hud,#sutra,#place,#pray,#action404,#joy,#acts,#aim404){visibility:hidden}
+body.hearing:has(#sutra.full.show) #h-interact{visibility:hidden}
+body.hearing:not(.hearing-court) #hearing #h-current{top:calc(env(safe-area-inset-top,0px) + 81px)}
+#hearing{--leaf:#153c38;--tea:#ffedc2;--mist:rgba(12,44,45,.79);--ink:#fff7e4;--pad:clamp(18px,2.45vw,52px);--edge:clamp(17px,3.3vh,41px);--foot:calc(var(--edge) + env(safe-area-inset-bottom,0px));
+  position:fixed;inset:0;z-index:6;pointer-events:none;color:var(--ink);font:15px/1.4 var(--font-sutra);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:.08em}
+#hearing [hidden],#hearing[hidden]{display:none!important}
+#hearing *{box-sizing:border-box}
+#hearing::before,#hearing::after,#h-fade{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .45s}
+#hearing::before{background:linear-gradient(to bottom,rgba(7,37,52,.56),rgba(5,24,34,.14) 11%,transparent 20%,transparent 80%,rgba(6,35,37,.12) 88%,rgba(4,23,30,.40))}
+#hearing::after{background:linear-gradient(to top,rgba(4,22,27,.81),rgba(7,26,30,.55) 13%,transparent 31%);opacity:0;z-index:-1}
+#hearing[data-seated="yes"]::after{opacity:.94}
+#h-fade{background:#fff4d9;opacity:0;z-index:-2}
+#hearing svg{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#hearing .h-symbols,.h-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#hearing button,#hearing input,#hearing a,#hearing dialog{pointer-events:auto}
+#hearing button{font:inherit;line-height:1.15;letter-spacing:inherit;cursor:pointer;background:none;color:inherit;border:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:39px;min-height:39px;padding:0 12px;border-radius:99px;
+  white-space:nowrap;transition:color .23s,background .23s,box-shadow .23s,transform .2s;touch-action:manipulation}
+#hearing button:disabled{cursor:default;opacity:.55}
+#hearing button:focus-visible,#hearing input:focus-visible,#hearing a:focus-visible{outline:2px solid #fff2b6;outline-offset:4px}
+#hearing #h-script{position:absolute;left:0;right:0;bottom:calc(var(--foot) + clamp(68px,9vh,113px));text-align:center;display:flex;flex-direction:column;align-items:center}
+#hearing #h-verses{display:flex;align-items:center;gap:.76em;font-size:clamp(23px,2.04vw,44px);letter-spacing:.125em;
+  text-shadow:0 1px 5px #071e29,0 2px 17px #061820,0 1px 2px #0b2829;white-space:nowrap}
+#hearing #h-verses>span{display:inline-flex;gap:.41em;color:#fff8e9de;transition:color .23s,text-shadow .23s}
+#hearing #h-verses>span.active{color:#ffe6a3;text-shadow:0 1px 5px #091d21,0 0 13px #381610,0 0 24px #fff8bf8c}
+#hearing #h-verses .dot{font-size:.5em;color:var(--tea)}
+#hearing input[type=range]{--pct:0%;appearance:none;-webkit-appearance:none;width:clamp(105px,10vw,220px);height:26px;margin:0;cursor:pointer;
+  background:linear-gradient(to right,#f6d392 var(--pct),#f6e7bc52 var(--pct)) no-repeat center/100% 3px;accent-color:var(--tea);touch-action:none}
+#hearing input::-webkit-slider-thumb{appearance:none;height:11px;width:11px;border-radius:50%;background:#ffdf9e;border:1px solid #fff4cd;box-shadow:0 1px 6px #10191644}
+#hearing input::-moz-range-thumb{height:10px;width:10px;border-radius:50%;background:var(--tea)}
+#hearing .h-dialog{position:fixed;inset:0;margin:auto;width:min(418px,calc(100vw - 32px));max-height:calc(100dvh - 38px);overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(155deg,#214b44f7,#0c2b30fa);color:var(--ink);padding:23px 27px;border:1px solid #e8ca91a6;border-radius:24px;
+  box-shadow:0 20px 95px #011e2166;font:16px/1.86 var(--font-sutra);letter-spacing:.08em}
+#hearing .h-dialog::backdrop{background:#041e2673;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#hearing .h-dialog h2,#hearing .h-dialog h3{font-size:21px;color:var(--tea);letter-spacing:.12em;margin:0;font-weight:600}
+#hearing .h-dialog h3{font-size:16px;margin:17px 0 8px}
+#hearing .h-dialog p{font-size:14px;color:#e7ede3;margin:8px 0 15px;letter-spacing:.04em}
+#hearing .h-dialog-header,#hearing .h-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;gap:9px}
+#hearing .h-dialog-header{padding:0 0 14px;border-bottom:1px solid #f5dbab42;margin-bottom:10px}
+#hearing .h-row button,#hearing .h-dialog-header button{border:1px solid #ecd19757;color:var(--tea);font-size:14px}
+#hearing .h-dialog-header button{width:38px;padding:0}
+#hearing .h-row input[type=range]{width:50%}
+#hearing #h-credit,#hearing #h-reader small,#hearing #h-source{font-size:13px;letter-spacing:.08em;color:#e2e2cf}
+#hearing #h-lines{margin:6px 0 14px;font-size:17px;line-height:1.94;letter-spacing:.12em}
+#hearing .h-dialog .h-select{font-size:13px;color:#ffe1a6;margin:8px 0 9px;letter-spacing:.08em}
+#hearing #h-lines button{font-size:inherit;width:100%;margin:2px 0;color:#fff3d9;text-align:left;line-height:1.78;padding:7px 12px;justify-content:space-between;border-radius:11px;border:1px solid #f2ddaa16}
+#hearing #h-lines button:hover,#hearing #h-lines button.h-present{background-color:#ffe5a319;color:#ffe6a5;border-color:#f2ddaa44}
+#hearing #h-lines time{font:12px/1 system-ui;letter-spacing:.06em;color:#f6dfadc9;font-variant-numeric:tabular-nums}
+#hearing #h-source{color:#fdd995;text-underline-offset:4px}
+#hearing #h-reader small{float:right;margin-top:4px}
+
+body.hearing.sitting520 #joy,body.hearing:has(#h-actions[open]) #joy{display:none!important}
+#hearing .h-top{position:absolute;top:calc(var(--edge) + env(safe-area-inset-top,0px));left:calc(var(--pad) + env(safe-area-inset-left,0px));display:flex;gap:11px;align-items:center;
+  color:#fff6df;text-shadow:0 1px 4px #193e46c9,0 2px 14px #04343ad5;transition:opacity .35s}
+#hearing .h-top strong{display:block;font:600 clamp(21px,1.71vw,32px)/1.1 var(--font-sutra);letter-spacing:.22em}
+#hearing .h-top small{display:block;letter-spacing:.14em;font-size:13px;margin-top:6px}
+#hearing .h-top svg.h-stamp{width:46px;height:49px;stroke-width:1.26;color:#ffebbb;filter:drop-shadow(0 2px 4px #19333466)}
+#hearing #h-interact,#hearing #h-status,#hearing #h-current,#hearing #h-playback{
+  display:flex;align-items:center;justify-content:center;gap:12px;color:#fff1ce;border-radius:50px;white-space:nowrap;
+  background:linear-gradient(140deg,rgba(27,72,60,.93),rgba(9,40,45,.93));border:1px solid #ffe2a6bc;
+  box-shadow:0 4px 25px #061e2370,inset 0 1px #fdeec42a;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#hearing #h-status,#hearing #h-current{position:absolute;top:calc(var(--edge) + 66px);left:50%;transform:translateX(-50%);font-size:14px;padding:9px 19px;max-width:95vw;white-space:normal}
+#hearing #h-current{top:var(--edge);font-size:15px}
+#hearing #h-current svg{display:none}
+body.sitting520 #hearing #h-current svg{display:inline-block;vertical-align:middle;margin-right:9px;color:#ffdc91;
+  transform:scale(var(--lotus520,1));transition:transform .12s linear}
+#hearing #h-interact{position:absolute;bottom:var(--foot);left:50%;transform:translateX(-50%);max-width:96vw;
+  font-size:17px;letter-spacing:.12em;padding:7px 19px 7px 10px;min-height:51px;transition:opacity .25s,box-shadow .24s}
+#hearing #h-interact kbd,#hearing #h-interact .h-touch{display:grid;place-items:center;
+  background:linear-gradient(150deg,#fff6d6,#e7c78a);border:1px solid #fff0c199;border-radius:50%;width:34px;height:34px;
+  color:#254840;font:600 16px system-ui;letter-spacing:0;box-shadow:0 1px 5px #061c1955}
+#hearing #h-interact .h-touch{display:none;padding:4px}
+#hearing #h-more{width:18px;color:#ffe0a8}
+#hearing #h-interact[data-direct="yes"]{color:#24453d;background:linear-gradient(155deg,#fff4cf,#eac689);font-weight:600}
+#hearing #h-interact[data-direct="yes"] kbd,#hearing #h-interact[data-direct="yes"] .h-touch{background:#174039;color:#ffedc4}
+#hearing #h-interact[data-direct="yes"] #h-more{display:none}
+#hearing #h-interact:hover{box-shadow:0 2px 23px #111b1b8f,inset 0 0 21px #ffe4a62b,0 0 0 3px #fff2ca61}
+#hearing #h-interact:active{transform:translateX(-50%) scale(.97)}
+#hearing #h-focus{position:absolute;top:50%;left:50%;width:6px;height:6px;border-radius:50%;background:#ffefcd;
+  transform:translate(-50%,-50%);box-shadow:0 0 0 1px #152f378a,0 0 0 5px #fcf2ce24;opacity:.8}
+#hearing:has(#h-actions[open]) :is(.h-top,#h-interact,#h-script,#h-focus,#h-current,#h-status){opacity:0;pointer-events:none}
+#hearing[data-clean="yes"] :is(.h-top,#h-interact,#h-focus,#h-current){opacity:0;visibility:hidden;pointer-events:none}
+#hearing[data-clean="yes"] #h-script{bottom:calc(var(--foot) + 12px)}
+#hearing[data-clean="yes"]::before,#hearing[data-sub="no"]::after{opacity:0}
+#hearing[data-clean="yes"][data-sub="yes"]::after{opacity:.5}
+#hearing #h-script{transition:opacity .2s}
+#hearing #h-actions{
+  --bottom:0px;--diam:min(61dvh,92vw,548px);--rad:calc(var(--diam) * .385);--leaf-size:calc(var(--diam) * .226);
+  color:#fff2d3;position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;
+  background:transparent;border:0;overflow:hidden;margin:0;outline:none;padding:0;
+  font:16px/1.4 var(--font-sutra);letter-spacing:.09em;touch-action:manipulation}
+#hearing #h-actions[open]{display:grid;place-items:center;align-content:center;gap:clamp(16px,4.8dvh,54px)}
+#hearing #h-actions::backdrop{background:radial-gradient(ellipse at center,#092d2ed4,#092e3961 66%,#08283368);
+  backdrop-filter:blur(5px) saturate(.8);-webkit-backdrop-filter:blur(5px) saturate(.8)}
+#hearing #h-wheel{position:relative;width:var(--diam);height:var(--diam);font-size:clamp(14px,calc(var(--diam)*.035),18px)}
+#hearing .h-orbit,#hearing .h-orbit::before,#hearing .h-orbit::after{
+  position:absolute;inset:11.5%;border-radius:50%;border:1px solid #f3db9c8a;content:"";pointer-events:none}
+#hearing .h-orbit{box-shadow:0 0 65px #ffe9a729,inset 0 0 44px #ffecb31a;background:#06323130}
+#hearing .h-orbit::before{inset:-3%;border-color:#fff1cb88;border-style:dotted}
+#hearing .h-orbit::after{inset:26%;border-color:#e5cc9266;box-shadow:0 0 0 6px #ffe1a40c}
+#hearing #h-back,#hearing .h-leaf{color:#fff3d5;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  position:absolute;left:50%;top:50%;padding:0;background:none;letter-spacing:.085em;gap:0;border:0}
+#hearing #h-back{width:29%;height:29%;transform:translate(-50%,-50%);border-radius:50%;gap:6px;border:1px solid #ffebbf78;background:#123d3bcf;
+  box-shadow:0 0 0 5px #fff0c223,inset 0 0 24px #ffe0a214;letter-spacing:.13em}
+#hearing #h-back svg{width:1.88em;height:1.88em;stroke-width:1.22;color:#f8d086}
+#hearing #h-wheel-title{font-weight:600;line-height:1.22;letter-spacing:.11em}
+#hearing #h-return{font-size:.76em;color:#f2dfb6bf;letter-spacing:.17em}
+#hearing .h-leaf{
+  --pos:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-1 * var(--rad))) rotate(calc(-1 * var(--angle)));
+  transform:var(--pos);width:var(--leaf-size);height:var(--leaf-size);border-radius:48%;gap:.51em;isolation:isolate;
+  animation:openPetal .3s cubic-bezier(.18,.76,.28,1.05) both;animation-delay:var(--delay)}
+#hearing .h-leaf::before,#hearing .h-leaf::after{content:"";position:absolute;inset:0;z-index:-1;
+  border-radius:73% 27% 61% 39% / 61% 27% 73% 39%;transform:rotate(calc(var(--angle) - 45deg));
+  border:1px solid #f4d496b8;background:radial-gradient(ellipse at 76% 27%,#357568,#113e40 72%,#0b3339);
+  box-shadow:0 6px 26px #041a2052,inset 0 0 30px #ffe09d0c;transition:filter .19s,border-color .19s}
+#hearing .h-leaf::after{inset:5%;border:1px solid #ebd39e39;background:transparent;box-shadow:none}
+#hearing .h-leaf svg{width:1.5em;height:1.5em;stroke-width:1.48;color:#f9dc9c}
+#hearing .h-leaf b{font-size:clamp(13px,calc(var(--leaf-size)*.15),18px);font-weight:500;letter-spacing:.065em;line-height:1.15;text-shadow:0 1px 7px #0724216b}
+#hearing .h-leaf.primary,#hearing .h-leaf[aria-pressed=true]{color:#163d37}
+#hearing .h-leaf:is(.primary,[aria-pressed=true])::before{border-color:#fff5d7;background:linear-gradient(135deg,#fff4d7 13%,#f7db9e 60%,#e1af65);box-shadow:0 0 22px #f0ce7b54}
+#hearing .h-leaf:is(.primary,[aria-pressed=true])::after{border-color:#ab733d4a}
+#hearing .h-leaf:is(.primary,[aria-pressed=true]) svg{color:#2f5b49}
+#hearing .h-leaf:is(.primary,[aria-pressed=true]) b{font-weight:600;text-shadow:none}
+#hearing .h-leaf:is(:hover,:focus-visible)::before{filter:brightness(1.21);border-color:white;box-shadow:0 0 0 3px #ffeeab6b,0 4px 27px #e1bb7657}
+#hearing .h-leaf:focus-visible{outline:none}
+#hearing .h-leaf:hover,#hearing #h-back:hover{background-color:transparent}
+#hearing #h-back:hover{background:#28584f}
+@keyframes openPetal{from{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-.45 * var(--rad))) rotate(calc(-1 * var(--angle))) scale(.66)}to{opacity:1;transform:var(--pos)}}
+#hearing #h-actions[data-page="wishes"] #h-wheel{height:auto;width:min(92vw,550px);display:flex;flex-direction:column-reverse;align-items:stretch;
+  max-height:calc(95dvh - var(--bottom));padding:15px 18px 18px;gap:12px;border:1px solid #efcf8ea3;background:linear-gradient(150deg,#163e38f5,#112f37fa);
+  border-radius:28px;box-shadow:0 15px 75px #041a2055}
+#hearing #h-actions[data-page="wishes"] :is(.h-orbit,#h-return){display:none}
+#hearing #h-actions[data-page="wishes"] #h-back{position:static;transform:none;width:auto;height:38px;box-shadow:none;border:0;background:transparent;
+  flex-direction:row;align-self:flex-start;gap:12px;padding:0 10px;font-size:18px}
+#hearing #h-actions[data-page="wishes"] #h-back svg{width:19px;height:19px}
+#hearing #h-actions[data-page="wishes"] #h-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#hearing #h-items .h-wish{white-space:normal;line-height:1.25;flex-direction:column;font-size:14px;min-height:78px;gap:6px;letter-spacing:.06em;
+  background:linear-gradient(155deg,#fbe5a00d,#e6fcd40a);border:1px solid #ffe3b02e;border-radius:16px;padding:6px 2px}
+#hearing #h-items .h-wish span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb,var(--hue) 65%,white);
+  color:#fff7de;background:color-mix(in srgb,var(--hue) 49%,#13373be3);font-size:20px;line-height:1}
+#hearing #h-items .h-wish:hover,#hearing #h-items .h-wish:focus-visible{background:#ffe2a71c;border-color:#ffe2a7b3}
+#hearing #h-actions:has(#h-playback:not([hidden])){--bottom:75px}
+#hearing #h-playback{gap:10px;padding:5px 8px;max-width:94vw;font-size:15px}
+#hearing #h-playback button{padding:0;width:42px;min-height:39px}
+#hearing #h-playback #h-time{width:clamp(116px,22vw,280px)}
+#hearing #h-clock{letter-spacing:.02em;font:12px/1.15 system-ui;font-variant-numeric:tabular-nums}
+#hearing .h-dialog .h-row{justify-content:flex-start}
+#hearing .h-row>span:first-child,#hearing .h-row>label:first-child{margin-right:auto}
+#hearing .h-row button[aria-pressed=false],#hearing .h-row button[aria-checked=false]{color:#e3eada8c}
+#hearing .h-row button[aria-pressed=true],#hearing .h-row button[aria-checked=true]{background:#ffe6b213}
+#hearing .h-row button>svg{width:17px;height:17px}
+#hearing .h-row:last-child{justify-content:space-between}
+#hearing .h-dialog h3{margin-top:12px}
+#hearing .h-dialog p{margin:7px 0}
+#hearing :is(.h-dialog,#h-playback) button:hover{background-color:#f9eac71a}
+body.touch #hearing #h-interact kbd{display:none}
+body.touch #hearing #h-interact .h-touch{display:grid}
+@media(max-width:550px),(max-height:580px){
+ #hearing{--pad:15px;--edge:15px}
+ #hearing .h-top{gap:7px}
+ #hearing .h-top strong{font-size:18px}
+ #hearing .h-top small{font-size:12px;margin-top:5px}
+ #hearing .h-top svg.h-stamp{width:37px;height:39px}
+ #hearing #h-actions{--diam:min(73dvh,93.5vw);--leaf-size:calc(var(--diam)*.24);--rad:calc(var(--diam)*.375)}
+ #hearing #h-back{width:31%;height:31%;gap:4px}
+ #hearing #h-back svg{width:1.55em;height:1.55em}
+ #hearing #h-wheel-title{font-size:14px}
+ #hearing .h-leaf{gap:.34em}
+ #hearing .h-leaf b{letter-spacing:.025em}
+ #hearing .h-dialog{padding:16px 17px}
+ #hearing .h-dialog .h-row button{min-width:0;padding:0 10px;font-size:13px}
+ #hearing #h-verses{font-size:clamp(18px,5.38vw,24px);letter-spacing:.09em}
+ #hearing #h-playback{gap:6px;padding:4px 6px}
+ #hearing #h-playback #h-time{width:clamp(108px,34vw,174px)}
+ #hearing #h-playback button{width:36px;min-width:36px}
+ #hearing #h-actions[data-page="wishes"] #h-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #hearing #h-items .h-wish{min-height:68px;font-size:13px;gap:4px}
+ #hearing #h-interact{min-height:47px;font-size:16px;gap:10px}
+ #hearing #h-current{top:calc(var(--edge) + 60px)}
+}
+@media(max-height:460px){
+ #hearing #h-actions{--diam:min(73dvh,83vw);--leaf-size:calc(var(--diam)*.25);--rad:calc(var(--diam)*.37)}
+ #hearing #h-actions[open]{gap:8px}
+ #hearing #h-wheel-title{font-size:13px;letter-spacing:.03em}
+ #hearing #h-back svg{height:16px}
+ #hearing .h-leaf b{font-size:clamp(11px,3.42dvh,13px)}
+ #hearing .h-leaf svg{width:17px;height:17px}
+ #hearing .h-top svg.h-stamp,#hearing .h-top strong{display:none}
+ #hearing .h-top small{font-size:13px}
+ #hearing #h-interact{min-height:42px;bottom:10px;padding:5px 14px 5px 7px}
+ #hearing #h-script{bottom:63px}
+ #hearing #h-actions[data-page="wishes"] #h-items{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #hearing #h-items .h-wish{min-height:52px;flex-direction:row;gap:5px;letter-spacing:0}
+ #hearing #h-items .h-wish span{height:24px;width:24px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){#hearing *,#hearing::before,#hearing::after{transition:none!important;animation:none!important}}
+#hearing #h-destination #h-reason{font-size:16px;line-height:1.8;margin:4px 0 18px}
+#hearing #h-destination #h-depart{background:var(--tea);color:var(--leaf);font-weight:600;border-color:#e4b973}
+#hearing #h-destination .h-row button{min-height:45px;padding:7px 16px}
+#hearing #h-destination .h-row{gap:12px;flex-wrap:wrap}
+
+/* Keep direct choice of all ten directions as well as E to turn or leave. */
+body.hearing:has(#mirror405:not([hidden])) #h-current,
+body.hearing:has(#h-actions[open]) #mirror405{visibility:hidden}
+body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
+@media(max-width:620px) and (orientation:portrait){
+  body.hearing.touch:not(.hearing-court){--mapFoot404:calc(142px + env(safe-area-inset-bottom,0px))}
+  body.hearing.touch:not(.hearing-court) :is(#joy,#acts){bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  body.hearing.touch #mirror405{bottom:calc(180px + env(safe-area-inset-bottom,0px))}
+  body.hearing.touch #hearing[data-court=no] #h-interact{bottom:calc(10px + env(safe-area-inset-bottom,0px));min-height:45px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  body.hearing.touch #action404,body.hearing.touch #mirror405{bottom:calc(69px + env(safe-area-inset-bottom,0px))}
+  body.hearing.touch #hearing[data-court=no] #h-interact{font-size:14px;gap:6px;padding:5px 11px}
+}

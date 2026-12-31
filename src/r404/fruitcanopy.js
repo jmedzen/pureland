@@ -604,8 +604,10 @@ function fruitFocus404(T,g){
     for(let j=i;j<Math.min(ids.length,i+span);j++)box.expandByPoint(a.fromBufferAttribute(pos,ids[j]));
     boxes.push(box);
   }
-  function pointsAt(e,matrix){
-    ray.copy(cast.ray).applyMatrix4(inverse.copy(matrix).invert());
+  // A direct pick uses the same individual petals and hanging beads as
+  // dwell. Only dwell needs an extra HUD occlusion check.
+  function pointsAt(e,matrix,aim=null){
+    ray.copy(aim||cast.ray).applyMatrix4(inverse.copy(matrix).invert());
     ray.origin.y-=e.rise/e.r;ray.origin.z-=e.push/e.r;
     if(e.hasLand){
       // Only the luminous body, never the fully transparent outer margin.
@@ -620,7 +622,7 @@ function fruitFocus404(T,g){
       const end=Math.min((i+1)*span,ids.length);
       for(let j=i*span;j<end;j+=3){
         a.fromBufferAttribute(pos,ids[j]);b.fromBufferAttribute(pos,ids[j+1]);c.fromBufferAttribute(pos,ids[j+2]);
-        if(ray.intersectTriangle(a,b,c,false,hit))return clear();
+        if(ray.intersectTriangle(a,b,c,false,hit))return aim?ray.origin.distanceTo(hit)*e.r:clear();
       }
     }
     return false;
@@ -649,7 +651,7 @@ const fruitCanopy404=(()=>{
     scene.add(item);meshes.push(item);
   }
   const rays=fruitRays404(T),lands=landScenes410(T),crown=fruitCrown404(T);
-  const focus=fruitFocus404(T,crown);
+  const focus=fruitFocus404(T,crown),pickPose=new T.Matrix4();
   const glow=new T.InstancedBufferAttribute(new Float32Array(2),1).setUsage(T.DynamicDrawUsage);
   rays.g.setAttribute('reveal404',glow);
   batch(crown,fruitSilk404(T),'寶果 · 金縷小華蓋',7,arrival,vessel);
@@ -751,7 +753,7 @@ const fruitCanopy404=(()=>{
     const settling=request?.framed&&t-request.t<.25;
     // The guide remains open over a live preview. Movement and input are
     // locked there, but the selected flower still has to arrive on cue.
-    if(!settling&&(t>=next||request)&&active.length<limit&&(request?.framed||roam.ready())){
+    if(!hearing523?.focused&&!settling&&(t>=next||request)&&active.length<limit&&(request?.framed||roam.ready())){
       // One land is alive at a time. If the air here has no room for one, a
       // plain canopy opens now and the land waits for the next place.
       const due=request?.framed?request.guide:reveal();
@@ -794,6 +796,7 @@ const fruitCanopy404=(()=>{
         }
       }
       pose.rotation.y=e.yaw;pose.scale.setScalar(r);pose.updateMatrix();
+      e.instance=used;
       if(pointing&&presence>=.16&&age>=unfold&&age<e.life-release&&focus.pointsAt(e,pose.matrix)){
         e.held=e.watched=true;e.life=age+hold+release;
       }
@@ -837,16 +840,33 @@ const fruitCanopy404=(()=>{
       hasLand:e.hasLand,held:e.held,remaining:max(0,min(hold,e.life-release-e.age)),
       direction:e.direction,lens:e.hasLand?e.lens.clone():null,name:e.hasLand?directions404[e.direction]:null}));
   }
-  function pick(ell,limit){
+  function pick(ell,limit,aim=null){
     let target=null;
     for(const e of active){
-      if(!e.hasLand||e.presence<.16||e.age<unfold||e.age>=e.life-release)continue;
+      if(e.presence<.16||e.age<unfold||e.age>=e.life-release)continue;
+      if(!e.hasLand){
+        if(!aim||e.instance==null)continue;
+        meshes[0].getMatrixAt(e.instance,pickPose);
+        const hit=focus.pointsAt(e,pickPose,aim);
+        if(hit&&hit<limit){
+          limit=hit;target={type:'canopy',center:e.c.clone(),scale:e.r,serial:e.serial,t:hit};
+        }
+        continue;
+      }
       const {x,y,z}=e.lens,r=e.r,{WIDE,TALL}=landStage410;
       const hit=ell(x,y,z,.80*WIDE*r,.80*TALL*r,.80*WIDE*r,limit);
       if(hit>=limit)continue;
       limit=hit;target={type:'realm',center:e.lens.clone(),scale:r,serial:e.serial,t:hit,land:directions404[e.direction]};
     }
     return target;
+  }
+  function renew(id,t){
+    const e=active.find(q=>q.serial===id);
+    if(!e||e.hasLand||e.presence<.16||e.age<unfold||e.age>=e.life-release)return false;
+    e.watched=true;e.struck=t;e.life=t-e.start+hold+release;
+    if(e.guide)next=e.start+e.life;
+    if(audio.on)audio.echo404?.('chime',e.c.x,e.c.z,e.q.stone%7,e.c.y);
+    return true;
   }
   function advance(id,t){
     const e=active.find(q=>q.serial===id);
@@ -856,5 +876,5 @@ const fruitCanopy404=(()=>{
     if(audio.on)audio.echo404?.('chime',e.lens.x,e.lens.z,e.direction%7,e.lens.y);
     return true;
   }
-  return {arrive,bless,update,state,meshes,realm,apparition,pick,advance,iris:()=>aperture};
+  return {arrive,bless,update,state,meshes,realm,apparition,pick,renew,advance,iris:()=>aperture};
 })();

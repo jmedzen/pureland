@@ -44,6 +44,10 @@ async function run(browser,width,height,touch,quiet){
         notes:tower.chorus.map(it=>it.pulse),terraces:s.decks.length};
     },[n,stop]);
     const press=target=>touch?target.tap():target.click();
+    const interact=async action=>{
+      if(touch)await press(page.locator('#h-interact'));else await page.keyboard.press('e');
+      await press(page.locator('[data-action="'+action+'"]'));
+    };
     const buttons=page.locator('#compass405 button');
     const home=await step(54);
     assert.equal(home.version,Number(require('node:fs').readFileSync(path.join(__dirname,'../release.txt'),'utf8')));
@@ -65,9 +69,9 @@ async function run(browser,width,height,touch,quiet){
     const closed=await step(22);assert.ok(!closed.visible&&!closed.opened&&!closed.site);
     if(!touch){
       assert.equal(closed.hit,'tree');
-      await page.keyboard.press('b');assert.ok((await step(48)).visible);
-      for(const [key,i] of [['[',9],[']',0],['e',1]]){
-        await page.keyboard.press(key);assert.equal((await step(6)).direction,i,key);
+      await interact('seeTree');assert.ok((await step(48)).visible);
+      for(const [action,i] of [['lastWorld',9],['nextWorld',0],['nextWorld',1]]){
+        await interact(action);assert.equal((await step(6)).direction,i,action);
       }
       await page.keyboard.press('Escape');assert.ok(!(await step(24)).visible);
       for(const [z,y,pitch] of [[-74,.82,.15],[-86,.82,.72],[-88,6,.165],[-92,.82,.812],[-93,.82,.12]]){
@@ -75,12 +79,12 @@ async function run(browser,width,height,touch,quiet){
           const p=__pureLand;p.visits402.travel({...p.roam.stops[0],x:192,z,y,pitch,yaw:0,key:'guide'});
         },{z,y,pitch});
         assert.equal((await step(13)).hit,'tree');
-        await page.keyboard.press('b');
+        await interact('seeTree');
         const near=await step(47);
         assert.ok(near.visible&&near.power>.8,'angle at z='+z);
       }
     }else{
-      await press(page.locator('#wish405'));assert.ok((await step(48)).visible);
+      await interact('seeTree');assert.ok((await step(48)).visible);
     }
     const ground=await step(4,'skyWell');
     assert.ok(!ground.opened&&ground.count>0&&ground.count<=4);

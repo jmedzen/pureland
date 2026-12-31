@@ -80,7 +80,7 @@ const hallWind404=(()=>{
     audio.strike513?.('harp',note<60?note:note-12,{x:p.x,y:p.y??2.4,z:p.z,vel:.24+.3*gain,wait:.05});
   }
   let onset=-100,dwell=0,inside=null,heard=null,echo=-100;
-  function listen(s,t,manual){
+  function listen(s,t,manual,quiet=false){
     // A second tap answers softly at the base rather than resetting a verse.
     if(state.site===s&&t-onset<24){
       if(!manual||t-echo<1.65)return false;
@@ -89,7 +89,7 @@ const hallWind404=(()=>{
     onset=t;echo=t;heard=s;
     state.site=s;state.age=0;state.wind=state.tones=0;
     state.stage='teaching';state.manual=manual;state.count++;
-    ring(s,50,.81);
+    if(!quiet)ring(s,50,.81);
     return true;
   }
   function end(){
@@ -99,6 +99,7 @@ const hallWind404=(()=>{
   const notes=[62,69,66,71,76],firstTone=4.8,interval=1.55;
   function update(t,dt){
     const eye=camera.position;
+    if(hearing523?.focused&&!hearing523.speaking){if(state.site)end();inside=heard=null;dwell=0;return;}
     if(ceremony404.active||ritualOn||S6.pg?.lock||roam.review.stop){
       end();inside=heard=null;dwell=0;return;
     }
@@ -115,7 +116,7 @@ const hallWind404=(()=>{
       if(!next||(dwell+=dt)<1.17)return;
       listen(next,t,false);
     }
-    const s=state.site,age=state.age=t-onset;
+    const s=state.site,age=state.age=hearing523?.clock??(t-onset);
     if(age>=24||age<0||!near(s,eye,34)||eye.y>20){end();inside=null;dwell=0;return;}
     state.stage=age<4?'teaching':age<10.7?'wind':'offering';
     const a=(age-firstTone)/interval;
@@ -193,5 +194,5 @@ const hallWind404=(()=>{
       if(alpha>.02)emit(q,x-eye.x,h,z-eye.z,alpha,false,floor);
     }
   }
-  return {sites,state,update,listen,pick,rain,passage};
+  return {sites,state,update,listen,pick,rain,passage,endLecture:end};
 })();

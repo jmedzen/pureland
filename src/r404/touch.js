@@ -58,6 +58,8 @@ function interactions404(T,ui){
     // through the figure to select a tree, railing or lotus behind it.
     if(review.stop?.walker)return null;
     ray.setFromCamera(mouse.set(x,y),camera);
+    const selected=hearing523?.pick(ray.ray,x,y);
+    if(selected)return selected;
     const a=ray.ray.origin,d=ray.ray.direction;
     let best=34,id='',anchor=null,scale=1;
     function choose(type,t,site=null,size=1){
@@ -127,8 +129,8 @@ function interactions404(T,ui){
       }
     }
     // The aperture is inside the crown's much larger hit envelope.
-    const land=fruitCanopy404.pick(ell,Math.min(best,shield,9));
-    if(land)return {...land,hit:ray.ray.at(land.t,V())};
+    const crown=fruitCanopy404.pick(ell,Math.min(best,shield,9),ray.ray);
+    if(crown)return {...crown,hit:ray.ray.at(crown.t,V())};
     for(const item of treeSites){
       const [px,h,pz,s]=item;
       if(Math.abs(px-a.x)>best+6*s||Math.abs(pz-a.z)>best+6*s)continue;
@@ -199,8 +201,9 @@ function interactions404(T,ui){
     }
     if(lily)audio.echo404('lotus',x,z,0,y);
   }
-  function perform(hit,previous=null){
+  function perform(hit,previous=null,resolved=false){
     if(!ready()||!hit)return false;
+    if(!resolved&&hearing523)return hearing523.interact(hit,previous);
     const {type,center,scale}=hit;
     if(type==='tree'&&treeMirror405.viewing&&treeMirror405.matches(center.x,center.z))
       return treeMirror405.advance();
@@ -208,11 +211,12 @@ function interactions404(T,ui){
       const strike=TONGZI.bells.activation.value[hit.slot],p=TONGZI.halls[hit.hall].p;
       if(strike.x===p.x&&strike.y===p.y&&strike.z===p.z&&simT-strike.w<.116)return false;
     }else if(type!=='harp'&&state.type!=='bell'&&simT-state.at<.193)return false;
+    if(type==='canopy'&&!fruitCanopy404.renew(hit.serial,simT))return false;
     if(type==='realm'&&!fruitCanopy404.advance(hit.serial,simT))return false;
     if(type==='listening'&&!hallWind404.listen(hit.site,simT,true))return false;
     state.type=type;state.count++;state.at=simT;state.scale=scale;
     state.origin.copy(center);state.target.copy(hit.hit);
-    if(type==='realm'){state.power=0;return true;}
+    if(type==='realm'||type==='canopy'){state.power=0;return true;}
     if(type==='bird520'){state.power=0;return typeof immersion520!=='undefined'&&immersion520.touchBird(simT);}
     let kind=0;
     if(type==='listening'){
@@ -352,10 +356,10 @@ function interactions404(T,ui){
     if(!input.size)gesture=false;
     if(e.pointerId===joyId)joyEnd(e);
   });
-  addEventListener('keydown',e=>{
-    if(controls404.action(e.code)==='KeyE'&&!e.repeat&&ready()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
-      const q=query();if(perform(q))tapRipple518(innerWidth*.5,innerHeight*.5,q.type);
-    }
+  // The renderer can run without an interactive HUD (simulation, capture).
+  // In that mode only, dispatch directly to the native centred hit.
+  if(!document.defaultView)addEventListener('keydown',e=>{
+    if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&ready()&&controls404.action(e.code)==='KeyE')perform(query());
   });
   document.getElementById('act404').addEventListener('click',()=>{
     const q=target||query();
@@ -384,6 +388,11 @@ function interactions404(T,ui){
       if(lastPrompt)lastPrompt='';
       canvas.style.cursor='';
       return;
+    }
+    if(hearing523){
+      // Retain the original orbit control on curated viewpoints. R523
+      // handles targeting, labels, hover and the lotus focus in one pass.
+      aim.hidden=!locked();action.hidden=!review.stop;return;
     }
     if(refresh>t)return;
     refresh=t+.093;

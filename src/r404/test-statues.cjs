@@ -38,7 +38,7 @@ async function check(browser,touch){
       const dx=s.x-x,dz=s.z-z,u=c*dx-n*dz,v=n*dx+c*dz,zoom=read('mapZoom').a;
       const side=174/zoom-22,ahead=160/zoom-22,behind=98/zoom-22;
       const k=1/Math.max(1,Math.abs(u)/side,-v/ahead,v/behind);
-      const overlaps=[...document.querySelectorAll('#acts button,#pray button,#action404 button,#hud button,#joy,#tip,#mindBtn442')].filter(el=>{
+      const overlaps=[...document.querySelectorAll('#acts button,#pray button,#action404 button,#hud button,#joy,#tip,#h-interact')].filter(el=>{
         const c=getComputedStyle(el),b=el.getBoundingClientRect();
         return b.width&&b.height&&c.visibility!=='hidden'&&+c.opacity>.1&&
           Math.min(box.right,b.right)>Math.max(box.left,b.left)&&Math.min(box.bottom,b.bottom)>Math.max(box.top,b.top);
@@ -55,7 +55,7 @@ async function check(browser,touch){
     await page.waitForFunction(()=>window.__pureLand&&__RT.renderer.info.render.frame>0,null,{timeout:60000});
     assert(!await visible());assert(!((await state()).started));
     assert.equal(await page.locator('#btnNf,#pray .n').count(),0);
-    assert.equal(await page.getByRole('button',{name:/念佛/,includeHidden:true}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'念佛',exact:true,includeHidden:true}).count(),0);
     await open('#guide404');
     const cards=page.locator('#statueList404 input');
     assert.equal(await cards.count(),3);assert.equal(await cards.first().inputValue(),'painted');
@@ -69,7 +69,10 @@ async function check(browser,touch){
     await click('#dismiss404');await ready();
     assert.equal(await page.evaluate(()=>__pureLand.statues404.selected),'golden');
     const n=await page.evaluate(()=>__pureLand.S6.count);
-    await page.keyboard.press('n');assert.equal(await page.evaluate(()=>__pureLand.S6.count),n+1);
+    const recite=async()=>{
+      await page.keyboard.press('e');await click('[data-action="recite"]');
+    };
+    await recite();assert.equal(await page.evaluate(()=>__pureLand.S6.count),n+1);
     await page.keyboard.press('h');assert(!await visible());await page.keyboard.press('h');await ready();
     await page.evaluate(()=>{
       const {statues404:s,holy,visits402,roam}=__pureLand;
@@ -83,19 +86,21 @@ async function check(browser,touch){
     await page.waitForFunction(()=>Math.abs(__pureLand.view404().yaw)>1&&__pureLand.roam.ready());
     await chart();
     if(touch){
-      // At 320px the long shaft prompt comes closest to the chart. Ten
-      // real key presses reveal the second row of controls below the map.
+      // Check the shaft prompt next to the chart, then finish the ten
+      // recitations through the world menu to reveal the extra control.
       await page.evaluate(()=>__pureLand.visits402.travel(__pureLand.roam.stops.find(d=>d.key==='goldShaft')));
-      await page.waitForSelector('#act404');await chart();
+      await page.waitForSelector('#h-interact');await chart();
+      await page.evaluate(()=>__pureLand.visits402.travel(__pureLand.roam.stops.find(d=>d.key==='thrones')));
+      await ready();
       for(let i=1;i<10;i++){
         await page.waitForFunction(()=>performance.now()-__pureLand.S6.last>455);
-        await page.keyboard.press('n');
+        await recite();
       }
       await page.waitForSelector('#btnPg');await chart();
     }
     await open('#tuneButton404');
     const before=await page.evaluate(()=>__pureLand.S6.count);
-    await page.keyboard.press('n');assert.equal(await page.evaluate(()=>__pureLand.S6.count),before);
+    await page.keyboard.press('e');assert.equal(await page.evaluate(()=>__pureLand.S6.count),before);
     const view=await state();
     for(const id of ['qa-clone','qa-bad','golden','qa-clone','golden']){
       await click('#statueList404 input[value="'+id+'"]');
@@ -110,7 +115,7 @@ async function check(browser,touch){
     await visit();await chart();
     assert.equal(await page.evaluate(()=>__RT.renderer.getContext().getError()),0);
     assert.deepEqual([...new Set(errors)],[]);
-    console.log(touch?'320px touch':'desktop','statue picker, visits, map, H and N passed');
+    console.log(touch?'320px touch':'desktop','statue picker, visits, map, H and E passed');
     // Coming back to the supplied figures decodes their colour maps again.
     await open('#tuneButton404');
     await click('#statueList404 input[value="painted"]');

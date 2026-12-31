@@ -69,7 +69,7 @@ async function run(browser,width,height,touch,drag=false){
     }
     // Search goes to the speaker, not just to the first court of the tour.
     for(const [q,title] of [['文殊慈颜','文殊慈顏'],['普贤眼神','普賢慈顏'],['普賢慈顏','普賢慈顏'],
-      ['普贤菩萨','普賢菩薩'],['白象','普賢菩薩'],['青狮','文殊菩薩'],['文殊','文殊菩薩']]){
+      ['淨行品','文殊菩薩'],['普賢行願品','普賢菩薩'],['普贤菩萨','普賢菩薩'],['白象','普賢菩薩'],['青狮','文殊菩薩'],['文殊','文殊菩薩']]){
       await search(q);assert((await page.innerText(entry('listen'))).includes(title),q);
     }
     await go(entry('listen'));
@@ -79,10 +79,12 @@ async function run(browser,width,height,touch,drag=false){
     await wait(()=>__pureLand.tour404.state?.phase==='rest'&&__pureLand.tour404.state.key==='puxian');
     await wait(()=>__pureLand.roam.touch.query()?.site?.group?.speaker==='puxian');
     await go('#tourStop404');await waitFrame();
-    if(touch)await go('#act404');else await key('e');
+    const interact=()=>touch?go('#h-interact'):key('e');
+    await interact();await go('[data-action="enter"]');
     await wait(()=>__pureLand.hallWind404.state.manual&&__pureLand.hallWind404.state.site?.group?.speaker==='puxian');
-    assert.equal((await state()).last,'listening');
-    await go('#journeyBtn');
+    assert.equal((await state()).target,'hearBodhi');
+    await interact();await go('[data-action="settings"]');await go('#h-journey');
+    assert.equal(await page.evaluate(()=>__pureLand.hearing523.snapshot().state),'paused');
     // A detail starts the tour at that detail. The drawer makes way.
     await search('彌勒慈顏');await screenshot('search');await go(entry('eastHall'));
     await wait(()=>__pureLand.tour404.state?.phase==='rest');

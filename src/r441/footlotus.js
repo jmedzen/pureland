@@ -28,7 +28,7 @@ const footlotus441=mind441.add((()=>{
   }
   function update(t,dt){
     const dx=player.x-px,dz=player.z-pz,d=Math.hypot(dx,dz);px=player.x;pz=player.z;
-    const foot=roam.ready()&&player.onGround&&!player.flying&&Math.abs(player.feet)<.06;
+    const foot=roam.ready()&&!hearing523?.locked&&player.onGround&&!player.flying&&Math.abs(player.feet)<.06;
     if(!seen||d>2.2){seen=true;travel=0;walked=0;still=0;if(seat)seat.end??=t;}
     else if(foot&&d>.0004&&dt>0){
       const speed=Math.min(9,d/dt),k=1-Math.exp(-7*dt);

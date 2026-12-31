@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r522</title>
+<title>極樂世界 · 寶樹光庭 r523</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -358,6 +358,15 @@ dialog#settings404.preview404{opacity:0}
 #rayOptions404 .check404{margin-top:.49em}
 #settings404 .monitor404{padding:.13em 0 .52em}
 #settings404 .setting404 label,#settings404 #ev404{flex:none;white-space:nowrap}
+/* Three environment choices share this row. On small phones keep the
+   labels on one line and the controls inside the settings drawer. */
+#settings404 .setting404:has(#stepLotus520){flex-wrap:wrap}
+#settings404 .setting404:has(#stepLotus520) .check404{flex:1 1 258px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#settings404 .setting404:has(#stepLotus520) button{padding-inline:.12em}
+@media(max-width:805px){
+  #settings404 .setting404:has(#stepLotus520) button{font-size:12px}
+  #settings404 .setting404:has(#stepLotus520) button::before{margin-right:.3em}
+}
 #settings404 .slide404{min-width:0;flex:0 1 249px}
 #settings404 #exposure404{flex:1;min-width:0;margin:0}
 #renderStats404,#meters404{font:13px/1.4 var(--font-ui);font-variant-numeric:tabular-nums;letter-spacing:.015em;color:#d6e6dc}
@@ -644,8 +653,7 @@ body.touch{--map404:min(118px,30vw,30vh);--mapRight404:calc(12px + env(safe-area
   --mapFoot404:calc(110px + env(safe-area-inset-bottom,0px))}
 body.touch #pray,body.touch.motion404 #pray{right:calc(var(--mapRight404) + var(--map404) + 10px);bottom:var(--mapFoot404)}
 
-/* Prompts. X keeps the corner. What can be done here and now stands on the
-   line above it, and wraps upward, never across the sutra or the chart. */
+/* The orbit control stays clear of the sutra and the chart. */
 #action404:not([hidden]){flex-wrap:wrap-reverse;align-items:center}
 body:not(.touch) #action404{left:calc(2vw + env(safe-area-inset-left,0px));
   bottom:calc(max(20px,calc(env(safe-area-inset-bottom,0px) + 14px)) + 55px);max-width:max(262px,calc(50vw - 17.5rem))}
@@ -691,11 +699,8 @@ body:has(#meters404:not([hidden])){--meter404:27px}
   body:has(#sutra.show.full) :is(#joy,#acts){visibility:hidden}
 }
 @media(max-width:1280px),(max-height:555px){
-  body:has(#sutra.show.full) :is(#mindBtn442,#action404,#pray){visibility:hidden}
+  body:has(#sutra.show.full) :is(#action404,#pray){visibility:hidden}
 }
-/* While a wish is being chosen, the ring of petals has the screen. */
-body:has(#mind442:not([hidden])) :is(#sutra,#tip,#action404,#mirror405,#aim404){visibility:hidden}
-body.touch:has(#mind442:not([hidden])) :is(#joy,#acts,#pray,#map404){visibility:hidden}
 /* Portrait settings retain the live game behind the chooser. */
 #statueList404{display:grid;gap:12px}
 .statueCard404{position:relative;display:block;cursor:pointer;border-radius:8px;overflow:hidden;
@@ -788,9 +793,8 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
 body:not(.touch):has(#mirror405:not([hidden])) #sutra:not(.full){top:75px;bottom:auto}
 @media(max-width:900px){
   body:has(#mirror405:not([hidden])) #map404{display:none}
-  body.touch:has(#mirror405:not([hidden])) :is(#mindBtn442,#pray){visibility:hidden}
+  body.touch:has(#mirror405:not([hidden])) #pray{visibility:hidden}
 }
-@media(max-width:640px){body:has(#mirror405:not([hidden])) #mindBtn442{visibility:hidden}}
 @media(max-height:470px) and (orientation:landscape){
   #mirror405{width:43vw;font-size:13px;padding:4px 8px 7px;bottom:7px}
   body.touch #mirror405{bottom:calc(7px + env(safe-area-inset-bottom,0px))}
@@ -821,7 +825,7 @@ body:not(.touch):has(#mirror405:not([hidden])) #sutra:not(.full){top:75px;bottom
 #tourVeil404{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity .95s ease}
 #tourVeil404.held404{opacity:1;transition:none}
 #tourVeil404[hidden]{display:none}
-body.touring404 :is(#tip,#sutra,#place,#pray,#joy,#acts,#action404,#map404,#aim404,#btnSutra,#triadButton405,#mindBtn442,#mind442){display:none!important}
+body.touring404 :is(#tip,#sutra,#place,#pray,#joy,#acts,#action404,#map404,#aim404,#btnSutra,#triadButton405){display:none!important}
 .silent404 #tour404,.dedication404 #tour404,body:has(dialog[open]) #tour404{display:none}
 body.touch #tour404 button{min-width:42px;height:40px}
 @media(max-width:400px){#tour404 p{font-size:14px;letter-spacing:.03em}}
@@ -980,78 +984,249 @@ body:has(dialog[open]) #wadeVeil518{opacity:0}
 :is(.welcome404,.dedication404) :is(#windVeil520,#breathVeil520),
 body:has(dialog[open]) :is(#windVeil520,#breathVeil520){opacity:0!important}
 
-#sitBtn520{
-  position:fixed;z-index:5;left:calc(2vw + 110px);bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 14px));
-  height:44px;padding:0 1.02em;border-radius:22px;
-  display:flex;align-items:center;gap:.55em;font:16px var(--font-sutra);letter-spacing:.16em;color:#ffe7b0;cursor:pointer;
-  background:linear-gradient(125deg,#2a4f4ad9,#153844d9);border:1px solid #f4d68f80;
-  box-shadow:0 4px 22px #0a2f3438;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  transition:background .24s,color .24s,opacity .32s ease-out
-}
-#sitBtn520:hover{background:linear-gradient(125deg,#386a62,#1e4d5c)}
-#sitBtn520 kbd{letter-spacing:0}
-body.immerse517 #sitBtn520{opacity:0!important;pointer-events:none!important;transition:opacity 1.15s ease}
-.welcome404 :is(#sitBtn520,#sitBar520),.silent404 :is(#sitBtn520,#sitBar520),.dedication404 :is(#sitBtn520,#sitBar520),
-body.touring404 :is(#sitBtn520,#sitBar520),
-body:has(#settings404[open]) :is(#sitBtn520,#sitBar520),
-body:has(#journey[open]) :is(#sitBtn520,#sitBar520){display:none!important}
-body:has(#mind442:not([hidden])) #sitBtn520,
-body:has(#mirror405:not([hidden])) #sitBtn520{visibility:hidden}
-@media(max-width:1280px),(max-height:555px){
-  body:has(#sutra.show.full) #sitBtn520{visibility:hidden}
-}
-body.touch #sitBtn520{
-  left:calc(81px + env(safe-area-inset-left,0px));bottom:calc(152px + env(safe-area-inset-bottom,0px));
-  font-size:13px;height:36px;padding:0 .82em;letter-spacing:.12em;
-  background:linear-gradient(125deg,#214c46b8,#123440b8)
-}
-body.touch #sitBtn520 kbd{display:none}
-
 /* Seated Lotus Contemplation mode: quiet the busy chrome and center the breath ring. */
-body.sitting520 :is(#hud,#map404,#pray,#joy,#acts,#mindBtn442,#sitBtn520,#action404,#aim404){
+body.sitting520 :is(#hud,#map404,#pray,#joy,#acts,#action404,#aim404){
   opacity:0!important;pointer-events:none!important;transition:opacity .75s ease
 }
 body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area-inset-bottom,0px) + 80px))}
-#sitBar520{
-  position:fixed;z-index:6;left:50%;transform:translateX(-50%);
-  bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 12px));
-  display:flex;align-items:center;gap:12px;padding:7px 14px 7px 12px;border-radius:999px;
-  max-width:calc(100vw - 20px);
-  background:linear-gradient(135deg,rgba(14,44,42,.82),rgba(10,30,36,.86));
-  border:1px solid rgba(244,214,143,.46);box-shadow:0 6px 26px rgba(6,22,26,.38);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  color:#fff2cc;font-family:var(--font-sutra)
-}
-#sitBar520[hidden]{display:none!important}
-#sitBar520 .sitLotus520{
-  flex:none;width:38px;height:38px;display:grid;place-items:center;color:#ffd984;
-  transform:scale(var(--lotus520,.92));transition:transform .45s ease-out
-}
-#sitBar520 .sitHalo520{transform-origin:center;animation:windSpin520 24s linear infinite}
-#sitBar520 .sitText520{display:flex;flex-direction:column;min-width:108px;white-space:nowrap}
-#sitBar520 .sitPhase520{font-size:15px;line-height:1.25;letter-spacing:.14em;color:#ffe9b3}
-#sitBar520 .sitSub520{font:11.5px/1.25 var(--font-ui);letter-spacing:.06em;color:rgba(236,224,194,.8)}
-#sitBar520 button{
-  flex:none;height:32px;padding:0 12px;border-radius:16px;cursor:pointer;
-  font:13.5px var(--font-sutra);letter-spacing:.1em;white-space:nowrap;
-  border:1px solid rgba(240,212,150,.38);background:rgba(255,244,214,.08);color:#f7e4b4;
-  transition:background .2s,color .2s,border-color .2s
-}
-#sitBar520 button:hover{background:rgba(255,244,214,.18);border-color:rgba(255,232,178,.72)}
-#sitBar520 .sitToggle520[aria-pressed=true]{background:rgba(242,208,134,.24);border-color:#f3cf85;color:#fff6da}
-#sitBar520 .sitRise520{background:rgba(240,212,152,.88);color:#12312e;border-color:#ffe7b2;font-weight:600}
-#sitBar520 .sitRise520:hover{background:#fff0c6}
-@media(max-width:520px){
-  #sitBar520{gap:8px;padding:6px 10px}
-  #sitBar520 .sitLotus520{width:32px;height:32px}
-  #sitBar520 .sitText520{min-width:88px}
-  #sitBar520 .sitPhase520{font-size:13.5px;letter-spacing:.08em}
-  #sitBar520 .sitSub520{font-size:10.5px}
-  #sitBar520 button{height:30px;padding:0 9px;font-size:12.5px;letter-spacing:.05em}
-}
 @media(prefers-reduced-motion:reduce){
-  #windVeil520::after,#sitBar520 .sitHalo520{animation:none}
-  #sitBar520 .sitLotus520{transition:none}
+  #windVeil520::after{animation:none}
+}
+
+/* The full HUD stays in the world. Only the listening aisle and seated
+   views use the unobstructed composition of the teaching court. */
+.enter404 div:has(#listen523){width:max-content;gap:clamp(4px,.62vw,12px)}
+.enter404 :is(#enter,#contemplate,#listen523){white-space:nowrap;letter-spacing:.10em;font-size:clamp(14px,1.04vw,18px);padding:.7em .24em}
+#listen523:hover,#listen523:focus-visible{color:#ffda8e;text-shadow:0 0 12px #ffda8e70}
+@media(max-width:380px),(max-height:500px){
+  .enter404 :is(#enter,#contemplate,#listen523){font-size:13px;padding:.6em .14em}
+}
+body.hearing :is(#act404,#wish405),
+body.hearing-court :is(#hud,#place,#sutra:not(.full),#tip,#pray,#action404,#restore404,#map404,#aim404),
+body.hearing.locked-lotus :is(#joy,#acts),body.hearing.clear-lotus :is(#joy,#acts){display:none!important}
+body.hearing-court #joy{bottom:max(108px,22vh);left:max(14px,env(safe-area-inset-left));opacity:.58;transform:scale(.77);transform-origin:left bottom}
+body.hearing-court #acts{bottom:calc(env(safe-area-inset-bottom,0px) + 108px)}
+#hearing[data-court=no] .h-top,#hearing[data-court=no]::before{display:none}
+body.silent404 #hearing:not(:has(dialog[open])),body.touring404 #hearing,body:has(#settings404[open],#journey[open]) #hearing{display:none}
+body.immerse517 #hearing[data-court=no]:not(:has(dialog[open])) #h-interact{opacity:0;pointer-events:none;transition:opacity 1.15s}
+@media(min-width:761px) and (min-height:521px){
+  body.hearing:not(.touch) #sutra:not(.full){bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+body.hearing:has(#h-actions[open]) :is(#tip,#hud,#sutra,#place,#pray,#action404,#joy,#acts,#aim404){visibility:hidden}
+body.hearing:has(#sutra.full.show) #h-interact{visibility:hidden}
+body.hearing:not(.hearing-court) #hearing #h-current{top:calc(env(safe-area-inset-top,0px) + 81px)}
+#hearing{--leaf:#153c38;--tea:#ffedc2;--mist:rgba(12,44,45,.79);--ink:#fff7e4;--pad:clamp(18px,2.45vw,52px);--edge:clamp(17px,3.3vh,41px);--foot:calc(var(--edge) + env(safe-area-inset-bottom,0px));
+  position:fixed;inset:0;z-index:6;pointer-events:none;color:var(--ink);font:15px/1.4 var(--font-sutra);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:.08em}
+#hearing [hidden],#hearing[hidden]{display:none!important}
+#hearing *{box-sizing:border-box}
+#hearing::before,#hearing::after,#h-fade{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .45s}
+#hearing::before{background:linear-gradient(to bottom,rgba(7,37,52,.56),rgba(5,24,34,.14) 11%,transparent 20%,transparent 80%,rgba(6,35,37,.12) 88%,rgba(4,23,30,.40))}
+#hearing::after{background:linear-gradient(to top,rgba(4,22,27,.81),rgba(7,26,30,.55) 13%,transparent 31%);opacity:0;z-index:-1}
+#hearing[data-seated="yes"]::after{opacity:.94}
+#h-fade{background:#fff4d9;opacity:0;z-index:-2}
+#hearing svg{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#hearing .h-symbols,.h-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#hearing button,#hearing input,#hearing a,#hearing dialog{pointer-events:auto}
+#hearing button{font:inherit;line-height:1.15;letter-spacing:inherit;cursor:pointer;background:none;color:inherit;border:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:39px;min-height:39px;padding:0 12px;border-radius:99px;
+  white-space:nowrap;transition:color .23s,background .23s,box-shadow .23s,transform .2s;touch-action:manipulation}
+#hearing button:disabled{cursor:default;opacity:.55}
+#hearing button:focus-visible,#hearing input:focus-visible,#hearing a:focus-visible{outline:2px solid #fff2b6;outline-offset:4px}
+#hearing #h-script{position:absolute;left:0;right:0;bottom:calc(var(--foot) + clamp(68px,9vh,113px));text-align:center;display:flex;flex-direction:column;align-items:center}
+#hearing #h-verses{display:flex;align-items:center;gap:.76em;font-size:clamp(23px,2.04vw,44px);letter-spacing:.125em;
+  text-shadow:0 1px 5px #071e29,0 2px 17px #061820,0 1px 2px #0b2829;white-space:nowrap}
+#hearing #h-verses>span{display:inline-flex;gap:.41em;color:#fff8e9de;transition:color .23s,text-shadow .23s}
+#hearing #h-verses>span.active{color:#ffe6a3;text-shadow:0 1px 5px #091d21,0 0 13px #381610,0 0 24px #fff8bf8c}
+#hearing #h-verses .dot{font-size:.5em;color:var(--tea)}
+#hearing input[type=range]{--pct:0%;appearance:none;-webkit-appearance:none;width:clamp(105px,10vw,220px);height:26px;margin:0;cursor:pointer;
+  background:linear-gradient(to right,#f6d392 var(--pct),#f6e7bc52 var(--pct)) no-repeat center/100% 3px;accent-color:var(--tea);touch-action:none}
+#hearing input::-webkit-slider-thumb{appearance:none;height:11px;width:11px;border-radius:50%;background:#ffdf9e;border:1px solid #fff4cd;box-shadow:0 1px 6px #10191644}
+#hearing input::-moz-range-thumb{height:10px;width:10px;border-radius:50%;background:var(--tea)}
+#hearing .h-dialog{position:fixed;inset:0;margin:auto;width:min(418px,calc(100vw - 32px));max-height:calc(100dvh - 38px);overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(155deg,#214b44f7,#0c2b30fa);color:var(--ink);padding:23px 27px;border:1px solid #e8ca91a6;border-radius:24px;
+  box-shadow:0 20px 95px #011e2166;font:16px/1.86 var(--font-sutra);letter-spacing:.08em}
+#hearing .h-dialog::backdrop{background:#041e2673;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#hearing .h-dialog h2,#hearing .h-dialog h3{font-size:21px;color:var(--tea);letter-spacing:.12em;margin:0;font-weight:600}
+#hearing .h-dialog h3{font-size:16px;margin:17px 0 8px}
+#hearing .h-dialog p{font-size:14px;color:#e7ede3;margin:8px 0 15px;letter-spacing:.04em}
+#hearing .h-dialog-header,#hearing .h-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;gap:9px}
+#hearing .h-dialog-header{padding:0 0 14px;border-bottom:1px solid #f5dbab42;margin-bottom:10px}
+#hearing .h-row button,#hearing .h-dialog-header button{border:1px solid #ecd19757;color:var(--tea);font-size:14px}
+#hearing .h-dialog-header button{width:38px;padding:0}
+#hearing .h-row input[type=range]{width:50%}
+#hearing #h-credit,#hearing #h-reader small,#hearing #h-source{font-size:13px;letter-spacing:.08em;color:#e2e2cf}
+#hearing #h-lines{margin:6px 0 14px;font-size:17px;line-height:1.94;letter-spacing:.12em}
+#hearing .h-dialog .h-select{font-size:13px;color:#ffe1a6;margin:8px 0 9px;letter-spacing:.08em}
+#hearing #h-lines button{font-size:inherit;width:100%;margin:2px 0;color:#fff3d9;text-align:left;line-height:1.78;padding:7px 12px;justify-content:space-between;border-radius:11px;border:1px solid #f2ddaa16}
+#hearing #h-lines button:hover,#hearing #h-lines button.h-present{background-color:#ffe5a319;color:#ffe6a5;border-color:#f2ddaa44}
+#hearing #h-lines time{font:12px/1 system-ui;letter-spacing:.06em;color:#f6dfadc9;font-variant-numeric:tabular-nums}
+#hearing #h-source{color:#fdd995;text-underline-offset:4px}
+#hearing #h-reader small{float:right;margin-top:4px}
+
+body.hearing.sitting520 #joy,body.hearing:has(#h-actions[open]) #joy{display:none!important}
+#hearing .h-top{position:absolute;top:calc(var(--edge) + env(safe-area-inset-top,0px));left:calc(var(--pad) + env(safe-area-inset-left,0px));display:flex;gap:11px;align-items:center;
+  color:#fff6df;text-shadow:0 1px 4px #193e46c9,0 2px 14px #04343ad5;transition:opacity .35s}
+#hearing .h-top strong{display:block;font:600 clamp(21px,1.71vw,32px)/1.1 var(--font-sutra);letter-spacing:.22em}
+#hearing .h-top small{display:block;letter-spacing:.14em;font-size:13px;margin-top:6px}
+#hearing .h-top svg.h-stamp{width:46px;height:49px;stroke-width:1.26;color:#ffebbb;filter:drop-shadow(0 2px 4px #19333466)}
+#hearing #h-interact,#hearing #h-status,#hearing #h-current,#hearing #h-playback{
+  display:flex;align-items:center;justify-content:center;gap:12px;color:#fff1ce;border-radius:50px;white-space:nowrap;
+  background:linear-gradient(140deg,rgba(27,72,60,.93),rgba(9,40,45,.93));border:1px solid #ffe2a6bc;
+  box-shadow:0 4px 25px #061e2370,inset 0 1px #fdeec42a;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#hearing #h-status,#hearing #h-current{position:absolute;top:calc(var(--edge) + 66px);left:50%;transform:translateX(-50%);font-size:14px;padding:9px 19px;max-width:95vw;white-space:normal}
+#hearing #h-current{top:var(--edge);font-size:15px}
+#hearing #h-current svg{display:none}
+body.sitting520 #hearing #h-current svg{display:inline-block;vertical-align:middle;margin-right:9px;color:#ffdc91;
+  transform:scale(var(--lotus520,1));transition:transform .12s linear}
+#hearing #h-interact{position:absolute;bottom:var(--foot);left:50%;transform:translateX(-50%);max-width:96vw;
+  font-size:17px;letter-spacing:.12em;padding:7px 19px 7px 10px;min-height:51px;transition:opacity .25s,box-shadow .24s}
+#hearing #h-interact kbd,#hearing #h-interact .h-touch{display:grid;place-items:center;
+  background:linear-gradient(150deg,#fff6d6,#e7c78a);border:1px solid #fff0c199;border-radius:50%;width:34px;height:34px;
+  color:#254840;font:600 16px system-ui;letter-spacing:0;box-shadow:0 1px 5px #061c1955}
+#hearing #h-interact .h-touch{display:none;padding:4px}
+#hearing #h-more{width:18px;color:#ffe0a8}
+#hearing #h-interact[data-direct="yes"]{color:#24453d;background:linear-gradient(155deg,#fff4cf,#eac689);font-weight:600}
+#hearing #h-interact[data-direct="yes"] kbd,#hearing #h-interact[data-direct="yes"] .h-touch{background:#174039;color:#ffedc4}
+#hearing #h-interact[data-direct="yes"] #h-more{display:none}
+#hearing #h-interact:hover{box-shadow:0 2px 23px #111b1b8f,inset 0 0 21px #ffe4a62b,0 0 0 3px #fff2ca61}
+#hearing #h-interact:active{transform:translateX(-50%) scale(.97)}
+#hearing #h-focus{position:absolute;top:50%;left:50%;width:6px;height:6px;border-radius:50%;background:#ffefcd;
+  transform:translate(-50%,-50%);box-shadow:0 0 0 1px #152f378a,0 0 0 5px #fcf2ce24;opacity:.8}
+#hearing:has(#h-actions[open]) :is(.h-top,#h-interact,#h-script,#h-focus,#h-current,#h-status){opacity:0;pointer-events:none}
+#hearing[data-clean="yes"] :is(.h-top,#h-interact,#h-focus,#h-current){opacity:0;visibility:hidden;pointer-events:none}
+#hearing[data-clean="yes"] #h-script{bottom:calc(var(--foot) + 12px)}
+#hearing[data-clean="yes"]::before,#hearing[data-sub="no"]::after{opacity:0}
+#hearing[data-clean="yes"][data-sub="yes"]::after{opacity:.5}
+#hearing #h-script{transition:opacity .2s}
+#hearing #h-actions{
+  --bottom:0px;--diam:min(61dvh,92vw,548px);--rad:calc(var(--diam) * .385);--leaf-size:calc(var(--diam) * .226);
+  color:#fff2d3;position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;
+  background:transparent;border:0;overflow:hidden;margin:0;outline:none;padding:0;
+  font:16px/1.4 var(--font-sutra);letter-spacing:.09em;touch-action:manipulation}
+#hearing #h-actions[open]{display:grid;place-items:center;align-content:center;gap:clamp(16px,4.8dvh,54px)}
+#hearing #h-actions::backdrop{background:radial-gradient(ellipse at center,#092d2ed4,#092e3961 66%,#08283368);
+  backdrop-filter:blur(5px) saturate(.8);-webkit-backdrop-filter:blur(5px) saturate(.8)}
+#hearing #h-wheel{position:relative;width:var(--diam);height:var(--diam);font-size:clamp(14px,calc(var(--diam)*.035),18px)}
+#hearing .h-orbit,#hearing .h-orbit::before,#hearing .h-orbit::after{
+  position:absolute;inset:11.5%;border-radius:50%;border:1px solid #f3db9c8a;content:"";pointer-events:none}
+#hearing .h-orbit{box-shadow:0 0 65px #ffe9a729,inset 0 0 44px #ffecb31a;background:#06323130}
+#hearing .h-orbit::before{inset:-3%;border-color:#fff1cb88;border-style:dotted}
+#hearing .h-orbit::after{inset:26%;border-color:#e5cc9266;box-shadow:0 0 0 6px #ffe1a40c}
+#hearing #h-back,#hearing .h-leaf{color:#fff3d5;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  position:absolute;left:50%;top:50%;padding:0;background:none;letter-spacing:.085em;gap:0;border:0}
+#hearing #h-back{width:29%;height:29%;transform:translate(-50%,-50%);border-radius:50%;gap:6px;border:1px solid #ffebbf78;background:#123d3bcf;
+  box-shadow:0 0 0 5px #fff0c223,inset 0 0 24px #ffe0a214;letter-spacing:.13em}
+#hearing #h-back svg{width:1.88em;height:1.88em;stroke-width:1.22;color:#f8d086}
+#hearing #h-wheel-title{font-weight:600;line-height:1.22;letter-spacing:.11em}
+#hearing #h-return{font-size:.76em;color:#f2dfb6bf;letter-spacing:.17em}
+#hearing .h-leaf{
+  --pos:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-1 * var(--rad))) rotate(calc(-1 * var(--angle)));
+  transform:var(--pos);width:var(--leaf-size);height:var(--leaf-size);border-radius:48%;gap:.51em;isolation:isolate;
+  animation:openPetal .3s cubic-bezier(.18,.76,.28,1.05) both;animation-delay:var(--delay)}
+#hearing .h-leaf::before,#hearing .h-leaf::after{content:"";position:absolute;inset:0;z-index:-1;
+  border-radius:73% 27% 61% 39% / 61% 27% 73% 39%;transform:rotate(calc(var(--angle) - 45deg));
+  border:1px solid #f4d496b8;background:radial-gradient(ellipse at 76% 27%,#357568,#113e40 72%,#0b3339);
+  box-shadow:0 6px 26px #041a2052,inset 0 0 30px #ffe09d0c;transition:filter .19s,border-color .19s}
+#hearing .h-leaf::after{inset:5%;border:1px solid #ebd39e39;background:transparent;box-shadow:none}
+#hearing .h-leaf svg{width:1.5em;height:1.5em;stroke-width:1.48;color:#f9dc9c}
+#hearing .h-leaf b{font-size:clamp(13px,calc(var(--leaf-size)*.15),18px);font-weight:500;letter-spacing:.065em;line-height:1.15;text-shadow:0 1px 7px #0724216b}
+#hearing .h-leaf.primary,#hearing .h-leaf[aria-pressed=true]{color:#163d37}
+#hearing .h-leaf:is(.primary,[aria-pressed=true])::before{border-color:#fff5d7;background:linear-gradient(135deg,#fff4d7 13%,#f7db9e 60%,#e1af65);box-shadow:0 0 22px #f0ce7b54}
+#hearing .h-leaf:is(.primary,[aria-pressed=true])::after{border-color:#ab733d4a}
+#hearing .h-leaf:is(.primary,[aria-pressed=true]) svg{color:#2f5b49}
+#hearing .h-leaf:is(.primary,[aria-pressed=true]) b{font-weight:600;text-shadow:none}
+#hearing .h-leaf:is(:hover,:focus-visible)::before{filter:brightness(1.21);border-color:white;box-shadow:0 0 0 3px #ffeeab6b,0 4px 27px #e1bb7657}
+#hearing .h-leaf:focus-visible{outline:none}
+#hearing .h-leaf:hover,#hearing #h-back:hover{background-color:transparent}
+#hearing #h-back:hover{background:#28584f}
+@keyframes openPetal{from{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-.45 * var(--rad))) rotate(calc(-1 * var(--angle))) scale(.66)}to{opacity:1;transform:var(--pos)}}
+#hearing #h-actions[data-page="wishes"] #h-wheel{height:auto;width:min(92vw,550px);display:flex;flex-direction:column-reverse;align-items:stretch;
+  max-height:calc(95dvh - var(--bottom));padding:15px 18px 18px;gap:12px;border:1px solid #efcf8ea3;background:linear-gradient(150deg,#163e38f5,#112f37fa);
+  border-radius:28px;box-shadow:0 15px 75px #041a2055}
+#hearing #h-actions[data-page="wishes"] :is(.h-orbit,#h-return){display:none}
+#hearing #h-actions[data-page="wishes"] #h-back{position:static;transform:none;width:auto;height:38px;box-shadow:none;border:0;background:transparent;
+  flex-direction:row;align-self:flex-start;gap:12px;padding:0 10px;font-size:18px}
+#hearing #h-actions[data-page="wishes"] #h-back svg{width:19px;height:19px}
+#hearing #h-actions[data-page="wishes"] #h-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#hearing #h-items .h-wish{white-space:normal;line-height:1.25;flex-direction:column;font-size:14px;min-height:78px;gap:6px;letter-spacing:.06em;
+  background:linear-gradient(155deg,#fbe5a00d,#e6fcd40a);border:1px solid #ffe3b02e;border-radius:16px;padding:6px 2px}
+#hearing #h-items .h-wish span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb,var(--hue) 65%,white);
+  color:#fff7de;background:color-mix(in srgb,var(--hue) 49%,#13373be3);font-size:20px;line-height:1}
+#hearing #h-items .h-wish:hover,#hearing #h-items .h-wish:focus-visible{background:#ffe2a71c;border-color:#ffe2a7b3}
+#hearing #h-actions:has(#h-playback:not([hidden])){--bottom:75px}
+#hearing #h-playback{gap:10px;padding:5px 8px;max-width:94vw;font-size:15px}
+#hearing #h-playback button{padding:0;width:42px;min-height:39px}
+#hearing #h-playback #h-time{width:clamp(116px,22vw,280px)}
+#hearing #h-clock{letter-spacing:.02em;font:12px/1.15 system-ui;font-variant-numeric:tabular-nums}
+#hearing .h-dialog .h-row{justify-content:flex-start}
+#hearing .h-row>span:first-child,#hearing .h-row>label:first-child{margin-right:auto}
+#hearing .h-row button[aria-pressed=false],#hearing .h-row button[aria-checked=false]{color:#e3eada8c}
+#hearing .h-row button[aria-pressed=true],#hearing .h-row button[aria-checked=true]{background:#ffe6b213}
+#hearing .h-row button>svg{width:17px;height:17px}
+#hearing .h-row:last-child{justify-content:space-between}
+#hearing .h-dialog h3{margin-top:12px}
+#hearing .h-dialog p{margin:7px 0}
+#hearing :is(.h-dialog,#h-playback) button:hover{background-color:#f9eac71a}
+body.touch #hearing #h-interact kbd{display:none}
+body.touch #hearing #h-interact .h-touch{display:grid}
+@media(max-width:550px),(max-height:580px){
+ #hearing{--pad:15px;--edge:15px}
+ #hearing .h-top{gap:7px}
+ #hearing .h-top strong{font-size:18px}
+ #hearing .h-top small{font-size:12px;margin-top:5px}
+ #hearing .h-top svg.h-stamp{width:37px;height:39px}
+ #hearing #h-actions{--diam:min(73dvh,93.5vw);--leaf-size:calc(var(--diam)*.24);--rad:calc(var(--diam)*.375)}
+ #hearing #h-back{width:31%;height:31%;gap:4px}
+ #hearing #h-back svg{width:1.55em;height:1.55em}
+ #hearing #h-wheel-title{font-size:14px}
+ #hearing .h-leaf{gap:.34em}
+ #hearing .h-leaf b{letter-spacing:.025em}
+ #hearing .h-dialog{padding:16px 17px}
+ #hearing .h-dialog .h-row button{min-width:0;padding:0 10px;font-size:13px}
+ #hearing #h-verses{font-size:clamp(18px,5.38vw,24px);letter-spacing:.09em}
+ #hearing #h-playback{gap:6px;padding:4px 6px}
+ #hearing #h-playback #h-time{width:clamp(108px,34vw,174px)}
+ #hearing #h-playback button{width:36px;min-width:36px}
+ #hearing #h-actions[data-page="wishes"] #h-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #hearing #h-items .h-wish{min-height:68px;font-size:13px;gap:4px}
+ #hearing #h-interact{min-height:47px;font-size:16px;gap:10px}
+ #hearing #h-current{top:calc(var(--edge) + 60px)}
+}
+@media(max-height:460px){
+ #hearing #h-actions{--diam:min(73dvh,83vw);--leaf-size:calc(var(--diam)*.25);--rad:calc(var(--diam)*.37)}
+ #hearing #h-actions[open]{gap:8px}
+ #hearing #h-wheel-title{font-size:13px;letter-spacing:.03em}
+ #hearing #h-back svg{height:16px}
+ #hearing .h-leaf b{font-size:clamp(11px,3.42dvh,13px)}
+ #hearing .h-leaf svg{width:17px;height:17px}
+ #hearing .h-top svg.h-stamp,#hearing .h-top strong{display:none}
+ #hearing .h-top small{font-size:13px}
+ #hearing #h-interact{min-height:42px;bottom:10px;padding:5px 14px 5px 7px}
+ #hearing #h-script{bottom:63px}
+ #hearing #h-actions[data-page="wishes"] #h-items{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #hearing #h-items .h-wish{min-height:52px;flex-direction:row;gap:5px;letter-spacing:0}
+ #hearing #h-items .h-wish span{height:24px;width:24px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){#hearing *,#hearing::before,#hearing::after{transition:none!important;animation:none!important}}
+#hearing #h-destination #h-reason{font-size:16px;line-height:1.8;margin:4px 0 18px}
+#hearing #h-destination #h-depart{background:var(--tea);color:var(--leaf);font-weight:600;border-color:#e4b973}
+#hearing #h-destination .h-row button{min-height:45px;padding:7px 16px}
+#hearing #h-destination .h-row{gap:12px;flex-wrap:wrap}
+
+/* Keep direct choice of all ten directions as well as E to turn or leave. */
+body.hearing:has(#mirror405:not([hidden])) #h-current,
+body.hearing:has(#h-actions[open]) #mirror405{visibility:hidden}
+body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
+@media(max-width:620px) and (orientation:portrait){
+  body.hearing.touch:not(.hearing-court){--mapFoot404:calc(142px + env(safe-area-inset-bottom,0px))}
+  body.hearing.touch:not(.hearing-court) :is(#joy,#acts){bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  body.hearing.touch #mirror405{bottom:calc(180px + env(safe-area-inset-bottom,0px))}
+  body.hearing.touch #hearing[data-court=no] #h-interact{bottom:calc(10px + env(safe-area-inset-bottom,0px));min-height:45px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  body.hearing.touch #action404,body.hearing.touch #mirror405{bottom:calc(69px + env(safe-area-inset-bottom,0px))}
+  body.hearing.touch #hearing[data-court=no] #h-interact{font-size:14px;gap:6px;padding:5px 11px}
 }
 /* end r404 style */
 </style>
@@ -1136,7 +1311,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R522</span>
+    <span class="release406" data-release>R523</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1203,7 +1378,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R522</span>
+  <span class="release406" data-release>R523</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1215,7 +1390,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
         <span>入庭漫遊</span>
         <svg aria-hidden="true" viewBox="0 0 44 18"><path d="M1 9H41M31 2L41 9L31 16" stroke="currentColor" stroke-width="1.1" fill="none"/></svg>
       </button>
-      <div><button id="enter" type="button">蓮華化生</button><i></i><button id="contemplate" type="button">觀想進入</button></div>
+      <div><button id="enter" type="button">蓮華化生</button><i></i><button id="contemplate" type="button">觀想進入</button><i></i><button id="listen523" type="button" disabled>華嚴聞法</button></div>
     </div>
   </div>
   <div id="introControls404"><button id="triadIntro405" type="button" aria-haspopup="dialog" aria-controls="settings404">西方三聖</button>
@@ -1231,7 +1406,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
       <path d="M6 7C0 8 0 13 8 14M14 14C22 13 22 8 16 7M6 11L9 14L6 17"/><circle cx="11" cy="7" r="3.4"/>
     </svg><span>環看</span>
   </button>
-  <button id="wish405" type="button" aria-controls="mirror405" hidden>樹中觀國 <kbd id="wishKey405">B</kbd></button>
+  <button id="wish405" type="button" aria-controls="mirror405" hidden>樹中觀國 <kbd id="wishKey405">E</kbd></button>
   <button type="button" id="act404"><span id="actText404">聽樹音</span><kbd id="actionKey404">E</kbd></button>
 </div>
 <section id="mirror405" aria-label="寶樹映國" hidden>
@@ -1309,7 +1484,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
         <button type="button" id="statuePage404" aria-pressed="false" aria-controls="statueOptions404">三聖</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R522</span>
+      <span class="release406" data-release>R523</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -1403,22 +1578,22 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
         <dt>Esc　／　P</dt><dd>顯示游標　／　切換鎖定</dd>
         <dt id="flightKeys404">空白鍵　／　F</dt><dd>跳躍　／　起飛或落地</dd>
         <dt id="liftKeys404">飛行時空白鍵　／　C</dt><dd>上升　／　下降</dd>
-        <dt id="interactKey404">點一下　／　E</dt><dd>金幢寶珠、寶樹、珠燈、簷鈴、摩尼珠、池水與箜篌</dd>
+        <dt id="interactKey404">點一下　／　E</dt><dd>與眼前景物互動，有多個動作時開啟選單</dd>
         <dt id="closeKey404">滾輪　／　長按 Q</dt><dd>調整視野　／　近看</dd>
         <dt>環看　／　0</dt><dd>隨行觀音、繞看講堂與童子　／　回正</dd>
         <dt>M　／　V</dt><dd>遊境　／　水深</dd>
         <dt>巡看時任一移動鍵　／　Esc</dt><dd>停下，從原處漫遊</dd>
-        <dt>T　／　N</dt><dd>讀經　／　念佛</dd>
+        <dt>望向空處互動</dt><dd>應念變現、靜坐、讀經、念佛與華嚴聞法</dd>
         <dt>G　／　L</dt><dd>烘焙間接光　／　即時光線追蹤</dd>
-        <dt>X　／　R</dt><dd>應念變現　／　散花</dd>
-        <dt>Z</dt><dd>敷蓮靜坐　／　隨息觀想</dd>
-        <dt>B　／　[　]</dt><dd>面向寶樹觀國　／　轉觀十方</dd>
+        <dt>面向寶樹互動</dt><dd>聽樹音或樹中觀國</dd>
+        <dt>面向講席互動</dt><dd>選擇文殊或普賢，入席聽法、供養、選讀經文</dd>
         <dt>H　／　Esc</dt><dd>隱藏介面　／　設定</dd>
       </dl>
       </div>
       <div class="mobile404">
       <h3>漫遊</h3>
       <p>左下圓盤行走，右半邊滑動轉頭。邊走邊點「跳躍」可以越過寶欄，點「飛行」即可起飛。輕觸寶樹、珠燈或池水，滑過箜篌就能撥弦。雙指開合可調整視野。</p>
+      <p>點下方互動鈕可與眼前景物互動。望向空處點「應念」可選華嚴聞法、靜坐或應念變現。</p>
       <p>從「遊境」到琉璃地與金幢，輕點寶珠看彩光映回地面。在講堂造像或妙華宮殿選「環看」後，在右側拖曳轉動視角，移動便回到自由飛行。</p>
       <p>點左上地名可讀經文。從「遊境」選一處主景，畫面會自動巡看各個角度，輕觸畫面就能停下漫遊。水深也在「遊境」調整。隱藏介面後，輕點兩下畫面即可恢復。</p>
       </div>
@@ -1454,6 +1629,100 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
     <button type="button" id="skipVow404">略過此段</button>
   </footer>
 </section>
+
+<main id="hearing" aria-label="應念互動與華嚴聞法" hidden>
+  <svg class="h-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="h-lotus" viewBox="0 0 32 32">
+      <path d="M16 25C9 20 10 12 16 5C22 12 23 20 16 25ZM11 14Q8 11 3.5 10Q4 23 16 25Q28 23 28.5 10Q24 11 21 14M5 18L1 17Q4 26 16 25Q28 26 31 17L27 18M9 27Q16 29 23 27"/>
+    </symbol>
+    <symbol id="h-speaker" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></symbol>
+    <symbol id="h-quiet" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 9L22 15M16 15L22 9"/></symbol>
+    <symbol id="h-sub" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 11H12M15 11H18M6 15H9M12 15H18"/></symbol>
+    <symbol id="h-menu" viewBox="0 0 24 24"><path d="M3 6H13M17 6H21M3 12H6M10 12H21M3 18H13M17 18H21"/><circle cx="15" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></symbol>
+    <symbol id="h-hide" viewBox="0 0 24 24"><path d="M8 3H3V8M16 3H21V8M3 16V21H8M16 21H21V16M9 12H15"/></symbol>
+    <symbol id="h-show" viewBox="0 0 24 24"><path d="M3 8H8V3M16 3V8H21M3 16H8V21M16 21V16H21"/></symbol>
+    <symbol id="h-book" viewBox="0 0 24 24"><path d="M12 7Q7 4 2 5V18Q7 17 12 20Q17 17 22 18V5Q17 4 12 7V20"/></symbol>
+    <symbol id="h-pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3.5"/></symbol>
+    <symbol id="h-i-play" viewBox="0 0 24 24"><path d="M7 5L19 12L7 19Z" fill="currentColor"/></symbol>
+    <symbol id="h-replay" viewBox="0 0 24 24"><path d="M3 5V11H9M3 11A9 9 0 1 1 5 18"/></symbol>
+    <symbol id="h-close" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></symbol>
+    <symbol id="h-bow" viewBox="0 0 24 24"><path d="M2 19L6 15L9 5Q10 2 11 5L10 13M22 19L18 15L15 5Q14 2 13 5L14 13M7 21L11 18L12 16V10Q12 8 10.5 9L8 14M17 21L13 18L12 16V10Q12 8 13.5 9L16 14"/></symbol>
+    <symbol id="h-eye" viewBox="0 0 24 24"><path d="M2 12Q12-1 22 12Q12 25 2 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+    <symbol id="h-flower" viewBox="0 0 24 24"><path d="M12 9C4-3 22-2 14 9C24 2 27 17 15 13C26 20 12 27 12 15C10 27-1 19 9 13C-3 17 0 3 10 9Z"/><circle cx="12" cy="12" r="2.3"/></symbol>
+    <symbol id="h-change" viewBox="0 0 24 24"><path d="M4 12Q4 4 12 4Q17 4 20 9M20 4V9H15M20 12Q20 20 12 20Q7 20 4 15M4 20V15H9"/></symbol>
+    <symbol id="h-leave" viewBox="0 0 24 24"><path d="M14 5V3H4V21H14V19M9 12H22M17 7L22 12L17 17"/></symbol>
+    <symbol id="h-back-icon" viewBox="0 0 24 24"><path d="M20 12H4L11 5M4 12L11 19"/></symbol>
+    <symbol id="h-spark" viewBox="0 0 24 24"><path d="M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4ZM18 1Q18 5 22 6Q18 7 18 11Q17 7 14 6Q17 5 18 1ZM20 16V21M17.5 18.5H22.5"/></symbol>
+    <symbol id="h-face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M6 10Q8 12 10 10M14 10Q16 12 18 10M9 16Q12 18 15 16"/></symbol>
+    <symbol id="h-whole" viewBox="0 0 24 24"><path d="M9 3H3V9M15 3H21V9M3 15V21H9M15 21H21V15M7 17Q12 10 17 17Z"/><circle cx="12" cy="9" r="3.1"/></symbol>
+    <symbol id="h-mount" viewBox="0 0 24 24"><ellipse cx="3.8" cy="10" rx="1.7" ry="2.7"/><ellipse cx="9" cy="6" rx="1.9" ry="3"/><ellipse cx="15" cy="6" rx="1.9" ry="3"/><ellipse cx="20.2" cy="10" rx="1.7" ry="2.7"/><path d="M5 18Q5 15 10 12Q12 10 14 12Q23 18 17 21Q12 19 7 21Q5 21 5 18Z"/></symbol>
+    <symbol id="h-tree" viewBox="0 0 24 24"><path d="M12 22V8M12 14L8 10M12 12L16 8M7 22H17M12 3Q17 1 18 7C25 8 21 20 12 17C3 20-1 8 6 7Q7 1 12 3Z"/></symbol>
+    <symbol id="h-place" viewBox="0 0 24 24"><path d="M2 9L12 3L22 9M4 10H20M6 11V20M18 11V20M3 21H21M10 20V14H14V20"/></symbol>
+    <symbol id="h-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.35" fill="currentColor"/><circle cx="12" cy="12" r="1.35" fill="currentColor"/><circle cx="19" cy="12" r="1.35" fill="currentColor"/></symbol>
+  </svg>
+  <div id="h-fade"></div>
+  <header class="h-top">
+    <svg class="h-stamp" viewBox="0 0 44 46" aria-hidden="true">
+      <path d="M5 25A17 17 0 1 1 39 25M12 35Q22 39 32 35M16 39H28" opacity=".8"/>
+      <path d="M6 19A16 16 0 0 1 38 19" stroke-dasharray=".1 2.6" stroke-width="1.7"/>
+      <use href="#h-lotus" x="4" y="5" width="36" height="36"/><path d="M22 39V43M20 41H24"/>
+    </svg>
+    <span><strong id="h-title">華嚴聞法</strong><small id="h-which"></small></span>
+  </header>
+  <p id="h-status" role="status" hidden></p>
+  <div id="h-script" hidden>
+    <div id="h-verses" aria-hidden="true"></div><div class="h-sr" id="h-announce" aria-live="polite"></div>
+  </div>
+  <div id="h-focus" hidden aria-hidden="true"></div>
+  <div id="h-current" aria-live="polite" hidden><svg aria-hidden="true"><use href="#h-lotus"/></svg><span id="h-phase"></span></div>
+  <button id="h-interact" aria-label="應念互動" aria-keyshortcuts="E" aria-expanded="false" aria-controls="h-actions">
+    <kbd>E</kbd><svg class="h-touch"><use href="#h-lotus"/></svg><span id="h-action-name">應念</span>
+    <svg id="h-more"><use href="#h-dots"/></svg>
+  </button>
+  <dialog id="h-actions" aria-labelledby="h-wheel-title">
+    <section id="h-wheel">
+      <div class="h-orbit" aria-hidden="true"></div>
+      <div id="h-items" role="group" aria-label="可用動作"></div>
+      <button type="button" id="h-back" aria-label="收起選單">
+        <svg><use href="#h-lotus"/></svg>
+        <span id="h-wheel-title">應念</span><small id="h-return">收起</small>
+      </button>
+    </section>
+    <div id="h-playback" hidden>
+      <button id="h-play" aria-label="暫停講經"><svg><use href="#h-pause"/></svg></button>
+      <input id="h-time" aria-label="講經進度" type="range" min="0" max="100" value="0" step=".01"/>
+      <time id="h-clock"></time>
+      <button id="h-restart" aria-label="從頭重聽" title="從頭重聽"><svg><use href="#h-replay"/></svg></button>
+    </div>
+  </dialog>
+  <dialog class="h-dialog" id="h-options" aria-labelledby="h-op-title">
+    <div class="h-dialog-header"><h2 id="h-op-title">聞法設定</h2><button data-close aria-label="關閉"><svg><use href="#h-close"/></svg></button></div>
+    <div class="h-row"><label for="h-level">講經音量</label><input type="range" id="h-level" min="0" max="120" step="1" value="94"></div>
+    <div class="h-row"><span>聲音與字幕</span>
+      <button id="h-volume" aria-pressed="true"><svg><use href="#h-speaker"/></svg><span>聲音</span></button>
+      <button id="h-cc" aria-pressed="true"><svg><use href="#h-sub"/></svg><span>字幕</span></button>
+    </div>
+    <div class="h-row"><span>人物與坐騎</span><button id="h-animate" role="switch" aria-checked="true">自然動作</button></div>
+    <div class="h-row"><span>畫面</span><button id="h-graphics">畫質設定</button><button id="h-clear">隱藏介面</button></div>
+    <div class="h-row"><button id="h-world">漫遊選單</button><button id="h-journey">遊境</button></div>
+    <h3>一鍵應念</h3>
+    <p>看向物件或把游標移到它上面，按 <span data-interact>E</span> 互動。只有一個動作就直接執行，有多種選擇才會展開選單。</p>
+    <p>對著空處按 <span data-interact>E</span> 也能打開選單。點選動作，或移到選項上再按 <span data-interact>E</span>。點中央返回或收起。隱藏介面後按互動鍵或點畫面即可恢復。</p>
+    <p>也可直接點物件或下方的互動鈕。用移動鍵或左側搖桿行走，拖曳環看，滾輪或雙指縮放。</p>
+    <div class="h-row"><button id="h-home">返回講席前</button><button id="h-read">閱讀經文</button></div>
+  </dialog>
+  <dialog class="h-dialog" id="h-destination" aria-labelledby="h-dest-title" aria-describedby="h-reason">
+    <div class="h-dialog-header"><h2 id="h-dest-title"></h2><button data-close aria-label="關閉"><svg><use href="#h-close"/></svg></button></div>
+    <p id="h-reason"></p>
+    <div class="h-row"><button id="h-stay">留在原地</button><button id="h-depart"></button></div>
+  </dialog>
+  <dialog class="h-dialog" id="h-reader" aria-labelledby="h-read-title">
+    <div class="h-dialog-header"><h2 id="h-read-title"></h2><button data-close aria-label="關閉"><svg><use href="#h-close"/></svg></button></div>
+    <div id="h-credit"></div><p class="h-select">點選任一段，從這裡開始聽</p><article id="h-lines"></article>
+    <a id="h-source" target="_blank" rel="noopener noreferrer">查閱經文原典 ↗</a>
+    <small>講經聲音由 AI 合成</small>
+  </dialog>
+</main>
 <!-- end r404 intro -->
 <div id="ritual" hidden><canvas></canvas><div class="rcard"><div class="rtext"></div><div class="rsrc"></div></div><button class="hud-btn glass" id="skip" type="button">直接進入</button></div>
 <div id="fail">此裝置的瀏覽器未能開啟 3D 畫面（需要 WebGL 2）。<br>請換用較新的 Chrome、Safari 或 Edge 再試。</div>
@@ -1465,7 +1734,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
 // longer pause. The world begins once every early part is here. If one will
 // not come, the title says so and offers to load the page again.
 (()=>{
-  const got={},landed=new Set(),wait={},tries={},early={"wenshu":["wenshu.70690ed3f2.js",479727],"wenshu-1024":["wenshu-1024.b4245128c1.js",190392],"puxian":["puxian.24082afeb4.js",462679],"puxian-1024":["puxian-1024.be16ae371d.js",155300],"buddha":["buddha.8ad973faf9.js",1238987],"buddha-1024":["buddha-1024.bca66d8031.js",367824],"guanyin":["guanyin.47588c3472.js",1084756],"guanyin-1024":["guanyin-1024.ac9c60896c.js",352661],"shizhi":["shizhi.ae36b30ec2.js",1266599],"shizhi-1024":["shizhi-1024.3d52e5c807.js",429496],"lean":["lean.559f047dae.js",1220701],"scene1":["scene1.a050ca260d.js",4406063],"scene2":["scene2.f3d7993f16.js",82955],"scene3":["scene3.75c0908089.js",76875],"scene4":["scene4.26718d5fe9.js",76627],"scene5":["scene5.f62ee2d6d6.js",336323],"scene6":["scene6.f46d6769c4.js",211127],"scene7":["scene7.90a0d9db5e.js",210047],"scene8":["scene8.a35e18c282.js",640571],"scene9":["scene9.42f82a28b4.js",199119],"scene10":["scene10.dc393af544.js",105756],"scene11":["scene11.71b90a54ab.js",1025180],"scene12":["scene12.f99feb5414.js",3163060],"scene13":["scene13.b203d6df43.js",2051468],"scene14":["scene14.e9a88fee92.js",1318360],"scene15":["scene15.3fa40f7db6.js",957772],"scene16":["scene16.982031c340.js",1035688],"scene17":["scene17.777e666e45.js",90260],"scene18":["scene18.ca694b7620.js",89432],"scene19":["scene19.fafb1e4ca9.js",90668],"scene20":["scene20.fefe00975d.js",198352],"scene21":["scene21.dc8e529d2d.js",517464]},late={"maitreya":"maitreya.a77215ec27.js","maitreya-2048":"maitreya-2048.3a1c3a4ad9.js","maitreya-4096":"maitreya-4096.bfd89cd3f7.js","song":"song.1aca4d9e09.js","song-2048":"song-2048.095f61b76b.js","song-4096":"song-4096.af827513d8.js","wenshu-2048":"wenshu-2048.cd74c94d38.js","wenshu-4096":"wenshu-4096.e9916dbe9a.js","puxian-2048":"puxian-2048.9207c7b6b0.js","puxian-4096":"puxian-4096.4f230390ac.js","white":"white.ff96939f46.js","white-2048":"white-2048.1c6549bfd8.js","white-4096":"white-4096.0cf8b85dfe.js","rose":"rose.239795375b.js","rose-2048":"rose-2048.365f769f32.js","rose-4096":"rose-4096.986f99fbee.js","buddha-2048":"buddha-2048.fa8b2dcccf.js","buddha-4096":"buddha-4096.fe7e81f483.js","guanyin-2048":"guanyin-2048.4758224895.js","guanyin-4096":"guanyin-4096.689451ce5e.js","shizhi-2048":"shizhi-2048.da70d2f552.js","shizhi-4096":"shizhi-4096.7f4edc52d6.js","lean-rest":"lean-rest.d553831cfa.js","grove":"grove.54cc2656e5.js"},total=24132289;let sum=0,here=0,timer;
+  const got={},landed=new Set(),wait={},tries={},early={"wenshu":["wenshu.70690ed3f2.js",479727],"wenshu-1024":["wenshu-1024.b4245128c1.js",190392],"puxian":["puxian.24082afeb4.js",462679],"puxian-1024":["puxian-1024.be16ae371d.js",155300],"buddha":["buddha.8ad973faf9.js",1238987],"buddha-1024":["buddha-1024.bca66d8031.js",367824],"guanyin":["guanyin.47588c3472.js",1084756],"guanyin-1024":["guanyin-1024.ac9c60896c.js",352661],"shizhi":["shizhi.ae36b30ec2.js",1266599],"shizhi-1024":["shizhi-1024.3d52e5c807.js",429496],"lean":["lean.559f047dae.js",1220701],"scene1":["scene1.a050ca260d.js",4406063],"scene2":["scene2.f3d7993f16.js",82955],"scene3":["scene3.75c0908089.js",76875],"scene4":["scene4.26718d5fe9.js",76627],"scene5":["scene5.f62ee2d6d6.js",336323],"scene6":["scene6.f46d6769c4.js",211127],"scene7":["scene7.90a0d9db5e.js",210047],"scene8":["scene8.a35e18c282.js",640571],"scene9":["scene9.42f82a28b4.js",199119],"scene10":["scene10.dc393af544.js",105756],"scene11":["scene11.71b90a54ab.js",1025180],"scene12":["scene12.f99feb5414.js",3163060],"scene13":["scene13.b203d6df43.js",2051468],"scene14":["scene14.e9a88fee92.js",1318360],"scene15":["scene15.3fa40f7db6.js",957772],"scene16":["scene16.982031c340.js",1035688],"scene17":["scene17.777e666e45.js",90260],"scene18":["scene18.ca694b7620.js",89432],"scene19":["scene19.fafb1e4ca9.js",90668],"scene20":["scene20.fefe00975d.js",198352],"scene21":["scene21.dc8e529d2d.js",517464]},late={"maitreya":"maitreya.a77215ec27.js","maitreya-2048":"maitreya-2048.3a1c3a4ad9.js","maitreya-4096":"maitreya-4096.bfd89cd3f7.js","song":"song.1aca4d9e09.js","song-2048":"song-2048.095f61b76b.js","song-4096":"song-4096.af827513d8.js","wenshu-2048":"wenshu-2048.cd74c94d38.js","wenshu-4096":"wenshu-4096.e9916dbe9a.js","puxian-2048":"puxian-2048.9207c7b6b0.js","puxian-4096":"puxian-4096.4f230390ac.js","white":"white.ff96939f46.js","white-2048":"white-2048.1c6549bfd8.js","white-4096":"white-4096.0cf8b85dfe.js","rose":"rose.239795375b.js","rose-2048":"rose-2048.365f769f32.js","rose-4096":"rose-4096.986f99fbee.js","buddha-2048":"buddha-2048.fa8b2dcccf.js","buddha-4096":"buddha-4096.fe7e81f483.js","guanyin-2048":"guanyin-2048.4758224895.js","guanyin-4096":"guanyin-4096.689451ce5e.js","shizhi-2048":"shizhi-2048.da70d2f552.js","shizhi-4096":"shizhi-4096.7f4edc52d6.js","lean-rest":"lean-rest.d553831cfa.js","voice-wenshu":"voice-wenshu.c0e294e6ca.js","voice-puxian":"voice-puxian.52099169d7.js","grove":"grove.54cc2656e5.js"},total=24132289;let sum=0,here=0,timer;
   const base=new URL('data/',document.baseURI).href,PAUSE=[700,1800,4000,8000],STALL=90000;
   const el=id=>document.getElementById(id),count=Object.keys(early).length,lost=new Set();
   const say=text=>{const p=el('loadingStep404');if(p)p.textContent=text;};
@@ -1557,6 +1826,7 @@ body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area
 (async () => {
 "use strict";
 await window.__ready496;
+let hearing523=null;
 // BEGIN r404 loading
 // The document is self-contained. We report completed construction stages,
 // weighted by cold-start work, rather than network bytes or an elapsed timer.
@@ -14699,7 +14969,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
   const haloPts = new THREE.Points(haloG, new THREE.PointsMaterial({ map: GLOW, size: 9, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   haloPts.renderOrder = 9; haloPts.visible = false; scene.add(haloPts);
 
-  /* ---- N to recite, 普觀 after the tenth recitation ---- */
+  /* ---- 普觀 after the tenth recitation ---- */
   const btnPg = document.getElementById('btnPg');
   const veil = document.getElementById('veil'), rise = document.getElementById('rise');
   const sunAnchor = V(0, 0, 0), sunOrigin = V(0, 0, 0); let sunLeaveAt = -1;
@@ -14724,18 +14994,13 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
       if (!S6.done10) {
         S6.done10 = true; S6.override = { sel: ['tenNian', '十念具足，金蓮花猶如日輪，住其人前'], until: simT + 18 };
         btnPg.hidden = false;
-        setTimeout(() => tip(isTouch ? '可按「普觀」，於蓮華中作合想、開想' : '可按「普觀」或 Enter 鍵，於蓮華中作合想、開想', 7000), 1500);
+        setTimeout(() => tip('可按「普觀」，於蓮華中作合想、開想', 7000), 1500);
         if (audio.rainChime) audio.rainChime();
       }
     }
   }
   S6.recite = nianfo;
   btnPg.addEventListener('click', () => (S6.pg && S6.pg.lock ? endPuguan() : startPuguan()));
-  addEventListener('keydown', e => {
-    if (!started || e.repeat) return;
-    if (e.code === 'KeyN') nianfo();
-    else if (e.code === 'Enter' && !btnPg.hidden) (S6.pg && S6.pg.lock ? endPuguan() : startPuguan());
-  });
 
   /* ---- 普觀 timeline (seconds) ---- */
   const PG_T = { veil: 1.6, shut: 3.2, open0: 12, open1: 17.5, rays0: 13, rays1: 22, sky0: 17, sky1: 24, end: 40 };
@@ -14772,7 +15037,7 @@ const S6 = { count: 0, ten: 0, lotusT: -99, override: null, pg: null };
     const pg = S6.pg; pg.lock = false; pg.ended = simT; birthEye = null;
     if (player.flying) setFlying(false);
     player.feet = WATER_Y + 0.05; player.y = GROUND_EYE(); player.vy = 0;
-    setTimeout(() => tip(isTouch ? '左下行走，右下跳飛，點地名看經文' : controls404.hint()+'　N 念佛　T 看經文', isTouch ? 3600 : 7000), 1200);
+    setTimeout(() => tip(isTouch ? '左下行走，右下跳飛，輕點物件或下方按鈕互動' : controls404.hint(), isTouch ? 3600 : 7000), 1200);
   }
   S6.seatEye = () => S6.pg && S6.pg.lock && S6.pg.moved ? (birthEye !== null ? birthEye : SEAT_EYE) : null;
 
@@ -15465,7 +15730,7 @@ const bindings404=(()=>{
   const labels={KeyW:'向前',KeyS:'後退',KeyA:'往左',KeyD:'往右',Space:'跳躍／上升',KeyF:'起飛／落地',
     ShiftLeft:'加速',KeyC:'下降',KeyE:'互動',KeyQ:'近看'};
   const slots=Object.keys(labels),name='pureland.bindings.v1';
-  const fixed=new Set(['KeyG','KeyL','KeyH','KeyM','KeyV','KeyP','KeyT','KeyN']);
+  const fixed=new Set(['KeyG','KeyL','KeyH','KeyM','KeyV','KeyP']);
   const normalize=k=>k==='ShiftRight'?'ShiftLeft':k;
   const valid=k=>typeof k==='string'&&!fixed.has(k)&&/^(Key[A-Z]|Digit[1-9]|Space|ShiftLeft)$/.test(k);
   const pretty=k=>k==='Space'?'空白鍵':k==='ShiftLeft'?'Shift':k.replace(/^(Key|Digit)/,'');
@@ -15537,12 +15802,13 @@ const bindings404=(()=>{
   return {action,label,move,cancel};
 })();
 // END r404 bindings
+addEventListener('keydown',e=>hearing523?.key(e),true);
 // BEGIN r404 controls
 // One press, one action. No timing threshold or jump-to-flight shortcut.
 const controls404=(()=>{
   const fast=()=>keys.has('ShiftLeft')||keys.has('ShiftRight');
   const {label,action,move}=bindings404;
-  const hint=()=>move()+' 移動　'+label('Space')+' 跳躍　'+label('KeyF')+' 起飛或落地';
+  const hint=()=>move()+' 移動　'+label('Space')+' 跳躍　'+label('KeyF')+' 起飛或落地　'+label('KeyE')+' 互動';
   const flight=()=> '飛行中　'+label('Space')+' 上升　'+label('KeyC')+' 下降　'+label('ShiftLeft')+' 加速　'+label('KeyF')+' 落地';
   addEventListener('keydown',e=>{
     if(e.isComposing||e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented||!roam.ready())return;
@@ -15590,7 +15856,7 @@ const canvas = renderer.domElement;
 const looks = new Map();
 canvas.addEventListener('pointerdown', e => {
   if (!roam.ready() || document.pointerLockElement===canvas) return;
-  if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.45) return;  // left side is the joystick zone
+  if (!hearing523?.locked && e.pointerType === 'touch' && e.clientX < innerWidth * 0.45) return;  // left side is the joystick zone
   looks.set(e.pointerId, { x: e.clientX, y: e.clientY });
   canvas.setPointerCapture(e.pointerId);
 });
@@ -15626,7 +15892,7 @@ function joyEnd(e) { if (e.pointerId !== joyId) return; joyId = null; joy = { x:
 joyEl.addEventListener('pointerdown', joyStart); joyEl.addEventListener('pointermove', joyMove);
 joyEl.addEventListener('pointerup', joyEnd); joyEl.addEventListener('pointercancel', joyEnd);
 // touching anywhere on the left side also starts the joystick
-canvas.addEventListener('pointerdown', e => { if (started && e.pointerType === 'touch' && e.clientX < innerWidth * 0.45 && joyId === null) joyStart(e); });
+canvas.addEventListener('pointerdown', e => { if (started && !hearing523?.locked && e.pointerType === 'touch' && e.clientX < innerWidth * 0.45 && joyId === null) joyStart(e); });
 canvas.addEventListener('pointermove', joyMove); canvas.addEventListener('pointerup', joyEnd); canvas.addEventListener('pointercancel', joyEnd);
 
 /* ---------- sutra passages shown on approach ---------- */
@@ -15793,7 +16059,6 @@ card.addEventListener('click', e => { e.stopPropagation(); if (card.classList.co
 const openHere = e => { if (e) e.stopPropagation(); if (card.classList.contains('show') && card.classList.contains('full')) card.classList.remove('show'); else openCard(curSel, true); };
 placeEl.addEventListener('click', openHere);
 placeEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHere(e); } });
-addEventListener('keydown', e => { if (e.code === 'KeyT' && started) openHere(); });
 
 /* ---------- sound ---------- */
 // BEGIN r514 voices
@@ -16209,7 +16474,8 @@ function startAudio(){
   // The last thing before the ear: it only leans on a peak, when many hands strike at once.
   const guard=ac.createDynamicsCompressor(),after=ac.createGain();
   guard.threshold.value=-9;guard.knee.value=6;guard.ratio.value=12;guard.attack.value=.004;guard.release.value=.28;after.gain.value=.85;guard.connect(after).connect(ac.destination);
-  const master=ac.createGain();master.gain.value=0;master.connect(guard);audio.master=master;
+  const master=ac.createGain();master.gain.value=0;const duck=ac.createGain();master.connect(duck).connect(guard);
+  audio.listeningDuck=duck;audio.lectureOut=guard;audio.master=master;
   master.gain.linearRampToValueAtTime(.0001,ac.currentTime);master.gain.linearRampToValueAtTime(.55,ac.currentTime+4);
   const band=audio.band=orchestra514(ac,master,{compact:LOW});
   // Wind, water and birds: their own way out, with the same hall behind them.
@@ -16530,7 +16796,7 @@ function enterWorld() {
   if (!audio.ctx) try { startAudio(); } catch (e) { /* sound is optional */ }
   setTimeout(() => intro.hidden = true, 1300);
 }
-const controlsTip = () => tip(isTouch ? '右下按鈕：跳躍、飛行' : controls404.hint(), 6000);
+const controlsTip = () => tip(isTouch ? '右下跳躍或飛行，輕點物件互動' : controls404.hint(), 6000);
 document.getElementById('enter').addEventListener('click', () => { enterWorld(); S6.birth(); });
 
 /* ---------- 觀想進入：初觀日想 → 第二觀水想（水 → 冰 → 琉璃），然後見琉璃地 ---------- */
@@ -17048,7 +17314,7 @@ function journeyGuide404(panel,directory,begin){
     fruitLight:'寶果 發光 放光 花蓋 寶蓋 小花蓋 幻化 花果變化 寶果放光',
     shaftPanel:'黄金柱 黃金柱 地下金幢 七宝金床 寶石 侧面',
     listen:'聽法 說法 聽眾 眾會 地面講課 觀音菩薩',sanctum:'聽法 說法 七寶講堂 五音',
-    wenshu:'文殊說法',puxian:'普賢說法',
+    wenshu:'文殊說法 文殊講席 華嚴聞法 淨行品 聽經',puxian:'普賢說法 普賢講席 華嚴聞法 普賢行願品 聽經',
     wenshuFace:'文殊微笑 文殊眼神 文殊臉部',puxianFace:'普賢微笑 普賢眼神 普賢臉部',
     standards:'花蓋 華蓋 蓋下',flowerBanners:'垂珠 寶幡 寶幔 瓔珞',
     shaftCrown:'黃金柱 柱頭 八面金幢 八方柱 琉璃地下',
@@ -30547,6 +30813,258 @@ const sanghaBlob417=
 __early496("scene14")
 // END SANGHA 417
 ;
+const narration523={
+  wenshu:
+// WENSHU VOICE 523
+__late496("voice-wenshu")
+// END WENSHU VOICE 523
+  ,puxian:
+// PUXIAN VOICE 523
+__late496("voice-puxian")
+// END PUXIAN VOICE 523
+};
+// BEGIN r523 motion
+// Bind the two seated figures once. Local units are one model height.
+// Neither the GLB arrays nor the material shared with the hall are modified.
+const dharmaMotion = (() => {
+  const T=THREE, {sin,cos,abs,hypot}=Math;
+  const sat=v=>Math.min(1,Math.max(0,v));
+  const smooth=(lo,hi,x)=>{const k=sat((x-lo)/(hi-lo));return k*k*(3-2*k);};
+  const pulse=(x,a,b,c,d)=>smooth(a,b,x)*(1-smooth(c,d,x));
+  const rig={}, listeners={value:new T.Vector4()}, court={value:new T.Vector4()};
+  const common=`
+    mat2 hearingRot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+    float hearingOval(vec2 q){float r=clamp(1.-dot(q,q),0.,1.);return r*r*(3.-2.*r);}
+  `;
+  function bind(key,g,far) {
+    const lion=key==='wenshu',p=g.attributes.position,n=p.count;
+    // Normalised signed shorts retain sub-pixel precision, including the
+    // negative ear weights. Both detail levels share the same storage.
+    const skin=new Int16Array(n*4),silk=new Int16Array(n*4);
+    const weights=new Float32Array(4),cloth=new Float32Array(4);
+    for(let i=0;i<n;i++){
+      const x=p.getX(i)*1000,y=p.getY(i)*1000,z=p.getZ(i)*1000;
+      const oval=(cx,cy,cz,rx,ry,rz)=>1-smooth(.39,1,hypot((x-cx)/rx,(y-cy)/ry,(z-cz)/rz));
+      // x is the neck hinge, y the chest, z the mount's head or trunk and w the ear.
+      weights[0]=smooth(lion?771:792,lion?816:835,y);
+      weights[1]=smooth(lion?567:591,lion?719:747,y)*(1-smooth(824,905,y))*(1-smooth(85,183,abs(x)));
+      if(lion){
+        // The raised book and supporting lotus must stay steady above the mane.
+        weights[2]=(1-smooth(-126,-45,x))*smooth(260,391,y)*(1-smooth(532,574,y))
+          *smooth(38,146,z);
+        weights[3]=oval(-322,467,141,47,43,79)-oval(-123,542,145,36,26,62);
+      }else{
+        // The curl doubles back toward the foreleg. Only the soft trunk
+        // between the two pairs of tusks flexes. Keep the ivory and base fixed.
+        const root=smooth(-350,-317,x)*(1-smooth(-252,-213,x))*smooth(48,117,z)
+                    *(1-smooth(186,224,z))*(1-smooth(247,350,y))*smooth(132,174,y);
+        const curl=oval(-245,193,116,81,60,91);
+        const tip=oval(-202,231,94,38,64,47);
+        weights[2]=Math.max(root*.84,curl*.91,tip)*smooth(130,164,y);
+        weights[3]=oval(-115,381,28,84,120,79)*smooth(-39,36,z);
+      }
+      // Hair beside the cheeks, pendant, loose stole, and overlapping robe hems.
+      const side=x-(lion?-7:10), level=y-(lion?0:26);
+      cloth[0]=pulse(abs(side),41,53,72,91)*pulse(level,672,729,795,823)*smooth(-20,6,z);
+      cloth[1]=oval(lion?0:10,lion?717:750,50,49,41,47);
+      cloth[2]=pulse(abs(side),33,58,86,144)*pulse(level,562,627,719,785)*smooth(8,50,z);
+      cloth[3]=lion ? oval(63,318,147,94,203,124) : oval(79,391,149,119,164,131);
+      for(let j=0;j<4;j++){
+        skin[i*4+j]=Math.round(weights[j]*32767);
+        silk[i*4+j]=Math.round(cloth[j]*32767);
+      }
+    }
+    for(const [name,values] of [['hearingSkin',skin],['hearingSilk',silk]]){
+      const a=new T.BufferAttribute(values,4,true);g.setAttribute(name,a);far.setAttribute(name,a);
+    }
+  }
+  function teacher(key,mat,g,far) {
+    bind(key,g,far);
+    const lion=key==='wenshu';
+    const r=rig[key]={life:new T.Vector4(),face:new T.Vector4(),animal:new T.Vector4(),robe:new T.Vector4()};
+    for(const k in r)mat.uniforms['uH_'+k]={value:r[k]};
+    const features=lion?
+      `const vec4 eyeInfo=vec4(1224.,1560.,78.,77.);
+       const vec4 lipInfo=vec4(1896.,78.,77.,54.);
+       const float eyeV=39.;`:
+      `const vec4 eyeInfo=vec4(3384.,3608.,96.,48.);
+       const vec4 lipInfo=vec4(3832.,96.,48.,72.);
+       const float eyeV=51.;`;
+    const local=`
+      uniform vec4 uH_face;
+      ${features}
+      vec2 hearingEye(vec2 st,float side) {
+        return vec2((st.x-(side<0.?eyeInfo.x:eyeInfo.y))/eyeInfo.w,(eyeInfo.z-st.y)/eyeV);
+      }
+      float hearingLip(float x) {
+        float a=(sqrt(x*x+.0324)-.18)/.836;
+        return a*(.281-.026*smoothstep(.35,.65,a)+.033*smoothstep(.7,1.,a));
+      }
+    `;
+    const animal=lion?`
+      if(hearingSkin.z>0. || abs(hearingSkin.w)>0.) {
+        vec3 ear=hearingSkin.w>0.?vec3(-.299,.469,.144):vec3(-.14,.527,.148);
+        mat2 flick=hearingRot(-uH_animal.z*hearingSkin.w);
+        p.xy=ear.xy+flick*(p.xy-ear.xy);N.xy=flick*N.xy;
+        vec3 hinge=vec3(-.209,.426,.123);
+        mat2 turn=hearingRot(-uH_animal.x*hearingSkin.z);
+        mat2 tip=hearingRot(uH_animal.y*hearingSkin.z);
+        p.xz=hinge.xz+turn*(p.xz-hinge.xz);N.xz=turn*N.xz;
+        p.yz=hinge.yz+tip*(p.yz-hinge.yz);N.yz=tip*N.yz;
+      }
+    `:`
+      if(hearingSkin.z>0.){
+        float curl=smoothstep(-.287,-.201,p.x);
+        float bend=hearingSkin.z;
+        vec3 swing=vec3(uH_animal.x*(1.-curl*.25),uH_animal.y*(.43+curl),uH_animal.w);
+        p+=swing*bend;
+        mat2 tip=hearingRot(bend*(uH_animal.x+uH_animal.y*curl)*6.);
+        N.xy=tip*N.xy;
+      }
+      if(hearingSkin.w>0.){
+        vec2 pivot=vec2(-.166,.055);
+        mat2 fan=hearingRot(hearingSkin.w*uH_animal.z);
+        p.xz=pivot+fan*(p.xz-pivot);N.xz=fan*N.xz;
+      }
+    `;
+    mat.vertexShader=common+local+`
+      attribute vec4 hearingSkin,hearingSilk;
+      uniform vec4 uH_life,uH_animal,uH_robe;
+    `+mat.vertexShader.replace('vec4 wp=world*vec4(position,1.);',`
+      vec3 p=position,N=normal;
+      ${animal}
+      float head=hearingSkin.x,breath=hearingSkin.y;
+      if(head>0.){
+        vec2 px=uv*4096.;
+        vec2 lip=(px-lipInfo.xy)/vec2(lipInfo.z,-lipInfo.w);
+        vec2 lid=hearingEye(px,px.x<.5*(eyeInfo.x+eyeInfo.y)?-1.:1.);
+        float close=hearingOval(vec2(lid.x,.15-lid.y)*vec2(.95,2.27));
+        p.y-=uH_face.x*close*${lion?'.00072':'.00063'};
+        float gap=lip.y-hearingLip(lip.x);
+        float jaw=hearingOval(vec2(lip.x*1.04,(gap+.18)*2.04));
+        p.y+=uH_face.y*jaw*(.00032-.00138*(1.-smoothstep(-.13,.09,gap)));
+        p.z+=uH_face.y*jaw*.00043;
+        vec3 neck=${lion?'vec3(-.008,.782,-.016)':'vec3(.010,.806,-.014)'};
+        vec3 chin=(position-${lion?'vec3(-.007,.811,.048)':'vec3(.01,.833,.045)'})/vec3(.039,.022,.032);
+        p.y-=uH_face.y*max(0.,1.-dot(chin,chin))*.00114;
+        mat2 look=hearingRot(-uH_life.x*head),nod=hearingRot(uH_life.y*head);
+        p.yz=neck.yz+nod*(p.yz-neck.yz);N.yz=nod*N.yz;
+        p.xz=neck.xz+look*(p.xz-neck.xz);N.xz=look*N.xz;
+        p.y+=uH_life.z*head*.49;
+      }
+      p.y+=uH_life.z*breath*(1.-head*.65);
+      p.z+=uH_life.z*breath*1.23*(1.-head);
+      p.x+=hearingSilk.x*uH_robe.x+hearingSilk.y*uH_robe.y+hearingSilk.z*uH_robe.z;
+      p.z+=hearingSilk.z*uH_robe.z*.55+hearingSilk.w*uH_robe.w;
+      p.y+=hearingSilk.y*uH_robe.y*.47+hearingSilk.w*uH_robe.w*.57;
+      vec4 wp=world*vec4(p,1.);
+    `).replace('mat3(world)*normal','mat3(world)*N');
+    // Eyelids use the original UV islands. Slide the upper lid toward the
+    // lower lid, taper the lash at both corners and retain the baked skin.
+    mat.fragmentShader=local+mat.fragmentShader.replace('vec3 paint=texture2D(uSong,stS).rgb;',`
+      vec3 paint=texture2D(uSong,stS).rgb;
+      vec2 px=stS*4096.;
+      if(px.y<190. && px.x>eyeInfo.x-125. && px.x<lipInfo.x+126.){
+        float side=px.x<.5*(eyeInfo.x+eyeInfo.y)?-1.:1.;
+        vec2 q=hearingEye(px,side);
+        float x=q.x,y=q.y,a=abs(x);
+        if(a<1.22 && abs(y)<.68){
+          float edge=1.-smoothstep(.80,1.09,a);
+          float corner=(x+.88)/.14;
+          float upper=.069+.066*x+.051*x*x-.017*exp(-corner*corner);
+          float width=.255*pow(max(0.,1.-x*x),.76)*(1.-.23*x);
+          float lower=upper-width;
+          float aperture=smoothstep(lower-.017,lower+.041,y)*(1.-smoothstep(upper-.050,upper+.014,y))*edge;
+          vec2 drift=vec2(-uH_face.z*side*eyeInfo.w,uH_face.w*eyeV);
+          vec3 iris=texture2D(uSong,stS+drift*aperture/4096.).rgb;
+          paint=mix(paint,iris,aperture);
+          float b=uH_face.x;
+          float line=upper-width*b*.83;
+          float cover=smoothstep(line-.062,line+.005,y)*(1.-smoothstep(upper+.059,upper+.254,y))*edge;
+          vec3 skin=texture2D(uSong,stS+vec2(0.,(y-upper-.241)*eyeV)/4096.).rgb;
+          skin*=mix(vec3(1.,.86,.79),vec3(1.),smoothstep(line-.04,line+.35,y));
+          float blend=smoothstep(.0,.21,b);
+          float shut=smoothstep(.74,.98,b)*smoothstep(lower-.105,lower-.027,y)*(1.-smoothstep(upper+.02,upper+.217,y))*edge;
+          paint=mix(paint,skin,max(blend*cover,shut));
+          float stroke=1.-smoothstep(.015,.067,abs(line-y-.006));
+          paint=mix(paint,vec3(.054,.025,.021),stroke*edge*blend*.91);
+        }
+        vec2 lip=(px-lipInfo.xy)/vec2(lipInfo.z,-lipInfo.w);
+        if(abs(lip.x)<1.03 && abs(lip.y)<.63){
+          float d=lip.y-hearingLip(lip.x);
+          float oval=max(0.,1.-lip.x*lip.x*1.50);
+          float open=uH_face.y*oval;
+          float mask=1.-smoothstep(.006+open*.032,.034+open*.065,abs(d+open*.024));
+          paint=mix(paint,vec3(.129,.029,.031),mask*smoothstep(0.,.30,open)*.72);
+        }
+      }
+    `);
+  }
+  function guest(original) {
+    const shader=common+`uniform vec4 uH_court,uH_guests;`+
+      original.vertexShader.replace('vec4 w=world*vec4(position,1.);','vec3 p=position;')
+      .replace('pGuest=w.xyz;',`
+        vec3 at=world[3].xyz;
+        vec2 dv=at.xz-uH_court.xy;
+        float dist=length(dv);
+        if(dist<15. && uH_guests.y>.001){
+          float lateral=dot(dv,vec2(uH_court.w,-uH_court.z));
+          float seed=dot(at.xz,vec2(1.97,3.14));
+          float phase=sin(seed)*3.14, delay=fract(abs(seed*1.45));
+          float tempo=uH_guests.x,amount=uH_guests.y;
+          float h=smoothstep(.68,.843,p.y),chest=smoothstep(.30,.74,p.y);
+          float breathe=sin(tempo*(1.12+.18*sin(phase))+phase);
+          float moment=mod(tempo+13.9*delay,15.5+delay*3.);
+          float agree=smoothstep(.0,.91,moment)*(1.-smoothstep(1.17,2.66,moment));
+          float visit=uH_guests.z-delay*.63;
+          float welcome=smoothstep(.0,.98,visit)*(1.-smoothstep(1.59,3.28,visit));
+          float front=1.-smoothstep(3.72,7.,abs(lateral));
+          float bow=(agree*.079+welcome*.148+uH_guests.w*.092)*amount;
+          float turn=(front*sign(lateral)*welcome*.33+.031*sin(.67*tempo+phase))*amount;
+          mat2 nod=hearingRot(bow*(h*.74+chest*.36)),look=hearingRot(-turn*h);
+          p.yz=vec2(.667,0.)+nod*(p.yz-vec2(.667,0.));n.yz=nod*n.yz;
+          p.xz=look*p.xz;n.xz=look*n.xz;
+          p.y+=breathe*.0021*chest*amount;
+          p.z+=breathe*.0034*chest*(1.-h)*amount;
+          // Raise the paired hands a little during a bow.
+          float palms=hearingOval((position.xy-vec2(0.,.58))/vec2(.13,.2))*smoothstep(.072,.18,position.z);
+          p.y+=palms*bow*.109;
+        }
+        vec4 w=world*vec4(p,1.);
+        pGuest=w.xyz;`);
+    return new T.ShaderMaterial({uniforms:{...original.uniforms,uH_court:court,uH_guests:listeners},
+      vertexShader:shader,fragmentShader:original.fragmentShader,defines:{...original.defines},side:original.side});
+  }
+  function update(t,g,amount,visit,salute,voice,wind,follow){
+    const greet=pulse(visit,.21,1.17,1.43,3.0),reply=pulse(salute,.22,1.14,1.58,2.91);
+    court.value.set(g.x,g.z,sin(g.rot),cos(g.rot));listeners.value.set(t,amount,visit,reply);
+    for(const [key,r] of Object.entries(rig)){
+      const w=key==='wenshu',now=t+(w?0:3.6),selected=g.speaker===key,k=amount;
+      const hello=selected?(greet*.65+reply):0;
+      const s=now%(w?18.9:20.7);
+      const blink=x=>pulse(x,0,.137,.217,.435);
+      const lid=Math.max(blink(s-2.6),blink(s-9.13),blink(s-14.30),selected?blink(salute-.43):0);
+      const yaw=.027*sin(now*.57)+.018*sin(now*.233)+follow*(selected?.093:0);
+      const nod=.008+.018*sin(now*.76)+.004*sin(now*1.87)+.074*hello;
+      const breath=sin(now*(w?1.11:.94))+.13*sin(now*2.22);
+      r.life.set(yaw*k,nod*k,breath*.00245*k,0);
+      r.face.set(k*lid,selected?k*voice:0,k*(.058*sin(now*.71)+.04*sin(.26*now)+.06*follow),k*(.012*cos(.56*now)-.018*hello));
+      const wave=wind*.86+.33+.2*sin(now*.73);
+      r.robe.set(.0022*wave*sin(now*1.86),.0017*wave*sin(now*2.33-.42),.0038*wave*sin(now*1.42-.7),.0052*wave*cos(now*1.14-.71)).multiplyScalar(k);
+      const f=now%(w?10.6:13.2);
+      if(w){
+        const twitch=pulse(f,1.68,1.87,1.96,2.34)+.62*pulse(f,7.88,8.06,8.21,8.58);
+        r.animal.set(.068*sin(.52*now)-.038*cos(.77*now),.026*sin(.85*now)+.042*hello,.208*twitch,0);
+      }else{
+        r.animal.set(.012*sin(.821*now),.009*sin(1.12*now+.84)+.004*hello,
+          .105*sin(.648*now)+.1*pulse(f,5,5.87,6.03,6.94),.014*cos(.83*now));
+      }
+      r.animal.multiplyScalar(k);
+    }
+  }
+  return {teacher,guest,update,rig};
+})();
+// END r523 motion
 // BEGIN r417 sangha
 // R417 · 諸上善人. The guests who sit and listen, the teachers before them and
 // the disciples in meditation. One vertex buffer holds each figure at two
@@ -30721,8 +31239,8 @@ const sangha417=await(async payload=>{
     meshOf[kind]={geometry:set.levels[0].geometry,levels:set.levels,instanceMatrix:{array},count:set.at.length};
   }
   const from=kind=>assembly404.slots.filter(s=>s.kind===kind).map(s=>({...s,y:(s.seatY||0)+.02+s.H*.066}));
-  register('bodhi',group('listener',from('bodhi'),robes));
-  register('monk',group('disciple',from('monk'),kasaya));
+  register('bodhi',group('listener',from('bodhi'),robes,dharmaMotion.guest(material)));
+  register('monk',group('disciple',from('monk'),kasaya,dharmaMotion.guest(plain)));
   const teachers=from('teach').map((s,i)=>({...s,robe:sage[i%sage.length]}));
   const atPulpit=key=>teachers.filter(s=>s.speaker===key);
   const guanyin=atPulpit('guanyin');
@@ -30738,6 +31256,7 @@ const sangha417=await(async payload=>{
     far.boundingBox=g.boundingBox;far.boundingSphere=g.boundingSphere;
     models[key]=[g,far];
     const paint=songMaterial408(T,daylight403,map);
+    dharmaMotion.teacher(key,paint,g,far);
     paint.name=name+' · 柔光彩繪';
     const set=group(key,atPulpit(key),null,paint);
     for(const m of set.levels)m.name='說法 · '+name;
@@ -36004,6 +36523,8 @@ function interactions404(T,ui){
     // through the figure to select a tree, railing or lotus behind it.
     if(review.stop?.walker)return null;
     ray.setFromCamera(mouse.set(x,y),camera);
+    const selected=hearing523?.pick(ray.ray,x,y);
+    if(selected)return selected;
     const a=ray.ray.origin,d=ray.ray.direction;
     let best=34,id='',anchor=null,scale=1;
     function choose(type,t,site=null,size=1){
@@ -36073,8 +36594,8 @@ function interactions404(T,ui){
       }
     }
     // The aperture is inside the crown's much larger hit envelope.
-    const land=fruitCanopy404.pick(ell,Math.min(best,shield,9));
-    if(land)return {...land,hit:ray.ray.at(land.t,V())};
+    const crown=fruitCanopy404.pick(ell,Math.min(best,shield,9),ray.ray);
+    if(crown)return {...crown,hit:ray.ray.at(crown.t,V())};
     for(const item of treeSites){
       const [px,h,pz,s]=item;
       if(Math.abs(px-a.x)>best+6*s||Math.abs(pz-a.z)>best+6*s)continue;
@@ -36145,8 +36666,9 @@ function interactions404(T,ui){
     }
     if(lily)audio.echo404('lotus',x,z,0,y);
   }
-  function perform(hit,previous=null){
+  function perform(hit,previous=null,resolved=false){
     if(!ready()||!hit)return false;
+    if(!resolved&&hearing523)return hearing523.interact(hit,previous);
     const {type,center,scale}=hit;
     if(type==='tree'&&treeMirror405.viewing&&treeMirror405.matches(center.x,center.z))
       return treeMirror405.advance();
@@ -36154,11 +36676,12 @@ function interactions404(T,ui){
       const strike=TONGZI.bells.activation.value[hit.slot],p=TONGZI.halls[hit.hall].p;
       if(strike.x===p.x&&strike.y===p.y&&strike.z===p.z&&simT-strike.w<.116)return false;
     }else if(type!=='harp'&&state.type!=='bell'&&simT-state.at<.193)return false;
+    if(type==='canopy'&&!fruitCanopy404.renew(hit.serial,simT))return false;
     if(type==='realm'&&!fruitCanopy404.advance(hit.serial,simT))return false;
     if(type==='listening'&&!hallWind404.listen(hit.site,simT,true))return false;
     state.type=type;state.count++;state.at=simT;state.scale=scale;
     state.origin.copy(center);state.target.copy(hit.hit);
-    if(type==='realm'){state.power=0;return true;}
+    if(type==='realm'||type==='canopy'){state.power=0;return true;}
     if(type==='bird520'){state.power=0;return typeof immersion520!=='undefined'&&immersion520.touchBird(simT);}
     let kind=0;
     if(type==='listening'){
@@ -36298,10 +36821,10 @@ function interactions404(T,ui){
     if(!input.size)gesture=false;
     if(e.pointerId===joyId)joyEnd(e);
   });
-  addEventListener('keydown',e=>{
-    if(controls404.action(e.code)==='KeyE'&&!e.repeat&&ready()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
-      const q=query();if(perform(q))tapRipple518(innerWidth*.5,innerHeight*.5,q.type);
-    }
+  // The renderer can run without an interactive HUD (simulation, capture).
+  // In that mode only, dispatch directly to the native centred hit.
+  if(!document.defaultView)addEventListener('keydown',e=>{
+    if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&ready()&&controls404.action(e.code)==='KeyE')perform(query());
   });
   document.getElementById('act404').addEventListener('click',()=>{
     const q=target||query();
@@ -36330,6 +36853,11 @@ function interactions404(T,ui){
       if(lastPrompt)lastPrompt='';
       canvas.style.cursor='';
       return;
+    }
+    if(hearing523){
+      // Retain the original orbit control on curated viewpoints. R523
+      // handles targeting, labels, hover and the lotus focus in one pass.
+      aim.hidden=!locked();action.hidden=!review.stop;return;
     }
     if(refresh>t)return;
     refresh=t+.093;
@@ -39194,8 +39722,10 @@ function fruitFocus404(T,g){
     for(let j=i;j<Math.min(ids.length,i+span);j++)box.expandByPoint(a.fromBufferAttribute(pos,ids[j]));
     boxes.push(box);
   }
-  function pointsAt(e,matrix){
-    ray.copy(cast.ray).applyMatrix4(inverse.copy(matrix).invert());
+  // A direct pick uses the same individual petals and hanging beads as
+  // dwell. Only dwell needs an extra HUD occlusion check.
+  function pointsAt(e,matrix,aim=null){
+    ray.copy(aim||cast.ray).applyMatrix4(inverse.copy(matrix).invert());
     ray.origin.y-=e.rise/e.r;ray.origin.z-=e.push/e.r;
     if(e.hasLand){
       // Only the luminous body, never the fully transparent outer margin.
@@ -39210,7 +39740,7 @@ function fruitFocus404(T,g){
       const end=Math.min((i+1)*span,ids.length);
       for(let j=i*span;j<end;j+=3){
         a.fromBufferAttribute(pos,ids[j]);b.fromBufferAttribute(pos,ids[j+1]);c.fromBufferAttribute(pos,ids[j+2]);
-        if(ray.intersectTriangle(a,b,c,false,hit))return clear();
+        if(ray.intersectTriangle(a,b,c,false,hit))return aim?ray.origin.distanceTo(hit)*e.r:clear();
       }
     }
     return false;
@@ -39239,7 +39769,7 @@ const fruitCanopy404=(()=>{
     scene.add(item);meshes.push(item);
   }
   const rays=fruitRays404(T),lands=landScenes410(T),crown=fruitCrown404(T);
-  const focus=fruitFocus404(T,crown);
+  const focus=fruitFocus404(T,crown),pickPose=new T.Matrix4();
   const glow=new T.InstancedBufferAttribute(new Float32Array(2),1).setUsage(T.DynamicDrawUsage);
   rays.g.setAttribute('reveal404',glow);
   batch(crown,fruitSilk404(T),'寶果 · 金縷小華蓋',7,arrival,vessel);
@@ -39341,7 +39871,7 @@ const fruitCanopy404=(()=>{
     const settling=request?.framed&&t-request.t<.25;
     // The guide remains open over a live preview. Movement and input are
     // locked there, but the selected flower still has to arrive on cue.
-    if(!settling&&(t>=next||request)&&active.length<limit&&(request?.framed||roam.ready())){
+    if(!hearing523?.focused&&!settling&&(t>=next||request)&&active.length<limit&&(request?.framed||roam.ready())){
       // One land is alive at a time. If the air here has no room for one, a
       // plain canopy opens now and the land waits for the next place.
       const due=request?.framed?request.guide:reveal();
@@ -39384,6 +39914,7 @@ const fruitCanopy404=(()=>{
         }
       }
       pose.rotation.y=e.yaw;pose.scale.setScalar(r);pose.updateMatrix();
+      e.instance=used;
       if(pointing&&presence>=.16&&age>=unfold&&age<e.life-release&&focus.pointsAt(e,pose.matrix)){
         e.held=e.watched=true;e.life=age+hold+release;
       }
@@ -39427,16 +39958,33 @@ const fruitCanopy404=(()=>{
       hasLand:e.hasLand,held:e.held,remaining:max(0,min(hold,e.life-release-e.age)),
       direction:e.direction,lens:e.hasLand?e.lens.clone():null,name:e.hasLand?directions404[e.direction]:null}));
   }
-  function pick(ell,limit){
+  function pick(ell,limit,aim=null){
     let target=null;
     for(const e of active){
-      if(!e.hasLand||e.presence<.16||e.age<unfold||e.age>=e.life-release)continue;
+      if(e.presence<.16||e.age<unfold||e.age>=e.life-release)continue;
+      if(!e.hasLand){
+        if(!aim||e.instance==null)continue;
+        meshes[0].getMatrixAt(e.instance,pickPose);
+        const hit=focus.pointsAt(e,pickPose,aim);
+        if(hit&&hit<limit){
+          limit=hit;target={type:'canopy',center:e.c.clone(),scale:e.r,serial:e.serial,t:hit};
+        }
+        continue;
+      }
       const {x,y,z}=e.lens,r=e.r,{WIDE,TALL}=landStage410;
       const hit=ell(x,y,z,.80*WIDE*r,.80*TALL*r,.80*WIDE*r,limit);
       if(hit>=limit)continue;
       limit=hit;target={type:'realm',center:e.lens.clone(),scale:r,serial:e.serial,t:hit,land:directions404[e.direction]};
     }
     return target;
+  }
+  function renew(id,t){
+    const e=active.find(q=>q.serial===id);
+    if(!e||e.hasLand||e.presence<.16||e.age<unfold||e.age>=e.life-release)return false;
+    e.watched=true;e.struck=t;e.life=t-e.start+hold+release;
+    if(e.guide)next=e.start+e.life;
+    if(audio.on)audio.echo404?.('chime',e.c.x,e.c.z,e.q.stone%7,e.c.y);
+    return true;
   }
   function advance(id,t){
     const e=active.find(q=>q.serial===id);
@@ -39446,7 +39994,7 @@ const fruitCanopy404=(()=>{
     if(audio.on)audio.echo404?.('chime',e.lens.x,e.lens.z,e.direction%7,e.lens.y);
     return true;
   }
-  return {arrive,bless,update,state,meshes,realm,apparition,pick,advance,iris:()=>aperture};
+  return {arrive,bless,update,state,meshes,realm,apparition,pick,renew,advance,iris:()=>aperture};
 })();
 // END r404 fruitcanopy
 // BEGIN r405 treemirror
@@ -39696,8 +40244,7 @@ const treeMirror405=(()=>{
   function offer(hit){
     target=hit?.type==='tree'?hit:null;
     button.hidden=!target||opened;
-    const k=el('wishKey');
-    k.hidden=controls404.action('KeyB')!=='KeyB';
+    el('wishKey').textContent=bindings404.label('KeyE');
   }
   function engage(){
     if(opened){close();return;}
@@ -39717,10 +40264,8 @@ const treeMirror405=(()=>{
   }
   function keyboard(e){
     if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||!roam.ready())return false;
-    if(e.code==='KeyB'&&controls404.action('KeyB')==='KeyB'&&(opened||target))engage();
-    else if(opened&&e.code==='Escape')close();
-    else if(opened&&(e.code==='BracketLeft'||e.code==='BracketRight'))select((direction+(e.code==='BracketLeft'?9:1))%10,simT);
-    else return false;
+    if(!opened||e.code!=='Escape')return false;
+    close();
     e.preventDefault?.();return true;
   }
   // R460. The land in the tree is now the living land of R410, with its own depth, water and
@@ -41864,7 +42409,7 @@ const hallWind404=(()=>{
     audio.strike513?.('harp',note<60?note:note-12,{x:p.x,y:p.y??2.4,z:p.z,vel:.24+.3*gain,wait:.05});
   }
   let onset=-100,dwell=0,inside=null,heard=null,echo=-100;
-  function listen(s,t,manual){
+  function listen(s,t,manual,quiet=false){
     // A second tap answers softly at the base rather than resetting a verse.
     if(state.site===s&&t-onset<24){
       if(!manual||t-echo<1.65)return false;
@@ -41873,7 +42418,7 @@ const hallWind404=(()=>{
     onset=t;echo=t;heard=s;
     state.site=s;state.age=0;state.wind=state.tones=0;
     state.stage='teaching';state.manual=manual;state.count++;
-    ring(s,50,.81);
+    if(!quiet)ring(s,50,.81);
     return true;
   }
   function end(){
@@ -41883,6 +42428,7 @@ const hallWind404=(()=>{
   const notes=[62,69,66,71,76],firstTone=4.8,interval=1.55;
   function update(t,dt){
     const eye=camera.position;
+    if(hearing523?.focused&&!hearing523.speaking){if(state.site)end();inside=heard=null;dwell=0;return;}
     if(ceremony404.active||ritualOn||S6.pg?.lock||roam.review.stop){
       end();inside=heard=null;dwell=0;return;
     }
@@ -41899,7 +42445,7 @@ const hallWind404=(()=>{
       if(!next||(dwell+=dt)<1.17)return;
       listen(next,t,false);
     }
-    const s=state.site,age=state.age=t-onset;
+    const s=state.site,age=state.age=hearing523?.clock??(t-onset);
     if(age>=24||age<0||!near(s,eye,34)||eye.y>20){end();inside=null;dwell=0;return;}
     state.stage=age<4?'teaching':age<10.7?'wind':'offering';
     const a=(age-firstTone)/interval;
@@ -41977,7 +42523,7 @@ const hallWind404=(()=>{
       if(alpha>.02)emit(q,x-eye.x,h,z-eye.z,alpha,false,floor);
     }
   }
-  return {sites,state,update,listen,pick,rain,passage};
+  return {sites,state,update,listen,pick,rain,passage,endLecture:end};
 })();
 // END r404 hallwind
 
@@ -42970,7 +43516,7 @@ const footlotus441=mind441.add((()=>{
   }
   function update(t,dt){
     const dx=player.x-px,dz=player.z-pz,d=Math.hypot(dx,dz);px=player.x;pz=player.z;
-    const foot=roam.ready()&&player.onGround&&!player.flying&&Math.abs(player.feet)<.06;
+    const foot=roam.ready()&&!hearing523?.locked&&player.onGround&&!player.flying&&Math.abs(player.feet)<.06;
     if(!seen||d>2.2){seen=true;travel=0;walked=0;still=0;if(seat)seat.end??=t;}
     else if(foot&&d>.0004&&dt>0){
       const speed=Math.min(9,d/dt),k=1-Math.exp(-7*dt);
@@ -43009,65 +43555,11 @@ const footlotus441=mind441.add((()=>{
 })());
 // END r441 footlotus
 // BEGIN r442 wish
-// R442. 隨意所欲，應念即至 (T0360, 272a09). One quiet ring of petals holds every
-// transformation the visitor can call. Each petal is a single character. The scripture
-// is shown once, the first time, and stays available on the place name.
+// R442. 隨意所欲，應念即至 (T0360, 272a09). R523 lists these same
+// registered transformations on the shared interaction menu.
 const wish442=(()=>{
   const items=[],stops=[],seen=new Set();
-  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
-  const style=make('style');
-  style.textContent=`
-    #mindBtn442{position:fixed;z-index:5;left:2vw;bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 14px));height:44px;padding:0 1.05em;border-radius:22px;
-      display:flex;align-items:center;gap:.6em;font:16px var(--font-sutra);letter-spacing:.18em;color:#ffe7b0;cursor:pointer;
-      background:linear-gradient(125deg,#1c5a52d9,#123a47d9);border:1px solid #f4d68f8c;box-shadow:0 4px 22px #0a2f3440;backdrop-filter:blur(12px);
-      transition:background .24s,color .24s,opacity .32s ease-out}
-    body.immerse517 #mindBtn442{opacity:0!important;pointer-events:none!important;transition:opacity 1.15s ease}
-    #mindBtn442:hover{background:linear-gradient(125deg,#26736a,#19505f)}
-    #mindBtn442 kbd{letter-spacing:0}
-    #mind442{position:fixed;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none}
-    #mind442[hidden]{display:none}
-    #mind442 .ring{position:relative;width:0;height:0;margin-top:7vh}
-    #mind442 button{position:absolute;pointer-events:auto;cursor:pointer;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d)*-.5);padding:0;
-      border-radius:62% 62% 50% 50%/76% 76% 38% 38%;border:1px solid #fff1c9b8;color:#fffaf0;display:grid;align-content:center;justify-items:center;
-      background:radial-gradient(circle at 50% 24%,#ffffff8a,transparent 58%),linear-gradient(170deg,color-mix(in srgb,var(--c) 58%,#fff 0%),color-mix(in srgb,var(--c) 82%,#0b3a55));
-      box-shadow:inset 0 0 18px #ffffff52,0 6px 26px color-mix(in srgb,var(--c) 40%,transparent);opacity:.94;
-      transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(calc(var(--a)*-1));animation:bloom442 .52s cubic-bezier(.2,.85,.3,1.12) both;animation-delay:var(--w)}
-    #mind442 b{font:600 27px/1.1 var(--font-sutra);text-shadow:0 1px 7px #0b2b3c94}
-    #mind442 small{font:12.5px/1.25 var(--font-sutra);letter-spacing:.06em;text-shadow:0 1px 5px #0b2b3cb8}
-    #mind442 button:is(:hover,:focus-visible){filter:brightness(1.17) saturate(1.1);outline:none;border-color:#fffbe6}
-    #mind442 .shut{--d:52px!important;border-radius:50%;transform:none;animation:none;font:19px var(--font-ui);background:#12414ad1}
-    @keyframes bloom442{from{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r)*-.2)) rotate(calc(var(--a)*-1)) scale(.35)}}
-    .welcome404 :is(#mindBtn442,#mind442),.silent404 :is(#mindBtn442,#mind442),.dedication404 :is(#mindBtn442,#mind442),
-    body:has(#settings404[open]) :is(#mindBtn442,#mind442),body:has(#journey[open]) :is(#mindBtn442,#mind442){display:none!important}
-    body.touch #mindBtn442{left:calc(17px + env(safe-area-inset-left,0px));bottom:calc(152px + env(safe-area-inset-bottom,0px));font-size:13px;height:36px;padding:0 .82em;background:linear-gradient(125deg,#184f48b8,#103440b8)}
-    body.touch #mindBtn442 kbd{display:none}
-    @media(max-width:560px),(max-height:480px){#mind442 b{font-size:21px}#mind442 small{font-size:11px}}
-    @media(prefers-reduced-motion:reduce){#mind442 button{animation:none}}`;
-  document.head?.appendChild?.(style);
-  const button=make('button');button.id='mindBtn442';button.type='button';button.setAttribute('aria-haspopup','true');
-  button.append(make('span','','應念'));{const k=make('kbd','','X');button.append(k);}
-  const layer=make('div');layer.id='mind442';layer.hidden=true;layer.setAttribute('role','menu');layer.setAttribute('aria-label','應念變現');
-  const ring=make('div','ring');layer.append(ring);document.body.append(button,layer);
-  let open=false,relock=false,built=0;
-  function build(){
-    const n=items.length,key=n*1e8+innerWidth*1e4+innerHeight;if(built===key)return;built=key;ring.replaceChildren?.();
-    // As many answers as there are, the wreath stays inside the window.
-    const small=Math.min(innerWidth,innerHeight)<560,fit=Math.min(innerWidth/2,innerHeight*.43)-8,d=Math.max(44,Math.min(small?62:86,fit/(n*.178+.5))),r=Math.max(small?96:132,n*d*.178);
-    layer.style.setProperty('--d',d+'px');layer.style.setProperty('--r',r+'px');
-    const shut=make('button','shut','×');shut.type='button';shut.setAttribute('aria-label','收起');shut.addEventListener('click',()=>show(false));ring.append(shut);
-    items.forEach((w,i)=>{
-      const b=make('button');b.type='button';b.setAttribute('role','menuitem');b.title=w.name;
-      b.style.setProperty('--a',i/n*360+'deg');b.style.setProperty('--c',w.colour);b.style.setProperty('--w',i*28+'ms');
-      b.append(make('b','',w.char),make('small','',w.name));
-      b.addEventListener('click',e=>{e.stopPropagation();show(false);call(w.key);if(relock)roam.enterFromJourney(e);});ring.append(b);
-    });
-  }
-  function show(on){
-    if(on===open)return;if(on&&!roam.ready())return;
-    if(on){build();relock=document.pointerLockElement===canvas;const had=relock;roam.release();relock=had;}
-    open=on;layer.hidden=!on;button.setAttribute('aria-expanded',String(on));if(on)mind441.chime(3,.35);
-  }
-  button.addEventListener('click',()=>{button.blur();show(!open);});
+  function show(on){hearing523?.showWishes(on);}
   function verse(w){
     const first=!seen.has(w.key);seen.add(w.key);
     if(w.text)S6.override={sel:[w.text,w.name],until:simT+(first?8:.6)};
@@ -43088,33 +43580,24 @@ const wish442=(()=>{
   }
   function prepare(){
     if(typeof warm497==='undefined'||!warm497.live)return;
-    const w=pending||(open||arrived)&&(items.find(w=>arrived&&w.key===arrived.d.mind&&!whole(w))||items.find(w=>!whole(w)));
+    const w=pending||(hearing523?.wishing||arrived)&&(items.find(w=>arrived&&w.key===arrived.d.mind&&!whole(w))||items.find(w=>!whole(w)));
     if(w&&!whole(w))forge(w);
     if(pending&&whole(pending)){const w=pending;pending=null;fire(w);}
   }
   function fire(w){
-    if(w.call(simT)===false)return false;
+    const stamp=tipTimer,ok=w.call(simT)!==false;
+    hearing523?.wishResult(w,ok,stamp!==tipTimer?tipEl.textContent:'');
+    if(!ok)return false;
     if(isTouch&&typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')try{navigator.vibrate([12,28,16]);}catch{}
     verse(w);return true;
   }
-  addEventListener('keydown',e=>{
-    if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||!roam.ready())return;
-    if(e.code==='KeyX'){show(!open);return;}
-    if(open){
-      const d=/^Digit([1-9])$/.exec(e.code);
-      if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();show(false);}
-      else if(d&&items[d[1]-1]){e.stopImmediatePropagation();const w=items[d[1]-1];show(false);call(w.key);}
-      return;
-    }
-    const w=items.find(x=>x.code===e.code);if(w)call(w.key);
-  },true);
   // One hint, once, after the visitor has had time to look around.
   let hint=null,arrived=null,guide=null;
   function update(t){
-    if(open&&!roam.ready())show(false);
+    if(hearing523?.wishing&&!roam.ready())show(false);
     prepare();
-    if(roam.ready()&&!roam.review.stop){hint??=t+26;if(hint!==true&&t>hint){hint=true;let told=false;try{told=localStorage.getItem('pureland.mind.v1');localStorage.setItem('pureland.mind.v1','1');}catch{}
-      if(!told)tip(isTouch?'點「應念」，隨心變現':'按 X 應念，心中所願即現眼前',isTouch?3400:6200);}}
+    if(roam.ready()&&!roam.review.stop&&!hearing523?.focused){hint??=t+26;if(hint!==true&&t>hint){hint=true;let told=false;try{told=localStorage.getItem('pureland.mind.v1');localStorage.setItem('pureland.mind.v1','1');}catch{}
+      if(!told)tip(isTouch?'望向空處，點「應念」隨心變現':'望向空處按 '+bindings404.label('KeyE')+'，選擇「應念變現」',isTouch?3400:6200);}}
     // On a guided stop the eye follows what was called, until the visitor moves it.
     if(guide){
       const {d,at,yaw,pitch}=guide,[to,a,b,turn=0]=d.rise,k=mind441.smooth(t,at+a,at+b);
@@ -43123,7 +43606,7 @@ const wish442=(()=>{
     }
     if(arrived&&t>arrived.at){const d=arrived.d;arrived=null;if(call(d.mind)&&d.rise)guide={d,at:t,yaw:player.yaw,pitch:player.pitch,p:player.pitch,y:player.yaw};}
   }
-  return {items,stops,call,verse,update,show,get open(){return open;},
+  return {items,stops,call,verse,update,show,get open(){return !!hearing523?.wishing;},
     add(w){items.push(w);if(w.stop)stops.push({...w.stop,mind:w.key,sel:w.text});return w;},
     stop(d){stops.push(d);},
     arrive(d){guide=null;arrived=d?.mind&&items.some(w=>w.key===d.mind)?{d,at:simT+(reduceMotion?.1:1.5)}:null;}};
@@ -43702,13 +44185,7 @@ const palm445=wish442.add((()=>{
     motes.burst(t,root.position.x,root.position.y+.1,root.position.z,60,.5,1.1,.03,1.8,0);
     setTimeout(()=>{if(roam.ready())visits402.travel(p.d);},720);return true;
   }
-  addEventListener('keydown',e=>{if(controls404.action?.(e.code)!=='KeyE'&&e.code!=='KeyE'||e.repeat||!active())return;const p=probe();if(p){e.stopImmediatePropagation();e.preventDefault();travel(p);}},true);
-  let down=null;
-  canvas.addEventListener('pointerdown',e=>{down=active()?{x:e.clientX,y:e.clientY,t:performance.now()}:null;},true);
-  canvas.addEventListener('pointerup',e=>{
-    if(!down||!active()||Math.hypot(e.clientX-down.x,e.clientY-down.y)>9||performance.now()-down.t>420){down=null;return;}
-    const lock=document.pointerLockElement===canvas,p=lock?probe():probe(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);down=null;if(p){e.stopImmediatePropagation();travel(p);}
-  },true);
+  // The shared picker handles both a tap and the interaction key.
   function update(t,dt){
     seat.begin();plinths.begin();
     const go=smooth(t,end,end+1.6),age=t-at;
@@ -43721,7 +44198,7 @@ const palm445=wish442.add((()=>{
       focus=active()?probe():null;const p=uni.uPick.value,k=1-Math.exp(-9*dt);
       if(focus){p.x+=(focus.x-p.x)*(p.w<.05?1:k);p.y+=(focus.z-p.y)*(p.w<.05?1:k);p.z+=(focus.r-p.z)*k;}
       p.w+=((focus?1:0)-p.w)*k;
-      const n=focus?.name||'';if(n!==named){named=n;if(n){tip(n+(isTouch?'　輕點前往':'　點一下或按 E 前往'),2600);chime(6,.18);}}
+      const n=focus?.name||'';if(n!==named){named=n;if(n){tip(n+(isTouch?'　輕點前往':'　點一下或按 '+bindings404.label('KeyE')+' 前往'),2600);chime(6,.18);}}
       const grow=smooth(age,2.6,4.8)*(1-go),c=Math.cos(root.rotation.y),s=Math.sin(root.rotation.y);
       holy.forEach((h,i)=>{
         const x=h.x-CENTRE[0],z=h.z-CENTRE[1],big=h.key==='buddha',H=big?78:54,y=big?26:18;
@@ -45615,6 +46092,7 @@ const roam=(()=>{
     else tip(isTouch?'滑動轉頭，左側移動':'按住滑鼠左鍵拖曳轉頭　P 鎖定滑鼠',1850);
   }
   function clickCapture(e){
+    if(hearing523?.modal||hearing523?.locked||hearing523?.inCourt)return;
     if(clickLook&&ready()&&!locked()&&!review.active&&e.pointerType==='mouse'&&e.button===0&&
        !e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey)setCapture();
   }
@@ -45729,7 +46207,7 @@ const roam=(()=>{
       tip(berylCycleOn?'已開啟琉璃寶地七彩流轉':'已固定為紺青琉璃寶地',2000);
     });
   }
-  for(const id of ['hud','place','action404','mindBtn442','sitBtn520','sitBar520','pray','tour404','acts','joy']){
+  for(const id of ['hud','place','action404','pray','tour404','acts','joy']){
     const node=el(id);if(!node)continue;
     node.addEventListener('pointerenter',()=>{hudHover=true;wakeHud();});
     node.addEventListener('pointerleave',()=>{hudHover=false;wakeAt=performance.now();});
@@ -45748,11 +46226,11 @@ const roam=(()=>{
     if(!locked()||!quietMoveKeys.has(act))wakeHud();
   },true);
   function tickImmerse(){
-    const curPrompt=!el('act404')?.hidden&&prompt?.textContent||'';
+    const curPrompt=hearing523?.target||(!hearing523&&!el('act404')?.hidden&&prompt?.textContent)||'';
     if(!isTouch&&curPrompt&&curPrompt!==seenPrompt)wakeHud();
     seenPrompt=curPrompt;
     const focused=document.activeElement&&document.activeElement!==document.body&&document.activeElement!==canvas;
-    const modalOpen=prefs.open||map.open||wish442.open||!el('mirror405')?.hidden||(card.classList.contains('full')&&card.classList.contains('show'));
+    const modalOpen=prefs.open||map.open||hearing523?.modal||hearing523?.focused||!el('mirror405')?.hidden||(card.classList.contains('full')&&card.classList.contains('show'));
     const arrival=el('arrival404'),loading=arrival&&!arrival.hidden&&!arrival.classList.contains('arrived404');
     const sitting=typeof immersion520!=='undefined'&&immersion520.sit.active;
     const hold=!autoImmerse||!started||loading||silent||sitting||ritualOn||ceremony404.active||S6.pg?.lock||modalOpen||hudHover||focused||joyId!==null||touchVert!==0;
@@ -45802,6 +46280,7 @@ const roam=(()=>{
   // At first launch the public API does not exist yet. The inspection
   // lens, glass budget and passage must match a later trip via the guide.
   function arrive(d,soft){
+    hearing523?.arrive(d);
     lotusLight407.arrive(d,simT);
     treeMirror405.arrive(d,simT);
     flowerView(d);fruitCanopy404.arrive(d,simT);ground404.yieldGlass.begin(d);
@@ -45826,7 +46305,10 @@ const roam=(()=>{
   }
   const directory=[...stops,...closeups403,...visits402.destinations];
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-  function zoom(delta){view=clamp(view+delta,27,84);}
+  function zoom(delta){
+    if(hearing523?.lens)return hearing523.zoom(delta);
+    view=clamp(view+delta,27,84);
+  }
   canvas.addEventListener('wheel',e=>{
     if(!ready()||e.ctrlKey)return;
     e.preventDefault();zoom(Math.sign(e.deltaY)*Math.min(8,.046*Math.abs(e.deltaY)));
@@ -45930,6 +46412,7 @@ const roam=(()=>{
     if(ceremony404.tick(t,dt))return;
     tour404.tick(dt);
     review.tick();
+    if(hearing523?.lens)return;
     const nearTree=Math.abs(player.x-courtSite404.x)<24&&Math.abs(player.z-courtSite404.z)<27;
     const portrait=camera.aspect<.98&&view===64;
     const nearHouse=portrait&&(poolTower404.clear(player.x,player.z,7)||Math.hypot(Math.abs(player.x)-hx,player.z-hz)<59||houses404.sites.some(d=>Math.hypot(player.x-d.x,player.z-d.z)<37.));
@@ -45992,7 +46475,7 @@ const roam=(()=>{
   openView(directory);
   addEventListener('hashchange',()=>openView(directory));
   if(started)document.body.classList.remove('welcome404');
-  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,wake:wakeHud,get silent(){return silent;},get immersed(){return immersed;},get autoImmerse(){return autoImmerse;},get sixWatch(){return sixWatchOn;},get berylCycle(){return berylCycleOn;},get quality(){return graphics404.pref.mode;}};
+  return {tick,reset,stops,directory,touch,review,release,ready,scale,trace,start,enterFromJourney,wake:wakeHud,hide,get silent(){return silent;},get immersed(){return immersed;},get autoImmerse(){return autoImmerse;},get sixWatch(){return sixWatchOn;},get berylCycle(){return berylCycleOn;},get quality(){return graphics404.pref.mode;}};
 })();
 // END r404 roam
 // BEGIN r404 tourpaths
@@ -47501,58 +47984,16 @@ const immersion520=(()=>{
 
   // ---- #5 Seated Seven-Jewel Lotus Contemplation & Mindful Breath Guide (敷蓮靜坐・隨息觀想) ----
   const sit520=(()=>{
-    const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;};
+    let phase='吸氣 · 澄心',ringScale=1;
     const chantKey='pureland.sitchant.v1';
     let active=false,t0=-10,outAt=-10,drop=0,chantOn=true,lastBreathCycle=-1,blessNext=0;
     let seatX=0,seatY=0,seatZ=0,seatSpin=0;
     try{if(typeof localStorage!=='undefined'&&localStorage.getItem(chantKey)==='off')chantOn=false;}catch{}
 
-    // Bottom-left Sit pill button next to #mindBtn442
-    const btn=make('button','','');
-    btn.id='sitBtn520';btn.type='button';btn.setAttribute('aria-pressed','false');
-    btn.title='敷蓮靜坐・隨息觀想 (Z)';
-    btn.append(make('span','','靜坐'));
-    {const k=make('kbd','','Z');btn.append(k);}
-
-    // Serene bottom-center contemplation bar
-    const bar=make('section','','');
-    bar.id='sitBar520';bar.hidden=true;bar.setAttribute('aria-label','敷蓮靜坐與隨息導引');
-    const lotusWrap=make('div','sitLotus520');
-    lotusWrap.setAttribute('aria-hidden','true');
-    if(typeof lotusWrap.innerHTML==='string'){
-      lotusWrap.innerHTML=`<svg viewBox="-28 -28 56 56" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.35">
-        <circle class="sitHalo520" r="22" stroke-dasharray="2 3.5" opacity=".55"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" fill="currentColor" fill-opacity=".22"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(60)" fill="currentColor" fill-opacity=".18"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(-60)" fill="currentColor" fill-opacity=".18"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(120)" fill="currentColor" fill-opacity=".14"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(-120)" fill="currentColor" fill-opacity=".14"/>
-        <path d="M0-17C5-10 6-3 0 4C-6-3-5-10 0-17Z" transform="rotate(180)" fill="currentColor" fill-opacity=".14"/>
-        <circle r="3.2" fill="currentColor" fill-opacity=".7"/>
-      </svg>`;
-    }
-    const textCol=make('div','sitText520');
-    const phaseEl=make('span','sitPhase520','吸氣 · 澄心');
-    const subEl=make('small','sitSub520','隨息觀想 · 環視自在');
-    textCol.append(phaseEl,subEl);
-
-    const chantBtn=make('button','sitToggle520','隨息念佛');
-    chantBtn.id='sitChant520';chantBtn.type='button';
-    const paintChant=()=>{chantBtn.setAttribute('aria-pressed',String(chantOn));};
-    paintChant();
-    chantBtn.addEventListener('click',e=>{
-      e.stopPropagation();
-      chantOn=!chantOn;paintChant();
+    function toggleChant(){
+      chantOn=!chantOn;
       try{localStorage?.setItem(chantKey,chantOn?'on':'off');}catch{}
-      subEl.textContent=chantOn?'吐氣稱名 · 蓮光相應':'寂靜止觀 · 諦聽法音';
-    });
-
-    const riseBtn=make('button','sitRise520','起身');
-    riseBtn.id='sitRise520';riseBtn.type='button';
-
-    bar.append(lotusWrap,textCol,chantBtn,riseBtn);
-    document.body?.appendChild?.(btn);
-    document.body?.appendChild?.(bar);
+    }
 
     function enter(){
       if(active||!started||!roam.ready()||S6.pg?.lock||ceremony404.active||ritualOn)return false;
@@ -47563,10 +48004,8 @@ const immersion520=(()=>{
       seatX=player.x;seatZ=player.z;
       seatY=player.flying?player.feet-.46:max(WATER_Y+.03,player.feet+.02);
       seatSpin=player.yaw;
-      bar.hidden=false;
-      btn.setAttribute('aria-pressed','true');
+      phase='吸氣 · 澄心';ringScale=.82;
       document.body?.classList?.add?.('sitting520');
-      subEl.textContent=chantOn?'吐氣稱名 · 蓮光相應':'寂靜止觀 · 諦聽法音';
       mind441.motes.gather(simT,seatX,seatY+.35,seatZ,26,2.2,.042,1.35,0);
       mind441.motes.burst(simT+.2,seatX,seatY+.12,seatZ,18,1.35,1.2,.038,2.2,1);
       mind441.chime(0,.46,seatX,seatZ,.02,seatY+.6);
@@ -47579,8 +48018,6 @@ const immersion520=(()=>{
     function leave(quiet=false){
       if(!active)return false;
       active=false;outAt=simT;
-      bar.hidden=true;
-      btn.setAttribute('aria-pressed','false');
       document.body?.classList?.remove?.('sitting520');
       document.documentElement?.style?.setProperty?.('--breath520','0');
       if(!quiet){
@@ -47594,9 +48031,6 @@ const immersion520=(()=>{
 
     function toggle(){return active?leave():enter();}
 
-    btn.addEventListener('click',e=>{e.stopPropagation();btn.blur?.();toggle();});
-    riseBtn.addEventListener('click',e=>{e.stopPropagation();riseBtn.blur?.();leave();});
-
     // Add '坐 · 敷蓮靜坐' petal to 應念 ring (no `stop` property -> keeps directory count intact)
     wish442.add({
       key:'sit520',char:'坐',name:'敷蓮靜坐',colour:'#e6be6a',text:'pg1',
@@ -47607,13 +48041,6 @@ const immersion520=(()=>{
     addEventListener('keydown',e=>{
       if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
       const act=controls404.action?.(e.code)||e.code;
-      if(e.code==='KeyZ'){
-        if(!started||S6.pg?.lock||ceremony404.active||ritualOn)return;
-        if(document.getElementById('settings404')?.open||document.getElementById('journey')?.open)return;
-        e.preventDefault();
-        toggle();
-        return;
-      }
       if(!active)return;
       if(e.code==='Escape'||moveCodes.has(act)||moveCodes.has(e.code)){
         if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation?.();}
@@ -47637,22 +48064,20 @@ const immersion520=(()=>{
 
           // 10.0s mindful breath cycle: 4.0s inhale -> 1.5s hold -> 4.5s exhale
           const age=max(0,t-t0),cyc=Math.floor(age/10),u=age-cyc*10;
-          let label='吸氣 · 澄心',ringScale=.84,veil=.05;
+          let veil;
           if(u<4){
             const k=smooth(u,0,4);
-            label='吸氣 · 澄心';ringScale=.82+.26*k;veil=.04+.19*k;
+            phase='吸氣 · 澄心';ringScale=.82+.26*k;veil=.04+.19*k;
           }else if(u<5.5){
-            label='安住 · 觀照';ringScale=1.08;veil=.23;
+            phase='安住 · 觀照';ringScale=1.08;veil=.23;
           }else{
             const k=1-smooth(u,5.5,10);
-            label=chantOn?'吐氣 · 稱名':'吐氣 · 放捨';ringScale=.82+.26*k;veil=.04+.19*k;
+            phase=chantOn?'吐氣 · 稱名':'吐氣 · 放捨';ringScale=.82+.26*k;veil=.04+.19*k;
             if(chantOn&&cyc>=1&&lastBreathCycle!==cyc){
               lastBreathCycle=cyc;
               S6.recite?.();
             }
           }
-          if(phaseEl.textContent!==label)phaseEl.textContent=label;
-          bar.style?.setProperty?.('--lotus520',ringScale.toFixed(3));
           document.documentElement?.style?.setProperty?.('--breath520',(reduceMotion?veil*.35:veil).toFixed(3));
 
           if(t>=blessNext){
@@ -47686,7 +48111,9 @@ const immersion520=(()=>{
     }
 
     return {
-      enter,leave,toggle,update,btn,bar,
+      enter,leave,toggle,update,toggleChant,
+      get phase(){return phase;},
+      get ringScale(){return reduceMotion?1:ringScale;},
       get active(){return active;},
       get t0(){return t0;},
       get sitDrop(){return drop;},
@@ -47720,7 +48147,7 @@ const immersion520=(()=>{
     // Stillness timer & calm proximity greeting
     if(started&&roam.ready()&&moveSpd<.42&&!player.flying)stillTime+=dt;
     else stillTime=0;
-    if(stillTime>=1.08)checkProximityGreeting(t);
+    if(!hearing523?.focused&&stillTime>=1.08)checkProximityGreeting(t);
 
     // Fire due Nianfo chorus waves
     for(let i=pendingWaves.length-1;i>=0;i--){
@@ -48275,6 +48702,1189 @@ for(const list of [realm402.top.children,sanctuary403.orchard.groups.flatMap(g=>
   lectureCraft404.batches.map(b=>b.mesh),lilies404.batches.map(b=>b.m),streams404.batches.map(b=>b.m)]){
   for(const m of list)if(m?.isObject3D){m.updateMatrix();m.updateMatrixWorld(true);m.matrixAutoUpdate=false;}
 }
+// BEGIN r523 voice
+// Selected passages, aligned to the reviewed audio.cpp takes. Each mark is the
+// start of a spoken phrase, in seconds, measured on the final mono wave.
+const hearingText={
+  wenshu:{
+    name:'文殊菩薩', animal:'青獅', chapter:'淨行品', title:'華嚴經・淨行品', note:'卷十四・四偈節選', translator:'唐・實叉難陀譯',
+    link:'https://deerpark.app/cbeta/T0279/14', duration:28.607,
+    phrases:['若敷床座，','當願眾生，','開敷善法，','見真實相。','正身端坐，','當願眾生，','坐菩提座，','心無所著。',
+             '修行於定，','當願眾生，','以定伏心，','究竟無餘。','若修於觀，','當願眾生，','見如實理，','永無乖諍。'],
+    marks:[.07,1.784,3.235,4.85,7.514,9.106,10.522,12.126,14.466,16.18,17.643,19.254,21.619,23.312,24.82,26.425],
+    sound:narration523.wenshu
+  },
+  puxian:{
+    name:'普賢菩薩',animal:'白象',chapter:'普賢行願品',title:'華嚴經・普賢行願品',note:'卷四十・十大願王節選',translator:'唐・般若譯',
+    link:'https://deerpark.app/cbeta/T0293/40',duration:25.728,
+    phrases:['一者、','禮敬諸佛。','二者、','稱讚如來。','三者、','廣修供養。','四者、','懺悔業障。','五者、','隨喜功德。',
+             '六者、','請轉法輪。','七者、','請佛住世。','八者、','常隨佛學。','九者、','恒順眾生。','十者、','普皆迴向。'],
+    marks:[.10,.978,2.671,3.512,5.194,6.107,7.816,8.713,10.44,11.269,13.004,13.868,15.586,16.469,18.206,19.023,20.787,21.689,23.358,24.262],
+    sound:narration523.puxian
+  }
+};
+function hearingNarrator(){
+  const clips={},cache={},hz=60;
+  let bus,pan,volume=.94,stereo=false,source,clock,mix,track='wenshu';
+  let base=0,when=0,playing=false,muted=!!audio.ctx&&!audio.on,missing=false;
+  function preload(key){
+    if(!audio.ctx||!bus||clips[key])return;
+    if(!cache[key]){
+      cache[key]=part496.take(hearingText[key].sound).then(encoded=>{
+        const a=bytes406(encoded);
+        return audio.ctx.decodeAudioData(a.buffer);
+      }).then(buf=>{
+        const samples=buf.getChannelData(0),rate=buf.sampleRate;
+        const frames=new Float32Array(Math.ceil(buf.duration*hz)+2);
+        // A short, asymmetric envelope follows the vowels. Silence and
+        // pauses close the mouth without any random or looped lip motion.
+        let v=0;
+        for(let i=0;i<frames.length;i++){
+          const center=Math.round((i/hz+.028)*rate);
+          const start=Math.max(0,center-Math.round(.030*rate)),end=Math.min(samples.length,center+Math.round(.031*rate));
+          let sum=0;
+          for(let j=start;j<end;j++)sum+=samples[j]*samples[j];
+          const level=Math.sqrt(sum/Math.max(1,end-start));
+          const m=Math.min(1,Math.pow(Math.max(0,(level-.006)/.211),.63));
+          v+=(m-v)*(m>v?.71:.42);frames[i]=v;
+        }
+        clips[key]={buf,frames};hearingText[key].duration=buf.duration;
+        // A late response may join the running captions, never another talk.
+        if(playing&&missing&&track===key&&audio.ctx.state==='running')start(key,time());
+      }).catch(e=>{console.warn('講經語音解碼失敗，保留字幕',e);cache[key]=null;});
+    }
+    return cache[key];
+  }
+  function ramp(param,target,tau=.045){
+    const now=audio.ctx.currentTime;
+    param.cancelScheduledValues(now);param.setTargetAtTime(target,now,tau);
+  }
+  function activate(key){
+    try{
+      if(!audio.ctx)startAudio();
+      const ac=audio.ctx;
+      if(!ac||!audio.lectureOut)throw Error('Web Audio');
+      if(ac.state!=='running')ac.resume().catch(()=>{});
+      if(!bus){
+        bus=ac.createGain();bus.gain.value=muted?0:volume;
+        stereo=!!ac.createStereoPanner;
+        pan=stereo?ac.createStereoPanner():ac.createGain();
+        pan.connect(bus);bus.connect(audio.lectureOut);
+        // Two faint early reflections retain consonants in the open court.
+        for(const [delay,gain] of [[.047,.065],[.096,.037]]){
+          const node=ac.createDelay(.15),tap=ac.createGain(),filter=ac.createBiquadFilter();
+          node.delayTime.value=delay;tap.gain.value=gain;filter.frequency.value=3200;
+          pan.connect(node).connect(filter).connect(tap).connect(bus);
+        }
+      }
+      if(audio.on===muted)soundBtn.click();
+      if(muted){audio.master.gain.cancelScheduledValues(ac.currentTime);audio.master.gain.setValueAtTime(0,ac.currentTime);}
+      if(key)preload(key);
+    }catch(e){missing=true;console.warn('改用同步字幕',e);}
+  }
+  function setMuted(v){
+    muted=v;
+    if(bus)ramp(bus.gain,muted?0:volume);
+  }
+  function duck(enabled){
+    if(!audio.listeningDuck)return;
+    ramp(audio.listeningDuck.gain,enabled?.24:1,enabled?.44:.73);
+  }
+  function time(){
+    return Math.min(hearingText[track].duration,playing?base+Math.max(0,clock()-when):base);
+  }
+  function stopSource(){
+    if(!source)return;
+    const old=source,tap=mix,ac=audio.ctx;
+    tap.gain.cancelScheduledValues(ac.currentTime);
+    tap.gain.setTargetAtTime(0,ac.currentTime,.009);
+    old.stop(ac.currentTime+.06);
+    source=mix=null;
+  }
+  function pause(){
+    base=time();playing=false;stopSource();
+  }
+  function start(key,offset=0){
+    pause();track=key;base=offset;playing=true;
+    const ac=audio.ctx,clip=clips[key];
+    missing=!clip||!ac||ac.state!=='running';
+    if(missing){clock=()=>performance.now()/1000;when=clock();return;}
+    clock=()=>ac.currentTime;when=clock()+.024;
+    const node=source=ac.createBufferSource(),fade=mix=ac.createGain();
+    node.buffer=clip.buf;
+    fade.gain.value=0;fade.gain.setTargetAtTime(1,when,.007);
+    node.connect(fade).connect(pan);
+    node.onended=()=>{node.disconnect();fade.disconnect();if(source===node)source=mix=null;};
+    node.start(when,Math.min(clip.buf.duration-.001,offset));
+  }
+  function resume(){start(track,base);}
+  function position(amount){
+    if(stereo&&playing&&Math.abs(pan.pan.value-amount)>.007)
+      pan.pan.setTargetAtTime(amount,audio.ctx.currentTime,.106);
+  }
+  function aperture(){
+    if(!playing||!clips[track])return 0;
+    const frames=clips[track].frames,index=time()*hz,lo=index|0;
+    return (frames[lo]||0)*(1-(index-lo))+(frames[lo+1]||0)*(index-lo);
+  }
+  return {activate,preload,start,pause,resume,time,aperture,position,setMuted,duck,
+    setVolume(v){volume=v;if(bus&&!muted)ramp(bus.gain,v);},
+    has:key=>!!clips[key],pending:key=>!!cache[key]&&!clips[key],get speaking(){return !!source;},get muted(){return muted;},
+    get missing(){return missing;},get playing(){return playing;}};
+}
+// END r523 voice
+// BEGIN r523 court
+// A reserved lotus in each Wenshu and Puxian aisle. World coordinates
+// come from the game assembly. We never hard-code the location of a grove.
+function hearingCourt(){
+  const T=THREE,{sin,cos,atan2,hypot,min,max,abs,PI}=Math;
+  const flower=mind441.flowers(1,{full:true,pod:.78,glass:.88,name:'聞法蓮座',order:6.6});
+  const gifts=mind441.flowers(22,{low:true,pod:.83,glass:.95,name:'散華供養',order:6.4});
+  const light=mind441.glows(3,5.9);
+  const petals=new T.Quaternion(),tilt=new T.Euler();
+  const ivory=new T.Color(0xffda92),jade=new T.Color(0x5cfcdf),pink=new T.Color(0xffaecc);
+  const seats=[],radius=14.84,entrance=20.18;
+  const clamp=(x,lo,hi)=>min(hi,max(lo,x));
+  const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+  for(const g of assembly404.groups){
+    const key=g.speaker;
+    if(!hearingText[key])continue;
+    const slot=assembly404.slots[g.first];
+    const site=hallWind404.sites.find(x=>x.group===g);
+    const a=sin(g.rot),b=cos(g.rot);
+    const point=(u,y,v)=>new T.Vector3(g.x+u*b+v*a,y,g.z+v*b-u*a);
+    const local=(x,y,z)=>point(x*slot.H,slot.seatY+.02+slot.H*(.066+y),z*slot.H);
+    const w=key==='wenshu';
+    seats.push({key,g,site,point,local,a,b,seat:point(0,.16,radius),start:point(0,EYE,entrance),
+      face:local(w?-.0078:.0096,w?.853:.869,w?.050:.041),whole:local(0,.492,.088),
+      mount:w?local(-.193,.421,.162):local(-.213,.346,.146)});
+  }
+  const findSeat=(key,south)=>seats.find(q=>q.key===key&&(q.g.cz>0)===south);
+  let s=findSeat('wenshu',true),view='court',sit=0,transition=null,zoom=1,goal=1,stored=null;
+  let meet=-99,offer=-99,arrival=-99,now=0,wasNear=false;
+  const focusTarget={yaw:0,pitch:0,distance:0,aperture:.016,track:false};
+  const welcomePitch=()=>-.034+clamp(1-camera.aspect,0,.58)*.057;
+  const seatPitch=()=>atan2(2.85-.98,radius);
+  const assist=new T.Vector3(),raySphere=new T.Sphere(),guestSpot=new T.Vector3();
+  // Aiming at a sitter must not reach through their body to the teacher.
+  function rayDistance(ray,center,r){
+    raySphere.center.copy(center);raySphere.radius=r;
+    return ray.intersectSphere(raySphere,assist)?assist.distanceTo(ray.origin):Infinity;
+  }
+  function heading(p,q=s){return (p.x-q.g.x)*q.a+(p.z-q.g.z)*q.b;}
+  function side(p,q=s){return (p.x-q.g.x)*q.b-(p.z-q.g.z)*q.a;}
+  function nearby(q=s){
+    return player.feet<8&&abs(side(player,q))<13&&abs(heading(player,q)-12)<16;
+  }
+  // The ground layout has two real gatherings per speaker. Keep the same
+  // section of the world when changing seats, including the northern pair.
+  function locate(){
+    if(transition||sit||view!=='court'||nearby())return;
+    const q=seats.find(nearby);
+    if(!q)return;
+    s=q;meet=offer=arrival=-99;wasNear=false;zoom=goal=1;
+  }
+  function dock(key,seated=false,next='court',south=s.g.cz>0){
+    s=findSeat(key,south);view='court';sit=seated?1:0;goal=zoom=1;transition=null;
+    const at=seated?s.seat:s.start;
+    const d={key:'hearing-'+key,x:at.x,z:at.z,sel:'assembly',name:hearingText[key].name,
+      desc:hearingText[key].chapter,yaw:s.g.rot,pitch:seated?seatPitch():welcomePitch(),focus:seated?radius:entrance};
+    keys.clear();walk404.stop();looks.clear();
+    visits402.travel(d,'cut');
+    if(!window.__pureLand)roam.reset(d);
+    meet=offer=arrival=-99;wasNear=false;
+    stored=null;
+    if(next!=='court')frame(next,true);
+  }
+  // A palm-world portal should lead directly to the chosen place. Release
+  // the seated camera in place instead of respawning in the aisle first.
+  function releaseSeat(){
+    if(view!=='court')frame('court',true);
+    transition=stored=null;sit=0;goal=zoom=1;
+    meet=offer=arrival=-99;wasNear=false;
+    roam.release();
+  }
+  function transit(down,instant){
+    const p=player;
+    if(view!=='court')frame('court',true);
+    const ease=instant||reduceMotion;
+    // Rejoin the aisle from the edge of the grove instead of passing through
+    // a large lotus or a listener when the visitor has strayed off the path.
+    if(down&&(abs(side(p))>1.09||heading(p)<12.55||heading(p)>24||p.flying||p.feet>.39)){
+      dock(s.key);hearing523?.fade();
+    }
+    keys.clear();looks.clear();walk404.stop();goal=1;
+    transition={down,at:simT,duration:ease?.025:down?2.08:1.46,from:sit,x:p.x,z:p.z,yaw:p.yaw,pitch:p.pitch};
+    if(down){
+      arrival=simT;wasNear=true;
+      mind441.chime(s.key==='wenshu'?2:1,.32,s.seat.x,s.seat.z);
+      if(!reduceMotion)mind441.motes.burst(simT,s.seat.x,.22,s.seat.z,26,.88,.44,.044,1.37,ivory);
+    }
+  }
+  function frame(next,straight=false){
+    if(transition&&!straight)return;
+    const old=view;
+    if(next!=='court'&&old==='court')stored={yaw:player.yaw,pitch:player.pitch,goal};
+    if(next==='court'&&old==='court'&&!sit&&!straight){dock(s.key);return;}
+    if(next==='court'){
+      goal=stored?.goal??1;player.yaw=stored?.yaw??s.g.rot;
+      player.pitch=stored?.pitch??(sit?seatPitch():welcomePitch());
+      stored=null;
+    }else{
+      goal=1;
+      const w=s.key==='wenshu';
+      player.yaw=s.g.rot+(next==='whole'?(w?-.105:.095):next==='mount'?(w?.144:.354):0);
+      player.pitch=next==='face'?.012:next==='whole'?-.125:-.064;
+    }
+    zoom=goal;view=next;keys.clear();looks.clear();walk404.stop();
+    lens404.reset();MIRROR.invalidate();RT.reset=true;
+  }
+  function step(t,dt){
+    now=t;locate();
+    if(transition){
+      const e=transition,d=e.down,r=clamp((t-e.at)/e.duration,0,1),q=smooth(r);
+      const walk=smooth(d?r/.8:(r-.31)/.69);
+      const settle=smooth(d?(r-.45)/.55:r/.72);
+      const end=d?s.seat:s.start;
+      player.x=e.x+(end.x-e.x)*walk;player.z=e.z+(end.z-e.z)*walk;
+      player.yaw=e.yaw+atan2(sin(s.g.rot-e.yaw),cos(s.g.rot-e.yaw))*smooth(r*2);
+      player.pitch=e.pitch+((d?seatPitch():welcomePitch())-e.pitch)*q;
+      sit=e.from+((d?1:0)-e.from)*settle;
+      if(r>=1){transition=null;return d?'seated':'stood';}
+    }
+    const approaching=nearby()&&heading(player)<18.3&&abs(side(player))<3.75&&heading(player)>11.4;
+    if(approaching&&!wasNear&&sit===0&&t-arrival>5)arrival=t;
+    wasNear=approaching;
+    return null;
+  }
+  function pose(t,dt){
+    zoom+=(goal-zoom)*(1-expEase(dt));
+    const aspect=camera.aspect,far=heading(player),free=smooth((abs(side(player))-1)/4)+smooth((abs(far-17)-4)/4);
+    let f,focus,offset=t-meet;
+    const inclination=reduceMotion?0:.057*smooth(offset/.65)*(1-smooth((offset-.71)/.93));
+    if(view==='court'){
+      const stand=42.5+clamp(1.24-aspect,0,.93)*22;
+      const angle=37.4+clamp(1.24-aspect,0,.93)*27;
+      const base=stand+(angle-stand)*sit;
+      f=base+(63-base)*min(1,free)*(1-sit);
+      focus=clamp(hypot(player.x-s.g.x,player.z-s.g.z),1.2,26);
+      if(transition||sit>.001)camera.position.set(player.x,EYE-(EYE-.98)*sit,player.z);
+      camera.rotation.x-=inclination;camera.position.y-=inclination*.83;
+    }else{
+      const target=s[view],portrait=view==='face',mount=view==='mount';
+      const range=portrait?3.65:mount?3.85:4.78;
+      player.pitch=clamp(player.pitch,portrait?-.31:-.40,portrait?.29:.23);
+      player.yaw=clamp(player.yaw,s.g.rot-(mount?1.16:.97),s.g.rot+(mount?.89:.97));
+      const y=player.yaw,p=player.pitch;
+      camera.position.set(target.x+sin(y)*cos(p)*range,target.y-sin(p)*range,target.z+cos(y)*cos(p)*range);
+      camera.rotation.set(p,y,0,'YXZ');
+      const height=portrait?.592:mount?(s.key==='wenshu'?2.06:2.26):4.92;
+      const width=portrait?.577:mount?1.95:3.21;
+      f=2*atan2(max(height,width/aspect)*.5,range)*180/PI;focus=range;
+    }
+    f=clamp(f*zoom,view==='face'?4.5:11,104);
+    if(abs(f-camera.fov)>.0001){camera.fov=f;camera.updateProjectionMatrix();}
+    // Lens404 uses a pose and a distance to resolve depth of field.
+    // This camera orbits a face or mount independently of the player's feet.
+    lens404.eye.copy(camera.position);
+    focusTarget.distance=focus;focusTarget.yaw=player.yaw;focusTarget.pitch=player.pitch;
+    lens404.subject=focusTarget;
+  }
+  const expEase=dt=>reduceMotion?0:Math.exp(-14*dt);
+  function zoomBy(delta){goal=clamp(goal*Math.exp(delta*.018),view==='court'?.53:.61,view==='court'?1.78:1.65);}
+  function hit(ray){
+    if(transition)return null;
+    if(view==='court'&&!sit&&camera.position.distanceTo(s.seat)<12){
+      raySphere.center.copy(s.seat);raySphere.center.y=.39;raySphere.radius=.902;
+      if(ray.intersectSphere(raySphere,assist)&&assist.y<1.01)return {type:'hearLily',center:s.seat};
+      if(abs(ray.direction.y)>.006){
+        const dist=(.21-ray.origin.y)/ray.direction.y;
+        ray.at(dist,assist);
+        if(dist>0&&dist<12&&assist.distanceTo(s.seat)<1.31)return {type:'hearLily',center:s.seat};
+      }
+    }
+    if(view==='court'){
+      for(let i=1;i<=s.g.n;i++){
+        const slot=assembly404.slots[s.g.first+i];
+        guestSpot.set(slot.x,1.53,slot.z);
+        if(rayDistance(ray,guestSpot,1.06)<13.8||
+           rayDistance(ray,guestSpot.setY(2.58),.69)<13.8)
+          return {type:'hearGuest',center:guestSpot};
+      }
+    }
+    if(view==='mount'&&rayDistance(ray,s.mount,2.1)<8)return {type:'hearBodhi',center:s.face};
+    if(view!=='face'&&rayDistance(ray,s.mount,.706)<26)return {type:'hearMount',center:s.mount};
+    if(rayDistance(ray,s.whole,1.92)<25||rayDistance(ray,s.face,.76)<26)
+      return {type:'hearBodhi',center:s.face};
+    // The golden pedestal in the middle of the aisle is part of the court.
+    guestSpot.set(s.g.x,1.02,s.g.z);
+    if(rayDistance(ray,guestSpot,1.27)<26)return {type:'hearBodhi',center:s.face};
+    return null;
+  }
+  function acknowledge(){
+    if(now-meet<1.9)return false;
+    meet=now;
+    const p=s.face;
+    if(!reduceMotion)mind441.motes.gather(now,p.x,p.y-.57,p.z,18,.62,.032,.97,ivory);
+    mind441.chime(4,.26,p.x,p.z,.5,p.y-.54);return true;
+  }
+  function give(){
+    if(now-offer<2.3)return false;
+    offer=now;
+    const p=s.whole;
+    mind441.chime(3,.31,p.x,p.z,.08,p.y);
+    if(!reduceMotion)mind441.motes.burst(now,p.x,1.61,p.z,42,1.85,.97,.049,2.94,pink);
+    return true;
+  }
+  function effects(t,dt,amount,level,active){
+    const p=s.seat,w=s.key==='wenshu';
+    const dist=camera.position.distanceTo(p),near=nearby()&&view==='court'&&dist<39;
+    const appear=near?(1-smooth((dist-26)/12))*(1-smooth(sit/.89))*smooth((dist-1.17)/1.21):0;
+    flower.begin();light.begin();gifts.begin();
+    if(appear>.01){
+      const wave=reduceMotion?0:sin(t*1.76);
+      flower.put(p.x,.065,p.z,1.09,.935+wave*.021,appear,s.g.rot,w?jade:pink);
+      light.put(p.x,.047,p.z,1.71,.62+wave*.09,appear*.78,0,ivory);
+    }
+    const given=t-offer;
+    if(given>=0&&given<7.6){
+      const N=reduceMotion?6:18;
+      for(let i=0;i<N;i++){
+        const a=given-.085*i,life=5.35+.6*sin(i*2.61);
+        if(a<=0||a>life)continue;
+        const u=a/life,e=smooth(u/.46),fall=smooth((u-.28)/.71);
+        const r=2.14+.46*sin(1.21*i),theta=2*PI*i/N+.56*e;
+        const v=r*cos(theta),side=r*sin(theta);
+        // Open on alternating sides. Keep the speaker's face clear.
+        const drift=sin(2.9*u+1.2*i), lift=(1.04+2.98*e-2.73*fall+.45*drift);
+        const span=1.19+.85*abs(side)+.14*drift;
+        const q=s.point((i%2?-1:1)*span*(.48+.52*e),reduceMotion?1.56:lift,v*e+(1-e)*6.51);
+        tilt.set(.36*drift,s.g.rot+theta+.55*u,.55*sin(theta+4*u),'YXZ');
+        petals.setFromEuler(tilt);
+        const opacity=smooth(u/.12)*(1-smooth((u-.67)/.33));
+        gifts.put(q.x,q.y,q.z,(.153+.067*e)*(1+.23*cos(theta)),.42+.57*e,opacity,theta+u,i%3===0?ivory:i%3===1?pink:jade,petals);
+      }
+    }
+    flower.end();gifts.end();light.end();
+    // The speaker attends to the visitor in the aisle, not the inspection camera.
+    const look=clamp(side(player)/5,-1,1)*smooth(heading(player)/5);
+    dharmaMotion.update(t,s.g,amount,t-arrival,t-meet,level,active?hallWind404.state.wind:.1,look);
+  }
+  function phrase(index,t){
+    if(reduceMotion||view==='face'||view==='mount')return;
+    const w=s.key==='wenshu';
+    // Wisdom coalesces by the sutra book. The ten vows open into falling flowers.
+    const p=w?s.local(-.159,.574,.165):s.local(.027,.613,.158);
+    if(w)mind441.motes.gather(t,p.x,p.y+.08,p.z,24,.76,.057,1.54,ivory);
+    else mind441.motes.burst(t,p.x,p.y,p.z,12,.36,.39,.031,1.54,index%2?ivory:pink);
+  }
+  function pan(){
+    const a=atan2(s.face.x-camera.position.x,s.face.z-camera.position.z);
+    return sin(a-player.yaw)*.55;
+  }
+  return {locate,dock,releaseSeat,frame,transit,step,pose,hit,zoomBy,acknowledge,give,effects,phrase,pan,
+    get locked(){return !!transition||sit>0||view!=='court';},
+    get moving(){return !!transition;},get seated(){return sit;},
+    get nearby(){return nearby();},get speaker(){return s.key;},get group(){return s.g;},
+    get aisle(){return abs(side(player))<5&&abs(heading(player)-17)<8;},
+    get site(){return s.site;},get seat(){return s.seat;},get view(){return view;},
+    get mount(){return s.mount;},get sinceGift(){return now-offer;},get sinceBow(){return now-meet;}};
+}
+// END r523 court
+// BEGIN r523 actions
+// E, the touch prompt and a direct tap all resolve an object through this
+// dispatcher. Legacy key bindings never compete with the current target.
+function hearingActions(api){
+  const {root,$,grove}=api;
+  const dialog=$('actions'),wheel=$('wheel'),items=$('items'),back=$('back'),button=$('interact');
+  const single={
+    hearLily:'入席聽法',hearGuest:'合掌問訊',hearMount:'近看坐騎',water:'輕撥池水',lotus:'寶蓮放光',
+    bell:'輕叩簷鈴',skyBell:'輕叩寶鈴',chime:'輕叩寶珠',harp:'撥奏箜篌',lamp:'點亮寶燈',
+    mani:'輕叩摩尼珠',ruyi:'輕觸如意珠',shaft:'寶珠映光',window:'映照花窗',bird520:'與靈鳥和鳴',
+    silken:'輕觸琉璃地',listening:'靜聽五音',canopy:'留觀花蓋',realm:'轉觀十方',palmLand:'前往佛土',cancelSeat:'起身'
+  };
+  const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+  const sit=()=>immersion520.sit;
+  let page='',focus=null,choices=[],point=null,pointTime=0,prompt='',next=0,hover=null;
+  let shownHit=null;
+  let history=[],submitting=false,lastTarget='',lastEvent='',actions=0,presses=0;
+  const isE=e=>controls404.action(e.code)==='KeyE'||
+    ((!e.code||e.code==='Unidentified')&&e.key?.toLowerCase()===bindings404.label('KeyE').toLowerCase());
+  const firstPerson=()=>grove.view==='court'&&!grove.locked;
+  function aim(){
+    // Dragging, walking and touch controls use the centre of the view.
+    // A hovering desktop pointer selects the exact object under the cursor.
+    if(point&&!document.pointerLockElement)return roam.touch.query(point.x,point.y);
+    return roam.touch.query();
+  }
+  function refresh(){prompt='';next=0;}
+  function centre(){point=null;pointTime=simT;refresh();}
+  canvas.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||e.buttons||document.pointerLockElement||keys.size||joyId!==null){
+      centre();return;
+    }
+    const rect=canvas.getBoundingClientRect();
+    point={x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height};
+    next=0;
+  });
+  // A touch pointerup can open a wheel underneath the finger. Suppress only
+  // the compatibility click from that same canvas touch. Otherwise it may
+  // activate a new petal or immediately close the wheel on mobile browsers.
+  canvas.addEventListener('touchend',e=>{
+    if(dialog.open&&e.cancelable)e.preventDefault();
+  },{passive:false});
+  canvas.addEventListener('pointerleave',centre);
+  canvas.addEventListener('wheel',centre);
+  addEventListener('resize',centre);
+  addEventListener('blur',centre);
+  function classify(hit){
+    if(api.state==='leaving')return 'leaving';
+    if(api.state==='entering'||api.state==='ready')return 'cancelSeat';
+    if(sit().active)return 'meditate';
+    if(treeMirror405.viewing)return 'mirror';
+    if(hit?.type==='listening'&&hit.site===grove.site&&grove.nearby)return 'hearBodhi';
+    if(hit?.type==='hearMount'&&grove.view==='mount')return 'hearBodhi';
+    return hit?.type||'empty';
+  }
+  function describe(type,hit){
+    if(type==='leaving')return '起身中';
+    if(type==='cancelSeat')return '起身';
+    if(type==='hearMount')return '近看'+api.text.animal;
+    if(type==='tree')return '寶樹';
+    if(type==='realm'&&hit.land)return hit.land.replace(/淨土$/,'')+' · 轉觀十方';
+    if(type==='mirror')return '樹中觀國';
+    if(type==='meditate')return '敷蓮靜坐';
+    if(type==='hearBodhi')return api.text.name;
+    if(type==='palmLand'&&hit.place?.name)return '前往'+hit.place.name;
+    if(type==='lotus'&&hit.site&&hit.site===lotusLight407.state.site)
+      return lotusLight407.canReplay()?'再現蓮光':'觀蓮華光';
+    return single[type]||(api.seated?'講席':'應念');
+  }
+  function tick(t){
+    if(dialog.open||api.modals()||!roam.ready())return;
+    if(t<next)return;
+    next=t+.084;
+    if(keys.size||joyId!==null)point=null;
+    const hit=aim(),type=classify(hit),label=describe(type,hit);
+    shownHit=hit;
+    treeMirror405.offer(hit);
+    lotusLight407.focus(hit?.type==='lotus'?hit.site:null);
+    canvas.style.cursor=point&&hit?'pointer':'';
+    const direct=!!single[type],looking=!!hit&&!point&&firstPerson()&&t-pointTime<2.2&&type!=='hearBodhi';
+    if($('focus').hidden===looking)$('focus').hidden=!looking;
+    if(sit().active||treeMirror405.viewing){
+      const message=sit().active?sit().phase:document.getElementById('bearingName405').textContent;
+      $('current').hidden=!message;
+      if($('phase').textContent!==message)$('phase').textContent=message;
+      if(sit().active)$('current').style.setProperty('--lotus520',sit().ringScale.toFixed(3));
+    }else $('current').hidden=true;
+    const key=bindings404.label('KeyE');
+    const id=type+'-'+label+'-'+key+'-'+(api.clean?'hidden':'visible');
+    if(prompt===id)return;
+    lastTarget=type;prompt=id;
+    $('action-name').textContent=label;
+    button.dataset.direct=direct?'yes':'no';
+    button.disabled=type==='leaving';
+    button.setAttribute('aria-haspopup',direct?'false':'dialog');
+    button.setAttribute('aria-label',direct?label:label+'・開啟互動選單');
+    button.querySelector('kbd').textContent=key;
+    button.setAttribute('aria-keyshortcuts',key==='空白鍵'?'Space':key);
+    button.title='按 '+key+(direct?' '+label:' 開啟'+label+'選單');
+    for(const span of root.querySelectorAll('[data-interact]'))span.textContent=key;
+  }
+  const choice=(id,name,icon,run,more=false)=>({id,name,icon,run,more});
+  const nested=(id,name,icon,where=id)=>choice(id,name,icon,()=>push(where),true);
+  const option=()=>choice('settings','設定','menu',api.options);
+  const wishes=()=>nested('wishes','應念變現','spark');
+  const swap=()=>choice('swap',(api.speaker==='wenshu'?'普賢':'文殊')+'講席','change',api.swap);
+  const home=()=>choice('home','回到講席','place',api.home);
+  const verse=()=>choice('read','選讀經文','book',api.read);
+  const exit=()=>choice('exit','起身','leave',api.exit);
+  const sitDown=()=>choice('sit','敷蓮靜坐','lotus',()=>api.wish('sit520'));
+  function makePage(id){
+    const {text,seated}=api;
+    const title=text.name;
+    const b=seated?exit():choice('enter','入席聽法','lotus',api.enter);
+    if(id==='wishes'){
+      // Include the original R442 effects and every later registration.
+      return ['應念變現',wish442.items.map(w=>({...choice('wish-'+w.key,w.name,w.char,()=>api.wish(w.key)),tint:w.colour}))];
+    }
+    if(id==='views')return ['觀賞視角',[
+      ['court','講席','place'],['whole','全身','whole'],['face','面容','face'],['mount',text.animal,'mount']
+    ].map(([id,name,icon])=>({...choice('view-'+id,name,icon,()=>api.frame(id)),view:id}))];
+    if(id==='teachers')return ['華嚴聞法',[
+      choice('wenshu','文殊講席','book',()=>api.visitTeacher('wenshu')),
+      choice('puxian','普賢講席','lotus',()=>api.visitTeacher('puxian'))
+    ]];
+    if(id==='tree')return ['寶樹',[
+      choice('hearTree','聽樹音','tree',()=>api.perform(focus)),
+      choice('seeTree','樹中觀國','eye',()=>{api.sound();treeMirror405.offer(focus);treeMirror405.engage();}),
+      nested('all','更多互動','dots','root'),wishes()
+    ]];
+    if(id==='mirror')return ['樹中觀國',[
+      choice('nextWorld','下一方','change',()=>treeMirror405.advance()),
+      choice('lastWorld','上一方','replay',()=>treeMirror405.select((treeMirror405.state.direction+9)%10,simT)),
+      choice('closeWorld','收起觀國','leave',()=>treeMirror405.close()),
+      nested('all','更多互動','dots','root')
+    ]];
+    if(id==='meditate')return ['靜坐',[
+      choice('stand','起身','leave',()=>sit().leave()),
+      choice('chant',sit().chant?'靜默隨息':'隨息念佛','lotus',()=>sit().toggleChant()),
+      grove.nearby?home():nested('teachers','華嚴聞法','book'),option()
+    ]];
+    if(id==='world'||(!grove.nearby&&!grove.locked)){
+      const entries=[wishes(),nested('teachers','華嚴聞法','book'),sitDown(),
+        choice('recite','念佛','bow',S6.recite),
+        choice('sutra','此處經文','book',()=>placeEl.click()),
+        choice('journey','遊境','place',api.journey),option()];
+      if(!document.getElementById('btnPg').hidden)entries.splice(4,0,choice('puguan','普觀','eye',api.puguan));
+      if(api.excursion)entries.splice(1,1,home());
+      return ['應念',entries];
+    }
+    return [title,[b,choice('salute','合掌問訊','bow',api.salute),choice('offer','散花供養','flower',api.offer),
+      nested('views','觀賞視角','eye'),verse(),swap(),wishes(),option()]];
+  }
+  function select(n){
+    if(submitting||!dialog.open||!choices[n])return;
+    const item=choices[n];
+    if(item.more){item.run();return;}
+    submitting=true;
+    try{
+      close();lastEvent=item.id;actions++;item.run();
+    }finally{submitting=false;refresh();}
+  }
+  function render(id,remember=''){
+    if(id==='wishes'&&page!==id)mind441.chime(3,.35);
+    page=id;hover=null;
+    const [name,entries]=makePage(id);choices=entries;
+    dialog.dataset.page=id;$('wheel-title').textContent=name;
+    const parent=history.length>0;
+    back.setAttribute('aria-label',parent?'返回上一層':'收起選單');
+    $('return').textContent=parent?'返回':'收起';
+    back.querySelector('use').setAttribute('href',parent?'#h-back-icon':'#h-lotus');
+    items.replaceChildren();
+    entries.forEach((c,i)=>{
+      const el=document.createElement('button');el.type='button';el.dataset.action=c.id;
+      el.className=id==='wishes'?'h-wish':'h-leaf';
+      if(!i&&id!=='views'&&id!=='wishes')el.classList.add('primary');
+      el.style.setProperty('--angle',i*360/entries.length+'deg');
+      el.style.setProperty('--delay',reduceMotion?'0ms':i*16+'ms');
+      if(c.view){el.dataset.view=c.view;el.setAttribute('aria-pressed',String(c.view===grove.view));}
+      if(c.id==='swap')el.dataset.teacher=api.speaker==='wenshu'?'puxian':'wenshu';
+      if(c.more)el.setAttribute('aria-haspopup','true');
+      el.setAttribute('aria-label',c.name);
+      if(id==='wishes'){
+        const chip=document.createElement('span');chip.textContent=c.icon;chip.setAttribute('aria-hidden','true');
+        el.style.setProperty('--hue',c.tint||'#8fb8a9');el.append(chip,document.createTextNode(c.name));
+      }else{
+        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        const use=document.createElementNS(svg.namespaceURI,'use');use.setAttribute('href','#h-'+c.icon);
+        svg.setAttribute('aria-hidden','true');svg.append(use);
+        const label=document.createElement('b');label.textContent=c.name;el.append(svg,label);
+      }
+      el.addEventListener('click',()=>select(i));items.append(el);
+    });
+    $('playback').hidden=!api.seated||id==='wishes';
+    wheel.dataset.count=String(entries.length);
+    if(!dialog.open)dialog.showModal();
+    const active=Array.from(items.children).find(e=>e.dataset.action===remember);
+    (active||back).focus({preventScroll:true});
+    items.scrollTop=0;
+  }
+  function push(id){history.push({page,selected:id});render(id);}
+  function pop(){
+    if(!history.length){close();return;}
+    const p=history.pop();render(p.page,p.selected);
+  }
+  function close(){
+    if(dialog.open)dialog.close();
+    page='';history=[];hover=null;button.setAttribute('aria-expanded','false');
+    button.blur();centre();roam.release();
+  }
+  function open(id,hit){
+    focus=hit;history=[];button.setAttribute('aria-expanded','true');
+    roam.release();centre();
+    lotusLight407.focus(null);canvas.style.cursor='';
+    if(api.clean)api.cleanOff();
+    render(id);
+  }
+  function interact(hit,previous=null,forceMenu=false){
+    if(!roam.ready()||dialog.open||api.modals())return false;
+    tour404.leave();roam.wake();
+    const type=classify(hit);
+    lastTarget=type;
+    if(type==='leaving')return false;
+    if(!forceMenu&&single[type]){
+      actions++;lastEvent=type;
+      if(type==='hearLily')api.enter();
+      else if(type==='hearGuest')api.salute();
+      else if(type==='hearMount')api.frame('mount');
+      else if(type==='cancelSeat')api.exit();
+      else if(type==='palmLand')api.travel(hit.place);
+      else return api.perform(hit,previous);
+      refresh();return true;
+    }
+    const id=['tree','mirror','meditate'].includes(type)?type:'root';
+    open(id,hit);return true;
+  }
+  function trigger(){
+    if(dialog.open){pop();return;}
+    presses++;
+    if(card.classList.contains('full')&&card.classList.contains('show')){card.click();return;}
+    if(api.clean){interact(null,null,true);return;}
+    // Use the target actually advertised by the HUD during a small head
+    // movement. A pointer move, new view, or key press invalidates it.
+    interact(next>simT&&point?shownHit:aim());
+  }
+  function modalHover(e){
+    if(e.pointerType==='touch')return;
+    const item=e.target.closest?.('button,[href]');
+    hover=item&&!item.disabled?item:null;
+  }
+  for(const container of [dialog,$('options'),$('reader'),$('destination'),document.getElementById('settings404')]){
+    container.addEventListener('pointermove',modalHover);
+    container.addEventListener('pointerleave',()=>{hover=null;});
+    container.addEventListener('close',()=>{hover=null;refresh();});
+  }
+  button.addEventListener('click',()=>{button.blur();trigger();});
+  back.addEventListener('click',pop);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();pop();});
+  dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
+  function modalKey(e,el){
+    const code=e.code;
+    // Ordinary tab / Enter access and range inputs are native controls.
+    e.stopImmediatePropagation();
+    if(isE(e)){
+      e.preventDefault();if(e.repeat)return;
+      const candidate=hover&&el.contains(hover)?hover:document.activeElement;
+      if(el.contains(candidate)&&candidate.matches('button:not(:disabled)'))candidate.click();
+      else if(el===dialog)pop();else el.close();
+      return;
+    }
+    if(code==='Escape')return;
+    if(e.target.matches?.('input[type=range]')&&code.startsWith('Arrow'))return;
+    if(!movement.includes(code))return;
+    // The same movement directions used for walking steer focus spatially.
+    // Select the nearest control in that direction, including the player.
+    e.preventDefault();hover=null;
+    const dx=Number(code==='KeyD'||code==='ArrowRight')-Number(code==='KeyA'||code==='ArrowLeft');
+    const dy=Number(code==='KeyS'||code==='ArrowDown')-Number(code==='KeyW'||code==='ArrowUp');
+    const origin=document.activeElement?.getBoundingClientRect()||el.getBoundingClientRect();
+    let best=null,score=Infinity;
+    for(const node of el.querySelectorAll('button:enabled,input[type=range]:enabled')){
+      if(node===document.activeElement||!node.getClientRects().length)continue;
+      const rect=node.getBoundingClientRect();
+      const x=rect.left+rect.width/2-origin.left-origin.width/2;
+      const y=rect.top+rect.height/2-origin.top-origin.height/2;
+      const along=dx*x+dy*y,across=Math.abs(dy*x-dx*y);
+      if(along<=2||along+1.6*across>=score)continue;
+      best=node;score=along+1.6*across;
+    }
+    best?.focus({preventScroll:false});
+  }
+  function key(e){
+    if(!window.__pureLand||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+    const modal=dialog.open?dialog:api.modals();
+    if(modal){
+      // The game's binding editor and journey search keep native keyboard input.
+      if(root.contains(modal))modalKey(e,modal);
+      return;
+    }
+    if(S6.pg?.lock&&!S6.pg.birth&&isE(e)){
+      e.stopImmediatePropagation();e.preventDefault();
+      if(!e.repeat)document.getElementById('btnPg').click();
+      return;
+    }
+    if(!roam.ready())return;
+    const code=controls404.action(e.code);
+    if(isE(e)){
+      e.stopImmediatePropagation();e.preventDefault();
+      if(!e.repeat)trigger();
+      return;
+    }
+    if(movement.includes(code)||code==='ShiftLeft')centre();
+    // Suppress locomotion only while the viewing rig owns the camera.
+    if(grove.locked&&(movement.includes(code)||['ShiftLeft','Space','KeyF','KeyC','KeyQ'].includes(code))){
+      e.stopImmediatePropagation();e.preventDefault();return;
+    }
+    if(e.code==='Enter'&&e.target===button)e.stopImmediatePropagation();
+  }
+  function sync(){
+    refresh();
+    $('playback').hidden=!api.seated||page==='wishes';
+    if(dialog.open&&page==='root'&&api.state==='done')render(page);
+  }
+  function showWishes(on){
+    if(on&&roam.ready()&&!api.modals()&&page!=='wishes'){
+      if(dialog.open)push('wishes');else open('wishes',null);
+    }else if(!on&&page==='wishes')close();
+  }
+  return {key,tick,interact,close,trigger,sync,centre,showWishes,world:()=>open('world',null),
+    get target(){return lastTarget;},get wishing(){return page==='wishes';},get open(){return dialog.open;},
+    inspect(){return {page,open:dialog.open,lastEvent,lastTarget,actions,presses,prompt:$('action-name').textContent,
+      choices:dialog.open?choices.map(c=>c.id):[],wishCount:wish442.items.length,meditating:sit().active};}};
+}
+// END r523 actions
+// BEGIN r523 hearing
+// One playback clock drives the voice, captions, teaching, wind and offerings.
+// A camera change never restarts the clock. A change of teacher always does.
+// The renderer-only geometry checks do not mount the interactive HUD.
+if(document.defaultView)hearing523=(()=>{
+  const $=id=>document.getElementById('h-'+id),root=document.getElementById('hearing');
+  const voice=hearingNarrator(),grove=hearingCourt();
+  const opts=$('options'),reader=$('reader'),settings=document.getElementById('settings404'),destination=$('destination');
+  const journeyPanel=document.getElementById('journey');
+  const panels=[opts,reader,destination,settings,journeyPanel];
+  const panel=()=>panels.find(el=>el.open);
+  let pendingWish='',route=null,excursion='',atCourt=null,wasActive=false;
+  const inCourt=()=>grove.locked||grove.nearby&&grove.aisle&&!player.flying&&!roam.review.stop&&
+    !tour404.active&&!immersion520.sit.active&&!treeMirror405.viewing;
+  const lens=()=>started&&inCourt()&&!S6.pg?.lock&&!ceremony404.active&&!ritualOn&&
+    !(settings.open&&!document.getElementById('statueOptions404').hidden);
+  function heading(force=false){
+    const near=started&&inCourt()&&!S6.pg?.lock&&!ceremony404.active&&!ritualOn;
+    if(!force&&atCourt===near)return;
+    atCourt=near;root.dataset.court=near?'yes':'no';
+    document.body.classList.toggle('hearing-court',near);
+    $('home').hidden=$('read').hidden=$('world').hidden=!(grove.nearby||grove.locked);
+    $('title').textContent=near?'華嚴聞法':'極樂世界';
+    $('which').textContent=near?text.name+' · '+text.chapter:excursion||'隨心遊境';
+  }
+  let speaker=grove.speaker,text=hearingText[speaker];
+  let state='idle',subtitles=true,motion=!reduceMotion,amount=motion?1:0,clean=false,step=-1;
+  let startWait=0,elapsed=0,lastLine=-1,prevClock='',startAt=0,hideNotice=0;
+  let scrub=false,playAfter=false,autoResume=false,waitingForAudio=false;
+  const stats={frames:0,plays:0,complete:0,events:0,notes:0};
+  const listening=()=>['ready','playing','paused','done'].includes(state);
+  const live=()=>state==='playing'||state==='paused';
+  const icon=(id,name)=>$(id).querySelector('use').setAttribute('href','#h-'+name);
+  const pressed=(el,on)=>el.setAttribute('aria-pressed',String(on));
+  const title=(id,s)=>{$(id).setAttribute('aria-label',s);$(id).title=s;};
+  const timer=v=>'0:'+String(Math.floor(v)).padStart(2,'0');
+  const visible=()=>!document.hidden&&!panel();
+  function notice(s,d=2.5){
+    $('status').textContent=s;$('status').hidden=false;hideNotice=simT+d;
+  }
+  function fade(){
+    if(reduceMotion)return;
+    $('fade').getAnimations().forEach(a=>a.cancel());
+    $('fade').animate([{opacity:.62},{opacity:0}],{duration:414,easing:'ease-out'});
+  }
+  function sync(){
+    const sat=listening(),paused=state==='paused',finished=state==='done';
+    root.dataset.seated=sat?'yes':'no';
+    root.dataset.clean=clean?'yes':'no';
+    root.dataset.sub=subtitles?'yes':'no';
+    document.body.classList.toggle('locked-lotus',grove.locked);
+    document.body.classList.toggle('clear-lotus',clean);
+    heading(true);
+    $('script').hidden=!subtitles||!sat||state==='ready';
+    $('play').disabled=$('restart').disabled=!sat||state==='ready';
+    icon('play',paused?'i-play':finished?'replay':'pause');
+    title('play',paused?'繼續講經':finished?'再聽一次':'暫停講經');
+    icon('volume',voice.muted?'quiet':'speaker');
+    title('volume',voice.muted?'開啟聲音':'靜音');
+    $('volume').querySelector('span').textContent=voice.muted?'已靜音':'聲音開';
+    $('cc').querySelector('span').textContent=subtitles?'字幕開':'字幕關';
+    $('clear').textContent=clean?'顯示介面':'隱藏介面';
+    pressed($('volume'),!voice.muted);pressed($('cc'),subtitles);
+    controls.sync();
+    $('animate').textContent=motion?'自然動作':'靜態對照';$('animate').setAttribute('aria-checked',String(motion));
+    $('time').max=text.duration;$('time').disabled=state==='ready'||state==='entering';
+    if(document.activeElement?.matches('#hearing button:disabled, #hearing button[hidden]'))document.activeElement.blur();
+  }
+  function progress(at,force=false){
+    const i=Math.min(at,text.duration),total=Math.ceil(text.duration);
+    const stamp=timer(state==='done'||i>=text.duration-.001?total:i)+' / '+timer(total);
+    if(prevClock!==stamp){$('clock').textContent=stamp;prevClock=stamp;$('time').setAttribute('aria-valuetext',stamp);}
+    if(!scrub||force)$('time').value=i;
+    $('time').style.setProperty('--pct',(100*i/text.duration).toFixed(2)+'%');
+    if(!listening())return;
+    let part=0;
+    while(part+1<text.marks.length&&text.marks[part+1]<=i+.028)part++;
+    if(part===step&&!force)return;
+    const line=part>>1;
+    if(line!==lastLine||force){
+      const first=text.phrases[2*line],second=text.phrases[2*line+1];
+      $('verses').replaceChildren();
+      for(const [j,s] of [first,second].entries()){
+        if(j){const dot=document.createElement('i');dot.textContent='·';dot.className='dot';$('verses').append(dot);}
+        const item=document.createElement('span');
+        item.textContent=s.slice(0,-1);$('verses').append(item);
+      }
+      $('announce').textContent=first+second;
+      if(state==='playing'&&!scrub&&line!==lastLine)grove.phrase(line,simT);
+      lastLine=line;
+    }
+    const parts=$('verses').querySelectorAll('span');
+    for(let j=0;j<2;j++)parts[j].classList.toggle('active',j===(part&1));
+    step=part;
+  }
+  function stop(){
+    voice.pause();voice.duck(false);hallWind404.endLecture();
+    if(waitingForAudio)$('status').hidden=true;
+    waitingForAudio=false;
+    elapsed=startAt=0;lastLine=step=-1;autoResume=scrub=playAfter=false;stats.notes=0;pendingWish='';
+  }
+  function openCourse(key,stay=false,next='court',south=grove.group.cz>0){
+    tour404.leave();roam.review.leave();
+    if(roam.silent)roam.hide();
+    controls.centre();
+    if(immersion520.sit.active)immersion520.sit.leave(true);
+    treeMirror405.close(true);
+    stop();excursion='';speaker=key;text=hearingText[key];state=stay?'ready':'idle';
+    grove.dock(speaker,stay,next,south);$('status').hidden=true;
+    if(stay){voice.activate(speaker);voice.duck(true);startWait=performance.now()+330;}
+    progress(0,true);sync();
+  }
+  function choose(key){
+    if(speaker===key){if(!listening()&&!grove.moving)frame('court');return;}
+    const stay=listening()||state==='entering';
+    const next=grove.view;fade();openCourse(key,stay,next);
+  }
+  function frame(next){
+    if(grove.moving)return;
+    if(roam.review.stop||player.flying){
+      roam.review.leave();grove.dock(speaker);
+    }
+    fade();grove.frame(next);sync();
+  }
+  function enter(at=0){
+    if(state!=='idle')return;
+    tour404.leave();roam.review.leave();
+    if(immersion520.sit.active)immersion520.sit.leave(true);
+    treeMirror405.close(true);
+    startAt=Number.isFinite(at)?at:0;
+    voice.activate(speaker);voice.duck(true);
+    const keep=grove.view!=='court';
+    if(keep){
+      const next=grove.view;grove.dock(speaker,true,next);state='ready';startWait=performance.now()+240;
+    }else{state='entering';grove.transit(true,false);}
+    elapsed=startAt;step=lastLine=-1;progress(elapsed,true);sync();
+  }
+  function exit(){
+    if(state==='idle'||state==='leaving')return;
+    const close=grove.view!=='court';
+    if(close)fade();
+    stop();state='leaving';clean=false;grove.transit(false,false);sync();
+  }
+  function cueWind(at,quiet=false){
+    hallWind404.endLecture();hallWind404.listen(grove.site,simT,true,quiet);
+    // A seek skips the notes before the new position.
+    hallWind404.state.tones=Math.max(0,Math.min(5,1+Math.floor((at*24/text.duration-4.8)/1.55)));
+  }
+  function begin(){
+    elapsed=startAt;startAt=0;step=lastLine=-1;
+    state='playing';stats.plays++;stats.notes=0;voice.start(speaker,elapsed);voice.duck(true);
+    cueWind(elapsed);
+    if(waitingForAudio)$('status').hidden=true;
+    waitingForAudio=voice.missing&&voice.pending(speaker);
+    if(voice.missing){
+      subtitles=true;
+      notice(waitingForAudio?'語音載入中，先以字幕聞法':'暫時無法播放語音，先以字幕聞法',4);
+    }
+    progress(elapsed,true);sync();
+  }
+  function pause(){
+    if(state!=='playing')return;
+    voice.pause();elapsed=voice.time();state='paused';progress(elapsed);sync();
+  }
+  function resume(){
+    if(state!=='paused')return;
+    voice.activate(speaker);voice.start(speaker,elapsed);state='playing';sync();
+  }
+  function toggle(){
+    if(state==='playing')pause();
+    else if(state==='paused')resume();
+    else if(state==='done'){voice.activate(speaker);begin();}
+    else if(state==='idle')enter();
+  }
+  function seek(target,play){
+    if(!listening())return;
+    voice.pause();elapsed=Math.max(0,Math.min(text.duration-.015,target));
+    state='paused';voice.duck(true);
+    cueWind(elapsed,true);
+    if(play)resume();
+    progress(elapsed,true);sync();
+  }
+  function salute(){
+    voice.activate();
+    if(!motion){notice('靜態對照中，可在應念設定開啟動作');return;}
+    grove.acknowledge();
+  }
+  function offer(){
+    voice.activate();
+    if(grove.view==='face'||grove.view==='mount')frame('whole');
+    if(grove.give())stats.events++;
+  }
+  function read(){
+    $('read-title').textContent=text.title;
+    $('credit').textContent=text.note+'　'+text.translator;
+    $('source').href=text.link;$('lines').replaceChildren();
+    const stride=speaker==='wenshu'?4:2;
+    for(let i=0;i<text.phrases.length;i+=stride){
+      const line=document.createElement('button');
+      const at=i===0?0:Math.max(0,text.marks[i]-.065);
+      line.type='button';line.disabled=state==='leaving';
+      line.title='從這一句聽 · '+timer(at);
+      line.setAttribute('aria-label',line.title+' '+text.phrases.slice(i,i+stride).join(''));
+      line.dataset.cue=String(i);
+      line.classList.toggle('h-present',live()&&step>=i&&step<i+stride);
+      const words=document.createElement('span');
+      for(let j=i;j<i+stride;j+=2){
+        if(j!==i)words.append(document.createElement('br'));
+        words.append(text.phrases.slice(j,j+2).join(''));
+      }
+      line.append(words);
+      const t=document.createElement('time');t.textContent=timer(at);line.append(t);
+      line.addEventListener('click',()=>{
+        autoResume=false;reader.close();
+        if(state==='idle')enter(at);
+        else if(state==='ready'||state==='entering'){startAt=at;elapsed=at;progress(at,true);}
+        else seek(at,true);
+      });
+      $('lines').append(line);
+    }
+    modal(reader);
+  }
+  function background(){
+    if(!visible()){
+      keys.clear();looks.clear();
+      if(state==='playing'){pause();autoResume=true;}
+    }else if(autoResume){autoResume=false;resume();}
+  }
+  function modal(el){
+    roam.release();el.showModal();background();
+  }
+  function flipSound(){
+    const muted=!voice.muted;
+    if(audio.on===muted)soundBtn.click();
+    voice.setMuted(muted);
+    if(!voice.muted&&voice.missing&&state==='playing')seek(elapsed,true);
+    sync();
+  }
+  function flipCC(){subtitles=!subtitles;sync();}
+  function flipClean(){clean=!clean;sync();}
+  function flipMotion(){motion=!motion;sync();}
+  const handlers={
+    'play':()=>{controls.close();toggle();},
+    'restart':()=>{controls.close();voice.activate(speaker);begin();},
+    'cc':flipCC,'volume':flipSound,
+    'clear':()=>{opts.close();flipClean();},'animate':flipMotion,
+    'read':()=>{opts.close();read();},
+    'stay':()=>destination.close(),
+    'depart':()=>{autoResume=false;destination.close();visitWish();},
+    'home':()=>{opts.close();home();},
+    'journey':()=>{opts.close();journey();},
+    'world':()=>{opts.close();if(grove.locked)home();controls.world();},
+    'graphics':()=>{opts.close();document.getElementById('tuneButton404').click();background();}
+  };
+  for(const [id,f] of Object.entries(handlers))$(id).addEventListener('click',f);
+  soundBtn.addEventListener('click',()=>{voice.setMuted(!audio.on);sync();});
+  for(const el of panels)el.addEventListener('close',background);
+  for(const dialog of [opts,reader,destination]){
+    dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+    dialog.addEventListener('click',e=>{
+      if(e.target!==dialog)return;
+      const b=dialog.getBoundingClientRect();
+      if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
+    });
+  }
+  const level=$('level');
+  function volume(){
+    const fraction=Number(level.value);
+    level.style.setProperty('--pct',fraction/1.2+'%');voice.setVolume(fraction*.01);
+  }
+  level.addEventListener('input',volume);volume();
+  const slider=$('time');
+  slider.addEventListener('input',()=>{
+    if(!scrub){playAfter=state==='playing';scrub=true;pause();}
+    elapsed=Number(slider.value);progress(elapsed);
+  });
+  function finishScrub(){
+    if(!scrub)return;
+    const at=Number(slider.value);scrub=false;seek(at,playAfter);playAfter=false;
+  }
+  for(const e of ['change','pointercancel','blur'])slider.addEventListener(e,finishScrub);
+  document.addEventListener('visibilitychange',background);
+  function home(){fade();clean=false;openCourse(speaker);}
+  function journey(){document.getElementById('journeyBtn').click();background();}
+  function visitTeacher(key){fade();clean=false;openCourse(key,false,'court',true);}
+  function arrive(d){
+    // Internal moves between the two seats keep the chosen listening mode.
+    if(d?.key?.startsWith('hearing-'))return;
+    if(controls.open)controls.close();
+    for(const el of [reader,opts,destination])if(el.open)el.close();
+    controls.centre();excursion=pendingWish='';route=null;clean=autoResume=false;
+    if(grove.locked||state!=='idle'){
+      stop();grove.releaseSeat();state='idle';
+    }
+    $('status').hidden=true;sync();
+  }
+  function wish(key){
+    if(grove.nearby)voice.activate();
+    if(key==='sit520'&&state!=='idle')home();
+    if(grove.view!=='court')frame('court');
+    const item=wish442.items.find(w=>w.key===key);
+    if(!item)return;
+    pendingWish=key;
+    if(!wish442.call(key)&&pendingWish===key){pendingWish='';notice('此處暫時無法變現');}
+    if(pendingWish===key)notice('準備中 · '+item.name,6);
+    sync();
+  }
+  function wishResult(w,ok,hint){
+    if(w.key!==pendingWish)return;
+    pendingWish='';$('status').hidden=true;
+    if(ok){
+      if(!grove.nearby&&excursion===w.name){
+        notice('望向空處'+(isTouch?'輕點下方互動鈕':'按 '+bindings404.label('KeyE'))+'可回到講席',3.5);
+      }else if(w.key!=='sit520')notice(w.name,1.6);
+      return;
+    }
+    // Keep original spatial rules. When the player is too far away,
+    // offer the game's authored viewpoint. Never interrupt the lecture
+    // or move the visitor without a choice, even on a late model load.
+    const places={
+      great:['前往寶池','在寶池畔，可以看見丈六金身在水上顯現。'],
+      smile:['前往佛前','要看見微笑放光，須在能望見阿彌陀佛的地方。'],
+      mani:['前往寶池','靠近寶池，才能看見摩尼寶水流注華間。'],
+      wind:['前往空地','風吹散華需要一片開闊的琉璃地。']
+    };
+    const choice=places[w.key]||['前往地面',hint];
+    const stop=roam.directory.find(d=>d.mind===w.key);
+    if(!hint||!stop||panel()||controls.open||grove.moving||!roam.ready()||document.hidden){
+      notice(hint||'此刻無法變現，請稍候再試。',3.5);return;
+    }
+    route=stop;
+    $('dest-title').textContent=w.name;
+    $('reason').textContent=choice[1]+(listening()?'前往會離開目前的講席。':'');
+    $('depart').textContent=choice[0];modal(destination);
+  }
+  function visitWish(){
+    if(!route)return;
+    const d=route;route=null;
+    const back=grove.nearby||grove.locked;
+    fade();visits402.travel(d);
+    pendingWish=d.mind;excursion=back?d.name:'';heading(true);
+  }
+  function goTo(place){
+    if(!place)return;
+    stop();excursion=place.name||'';state='idle';grove.releaseSeat();sync();
+    palm445.travel(place);
+  }
+  function perform(hit,previous=null){
+    return roam.touch.perform(hit,previous,true);
+  }
+  const controls=hearingActions({
+    root,$,grove,enter,exit,salute,offer,frame,read,home,perform,wish,travel:goTo,
+    journey,visitTeacher,puguan:()=>{arrive();document.getElementById('btnPg').click();},
+    get excursion(){return excursion;},
+    sound:()=>{if(audio.on)voice.activate();},swap:()=>choose(speaker==='wenshu'?'puxian':'wenshu'),
+    modals:panel,
+    options:()=>{heading(true);modal(opts);},cleanOff:()=>{clean=false;sync();},
+    get state(){return state;},get text(){return text;},get speaker(){return speaker;},
+    get clean(){return clean;},get seated(){return listening();}
+  });
+  function pick(ray,x,y){
+    if(!started||tour404.active||ritualOn||ceremony404.active||S6.pg?.lock)return null;
+    if(clean)return {type:'restoreHearing'};
+    if(palm445.active){const place=palm445.probe(x,y);if(place)return {type:'palmLand',place};}
+    if(!grove.nearby&&!grove.locked)return null;
+    const hit=grove.hit(ray);
+    if(hit)hit.site=grove.site;
+    return hit;
+  }
+  function pre(t,dt){
+    const wall=performance.now();
+    stats.frames++;
+    if(t>hideNotice&&!$('status').hidden)$('status').hidden=true;
+    const changed=grove.step(t,dt);
+    if(state==='idle'&&speaker!==grove.speaker){
+      speaker=grove.speaker;text=hearingText[speaker];controls.centre();heading(true);
+    }else heading();
+    if(state==='playing'&&!visible())background();
+    if(changed==='seated'){
+      state='ready';startWait=wall+320;sync();
+    }else if(changed==='stood'){
+      state='idle';sync();
+    }
+    if(state==='ready'&&visible()&&wall>=startWait){
+      const wait=wall-startWait;
+      if((voice.has(speaker)&&audio.ctx?.state==='running')||wait>(voice.pending(speaker)?5700:1300))begin();
+      else if(wait>480&&voice.pending(speaker)&&!waitingForAudio){
+        waitingForAudio=true;notice('正在載入'+text.name+'的講經語音…',6);
+      }
+    }
+    if(waitingForAudio&&voice.speaking){
+      waitingForAudio=false;
+      if($('status').textContent.includes('語音'))$('status').hidden=true;
+    }
+    if(state==='playing'){
+      elapsed=voice.time();
+      progress(elapsed);
+      if(elapsed>=text.duration-.0001){
+        stats.notes=hallWind404.state.tones;stats.complete++;
+        state='done';voice.pause();voice.duck(false);hallWind404.endLecture();
+        if(speaker==='puxian')grove.give();
+        sync();
+      }
+    }
+    amount+=(Number(motion)-amount)*(1-Math.exp(-8.5*dt));
+    if(Math.abs(Number(motion)-amount)<.001)amount=Number(motion);
+  }
+  function pose(t,dt){
+    if(lens())grove.pose(t,dt);
+    const active=started&&(grove.nearby||grove.locked);
+    if(active||wasActive){
+      if(live())voice.position(grove.pan());
+      grove.effects(t,dt,active?amount:0,voice.aperture(),live());
+    }
+    wasActive=active;
+  }
+  function prompt(t){
+    const show=roam.ready()&&!tour404.active;
+    if(root.hidden===show)root.hidden=!show;
+    if(show)controls.tick(t);
+  }
+  function stateForCheck(){
+    const r=dharmaMotion.rig[speaker],xyz=grove.seat.clone().project(camera);
+    return {speaker,state,nearby:grove.nearby,group:[grove.group.cx,grove.group.cz],lens:lens(),interaction:controls.inspect(),view:grove.view,elapsed,duration:text.duration,subtitles,step,clean,motion,
+      settled:grove.seated,lock:grove.locked,active:voice.speaking,muted:voice.muted,
+      decoded:voice.has(speaker),missing:voice.missing,pan:grove.pan(),duck:audio.listeningDuck?.gain.value,
+      marks:text.marks,eye:r?.face.toArray(),life:r?.life.toArray(),animal:r?.animal.toArray(),
+      wind:hallWind404.state.wind,notes:live()?hallWind404.state.tones:stats.notes,
+      seatXY:[(xyz.x+1)*innerWidth*.5,(1-xyz.y)*innerHeight*.5],stats:{...stats},
+      context:audio.ctx?.state,ambience:audio.master?.gain.value,fov:camera.fov,position:camera.position.toArray(),time:simT};
+  }
+  document.body.classList.add('hearing');
+  const entrance=document.getElementById('listen523');
+  entrance.disabled=false;
+  entrance.addEventListener('click',()=>{
+    if(started||settings.open)return;
+    enterWorld();openCourse('wenshu',false,'court',true);
+  });
+  function link(){
+    const key=location.hash.match(/^#view=(wenshu|puxian)Seat$/)?.[1];
+    if(!key||ritualOn||ceremony404.active||S6.pg?.lock)return;
+    if(!started){
+      intro.hidden=true;intro.classList.add('gone');document.body.classList.remove('welcome404');
+      started=true;audio.on=false;soundBtn.textContent='聲音：關';soundBtn.setAttribute('aria-pressed','false');
+    }
+    for(const dialog of panels)if(dialog.open)dialog.close();
+    if(controls.open)controls.close();
+    openCourse(key,false,'court',true);
+  }
+  addEventListener('hashchange',link);
+  sync();link();
+  return {key:controls.key,pick,wishResult,showWishes:controls.showWishes,interact:controls.interact,prompt,pre,pose,fade,arrive,zoom:grove.zoomBy,snapshot:stateForCheck,
+    get locked(){return grove.locked||controls.open;},get focused(){return state!=='idle'||grove.locked;},
+    get inCourt(){return inCourt();},get lens(){return lens();},get target(){return controls.target;},
+    get modal(){return controls.open||!!panel();},get wishing(){return controls.wishing;},
+    get clock(){return live()?elapsed*24/text.duration:null;},
+    get speaking(){return live();},get hold(){return state==='paused';}};
+})();
+// END r523 hearing
+
 /* ---------- loop ---------- */
 let openingFrame404=true,frame511=0,lodFov511=-1,lodKey511='';
 const lodEye511=new THREE.Vector3(1e9,1e9,1e9);
@@ -48287,7 +49897,8 @@ function tick() {
   simT += (window.__pureLand && window.__pureLand.paused) ? 0 : dt; const t = simT;
   shared.uTime.value = t;
 
-  if (roam.ready() && !(typeof immersion520 !== 'undefined' && immersion520.sit.active)) walk404.move(dt,player);
+  hearing523?.pre(t,dt);
+  if (!hearing523?.locked && roam.ready() && !(typeof immersion520 !== 'undefined' && immersion520.sit.active)) walk404.move(dt,player);
   else {
     walk404.stop();
     if(!started)player.yaw=Math.sin(t*.08)*.25;
@@ -48301,7 +49912,7 @@ function tick() {
     let vert = touchVert;
     if (keys.has('Space')) vert += 1;
     if (keys.has('KeyC')) vert -= 1;
-    const gazeClimb520 = typeof immersion520 !== 'undefined' ? immersion520.flightClimb(dt) : 0;
+    const gazeClimb520 = !hearing523?.locked && typeof immersion520 !== 'undefined' ? immersion520.flightClimb(dt) : 0;
     player.feet = Math.max(groundY, Math.min(MAX_ALT, player.feet + Math.max(-1, Math.min(1, vert)) * CLIMB * (controls404.fast()?1.65:1) * dt + gazeClimb520));
     player.onGround = player.feet <= groundY + 0.01;
   } else if (player.onGround && player.vy<=0 && Math.abs(player.feet-groundY)<1.45) {
@@ -48397,8 +50008,9 @@ function tick() {
   nearMotes518.update(camera.position, Math.max(WATER_Y, groundY), inPool ? 1 : nearWater518, audio.treeNear || 0, inCentralMotes518 ? .55 : 1);
   flight404.sample(t);WALK.update(t);padma404.sample(t);
   roam.tick(t,dt);
+  hearing523?.pose(t,dt);
   camera.updateMatrixWorld();if(started&&!ritualOn)audio.pose517?.(camera.position.x,camera.position.y,camera.position.z,player.yaw,player.pitch);
-  roam.touch.update(t);minimap404.tick();
+  roam.touch.update(t);hearing523?.prompt(t);minimap404.tick();
   sky.position.copy(camera.position);
   for (const f of FLOATERS) f.o.position.y = f.y + Math.sin(t * 0.21 + f.ph) * f.amp;
 
@@ -48506,7 +50118,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:522, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { hearing523, part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:523, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,

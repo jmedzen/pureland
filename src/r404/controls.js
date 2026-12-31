@@ -2,7 +2,7 @@
 const controls404=(()=>{
   const fast=()=>keys.has('ShiftLeft')||keys.has('ShiftRight');
   const {label,action,move}=bindings404;
-  const hint=()=>move()+' 移動　'+label('Space')+' 跳躍　'+label('KeyF')+' 起飛或落地';
+  const hint=()=>move()+' 移動　'+label('Space')+' 跳躍　'+label('KeyF')+' 起飛或落地　'+label('KeyE')+' 互動';
   const flight=()=> '飛行中　'+label('Space')+' 上升　'+label('KeyC')+' 下降　'+label('ShiftLeft')+' 加速　'+label('KeyF')+' 落地';
   addEventListener('keydown',e=>{
     if(e.isComposing||e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented||!roam.ready())return;

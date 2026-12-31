@@ -137,13 +137,7 @@ const palm445=wish442.add((()=>{
     motes.burst(t,root.position.x,root.position.y+.1,root.position.z,60,.5,1.1,.03,1.8,0);
     setTimeout(()=>{if(roam.ready())visits402.travel(p.d);},720);return true;
   }
-  addEventListener('keydown',e=>{if(controls404.action?.(e.code)!=='KeyE'&&e.code!=='KeyE'||e.repeat||!active())return;const p=probe();if(p){e.stopImmediatePropagation();e.preventDefault();travel(p);}},true);
-  let down=null;
-  canvas.addEventListener('pointerdown',e=>{down=active()?{x:e.clientX,y:e.clientY,t:performance.now()}:null;},true);
-  canvas.addEventListener('pointerup',e=>{
-    if(!down||!active()||Math.hypot(e.clientX-down.x,e.clientY-down.y)>9||performance.now()-down.t>420){down=null;return;}
-    const lock=document.pointerLockElement===canvas,p=lock?probe():probe(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);down=null;if(p){e.stopImmediatePropagation();travel(p);}
-  },true);
+  // The shared picker handles both a tap and the interaction key.
   function update(t,dt){
     seat.begin();plinths.begin();
     const go=smooth(t,end,end+1.6),age=t-at;
@@ -156,7 +150,7 @@ const palm445=wish442.add((()=>{
       focus=active()?probe():null;const p=uni.uPick.value,k=1-Math.exp(-9*dt);
       if(focus){p.x+=(focus.x-p.x)*(p.w<.05?1:k);p.y+=(focus.z-p.y)*(p.w<.05?1:k);p.z+=(focus.r-p.z)*k;}
       p.w+=((focus?1:0)-p.w)*k;
-      const n=focus?.name||'';if(n!==named){named=n;if(n){tip(n+(isTouch?'　輕點前往':'　點一下或按 E 前往'),2600);chime(6,.18);}}
+      const n=focus?.name||'';if(n!==named){named=n;if(n){tip(n+(isTouch?'　輕點前往':'　點一下或按 '+bindings404.label('KeyE')+' 前往'),2600);chime(6,.18);}}
       const grow=smooth(age,2.6,4.8)*(1-go),c=Math.cos(root.rotation.y),s=Math.sin(root.rotation.y);
       holy.forEach((h,i)=>{
         const x=h.x-CENTRE[0],z=h.z-CENTRE[1],big=h.key==='buddha',H=big?78:54,y=big?26:18;

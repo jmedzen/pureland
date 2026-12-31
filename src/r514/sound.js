@@ -7,7 +7,8 @@ function startAudio(){
   // The last thing before the ear: it only leans on a peak, when many hands strike at once.
   const guard=ac.createDynamicsCompressor(),after=ac.createGain();
   guard.threshold.value=-9;guard.knee.value=6;guard.ratio.value=12;guard.attack.value=.004;guard.release.value=.28;after.gain.value=.85;guard.connect(after).connect(ac.destination);
-  const master=ac.createGain();master.gain.value=0;master.connect(guard);audio.master=master;
+  const master=ac.createGain();master.gain.value=0;const duck=ac.createGain();master.connect(duck).connect(guard);
+  audio.listeningDuck=duck;audio.lectureOut=guard;audio.master=master;
   master.gain.linearRampToValueAtTime(.0001,ac.currentTime);master.gain.linearRampToValueAtTime(.55,ac.currentTime+4);
   const band=audio.band=orchestra514(ac,master,{compact:LOW});
   // Wind, water and birds: their own way out, with the same hall behind them.

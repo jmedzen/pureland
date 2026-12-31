@@ -24,14 +24,17 @@ async function run(browser,name,width,height,touch,quiet){
     const url=new URL(href);url.searchParams.set('quality',touch?'eco':'high');url.hash='view=tenLands';
     await page.goto(url.href,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.__pureLand?.roam.ready()&&window.frame,null,{timeout:60000});
-    const sample=n=>page.evaluate(n=>{
+    const sample=n=>page.evaluate(async n=>{
+      // Keep the fixed simulation clock, but let the graphics driver present
+      // the long dwell sequences instead of queuing hundreds of full frames.
+      while(n>12){advance(12);n-=12;await new Promise(requestAnimationFrame);}
       advance(n);
       const {fruitCanopy404:f,roam,visits402}=__pureLand,gl=__RT.renderer.getContext();
       if(gl.isContextLost()||gl.getError())throw Error('WebGL error');
       const e=f.state()[0];
       return {held:e?.held,remaining:e?.remaining,hasLand:e?.hasLand,t:e?.age,key:e?.serial,dir:e?.direction,slot:e?.slot,life:e?.life,
-        visible:f.meshes.map(o=>o.visible),hit:roam.touch.query()?.type,
-        prompt:document.querySelector('#actText404').textContent,
+        visible:[...f.meshes,f.realm].map(o=>o.visible),hit:roam.touch.query()?.type,
+        prompt:document.querySelector('#h-action-name').textContent,
         passage:visits402.passage()?.[0],menu:document.querySelector('#journey').open};
     },n);
     const capture=async i=>{
@@ -59,7 +62,7 @@ async function run(browser,name,width,height,touch,quiet){
     // Step without invoking any privileged gameplay or camera functions.
     const expected=['東方','南方','西方','北方','東南方','西南方','西北方','東北方','上方','下方'];
     for(let i=1;i<=10;i++){
-      if(i===5)await page.locator('#act404')[touch?'tap':'click']();
+      if(i===5)await page.locator('#h-interact')[touch?'tap':'click']();
       else if(touch)await page.touchscreen.tap(Math.round(width/2),Math.round(height/2));
       else await page.keyboard.press('e');
       const e=await sample(10);
@@ -69,7 +72,9 @@ async function run(browser,name,width,height,touch,quiet){
     }
     const end=await sample(60);
     assert(end.t>20&&end.t<21.3&&end.key===start.key);
-    assert.equal(end.dir,quiet?0:1);
+    // Each manual turn restarts the 9.6 s timer. Only seven seconds
+    // have elapsed since the final turn. Automatic turns are checked below.
+    assert.equal(end.dir,0);
     // Touch directly renews the flower. Keyboard navigation alone need
     // not keep one alive in the absence of a real pointer or finger.
     assert(!end.held);
@@ -122,23 +127,42 @@ async function run(browser,name,width,height,touch,quiet){
       const up=await sample(2);assert(!up.held&&Math.abs(up.remaining-18)<.001,JSON.stringify(up));
     }
     // Both views of the canopy, visited one at a time as a direct link does.
-    const go=sel=>page.locator(sel)[touch?'tap':'click']();
+    const go=async sel=>{
+      if(touch&&await page.evaluate(()=>__pureLand.roam.immersed)){
+        // A stationary long press can leave the HUD resting. Wake it
+        // without selecting the tree behind the hidden Journey control.
+        const cdp=await page.context().newCDPSession(page);
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:width*.7,y:height*.3}]});
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+        await cdp.detach();
+        assert(!await page.evaluate(()=>__pureLand.roam.immersed));
+      }
+      return page.locator(sel)[touch?'tap':'click']();
+    };
     for(const key of ['fruitLight','tenLands']){
       await page.evaluate(k=>__pureLand.visits402.travel(__pureLand.roam.directory.find(d=>d.key===k)),key);
       const land=key==='tenLands';
       if(!land){
-        const pure=await sample(3);
+        // Travel starts the flower opening. Its outer beads can be
+        // targeted only when the full canopy has unfurled (3.27 s).
+        const pure=await sample(36);
         assert(!pure.menu&&!pure.held);assert.notEqual(pure.hit,'realm');
         await capture('-pure');
         if(!touch){
           held(await mouse(.5,.25),pure.key);
+          assert.equal(await page.textContent('#h-action-name'),'留觀花蓋');
+          await page.keyboard.press('e');
+          assert.equal(await page.evaluate(()=>__pureLand.roam.touch.state.type),'canopy');
           held(await sample(237),pure.key);
           held(await mouse(.603,.355),pure.key); // lone turquoise pendant
           const gap=await mouse(.48,.375);assert(!gap.held&&Math.abs(gap.remaining-18)<.001);
+          assert.equal(await page.textContent('#h-action-name'),'寶樹');
           assert(!(await sample(13)).held);
         }else if(!quiet){
           await page.touchscreen.tap(Math.round(width*.5),Math.round(height*.269));
           held(await sample(1),pure.key);
+          assert.equal(await page.evaluate(()=>__pureLand.roam.touch.state.type),'canopy');
+          assert(!await page.isVisible('#h-actions'),'The canopy cannot open the tree wheel behind it');
           const lift=await sample(2);assert(!lift.held&&lift.remaining>17.8);
         }
       }

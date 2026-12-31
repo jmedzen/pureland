@@ -5,7 +5,7 @@ const bindings404=(()=>{
   const labels={KeyW:'向前',KeyS:'後退',KeyA:'往左',KeyD:'往右',Space:'跳躍／上升',KeyF:'起飛／落地',
     ShiftLeft:'加速',KeyC:'下降',KeyE:'互動',KeyQ:'近看'};
   const slots=Object.keys(labels),name='pureland.bindings.v1';
-  const fixed=new Set(['KeyG','KeyL','KeyH','KeyM','KeyV','KeyP','KeyT','KeyN']);
+  const fixed=new Set(['KeyG','KeyL','KeyH','KeyM','KeyV','KeyP']);
   const normalize=k=>k==='ShiftRight'?'ShiftLeft':k;
   const valid=k=>typeof k==='string'&&!fixed.has(k)&&/^(Key[A-Z]|Digit[1-9]|Space|ShiftLeft)$/.test(k);
   const pretty=k=>k==='Space'?'空白鍵':k==='ShiftLeft'?'Shift':k.replace(/^(Key|Digit)/,'');

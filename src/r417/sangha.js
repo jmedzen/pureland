@@ -171,8 +171,8 @@ const sangha417=await(async payload=>{
     meshOf[kind]={geometry:set.levels[0].geometry,levels:set.levels,instanceMatrix:{array},count:set.at.length};
   }
   const from=kind=>assembly404.slots.filter(s=>s.kind===kind).map(s=>({...s,y:(s.seatY||0)+.02+s.H*.066}));
-  register('bodhi',group('listener',from('bodhi'),robes));
-  register('monk',group('disciple',from('monk'),kasaya));
+  register('bodhi',group('listener',from('bodhi'),robes,dharmaMotion.guest(material)));
+  register('monk',group('disciple',from('monk'),kasaya,dharmaMotion.guest(plain)));
   const teachers=from('teach').map((s,i)=>({...s,robe:sage[i%sage.length]}));
   const atPulpit=key=>teachers.filter(s=>s.speaker===key);
   const guanyin=atPulpit('guanyin');
@@ -188,6 +188,7 @@ const sangha417=await(async payload=>{
     far.boundingBox=g.boundingBox;far.boundingSphere=g.boundingSphere;
     models[key]=[g,far];
     const paint=songMaterial408(T,daylight403,map);
+    dharmaMotion.teacher(key,paint,g,far);
     paint.name=name+' · 柔光彩繪';
     const set=group(key,atPulpit(key),null,paint);
     for(const m of set.levels)m.name='說法 · '+name;

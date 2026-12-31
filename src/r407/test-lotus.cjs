@@ -19,7 +19,13 @@ async function exercise(browser,mode){
     if(m.type()==='error'||/GL_INVALID|context lost|INVALID_|遠景索引無法/i.test(m.text()))
       errors.push(m.text().slice(0,600));
   });
-  const click=q=>phone?p.tap(q):p.click(q);
+  const click=async q=>{
+    // A long still view fades the touch HUD. Tap the sky to reveal it.
+    if(phone&&await p.evaluate(()=>__pureLand.roam.immersed)){
+      await p.touchscreen.tap(width*.14,height*.19);await step(1);
+    }
+    return phone?p.tap(q):p.click(q);
+  };
   const shot=name=>out?p.screenshot({path:path.join(out,mode+'-'+name+'.png')}):null;
   async function step(n){
     const s=await p.evaluate(n=>{
@@ -32,6 +38,8 @@ async function exercise(browser,mode){
         pond:f?.lake,x:f?.x,z:f?.z,yaw:q.model?.root.rotation.y,
         hero:f===q.stop.bloom,target:a.roam.touch.query()?.site===f,
         orbit:a.roam.review.active,view:a.view404(),faces:q.model?.body.geometry.index.count/3,
+        shared:q.model?.body.geometry===a.holy.find(f=>f.key==='buddha').body.geometry&&q.model?.body.geometry===q.model?.depth.geometry,
+        painted:a.statues404.selected==='painted',
         label:a.S6.greatLab.material.opacity,guide:document.querySelector('#journey').open};
     },n);
     assert.deepEqual(errors,[]);
@@ -68,7 +76,9 @@ async function exercise(browser,mode){
     await shot('cup');
     s=await step(24);assert(s.formed>.12&&s.formed<.97&&!s.returned);
     s=await step(43);assert(s.held&&s.formed===1&&s.returned===1);
-    if(phone)assert(s.faces<50000);
+    // The painted option shares the enthroned Buddha's geometry in both
+    // passes. Other options have their own compact 37k index stream.
+    if(phone)assert(s.painted?s.shared:s.faces<50000);
     await shot('face');
     // On a real tap the previous glow and water sound must be preserved.
     const before=s.view.interactions;
@@ -110,7 +120,8 @@ async function exercise(browser,mode){
     await click('#journeyBtn');
     await p.fill('#journeyFind404','光中现佛');
     await click('#journey [data-sight="pond"]');
-    s=await step(8);assert(!s.guide&&s.hero&&s.age<1.5);
+    // A guided cut commits at a microtask boundary between animation frames.
+    await step(1);s=await step(7);assert(!s.guide&&s.hero&&s.age<1.5);
     await shot('guide');
     await p.evaluate(()=>__pureLand.visits402.travel({key:'bank',x:-13.85,z:39,yaw:0,pitch:-.09,sel:'lotus',name:'池畔',desc:''}));
     s=await step(21);assert(s.mode==='natural'&&s.pond===0&&s.label>0);

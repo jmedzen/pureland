@@ -266,6 +266,15 @@ dialog#settings404.preview404{opacity:0}
 #rayOptions404 .check404{margin-top:.49em}
 #settings404 .monitor404{padding:.13em 0 .52em}
 #settings404 .setting404 label,#settings404 #ev404{flex:none;white-space:nowrap}
+/* Three environment choices share this row. On small phones keep the
+   labels on one line and the controls inside the settings drawer. */
+#settings404 .setting404:has(#stepLotus520){flex-wrap:wrap}
+#settings404 .setting404:has(#stepLotus520) .check404{flex:1 1 258px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#settings404 .setting404:has(#stepLotus520) button{padding-inline:.12em}
+@media(max-width:805px){
+  #settings404 .setting404:has(#stepLotus520) button{font-size:12px}
+  #settings404 .setting404:has(#stepLotus520) button::before{margin-right:.3em}
+}
 #settings404 .slide404{min-width:0;flex:0 1 249px}
 #settings404 #exposure404{flex:1;min-width:0;margin:0}
 #renderStats404,#meters404{font:13px/1.4 var(--font-ui);font-variant-numeric:tabular-nums;letter-spacing:.015em;color:#d6e6dc}
@@ -552,8 +561,7 @@ body.touch{--map404:min(118px,30vw,30vh);--mapRight404:calc(12px + env(safe-area
   --mapFoot404:calc(110px + env(safe-area-inset-bottom,0px))}
 body.touch #pray,body.touch.motion404 #pray{right:calc(var(--mapRight404) + var(--map404) + 10px);bottom:var(--mapFoot404)}
 
-/* Prompts. X keeps the corner. What can be done here and now stands on the
-   line above it, and wraps upward, never across the sutra or the chart. */
+/* The orbit control stays clear of the sutra and the chart. */
 #action404:not([hidden]){flex-wrap:wrap-reverse;align-items:center}
 body:not(.touch) #action404{left:calc(2vw + env(safe-area-inset-left,0px));
   bottom:calc(max(20px,calc(env(safe-area-inset-bottom,0px) + 14px)) + 55px);max-width:max(262px,calc(50vw - 17.5rem))}
@@ -599,11 +607,8 @@ body:has(#meters404:not([hidden])){--meter404:27px}
   body:has(#sutra.show.full) :is(#joy,#acts){visibility:hidden}
 }
 @media(max-width:1280px),(max-height:555px){
-  body:has(#sutra.show.full) :is(#mindBtn442,#action404,#pray){visibility:hidden}
+  body:has(#sutra.show.full) :is(#action404,#pray){visibility:hidden}
 }
-/* While a wish is being chosen, the ring of petals has the screen. */
-body:has(#mind442:not([hidden])) :is(#sutra,#tip,#action404,#mirror405,#aim404){visibility:hidden}
-body.touch:has(#mind442:not([hidden])) :is(#joy,#acts,#pray,#map404){visibility:hidden}
 /* Portrait settings retain the live game behind the chooser. */
 #statueList404{display:grid;gap:12px}
 .statueCard404{position:relative;display:block;cursor:pointer;border-radius:8px;overflow:hidden;
@@ -696,9 +701,8 @@ body:has(#mirror405:not([hidden])) #tip{display:none}
 body:not(.touch):has(#mirror405:not([hidden])) #sutra:not(.full){top:75px;bottom:auto}
 @media(max-width:900px){
   body:has(#mirror405:not([hidden])) #map404{display:none}
-  body.touch:has(#mirror405:not([hidden])) :is(#mindBtn442,#pray){visibility:hidden}
+  body.touch:has(#mirror405:not([hidden])) #pray{visibility:hidden}
 }
-@media(max-width:640px){body:has(#mirror405:not([hidden])) #mindBtn442{visibility:hidden}}
 @media(max-height:470px) and (orientation:landscape){
   #mirror405{width:43vw;font-size:13px;padding:4px 8px 7px;bottom:7px}
   body.touch #mirror405{bottom:calc(7px + env(safe-area-inset-bottom,0px))}
@@ -729,7 +733,7 @@ body:not(.touch):has(#mirror405:not([hidden])) #sutra:not(.full){top:75px;bottom
 #tourVeil404{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity .95s ease}
 #tourVeil404.held404{opacity:1;transition:none}
 #tourVeil404[hidden]{display:none}
-body.touring404 :is(#tip,#sutra,#place,#pray,#joy,#acts,#action404,#map404,#aim404,#btnSutra,#triadButton405,#mindBtn442,#mind442){display:none!important}
+body.touring404 :is(#tip,#sutra,#place,#pray,#joy,#acts,#action404,#map404,#aim404,#btnSutra,#triadButton405){display:none!important}
 .silent404 #tour404,.dedication404 #tour404,body:has(dialog[open]) #tour404{display:none}
 body.touch #tour404 button{min-width:42px;height:40px}
 @media(max-width:400px){#tour404 p{font-size:14px;letter-spacing:.03em}}
@@ -888,76 +892,11 @@ body:has(dialog[open]) #wadeVeil518{opacity:0}
 :is(.welcome404,.dedication404) :is(#windVeil520,#breathVeil520),
 body:has(dialog[open]) :is(#windVeil520,#breathVeil520){opacity:0!important}
 
-#sitBtn520{
-  position:fixed;z-index:5;left:calc(2vw + 110px);bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 14px));
-  height:44px;padding:0 1.02em;border-radius:22px;
-  display:flex;align-items:center;gap:.55em;font:16px var(--font-sutra);letter-spacing:.16em;color:#ffe7b0;cursor:pointer;
-  background:linear-gradient(125deg,#2a4f4ad9,#153844d9);border:1px solid #f4d68f80;
-  box-shadow:0 4px 22px #0a2f3438;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  transition:background .24s,color .24s,opacity .32s ease-out
-}
-#sitBtn520:hover{background:linear-gradient(125deg,#386a62,#1e4d5c)}
-#sitBtn520 kbd{letter-spacing:0}
-body.immerse517 #sitBtn520{opacity:0!important;pointer-events:none!important;transition:opacity 1.15s ease}
-.welcome404 :is(#sitBtn520,#sitBar520),.silent404 :is(#sitBtn520,#sitBar520),.dedication404 :is(#sitBtn520,#sitBar520),
-body.touring404 :is(#sitBtn520,#sitBar520),
-body:has(#settings404[open]) :is(#sitBtn520,#sitBar520),
-body:has(#journey[open]) :is(#sitBtn520,#sitBar520){display:none!important}
-body:has(#mind442:not([hidden])) #sitBtn520,
-body:has(#mirror405:not([hidden])) #sitBtn520{visibility:hidden}
-@media(max-width:1280px),(max-height:555px){
-  body:has(#sutra.show.full) #sitBtn520{visibility:hidden}
-}
-body.touch #sitBtn520{
-  left:calc(81px + env(safe-area-inset-left,0px));bottom:calc(152px + env(safe-area-inset-bottom,0px));
-  font-size:13px;height:36px;padding:0 .82em;letter-spacing:.12em;
-  background:linear-gradient(125deg,#214c46b8,#123440b8)
-}
-body.touch #sitBtn520 kbd{display:none}
-
 /* Seated Lotus Contemplation mode: quiet the busy chrome and center the breath ring. */
-body.sitting520 :is(#hud,#map404,#pray,#joy,#acts,#mindBtn442,#sitBtn520,#action404,#aim404){
+body.sitting520 :is(#hud,#map404,#pray,#joy,#acts,#action404,#aim404){
   opacity:0!important;pointer-events:none!important;transition:opacity .75s ease
 }
 body.sitting520:not(.touch) #sutra:not(.full){bottom:max(88px,calc(env(safe-area-inset-bottom,0px) + 80px))}
-#sitBar520{
-  position:fixed;z-index:6;left:50%;transform:translateX(-50%);
-  bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 12px));
-  display:flex;align-items:center;gap:12px;padding:7px 14px 7px 12px;border-radius:999px;
-  max-width:calc(100vw - 20px);
-  background:linear-gradient(135deg,rgba(14,44,42,.82),rgba(10,30,36,.86));
-  border:1px solid rgba(244,214,143,.46);box-shadow:0 6px 26px rgba(6,22,26,.38);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  color:#fff2cc;font-family:var(--font-sutra)
-}
-#sitBar520[hidden]{display:none!important}
-#sitBar520 .sitLotus520{
-  flex:none;width:38px;height:38px;display:grid;place-items:center;color:#ffd984;
-  transform:scale(var(--lotus520,.92));transition:transform .45s ease-out
-}
-#sitBar520 .sitHalo520{transform-origin:center;animation:windSpin520 24s linear infinite}
-#sitBar520 .sitText520{display:flex;flex-direction:column;min-width:108px;white-space:nowrap}
-#sitBar520 .sitPhase520{font-size:15px;line-height:1.25;letter-spacing:.14em;color:#ffe9b3}
-#sitBar520 .sitSub520{font:11.5px/1.25 var(--font-ui);letter-spacing:.06em;color:rgba(236,224,194,.8)}
-#sitBar520 button{
-  flex:none;height:32px;padding:0 12px;border-radius:16px;cursor:pointer;
-  font:13.5px var(--font-sutra);letter-spacing:.1em;white-space:nowrap;
-  border:1px solid rgba(240,212,150,.38);background:rgba(255,244,214,.08);color:#f7e4b4;
-  transition:background .2s,color .2s,border-color .2s
-}
-#sitBar520 button:hover{background:rgba(255,244,214,.18);border-color:rgba(255,232,178,.72)}
-#sitBar520 .sitToggle520[aria-pressed=true]{background:rgba(242,208,134,.24);border-color:#f3cf85;color:#fff6da}
-#sitBar520 .sitRise520{background:rgba(240,212,152,.88);color:#12312e;border-color:#ffe7b2;font-weight:600}
-#sitBar520 .sitRise520:hover{background:#fff0c6}
-@media(max-width:520px){
-  #sitBar520{gap:8px;padding:6px 10px}
-  #sitBar520 .sitLotus520{width:32px;height:32px}
-  #sitBar520 .sitText520{min-width:88px}
-  #sitBar520 .sitPhase520{font-size:13.5px;letter-spacing:.08em}
-  #sitBar520 .sitSub520{font-size:10.5px}
-  #sitBar520 button{height:30px;padding:0 9px;font-size:12.5px;letter-spacing:.05em}
-}
 @media(prefers-reduced-motion:reduce){
-  #windVeil520::after,#sitBar520 .sitHalo520{animation:none}
-  #sitBar520 .sitLotus520{transition:none}
+  #windVeil520::after{animation:none}
 }
