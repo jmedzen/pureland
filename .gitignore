@@ -6,4 +6,4 @@ __pycache__/
 .next-game.html
 .index.html.*.tmp
 
-blender/r404/walkers/.tmp/
+blender/**/walkers/.tmp/
