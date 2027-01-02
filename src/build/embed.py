@@ -15,7 +15,7 @@ page = root / 'index.html'
 trees = src / 'world/trees/quad'
 # The offline baking tools may run Python with -P and from another directory.
 sys.path.insert(0, str(here))
-from glbpack import pack
+from glbpack import pack, replace_image
 from parted import STATUES, split
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -86,8 +86,10 @@ def payload(tag, data):
 # on the web, but are always present in the standalone game.
 for key in ('wenshu', 'puxian'):
     payload(f'{key.upper()} VOICE 523', (src / 'hearing/audio' / f'{key}.mp3').read_bytes())
-for tag, (_, file, _) in STATUES.items():
-    payload(f'{tag} 408', pack((src / 'figures' / f'{file}.glb').read_bytes()))
+for tag, (name, file, _) in STATUES.items():
+    glb = (src / 'figures' / f'{file}.glb').read_bytes()
+    tex = (src / 'figures/textures' / f'{name}-2048.webp').read_bytes()
+    payload(f'{tag} 408', pack(replace_image(glb, tex)))
 
 assets = {
     'VOTIVE 404': 'figures/celestials/votive.bin',

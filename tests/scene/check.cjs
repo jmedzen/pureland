@@ -36,12 +36,33 @@ for(const file of [page,read('docs/index.html')]){
     assert(!file.includes(marker),'Obsolete triad data in game: '+marker);
   }
 }
-{ // R494. The statues are packed on the way in. What comes out must be the very file.
+{ // R494. The statues are packed on the way in. What comes out must be the very file (with 2048 maps offline).
   const vm=require('node:vm'),box={Uint8Array,Uint16Array,Uint32Array,Int32Array,ArrayBuffer,DataView,TextDecoder,Array,Error,Math,Blob,Response,DecompressionStream,bytes406:b=>new Uint8Array(Buffer.from(b,'base64'))};
   vm.runInNewContext(source('figures/unpack.js')+'\nthis.unpack=unpack494;',box);
-  globalThis.statues494=(async()=>{for(const [tag,f] of [['MAITREYA GLB','maitreya/maitreya-smile-web'],['SONG GLB','guanyin/song-guanyin'],['WENSHU GLB','teachers/wenshu'],['PUXIAN GLB','teachers/puxian'],['WALKER WHITE','walkers/white'],['WALKER ROSE','walkers/rose'],['PAINTED BUDDHA','triad/buddha'],['PAINTED GUANYIN','triad/guanyin'],['PAINTED SHIZHI','triad/shizhi']]){
+  const swapImage=(raw,img)=>{
+    const jl=raw.readUInt32LE(12),doc=JSON.parse(raw.subarray(20,20+jl).toString('utf8')),base=28+jl,bin=raw.subarray(base);
+    const im=doc.images[0],bv=doc.bufferViews[im.bufferView],off=bv.byteOffset||0;
+    const after=doc.bufferViews.filter(v=>(v.byteOffset||0)>off);
+    const end=after.length?Math.min(...after.map(v=>v.byteOffset)):bin.length;
+    const pad=Buffer.alloc((4-img.length%4)%4),padded=Buffer.concat([img,pad]),delta=padded.length-(end-off);
+    for(const v of after)v.byteOffset+=delta;
+    bv.byteLength=img.length;im.mimeType='image/webp';
+    let b=Buffer.concat([bin.subarray(0,off),padded,bin.subarray(end)]);
+    if(b.length%4)b=Buffer.concat([b,Buffer.alloc(4-b.length%4)]);
+    doc.buffers[0].byteLength=b.length;
+    let j=Buffer.from(JSON.stringify(doc));
+    if(j.length%4)j=Buffer.concat([j,Buffer.alloc(4-j.length%4,0x20)]);
+    const h=Buffer.alloc(20);h.writeUInt32LE(0x46546c67,0);h.writeUInt32LE(2,4);h.writeUInt32LE(28+j.length+b.length,8);h.writeUInt32LE(j.length,12);h.writeUInt32LE(0x4e4f534a,16);
+    const bh=Buffer.alloc(8);bh.writeUInt32LE(b.length,0);bh.writeUInt32LE(0x004e4942,4);
+    return Buffer.concat([h,j,bh,b]);
+  };
+  const parseGLB=b=>{const jl=b.readUInt32LE(12);return [JSON.parse(b.subarray(20,20+jl).toString('utf8')),b.subarray(28+jl)];};
+  globalThis.statues494=(async()=>{for(const [tag,name,f] of [['MAITREYA GLB','maitreya','maitreya/maitreya-smile-web'],['SONG GLB','song','guanyin/song-guanyin'],['WENSHU GLB','wenshu','teachers/wenshu'],['PUXIAN GLB','puxian','teachers/puxian'],['WALKER WHITE','white','walkers/white'],['WALKER ROSE','rose','walkers/rose'],['PAINTED BUDDHA','buddha','triad/buddha'],['PAINTED GUANYIN','guanyin','triad/guanyin'],['PAINTED SHIZHI','shizhi','triad/shizhi']]){
     const at=page.indexOf('// '+tag+' 408\n'),a=page.indexOf("'",at)+1,packed=Buffer.from(page.slice(a,page.indexOf("'",a)),'base64');
-    assert(at>0&&source('figures/'+f+'.glb',null).equals(Buffer.from(await box.unpack.open(packed.toString('base64')))),f+' has changed');
+    const [expDoc,expBin]=parseGLB(swapImage(source('figures/'+f+'.glb',null),source('figures/textures/'+name+'-2048.webp',null)));
+    const [gotDoc,gotBin]=parseGLB(Buffer.from(await box.unpack.open(packed.toString('base64'))));
+    assert(at>0&&gotBin.equals(expBin),f+' binary has changed');
+    assert.deepEqual(gotDoc,expDoc,f+' json has changed');
   }})();
 }
 {
@@ -73,7 +94,7 @@ function surface(n,ix){
 function checkSitters(T){
   for(const id of ['guanyin','maitreya']){
     const song=id==='guanyin';
-    const head=song?'figures/sculpture/':'figures/maitreya/';
+    const head='figures/sculpture/';
     const modules=['rendering/materials/forms','world/trees/arbor','figures/celestials/devakit',
       ...['face','crown','hands','robe','body'].map(k=>head+id+k)];
     if(song)modules.push(head+'guanyinjewels');
@@ -146,7 +167,8 @@ function figure(a){
       assert(position.array.every(Number.isFinite));
       if(!palace){
         const parts=new Set(organ404.array);
-        for(const id of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16])assert(parts.has(id));
+        for(const id of [13,15,16])assert(parts.has(id));
+        assert(!parts.has(1));
         assert(finish.array.includes(22));
       }
     }
@@ -402,7 +424,7 @@ function motion(a){
   // Prove that the finger bases and the thumb branch are topologically
   // connected at each geometric resolution, without open ring seams.
   const a=await run(false);
-  const hands=Function('T','verify',['rendering/materials/forms','world/trees/arbor','figures/celestials/devakit','figures/celestials/devahands'].map(k=>source(k+'.js')).join('\n')+
+  const hands=Function('T','verify',['rendering/materials/forms','world/trees/arbor','figures/celestials/devakit','figures/sculpture/devahands'].map(k=>source(k+'.js')).join('\n')+
     '\nfor(let i=0;i<4;i++){const kit=devaKit404(T,i);kit.sculpt=s=>verify(s.count,s.indices);for(const side of [-1,1])offeringHand404(kit,side);}');
   hands(a.THREE,surface);
   checkSitters(a.THREE);

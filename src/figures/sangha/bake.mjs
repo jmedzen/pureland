@@ -83,11 +83,11 @@ globalThis.SKULL={y:.866,z:-.113,rx:.093,ry:.098,rd:.26,rf:.097,rz:.098};
 // The mouth: centre, height and half width. A smile is a small thing, and the
 // simplifier must not spend its triangles.
 const mouth={listener:[0,.7035,.0262],teacher:[.0065,.6915,.0215],disciple:[0,.7435,.03],child:[0,.788,.0262]};
-const list=[['listener','maitreya-smile.glb',17000],['teacher','song-guanyin.glb',22000],['disciple','buddha-A1.glb',13000],
-  ['drum','maitreya-smile.glb',12000],['harp','maitreya-smile.glb',12000],['lute','maitreya-smile.glb',12000],['child','buddha-A1.glb',14000]],parts=[],head=[];
+const list=[['listener','maitreya-smile-web.glb',17000],['teacher','song-guanyin.glb',22000],['disciple','buddha-A1.glb',13000],
+  ['drum','maitreya-smile-web.glb',12000],['harp','maitreya-smile-web.glb',12000],['lute','maitreya-smile-web.glb',12000],['child','buddha-A1.glb',14000]],parts=[],head=[];
 for(const [name,file,goal] of list){
   let g=weld(await read(path.join(dir,file)));if(name==='disciple')shave(g);
-  if(poses[name])g=play(g,poses[name]);if(name==='child')g=child(g,weld(await read(path.join(dir,'maitreya-smile.glb'))));
+  if(poses[name])g=play(g,poses[name]);if(name==='child')g=child(g,weld(await read(path.join(dir,'maitreya-smile-web.glb'))));
   const A=occlusion(g),n=g.P.length/3,M=new Float32Array(n),attr=new Float32Array(n*7);
   for(let i=0;i<n;i++){M[i]=g.bare?.[i]?0:cloth[name](...g.C.subarray(i*3,i*3+3),...g.P.subarray(i*3,i*3+3));
     // Features of the face hold their triangles, the broad robe gives them up.

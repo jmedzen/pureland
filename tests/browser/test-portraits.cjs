@@ -14,8 +14,8 @@ const make=Function('THREE','LOW','budget404','navigator','document','window','U
 const source=inline.slice(inline.indexOf('/*! three.js'),inline.indexOf('// BEGIN src/rendering/field.js'));
 const models=[
   'rendering/materials/forms','world/trees/arbor',
-  'figures/celestials/devakit','figures/celestials/devaface','figures/celestials/devavestments','figures/celestials/devahands',
-  'figures/pilgrims/skyface','figures/pilgrims/skyrobe','figures/pilgrims/skyseat','figures/pilgrims/skymodel'
+  'figures/celestials/devakit',
+  'figures/pilgrims/skyrobe','figures/pilgrims/skyseat','figures/pilgrims/skymodel'
 ];
 const {THREE,pilgrim}=Function('"use strict";\n'+source+models.map(block).join('\n')+'\nreturn {THREE,pilgrim:pilgrimModel404}')();
 function harness(test='normal'){

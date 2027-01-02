@@ -1,7 +1,6 @@
 function pilgrimModel404(T,lod){
   const f=devaKit404(T,lod);
-  pilgrimRobes404(f);
-  pilgrimVisage404(f);
+  pilgrimStoles404(f);
   pilgrimFlowers404(f);
   pilgrimNimbus404(f);
   const geo=f.geometry();

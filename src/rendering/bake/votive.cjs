@@ -13,12 +13,12 @@ const seated=standing||guanyin||process.env.PURELAND_MAITREYA==='1';
 const config=standing?(padma==='red'?'padma':'padmablue'):guanyin?'guanyin':seated?'maitreya':pilgrim?'pilgrim':'votive';
 const source=name=>read(file('../../'+name+'.js'),'utf8');
 const shapes=['rendering/materials/forms','world/trees/arbor','figures/celestials/devakit'];
-const limbs=['devaface','devavestments','devahands'].map(k=>'figures/celestials/'+k);
+const limbs=[];
 const target=pilgrim?'pilgrims':seated?'sculpture':'celestials';
 function exportScene(){
   const code=read(file('../../../index.html'),'utf8').split('<script>')[1];
   const T=Function(code.slice(code.indexOf('/*! three.js'),code.indexOf('// BEGIN src/rendering/field.js'))+'\nreturn THREE;')();
-  const factory=Function([...shapes,...limbs,'figures/celestials/devagarland','figures/celestials/devaseat','figures/celestials/devapavilion']
+  const factory=Function([...shapes,'figures/celestials/devaseat','figures/celestials/devapavilion']
     .map(source).join('\n')+'\nreturn throneDetail404;')();
   function meshScene(i,items){
     const base=out+'/mini'+i;
@@ -61,7 +61,7 @@ function exportScene(){
     const family=standing?['padmaface','padmacrown','padmarobe','padmahands','padmamodel']
       :guanyin?['guanyinface','guanyincrown','guanyinbody','guanyinhands','guanyinrobe','guanyinjewels','guanyinmodel']
       :['maitreyaface','maitreyacrown','maitreyahands','maitreyarobe','maitreyabody','maitreyamodel'];
-    const folder=guanyin||standing?'figures/sculpture/':'figures/maitreya/';
+    const folder='figures/sculpture/';
     const sitter=Function([...shapes,...family.map(name=>folder+name)].map(source)
       .join('\n')+'\nreturn '+config+'Model404;')();
     for(let i=0;i<3;i++)meshScene(i,[[sitter(T,i),1,true,0,0,0]]);
@@ -69,7 +69,7 @@ function exportScene(){
     return;
   }
   if(pilgrim){
-    const adult=Function([...shapes,...limbs,'figures/pilgrims/skyface','figures/pilgrims/skyrobe',
+    const adult=Function([...shapes,'figures/pilgrims/skyrobe',
       'figures/pilgrims/skyseat','figures/pilgrims/skymodel']
       .map(source).join('\n')+'\nreturn pilgrimModel404;')();
     for(let i=0;i<3;i++)meshScene(i,[[adult(T,i),1,true,0,0,0]]);

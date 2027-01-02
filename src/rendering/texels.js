@@ -62,7 +62,7 @@ const texels490=(()=>{
       if(Math.max(map.image.width,map.image.height)>=1024)return;
       side=1024;src=blob.first?blob.first:()=>blob;
     }else{
-      if(map.image.width>2048)return;
+      if(!blob.full||map.image.width>2048)return;
       side=blob.first?4096:map.image.width*2;src=blob.first?blob.full:()=>blob;
     }
     if(!geometry.boundingBox)geometry.computeBoundingBox();

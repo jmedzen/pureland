@@ -31,9 +31,8 @@ const portraits404=(()=>{
     const family=['pilgrim'];
     const modules=[
       'rendering/materials/forms','world/trees/arbor',
-      'figures/celestials/devakit','figures/celestials/devaface',
-      'figures/celestials/devavestments','figures/celestials/devahands',
-      'figures/pilgrims/skyface','figures/pilgrims/skyrobe','figures/pilgrims/skyseat','figures/pilgrims/skymodel'
+      'figures/celestials/devakit',
+      'figures/pilgrims/skyrobe','figures/pilgrims/skyseat','figures/pilgrims/skymodel'
     ];
     for(const name of modules){
       const marker=tag=>'\n// '+tag+' src/'+name+'.js\n';

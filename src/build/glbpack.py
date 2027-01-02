@@ -23,6 +23,35 @@ def forms(raw, n, w, c):
     return [raw, split(raw), split(zigzag)]
 
 
+def replace_image(data, image_bytes, mime='image/webp'):
+    """Swap the GLB's primary image while keeping every following bufferView 4-byte aligned."""
+    jl, = struct.unpack('<I', data[12:16])
+    doc = json.loads(data[20:20 + jl])
+    base = 28 + jl
+    bin_raw = data[base:]
+    im = doc['images'][0]
+    bv = doc['bufferViews'][im['bufferView']]
+    bv_off = bv.get('byteOffset', 0)
+    after = [v for v in doc['bufferViews'] if v.get('byteOffset', 0) > bv_off]
+    old_slot_end = min(v['byteOffset'] for v in after) if after else len(bin_raw)
+    padded_img = image_bytes + b'\x00' * ((-len(image_bytes)) % 4)
+    delta = len(padded_img) - (old_slot_end - bv_off)
+    assert delta % 4 == 0, f'Misaligned image delta {delta}'
+    for v in after:
+        v['byteOffset'] += delta
+    bv['byteLength'] = len(image_bytes)
+    im['mimeType'] = mime
+    bin_chunk = bin_raw[:bv_off] + padded_img + bin_raw[old_slot_end:]
+    bin_chunk += b'\x00' * ((-len(bin_chunk)) % 4)
+    doc['buffers'][0]['byteLength'] = len(bin_chunk)
+    jbytes = json.dumps(doc, separators=(',', ':')).encode()
+    jbytes += b' ' * ((-len(jbytes)) % 4)
+    total_len = 12 + 8 + len(jbytes) + 8 + len(bin_chunk)
+    return (struct.pack('<III', 0x46546c67, 2, total_len)
+            + struct.pack('<II', len(jbytes), 0x4e4f534a) + jbytes
+            + struct.pack('<II', len(bin_chunk), 0x004e4942) + bin_chunk)
+
+
 def pack(data, picture=True):
     jl, = struct.unpack('<I', data[12:16])
     doc = json.loads(data[20:20 + jl])

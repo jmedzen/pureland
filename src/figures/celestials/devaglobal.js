@@ -56,15 +56,8 @@ async function netPalaces404(T,day,compact,blob){
     // R431. Lotus seat, aureole and jewel stay; the sculpted figure
     // of the sangha block sits between them and holds the jewel in its lap.
     function seatOnly(geo){
-      if(typeof DecompressionStream==='undefined')return geo;
-      const part=geo.attributes.organ404.array,id=geo.index.array,list=[],at=geo.attributes.position.array;
-      
-      for(let i=0;i<id.length;i+=3){
-        const k=Math.round(part[id[i]]);
-        if(k===15||k===13||k===16)list.push(id[i],id[i+1],id[i+2]);
-      }
+      const part=geo.attributes.organ404.array,at=geo.attributes.position.array;
       for(let i=0;i<part.length;i++)if(Math.round(part[i])===13){at[3*i+1]-=.079;at[3*i+2]-=.062;}
-      geo.setIndex(list);
       return geo;
     }
     const middle=sculpt(1);

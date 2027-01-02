@@ -1,3 +1,61 @@
+// Convex brilliant. Each (radius, height) in 1/1000 of a figure unit is
+// shared by the lapidary and the internal reflection path in devalight.js.
+const maniProfile404=[[0,-41],[31,-16],[38,-5],[38,3],[34,16],[22,34],[9,47],[0,53]];
+const maniFacets404=14;
+function devaMani404(f){
+  const {V,P,PI,tau,cos,sin,hue:c,grid,seg,part,mix,sweep,ring,ellipsoid,au,nacre,gem,far,nr,h}=f;
+  // A cut mani is nested in two chased calyces. It is a modelling choice,
+  // separate from the necklace explicitly described in the fourth passage.
+  part(13);
+  const heart=V(0,.408,.266);
+  for(let i=0;i<(far?1:2);i++){
+    const k=i?9:12;
+    for(let j=0;j<k;j++){
+      const a=tau*(j+.5*i)/k;
+      const petal=(u,t,offset=0)=>{
+        const b=.005+sin(PI*t)**.74,theta=a+(u-.5)*tau*1.39*b/k;
+        const p=P(theta,.003+(.04+.0085*i)*t+.006*b+offset,
+          -.0457+t*(i?.024:.045)-.0091*b*sin(u*PI)).add(heart);
+        return p;
+      };
+      grid(seg(12,7,3,2),seg(14,7,4,2),(u,t)=>{
+        const weight=(.006+sin(PI*t)**.64)*sin(u*PI);
+        const col=i?mix('d17621','ffd672',t):mix('af1545','ff8e63',t);
+        return [petal(u,t),mix(c.fine,col,Math.min(1,weight*1.64)),i?au:nacre];
+      });
+      if(nr){
+        for(const edge of [.018,.98])
+          sweep(t=>petal(edge,t,.00024),.00062,c.fine,au,seg(15,8),4);
+        sweep(t=>petal(.5,.16+.757*t,.00044),t=>.00021+.00058*sin(PI*t),c.gold,au,seg(14,7),5);
+      }
+    }
+  }
+  f.lathe(heart,maniProfile404.map(([r,y])=>[Math.max(r,.001)*.001,y*.001]),
+    nr?22:gem,nr?maniFacets404:seg(14,14,8,6),'08bec6');
+  if(!far){
+    ring(heart,.0384,.00138,c.fine,au,42,6);
+    for(let i=0;i<7;i++){
+      const a=tau*i/7;
+      const prong=t=>{
+        const p=maniProfile404;
+        const v=3+t*2.7,m=Math.floor(v),k=v-m;
+        const r=p[m][0]*(1-k)+p[m+1][0]*k;
+        const y=p[m][1]*(1-k)+p[m+1][1]*k;
+        return P(a,.001*(r+.144),y*.001).add(heart);
+      };
+      sweep(prong,t=>.00111-.00059*t,c.sun,au,seg(14,9,6),5);
+      if(nr){
+        ellipsoid(prong(.806),.0019,.00244,c.ivory,nacre,8,6);
+        ellipsoid(P(a,.0386,0).add(heart),.00232,.00249,c.sun,au,8,6);
+        if(h)for(let j=1;j<7;j++){
+          const th=a+tau*j/49;
+          ellipsoid(P(th,.0384,.001).add(heart),.00123,.0014,c.ivory,nacre,7,5);
+        }
+      }
+    }
+    ellipsoid(heart.clone().add(V(0,.053,0)),.00326,.0041,c.ivory,nacre);
+  }
+}
 // A projecting lotus corbel and delicate, openwork nimbus. Both are part of
 // the figure instance so there is always a seat beneath the folded legs.
 function devaSeat404(f){

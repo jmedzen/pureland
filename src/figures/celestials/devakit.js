@@ -84,10 +84,7 @@ function throneDetail404(T,lod,palace){
   const f=devaKit404(T,lod);
   if(palace)devaPavilion404(f);
   else{
-    devaVestments404(f);
-    devaHands404(f);
-    devaFace404(f);
-    devaGarland404(f);
+    devaMani404(f);
     devaSeat404(f);
   }
   const mesh=f.geometry();

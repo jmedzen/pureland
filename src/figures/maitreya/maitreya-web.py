@@ -9,7 +9,7 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
 here=Path(__file__).resolve().parent
 a=argparse.ArgumentParser(description=__doc__);a.add_argument('--quality',type=int,default=92);q=a.parse_args().quality
-raw=(here/'maitreya-smile.glb').read_bytes();n=struct.unpack('<I',raw[12:16])[0]
+raw=(here/'maitreya-smile-web.glb').read_bytes();n=struct.unpack('<I',raw[12:16])[0]
 doc=json.loads(raw[20:20+n]);data=raw[28+n:];image=doc['images'][0];out=b''
 for i,v in enumerate(doc['bufferViews']):
     o=v.get('byteOffset',0);part=data[o:o+v['byteLength']]
