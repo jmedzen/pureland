@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>極樂世界 · 寶樹光庭 r530</title>
+<title>極樂世界 · 寶樹光庭 r531</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23084764'/%3E%3Cg transform='translate(0 13)' stroke='%23ffe5a3' stroke-width='4' fill='none'%3E%3Cpath d='M48 52C36 40 34 27 48 9C62 27 60 40 48 52ZM48 52C30 53 20 40 18 22C33 24 42 34 48 52C54 34 63 24 78 22C76 40 66 53 48 52ZM28 57Q48 66 68 57'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* Layout: full-screen luminous 3D scene; soft frosted-glass overlays float on top. Single light look by design. */
@@ -1283,7 +1283,7 @@ body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
       <use href="#dawnGem404" y="33"/><use href="#dawnGem404" y="56" opacity=".66"/>
     </svg>
     <div class="arrivalTitle404">極樂世界</div>
-    <span class="release406" data-release>R530</span>
+    <span class="release406" data-release>R531</span>
     <div class="reading404">
       <div class="readingRow404" aria-hidden="true"><span id="loadingStep404">正在載入</span><span id="loadingNumber404">0%</span></div>
       <div id="loading404" role="progressbar" aria-label="載入極樂世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1350,7 +1350,7 @@ body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
   </article>
 </dialog>
 <div id="intro" aria-labelledby="realmTitle">
-  <span class="release406" data-release>R530</span>
+  <span class="release406" data-release>R531</span>
   <div class="opening404">
     <div class="titles404">
       <div class="crest404"><svg aria-hidden="true"><use href="#seal404"/></svg></div>
@@ -1455,7 +1455,7 @@ body.hearing #mirror405{bottom:calc(93px + env(safe-area-inset-bottom,0px))}
         <button type="button" id="imagePage404" aria-pressed="true" aria-controls="imageOptions404">畫質</button>
         <button type="button" id="inputPage404" aria-pressed="false" aria-controls="inputOptions404">操作</button>
       </div>
-      <span class="release406" data-release>R530</span>
+      <span class="release406" data-release>R531</span>
       <button type="button" id="peek404">按住預覽</button>
       <form method="dialog"><button id="dismiss404" aria-label="關閉">×</button></form>
     </header>
@@ -9336,7 +9336,7 @@ function goldshaft404(T){
   };
   window.__bed=bed;
   window.__pillars={body,outer,depth:80,n:cells.length,place,tiers,palette,levels,succession};
-  return {uniforms,probe,light,clear,ratio};
+  return {uniforms,probe,light,clear,ratio,pendantDepth:-(TOP+levels[0])};
 }
 const shaftGlow404=goldshaft404(THREE);
 // END src/world/ground/goldshaft.js
@@ -9583,11 +9583,12 @@ function refPetalMat({ tip = '#e8849c', opacity = 0.62, depthWrite = false, glow
         // Shade inside the flower is the flower's own colour bounced between petals: deeper
         // and purer, never dark. A white lotus holds a cool pearl shade with a breath of rose.
         float white = 1.0 - smoothstep(0.1, 0.32, max(tipC.r, max(tipC.g, tipC.b)) - min(tipC.r, min(tipC.g, tipC.b)));
-        vec3 shadeC = pow(max(col, vec3(0.01)), vec3(1.45)) * 0.86;
-        shadeC = mix(shadeC, mix(vec3(0.52, 0.56, 0.78), vec3(0.86, 0.56, 0.6), smoothstep(0.75, 0.1, s)), white * 0.75);
+        vec3 shadeC = pow(max(col, vec3(0.01)), vec3(1.52)) * mix(0.76, 0.90, 1.0 - tone);
+        shadeC = mix(shadeC, mix(vec3(0.50, 0.54, 0.78), vec3(0.88, 0.56, 0.60), smoothstep(0.75, 0.1, s)), white * 0.75);
         col = mix(col, vec3(1.04, 1.0, 0.98) * dot(col, vec3(0.34)), white * 0.6 * bodyS);
-        float lit411 = open411 * (0.42 + 0.58 * key) + 0.12 * key;
-        col = mix(shadeC, col * 1.16 + 0.025, smoothstep(0.04, 0.78, lit411));
+        float cupTrough = mix(0.80, 1.08, smoothstep(0.06, 0.42, s));
+        float lit411 = (open411 * (0.40 + 0.60 * key) + 0.12 * key) * mix(0.88, 1.06, 0.45 * tone + 0.55 * s);
+        col = mix(shadeC, col * 1.18 + 0.025, smoothstep(0.04, 0.76, lit411)) * mix(cupTrough, 1.0, 0.35 * white);
         // veins fan from the claw and branch once; filtered before they alias
         float fv = fwidth(vx) * 34.0;
         float vein = pow(abs(cos(vx * 3.14159 * 11.0)), 22.0) * smoothstep(0.05, 0.3, s) * (1.0 - smoothstep(0.8, 0.98, s)) * (1.0 - smoothstep(0.35, 1.1, fv));
@@ -9624,8 +9625,8 @@ function refPetalMat({ tip = '#e8849c', opacity = 0.62, depthWrite = false, glow
           float glowD = smoothstep(0.1, 0.95, dot(df / dr, vec2(0.55, -0.62)) + 0.35);
           col = mix(col, col * (0.86 + 0.5 * glowD) + vec3(0.9, 0.95, 1.0) * (spec * 1.6 + 0.06 + 0.2 * smoothstep(0.7, 1.0, dd)), drop);
         }
-        // the warm light from within, strongest at the throat
-        col += vec3(1.0, 0.8, 0.4) * uGlow * 0.6 * pow(max(1.0 - s, 0.0), 2.3);
+        // the warm light from within, strongest at the throat and nested inner whorls
+        col += vec3(1.0, 0.79, 0.38) * uGlow * (0.56 + 0.24 * (1.0 - tone)) * pow(max(1.0 - s, 0.0), 2.15);
         col += vec3(1.0, 0.92, 0.78) * 0.03 * (0.5 + 0.5 * sin(uTime * 0.7 + uPhase + vWPos.x * 0.3));
         // R426. From the air a lotus keeps its own colour and the edge of every whorl,
         // where it used to melt into a pale disc around a yellow centre.
@@ -9777,20 +9778,27 @@ const padMat = new THREE.ShaderMaterial({
       base = mix(base, vec3(0.75, 0.92, 0.68), vein * 0.4 + net * 0.25);
       base = mix(base, vec3(0.85, 0.95, 0.7), 1.0 - smoothstep(0.03, 0.08, r));
       base = mix(base, vec3(1.0, 0.76, 0.44), smoothstep(24.0, 60.0, vDepth) * (1.0 - smoothstep(0.24, 0.36, r)));   // R426: the heart of the flower, not leaf, shows between the petals from the air
-      base = mix(base, vec3(0.95, 0.85, 0.45), smoothstep(0.972, 1.0, r) * 0.7);              // the thin golden edge
+      base = mix(base, vec3(0.95, 0.85, 0.45), smoothstep(0.968, 1.0, r) * 0.48);              // softer gilded edge before the wet meniscus
+      vec3 nCup = normalize(n + vec3(q.x, 0.0, q.y) * (-0.14 + 0.26 * smoothstep(0.45, 0.96, r)));
       vec3 L = normalize(vec3(0.15, 0.6, -1.0));
-      float lam = 0.5 + 0.5 * max(dot(n, normalize(vec3(0.3, 1.0, 0.4))), 0.0);
+      float lam = 0.5 + 0.5 * max(dot(nCup, normalize(vec3(0.3, 1.0, 0.4))), 0.0);
       float trans = pow(max(dot(-v, L), 0.0), 3.0) * 0.55;
-      float fres = pow(1.0 - abs(dot(n, v)), 4.0);
-      vec3 col = base * lam + base * vec3(1.15, 1.3, 0.7) * trans;
+      float fres = pow(1.0 - abs(dot(nCup, v)), 4.0);
+      float nearPad = 1.0 - smoothstep(22.0, 50.0, vDepth);
+      float bloomAO = mix(1.0, mix(0.64, 1.0, smoothstep(0.14, 0.48, r)), nearPad);
+      vec3 col = base * lam * bloomAO + base * vec3(1.15, 1.3, 0.7) * trans;
+      col += vec3(1.0, 0.76, 0.56) * (1.0 - smoothstep(0.06, 0.34, r)) * nearPad * 0.08;
       col += vec3(0.5, 0.78, 1.0) * fres * 0.5 + vec3(0.2, 0.5, 0.42) * 0.05;             // the bloom of wax holds the sky's light
+      float meniscus = smoothstep(0.86, 1.0, r);
+      col = mix(col, mix(vec3(0.08, 0.44, 0.46), vec3(0.32, 0.72, 0.78), fres), meniscus * 0.42);
       // beads of water roll on the leaf and gather at the navel, each a bright point of light
       vec2 cell = floor(q * 9.0), fq = fract(q * 9.0) - 0.5; float hb = h21(cell + floor(vCol.g * 17.0));
       float bead = (1.0 - smoothstep(0.08, 0.16, length(fq - (vec2(h21(cell + 3.1), h21(cell + 7.7)) - 0.5) * 0.5))) * step(0.86, hb) * smoothstep(0.95, 0.6, r);
       float navelDrop = 1.0 - smoothstep(0.02, 0.06, length(q - vec2(0.03, 0.02)));
       vec3 h = normalize(normalize(vec3(0.3, 0.9, 0.4)) + v);
-      col += vec3(1.0) * (bead * 0.55 + navelDrop * 0.7) * (0.6 + 0.8 * pow(max(n.y, 0.0), 2.0)) * (0.5 + 0.5 * pow(max(dot(n, h), 0.0), 8.0));
-      gl_FragColor = vec4(applyFog(col), 0.86);
+      col += vec3(1.0) * (bead * 0.55 + navelDrop * 0.7) * (0.6 + 0.8 * pow(max(nCup.y, 0.0), 2.0)) * (0.5 + 0.5 * pow(max(dot(nCup, h), 0.0), 8.0));
+      float padAlpha = mix(0.90, 0.68, smoothstep(0.88, 1.0, r));
+      gl_FragColor = vec4(applyFog(col), padAlpha);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
@@ -18525,6 +18533,17 @@ const atelierFragment404=sunlight404+aurum411+`
       vec3 irradiance=vPath.rgb*vPath.rgb*1.2;
       bounce=mix(irradiance,bounce,nearField*.285);
     }
+    float hDx=abs(vW.x)-${lecture404.site[0].toFixed(3)},hDz=vW.z-(${lecture404.site[1].toFixed(3)});
+    float hallBox=max(abs(hDx),abs(hDz));
+    float inGreatHall=(1.-smoothstep(11.8,13.8,hallBox))*smoothstep(.5,1.05,vW.y)*(1.-smoothstep(18.,22.5,vW.y));
+    float portal=smoothstep(4.5,12.4,hallBox);
+    if(inGreatHall>.001){
+      openSky*=mix(1.,mix(.54,.92,portal)*mix(1.,.68,smoothstep(.1,.85,-N.y)),inGreatHall);
+      bounce=mix(bounce,mix(vec3(.19,.30,.33),vec3(.34,.25,.16),.45-.35*N.y),inGreatHall*.58);
+    }
+    float soffitV7=smoothstep(-.2,-.78,N.y)*smoothstep(2.2,4.5,vW.y);
+    openSky*=mix(1.,.78,soffitV7);
+    bounce+=vec3(.14,.11,.06)*soffitV7*uGI404;
     sky*=openSky*(1.-.19*shadow);
     bounce*=uGI404*1.29;
     vec3 direct=lightColor*nl0*visibility*(1.-.352*lacquer-.167*teal);
@@ -18820,6 +18839,19 @@ const atelierFragment404=sunlight404+aurum411+`
     // Soft contact on the structural footing, with a luminous outer rim.
     if(d<65.&&vW.y<.48&&vW.y>.0){
       c*=.728+.272*smoothstep(.0,.279,vW.y);
+    }
+    if(inGreatHall>.001&&abs(vW.y-${lecture404.platform.toFixed(3)})<.14&&N.y>.9){
+      float throneX=vW.x<0.?-(${(lecture404.site[0]+2.954).toFixed(3)}):${(lecture404.site[0]+2.604).toFixed(3)};
+      float rThrone=length(vec2(vW.x-throneX,hDz));
+      float throneAO=mix(.54,1.,smoothstep(3.12,3.75,rThrone))*mix(.80,1.,smoothstep(3.45,4.85,rThrone));
+      float petalSkirt=smoothstep(2.7,3.45,rThrone)*(1.-smoothstep(3.6,5.35,rThrone));
+      vec2 gCol=abs(vec2(hDx,hDz))/${lecture404.unit.toFixed(3)};
+      vec2 sCol=vec2(max(gCol.x,gCol.y),min(gCol.x,gCol.y));
+      float dCol=min(length(sCol-vec2(2.,2.)),length(sCol-vec2(2.,.67)))*${lecture404.unit.toFixed(3)};
+      float colAO=mix(.62,1.,smoothstep(1.48,2.15,dCol));
+      float colGilt=smoothstep(1.35,1.65,dCol)*(1.-smoothstep(1.65,2.35,dCol));
+      c*=mix(1.,throneAO*colAO*mix(.88,1.04,portal),inGreatHall);
+      c+=inGreatHall*(vec3(.34,.16,.13)*petalSkirt+vec3(.22,.15,.07)*colGilt)*(.55+.45*base);
     }
     c+=poolLight404(vW,N,base);
     gl_FragColor=vec4(max(vec3(.001),c),1.);
@@ -20083,7 +20115,7 @@ const wellLight405=(()=>{
         // petalled pool before the aerial threads carry it away.
         float bowl=abs(radial-.849-.344*petal);
         float wave=exp(-5.6*spread)*(.5+.5*petal);
-        lift+=ink*rise*(.43*exp(-12.6*bowl)+.29*wave+.287*hollow);
+        lift+=ink*rise*(.61*exp(-12.6*bowl)+.41*wave+.39*hollow);
         received+=lift*well.w*(1.-smoothstep(3.97,5.23,r));
       }
       return received;
@@ -20330,6 +20362,9 @@ const flowerTiles409=(()=>{
       vec3 mean=flower*.42+ground*.30+azure*.14+mix(flower,milk,.5)*.08+gilt*.06;
       mean=mix(mean,uBerylFar519,smoothstep(4.,11.,wide));
       float far=smoothstep(1.,3.2,wide);
+      float graze=clamp(length(look)*.42,0.,.35);
+      float harmonize=smoothstep(.24,1.05,wide*(1.+graze))*.46;
+      ink=mix(ink,mix(mean,ground*1.06,.35),harmonize);
       ink=mix(ink,mean,far);
       gold*=1.-.7*far;o.pearl*=1.-far;
       o.cut=min(lines,cord);
@@ -20537,7 +20572,7 @@ function stone404(T,daylight){
       float seed=flare527(vec2(.392699*v*r,r-3.528-.21*current-.514*g.y),.103+.115*f.y,aa);
       float drift=.5+.5*cos(4.*az+time*1.749+1.87*h);
       light+=(white+.69*dye)*(pin*(.432+1.17*drift)+seed*(.61+.293*beat));
-      light+=dye*(.206+.132*beat)*soft527(arc-.31*edge,.821);
+      light+=dye*(.156+.117*beat)*soft527(arc-.31*edge,.741);
       return light*(1.-smoothstep(.076,.217,aa))*smoothstep(1.31,2.188,r)*(1.-smoothstep(5.519,6.278,r));
     }
     ${wellLight405.shader}
@@ -20545,10 +20580,27 @@ function stone404(T,daylight){
     // settings. Keep the lighting fixed to the lattice, including when
     // one of the columns is exchanged for a coarser model.
     vec3 shaftLight404(vec2 p,vec2 ray,vec3 V,float aa,float bevel){
-      vec2 cell=floor(p/14.+.5),dp=p-cell*14.-ray*.116;
+      vec2 plate=p-ray*.116;
+      vec2 cell=floor(plate/14.+.5),dp=plate-cell*14.;
       float r=length(dp);
-      if(r>6.28)return vec3(0.);
-      float a=atan(dp.x,dp.y+.00001)*1.27323954;
+      // Between four crowns the plate is beyond the reach of every fan.
+      // Follow the transmitted ray to the first row of pendant stones.
+      // The four returning colours meet halfway between the standards.
+      // Only one footprint is shaded per pixel, including on mobile.
+      bool crossing=r>6.28;
+      float returnLight=0.;
+      if(crossing){
+        if(V.y<=.26)return vec3(0.);
+        returnLight=smoothstep(6.28,7.18,r)*smoothstep(.26,.69,V.y);
+        const float depth=${shaftGlow404.pendantDepth.toFixed(3)},scale=.68;
+        vec2 below=plate-V.xz*(depth/V.y);
+        cell=floor(below/14.)+.5;
+        dp=(below-cell*14.)/scale;
+        r=length(dp);
+        aa*=(1.+depth/max(.3,cameraPosition.y))/scale;
+        if(r>6.28||aa>.217)return vec3(0.);
+      }
+      float a=atan(dp.x,dp.y+.00001)*1.27323954+(crossing?.5:0.);
       float face=floor(a+.5),corner=floor(a);
       float h=mod(dot(cell,vec2(3.,5.)),7.);
       float time=.63*uTime*uShaftFlux404.y+.898*h;
@@ -20558,6 +20610,14 @@ function stone404(T,daylight){
       float f=mod(face,8.),k=mod(corner,8.);
       vec3 stone=shaftGem404(h+f-(f==4.?4.:step(4.5,f)));
       vec3 rim=shaftGem404(h+k+3.-(k==4.?4.:step(4.5,k)));
+      vec3 opening=radiance527(r,a,h,aa,stone,rim);
+      if(crossing){
+        float pulse=.83+.17*cos(time);
+        vec3 gleam=mix(uBerylIris527,uBerylHalo527,.38);
+        vec3 core=(gleam+vec3(.91,.84,.71))*flare527(dp,.46,aa)+gleam*.181*soft527(r,.94);
+        core*=pulse*(1.-smoothstep(1.,2.6,r))*(1.-smoothstep(.076,.217,aa));
+        return uShaftFlux404.x*returnLight*(opening+core);
+      }
       vec3 centre=shaftGem404(h);
       float wave=.5+.5*cos(phase);
       float peak=.5+.5*cos(time);
@@ -20600,8 +20660,7 @@ function stone404(T,daylight){
       light+=lamp*(.617+.494*peak)*(.153*halo+.073*centreFold+.273*shaft);
       float scatter=(1.-smoothstep(.43,.96,V.y))*(.274+.726*height/1.75);
       light+=sqrt(centre)*(.78+.477*peak)*scatter/(1.+22.16*distance2);
-      vec3 opening=radiance527(r,a,h,aa,stone,rim);
-      light=(light*.83+opening*.942)*uShaftFlux404.x;
+      light=(light+opening*1.43)*uShaftFlux404.x;
       // A touch adds a travelling return from that particular cut. It
       // never gates the continuous light, even when the gesture is over.
       if(uShaftGlow404.w>=0.&&distance(cell*14.,uShaftGlow404.xy)<.05){
@@ -20612,7 +20671,7 @@ function stone404(T,daylight){
         float core=1./(1.+1.59*dot(dp-origin.xz,dp-origin.xz));
         vec3 emission=mix(mix(centre,mix(rim,stone,envelope),feather),shaftGem404(uShaftSource404.w),.214+.53*core);
         light+=breath*(.31+.69*uShaftGlow404.z)*(
-          (opening*.726+emission*.223)*soft527(r-1.25-2.75*t,.592)+
+          (opening*.96+emission*.25)*soft527(r-1.25-2.75*t,.592)+
           emission*(.096+.94*core+feather*envelope*(.872*fire+1.66*roll))+
           .427*spectral*(.319+emission)*feather*envelope);
       }
@@ -20752,13 +20811,15 @@ function stone404(T,daylight){
         rays*=mix(vec3(1.),.243+.764*pow(min(rays,vec3(1.36)),vec3(.49)),see*(1.-.61*mount));
         inner=mix(inner,rays*absorb*(.791+.37*sun)+jewel*(.018+.30*tile.glow*(1.-surface)),see*.974*.70);
         inner=mix(inner,rays*(.791+.184*sun)*mix(absorb,vec3(1.),.8),mount*(.867+.12*surface));
-        if(d<32.&&salon<.999){
-          float spread=see*(1.-smoothstep(15.,32.,d))*(1.-salon);
-          spread*=1.-max(.935*uShaftView527.z*inspect,.794*gaze*(1.-inspect));
+        if(d<38.&&salon<.999){
+          float spread=see*(1.-smoothstep(16.,38.,d))*(1.-salon);
+          // Keep the light visible while looking down. Only the close
+          // inspection lens needs a clear view of the side settings.
+          spread*=1.-.935*uShaftView527.z*inspect;
           vec3 fire=shaftLight404(p,refracted.xz,V,aa,facet);
           // Shield already brilliant reflections. This bounds the returned
           // energy locally, without changing exposure or plate transmission.
-          inner+=fire*spread*(1.-.956*mount)*(.792+.253*jewel)/(1.+.361*dot(inner,vec3(.24,.59,.17)));
+          inner+=fire*spread*(1.-.936*mount)*(.792+.253*jewel)/(1.+.361*dot(inner,vec3(.24,.59,.17)));
         }
       }
       // R421. Beryl holds light of its own. Where no pillar or jewel shines
@@ -22968,8 +23029,10 @@ function skyRadiance405(T,root,decks,low){
             if(wind>.5)w*=.731;
             else{
               float far405=smoothstep(2.2,16.4,dist);
-              w*=mix(.243,1.,far405);
-              al*=mix(.572,1.,far405);
+              // Keep the coloured threads visible against the sky at a
+              // distance without widening their contact with the glass.
+              w*=mix(.243,1.16,far405);
+              al*=mix(.68,1.39,far405);
             }
             p+=across*w*position.x;
             float seat405=1.-smoothstep(.016,.296,t);
@@ -30886,11 +30949,12 @@ const dharmaMotion = (() => {
         vec3 at=world[3].xyz;
         vec2 dv=at.xz-uH_court.xy;
         float dist=length(dv);
-        if(dist<15. && uH_guests.y>.001){
+        if(dot(uH_court.zw,uH_court.zw)>.5 && dist<18.){
           float lateral=dot(dv,vec2(uH_court.w,-uH_court.z));
           float seed=dot(at.xz,vec2(1.97,3.14));
           float phase=sin(seed)*3.14, delay=fract(abs(seed*1.45));
           float tempo=uH_guests.x,amount=uH_guests.y;
+          float idleAmt=max(amount,.28);
           float h=smoothstep(.68,.843,p.y),chest=smoothstep(.30,.74,p.y);
           float breathe=sin(tempo*(1.12+.18*sin(phase))+phase);
           float moment=mod(tempo+13.9*delay,15.5+delay*3.);
@@ -30898,13 +30962,15 @@ const dharmaMotion = (() => {
           float visit=uH_guests.z-delay*.63;
           float welcome=smoothstep(.0,.98,visit)*(1.-smoothstep(1.59,3.28,visit));
           float front=1.-smoothstep(3.72,7.,abs(lateral));
+          float gazeUp=-.065*(1.-smoothstep(2.8,12.5,dist));
+          float idleTurn=clamp(lateral*.012,-.055,.055)+.012*sin(tempo*.42+phase);
           float bow=(agree*.079+welcome*.148+uH_guests.w*.092)*amount;
-          float turn=(front*sign(lateral)*welcome*.33+.031*sin(.67*tempo+phase))*amount;
-          mat2 nod=hearingRot(bow*(h*.74+chest*.36)),look=hearingRot(-turn*h);
+          float turn=(front*sign(lateral)*welcome*.33+.031*sin(.67*tempo+phase))*amount+idleTurn;
+          mat2 nod=hearingRot(bow*(h*.74+chest*.36)+gazeUp*h),look=hearingRot(-turn*h);
           p.yz=vec2(.667,0.)+nod*(p.yz-vec2(.667,0.));n.yz=nod*n.yz;
           p.xz=look*p.xz;n.xz=look*n.xz;
-          p.y+=breathe*.0021*chest*amount;
-          p.z+=breathe*.0034*chest*(1.-h)*amount;
+          p.y+=breathe*.0021*chest*idleAmt;
+          p.z+=breathe*.0034*chest*(1.-h)*idleAmt;
           // Raise the paired hands a little during a bow.
           float palms=hearingOval((position.xy-vec2(0.,.58))/vec2(.13,.2))*smoothstep(.072,.18,position.z);
           p.y+=palms*bow*.109;
@@ -31049,17 +31115,23 @@ const sangha417=await(async payload=>{
         vec3 c=dyeing*light*mix(.5,1.06,fold);
         // Light bounced between folds is redder silk, not grey shadow.
         c+=pure*(1.-fold)*.5*(1.-hair);
-        c+=skin*vec3(.3,.085,.035)*(1.-abs(d+.1))*.5*(1.-.4*shade);
+        c+=skin*vec3(.3,.085,.035)*(1.-abs(d+.1))*.32*(1.-.4*shade);
+        c+=skin*vec3(.34,.11,.045)*smoothstep(-.45,.35,d)*(1.-smoothstep(.15,.85,d))*.28*(1.-.35*shade);
         c+=pure*(.1+.34*max(0.,-d))*(cloth+.7*skin);
         vec3 R=reflect(-V,N),H=normalize(L+V);
         float nh=max(0.,dot(N,H)),coat=studio411(R,.34);
-        c+=(cloth*.055+skin*.05+hair*.09)*coat*vec3(.92,1.02,1.16)*mix(.4,1.,ao)*(.5+2.3*rim);
-        c+=vec3(1.,.93,.82)*(pow(nh,38.)*(.2*cloth+.3*skin+.42*hair))*(1.-.6*shade)*ao;
-        c+=mix(silk,vec3(1.,.9,.72),.45)*rim*(.42*cloth+.3*skin+.25*hair)*mix(.35,1.,ao);
+        float sheen=pow(1.-nv,2.2)*(.35+.65*smoothstep(-.2,.8,d));
+        c+=(cloth*.02+skin*.04+hair*.09)*coat*vec3(.92,1.02,1.16)*mix(.4,1.,ao)*(.5+2.3*rim);
+        c+=vec3(1.,.93,.82)*(pow(nh,38.)*(.035*cloth)+pow(nh,18.)*(.16*skin)+(pow(nh,22.)*.26+pow(nh,72.)*.24)*hair)*(1.-.6*shade)*ao;
+        c+=mix(silk,vec3(1.,.92,.78),.38)*cloth*sheen*.34*mix(.45,1.,ao);
+        c+=mix(silk,vec3(1.,.9,.72),.45)*rim*(.34*cloth+.28*skin+.25*hair)*mix(.35,1.,ao);
         gold=max(gold,thread);
         if(gold>.02)c=mix(c,gold411(N,V,pGuest,vec3(1.62,.9,.36),.24,ao,1.-shade,length(fwidth(pGuest))),gold);
-        // The seat of the lotus lies close under the knees.
-        c*=mix(.7,1.,smoothstep(-.01,.06,oGuest.y));
+        // The seat of the lotus petals cradles the crossed knees with warm bounce.
+        float cupAO=mix(.66,1.,smoothstep(.03,.22,oGuest.y));
+        float cupGlow=(1.-smoothstep(.04,.34,oGuest.y))*clamp(.65-.45*N.y,0.,1.);
+        c*=cupAO;
+        c+=mix(vec3(.36,.16,.14),vec3(.42,.28,.12),cloth)*cupGlow*(.45+.55*ao);
         c+=poolLight404(pGuest,N,dyeing)*.8;
         gl_FragColor=vec4(max(c,vec3(.001)),1.);
         #include <tonemapping_fragment>
@@ -31101,7 +31173,11 @@ const sangha417=await(async payload=>{
       const m=set.levels[near[i]?0:1],k=m.count++;
       pose.position.set(s.x,s.y,s.z);pose.rotation.set(0,s.yaw,0);pose.scale.setScalar(s.H);pose.updateMatrix();
       m.setMatrixAt(k,pose.matrix);
-      if(set.colours)m.geometry.attributes.robe.setXYZ(k,...set.colours[i%set.colours.length]);
+      if(set.colours){
+        const col=set.colours[i%set.colours.length];
+        const v=.94+.12*(((Math.sin(i*12.9898+4.1414)*43758.5453)%1+1)%1);
+        m.geometry.attributes.robe.setXYZ(k,col[0]*v,col[1]*v,col[2]*v);
+      }
     });
     for(const m of set.levels){
       m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;
@@ -33553,16 +33629,18 @@ function maitreyaMaterial408(T,day,asset){
       varying vec2 stHall;
       varying vec3 pHall,nHall;
       varying vec4 rHall;
+      varying float hHall;
       void main(){
         mat4 world=modelMatrix*instanceMatrix;
         vec4 wp=world*vec4(position,1.);
-        pHall=wp.xyz;nHall=normalize(mat3(world)*normal);stHall=uv;rHall=relief408;
+        pHall=wp.xyz;nHall=normalize(mat3(world)*normal);stHall=uv;rHall=relief408;hHall=position.y;
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader:sunlight404+`
       varying vec2 stHall;
       varying vec3 pHall,nHall;
       varying vec4 rHall;
+      varying float hHall;
       uniform sampler2D hAlbedo;
       uniform vec2 hFactors;
       float specHall(vec3 n,vec3 v,vec3 l,float r){
@@ -33581,10 +33659,11 @@ function maitreyaMaterial408(T,day,asset){
         float nl=clamp((dot(n,l)+.18)/1.18,0.,1.);
         float rim=pow(max(0.,1.-max(0.,dot(n,v))),3.6);
         vec3 sky=mix(vec3(.34,.22,.16),vec3(.42,.56,.76),.5+.5*n.y)*(.42+.58*microAO);
-        vec3 lotusBounce=vec3(.32,.19,.13)*clamp(.42-.55*n.y,0.,1.)*(.35+.65*ao);
-        vec3 key=vec3(1.22,1.10,.98)*nl*(1.-.48*shade)*(.35+.65*aperture);
-        vec3 kick=vec3(.40,.50,.65)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
-        vec3 diffuse=sky*(.52+.26*uGI404)+lotusBounce+key+kick+.04*microAO;
+        float lowH=1.-smoothstep(.02,.46,hHall);
+        vec3 lotusBounce=mix(vec3(.30,.18,.12),vec3(.52,.25,.18),lowH)*clamp(.46-.52*n.y+.28*lowH,0.,1.)*(.35+.65*ao);
+        vec3 key=vec3(1.32,1.18,1.03)*nl*(1.-.48*shade)*(.35+.65*aperture);
+        vec3 kick=vec3(.42,.52,.68)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
+        vec3 diffuse=sky*(.44+.24*uGI404)+lotusBounce+key+kick+.04*microAO;
         vec3 deepAlbedo=pow(max(albedo,vec3(.002)),vec3(1.24))*vec3(1.06,.96,.92);
         vec3 bodyAlbedo=mix(deepAlbedo,albedo,smoothstep(.22,.88,microAO*(.4+.6*nl)));
         vec3 f0=mix(vec3(.042),albedo,metal);
@@ -33593,7 +33672,7 @@ function maitreyaMaterial408(T,day,asset){
                   vec3(.72,.85,1.)*specHall(n,v,back,rough)*ao;
         vec3 env=mix(vec3(.53,.282,.147),vec3(.72,.922,1.18),reflect(-v,n).y*.5+.5)*(.45+.55*ao);
         vec3 c=bodyAlbedo*diffuse*(1.-metal)+f0*(spec*1.75+env*(.38+.58*metal));
-        c+=albedo*vec3(1.,.86,.68)*(.12*thin*max(0.,dot(n,back))+.06*rim)*(.45+.55*ao);
+        c+=albedo*vec3(1.,.86,.68)*(.19*thin*max(0.,dot(n,back))+.10*rim)*(.45+.55*ao);
         c+=rim*env*(.085+.075*metal)*ao+poolLight404(pHall,n,albedo);
         gl_FragColor=vec4(c,1.);
       }`
@@ -33665,15 +33744,17 @@ function songMaterial408(T,day,map){
       attribute vec3 relief408;
       varying vec2 stS;
       varying vec3 pS,nS,rS;
+      varying float hS;
       void main(){
         mat4 world=modelMatrix*instanceMatrix;
         vec4 wp=world*vec4(position,1.);
-        pS=wp.xyz;nS=normalize(mat3(world)*normal);stS=uv;rS=relief408;
+        pS=wp.xyz;nS=normalize(mat3(world)*normal);stS=uv;rS=relief408;hS=position.y;
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader:sunlight404+`
       varying vec2 stS;
       varying vec3 pS,nS,rS;
+      varying float hS;
       uniform sampler2D uSong;
       void main(){
         vec3 paint=texture2D(uSong,stS).rgb;
@@ -33690,16 +33771,17 @@ function songMaterial408(T,day,map){
         float vivid=smoothstep(.16,.62,(top-low)/max(.001,top));
         paint*=mix(vec3(1.075,1.105,1.19),vec3(1.07),vivid);
         paint=max(vec3(0.),mix(vec3(dot(paint,vec3(.2126,.7152,.0722))),paint,1.+.24*vivid));
-        vec3 skyAmb=mix(vec3(.52,.47,.46),vec3(.64,.71,.80),up)*(.76+.16*uGI404)*(.44+.56*microAO);
-        vec3 seatBounce=vec3(.28,.17,.12)*clamp(.4-.55*n.y,0.,1.)*(.35+.65*ao);
+        vec3 skyAmb=mix(vec3(.52,.47,.46),vec3(.64,.71,.80),up)*(.64+.16*uGI404)*(.44+.56*microAO);
+        float lowS=1.-smoothstep(.02,.48,hS);
+        vec3 seatBounce=mix(vec3(.26,.16,.11),vec3(.48,.23,.17),lowS)*clamp(.46-.52*n.y+.28*lowS,0.,1.)*(.35+.65*ao);
         vec3 light=skyAmb+seatBounce
-          +vec3(.96,.89,.81)*key*key*(1.-.46*shade)*(.35+.65*aperture)
-          +vec3(.26,.31,.38)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
+          +vec3(1.10,1.01,.90)*key*key*(1.-.46*shade)*(.35+.65*aperture)
+          +vec3(.28,.33,.40)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
         float open=smoothstep(.44,1.08,dot(light,vec3(.3,.5,.2))*microAO);
         vec3 deep=pow(max(paint,vec3(.002)),vec3(1.24))*mix(vec3(1.),paint/max(.001,top),.42)*vec3(1.04,.98,.98);
         vec3 c=mix(deep,paint,open)*light;
         c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.86)*vec3(.955,1.,1.055);
-        c+=paint*vec3(1.,.90,.76)*(.02+.22*rim+.14*thin*max(0.,dot(n,back)))*(.45+.55*ao);
+        c+=paint*vec3(1.,.90,.76)*(.02+.26*rim+.20*thin*max(0.,dot(n,back)))*(.45+.55*ao);
         vec3 h=normalize(l+v);
         float spark=max(0.,dot(n,h)),ridge=.65+.6*max(0.,cav);
         c+=vec3(1.,.97,.92)*(.072*pow(spark,20.)+.11*pow(spark,96.)*(1.+vivid)*ridge)*(1.-.55*shade)*aperture;
@@ -49825,7 +49907,7 @@ function tick() {
 requestAnimationFrame(tick);
 
 // small hook used for automated screenshots
-window.__pureLand = { hearing523, part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:530, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
+window.__pureLand = { hearing523, part496, warm497, lean481, texels490, relay489, landKit410, landStage410, mind441, music479, footlotus441, wish442, scatter442, grace443, sumeru444, palm445, feast446, abode447, manistream448, forms449, wheelstep450, windflowers451, liuli455, greatbody458, smile459, lotusLight407, skyCourt405, version:531, performance406:()=>({...buffers406.stats,...distant406.stats}), treeMirror405, assembly404, hallWind404, poolTower404,poolGallery404, sanctuarySite404, holy, plinths404, maitreya404, guanyin404, lecture404, lectureCraft404, ceremony404, canopyMount404, floralRoof404, fruitCanopy404, blossomBanners404, ground404, RUYI, roam, statues404, padma404, flight404, gates404, graphics:screen404.info, view404:()=>({
    x:player.x,y:player.y,z:player.z,yaw:player.yaw,pitch:player.pitch,fov:camera.fov,
    water:ripples402.value.map(v=>v.toArray()),target:roam.touch.query()?.type||null,
    last:roam.touch.state.type,interactions:roam.touch.state.count,exposure:film404.uniforms.exposure.value,

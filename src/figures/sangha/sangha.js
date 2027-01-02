@@ -102,17 +102,23 @@ const sangha417=await(async payload=>{
         vec3 c=dyeing*light*mix(.5,1.06,fold);
         // Light bounced between folds is redder silk, not grey shadow.
         c+=pure*(1.-fold)*.5*(1.-hair);
-        c+=skin*vec3(.3,.085,.035)*(1.-abs(d+.1))*.5*(1.-.4*shade);
+        c+=skin*vec3(.3,.085,.035)*(1.-abs(d+.1))*.32*(1.-.4*shade);
+        c+=skin*vec3(.34,.11,.045)*smoothstep(-.45,.35,d)*(1.-smoothstep(.15,.85,d))*.28*(1.-.35*shade);
         c+=pure*(.1+.34*max(0.,-d))*(cloth+.7*skin);
         vec3 R=reflect(-V,N),H=normalize(L+V);
         float nh=max(0.,dot(N,H)),coat=studio411(R,.34);
-        c+=(cloth*.055+skin*.05+hair*.09)*coat*vec3(.92,1.02,1.16)*mix(.4,1.,ao)*(.5+2.3*rim);
-        c+=vec3(1.,.93,.82)*(pow(nh,38.)*(.2*cloth+.3*skin+.42*hair))*(1.-.6*shade)*ao;
-        c+=mix(silk,vec3(1.,.9,.72),.45)*rim*(.42*cloth+.3*skin+.25*hair)*mix(.35,1.,ao);
+        float sheen=pow(1.-nv,2.2)*(.35+.65*smoothstep(-.2,.8,d));
+        c+=(cloth*.02+skin*.04+hair*.09)*coat*vec3(.92,1.02,1.16)*mix(.4,1.,ao)*(.5+2.3*rim);
+        c+=vec3(1.,.93,.82)*(pow(nh,38.)*(.035*cloth)+pow(nh,18.)*(.16*skin)+(pow(nh,22.)*.26+pow(nh,72.)*.24)*hair)*(1.-.6*shade)*ao;
+        c+=mix(silk,vec3(1.,.92,.78),.38)*cloth*sheen*.34*mix(.45,1.,ao);
+        c+=mix(silk,vec3(1.,.9,.72),.45)*rim*(.34*cloth+.28*skin+.25*hair)*mix(.35,1.,ao);
         gold=max(gold,thread);
         if(gold>.02)c=mix(c,gold411(N,V,pGuest,vec3(1.62,.9,.36),.24,ao,1.-shade,length(fwidth(pGuest))),gold);
-        // The seat of the lotus lies close under the knees.
-        c*=mix(.7,1.,smoothstep(-.01,.06,oGuest.y));
+        // The seat of the lotus petals cradles the crossed knees with warm bounce.
+        float cupAO=mix(.66,1.,smoothstep(.03,.22,oGuest.y));
+        float cupGlow=(1.-smoothstep(.04,.34,oGuest.y))*clamp(.65-.45*N.y,0.,1.);
+        c*=cupAO;
+        c+=mix(vec3(.36,.16,.14),vec3(.42,.28,.12),cloth)*cupGlow*(.45+.55*ao);
         c+=poolLight404(pGuest,N,dyeing)*.8;
         gl_FragColor=vec4(max(c,vec3(.001)),1.);
         #include <tonemapping_fragment>
@@ -154,7 +160,11 @@ const sangha417=await(async payload=>{
       const m=set.levels[near[i]?0:1],k=m.count++;
       pose.position.set(s.x,s.y,s.z);pose.rotation.set(0,s.yaw,0);pose.scale.setScalar(s.H);pose.updateMatrix();
       m.setMatrixAt(k,pose.matrix);
-      if(set.colours)m.geometry.attributes.robe.setXYZ(k,...set.colours[i%set.colours.length]);
+      if(set.colours){
+        const col=set.colours[i%set.colours.length];
+        const v=.94+.12*(((Math.sin(i*12.9898+4.1414)*43758.5453)%1+1)%1);
+        m.geometry.attributes.robe.setXYZ(k,col[0]*v,col[1]*v,col[2]*v);
+      }
     });
     for(const m of set.levels){
       m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;

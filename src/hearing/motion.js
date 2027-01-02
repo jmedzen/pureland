@@ -181,11 +181,12 @@ const dharmaMotion = (() => {
         vec3 at=world[3].xyz;
         vec2 dv=at.xz-uH_court.xy;
         float dist=length(dv);
-        if(dist<15. && uH_guests.y>.001){
+        if(dot(uH_court.zw,uH_court.zw)>.5 && dist<18.){
           float lateral=dot(dv,vec2(uH_court.w,-uH_court.z));
           float seed=dot(at.xz,vec2(1.97,3.14));
           float phase=sin(seed)*3.14, delay=fract(abs(seed*1.45));
           float tempo=uH_guests.x,amount=uH_guests.y;
+          float idleAmt=max(amount,.28);
           float h=smoothstep(.68,.843,p.y),chest=smoothstep(.30,.74,p.y);
           float breathe=sin(tempo*(1.12+.18*sin(phase))+phase);
           float moment=mod(tempo+13.9*delay,15.5+delay*3.);
@@ -193,13 +194,15 @@ const dharmaMotion = (() => {
           float visit=uH_guests.z-delay*.63;
           float welcome=smoothstep(.0,.98,visit)*(1.-smoothstep(1.59,3.28,visit));
           float front=1.-smoothstep(3.72,7.,abs(lateral));
+          float gazeUp=-.065*(1.-smoothstep(2.8,12.5,dist));
+          float idleTurn=clamp(lateral*.012,-.055,.055)+.012*sin(tempo*.42+phase);
           float bow=(agree*.079+welcome*.148+uH_guests.w*.092)*amount;
-          float turn=(front*sign(lateral)*welcome*.33+.031*sin(.67*tempo+phase))*amount;
-          mat2 nod=hearingRot(bow*(h*.74+chest*.36)),look=hearingRot(-turn*h);
+          float turn=(front*sign(lateral)*welcome*.33+.031*sin(.67*tempo+phase))*amount+idleTurn;
+          mat2 nod=hearingRot(bow*(h*.74+chest*.36)+gazeUp*h),look=hearingRot(-turn*h);
           p.yz=vec2(.667,0.)+nod*(p.yz-vec2(.667,0.));n.yz=nod*n.yz;
           p.xz=look*p.xz;n.xz=look*n.xz;
-          p.y+=breathe*.0021*chest*amount;
-          p.z+=breathe*.0034*chest*(1.-h)*amount;
+          p.y+=breathe*.0021*chest*idleAmt;
+          p.z+=breathe*.0034*chest*(1.-h)*idleAmt;
           // Raise the paired hands a little during a bow.
           float palms=hearingOval((position.xy-vec2(0.,.58))/vec2(.13,.2))*smoothstep(.072,.18,position.z);
           p.y+=palms*bow*.109;

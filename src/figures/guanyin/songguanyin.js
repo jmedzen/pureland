@@ -12,15 +12,17 @@ function songMaterial408(T,day,map){
       attribute vec3 relief408;
       varying vec2 stS;
       varying vec3 pS,nS,rS;
+      varying float hS;
       void main(){
         mat4 world=modelMatrix*instanceMatrix;
         vec4 wp=world*vec4(position,1.);
-        pS=wp.xyz;nS=normalize(mat3(world)*normal);stS=uv;rS=relief408;
+        pS=wp.xyz;nS=normalize(mat3(world)*normal);stS=uv;rS=relief408;hS=position.y;
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader:sunlight404+`
       varying vec2 stS;
       varying vec3 pS,nS,rS;
+      varying float hS;
       uniform sampler2D uSong;
       void main(){
         vec3 paint=texture2D(uSong,stS).rgb;
@@ -37,16 +39,17 @@ function songMaterial408(T,day,map){
         float vivid=smoothstep(.16,.62,(top-low)/max(.001,top));
         paint*=mix(vec3(1.075,1.105,1.19),vec3(1.07),vivid);
         paint=max(vec3(0.),mix(vec3(dot(paint,vec3(.2126,.7152,.0722))),paint,1.+.24*vivid));
-        vec3 skyAmb=mix(vec3(.52,.47,.46),vec3(.64,.71,.80),up)*(.76+.16*uGI404)*(.44+.56*microAO);
-        vec3 seatBounce=vec3(.28,.17,.12)*clamp(.4-.55*n.y,0.,1.)*(.35+.65*ao);
+        vec3 skyAmb=mix(vec3(.52,.47,.46),vec3(.64,.71,.80),up)*(.64+.16*uGI404)*(.44+.56*microAO);
+        float lowS=1.-smoothstep(.02,.48,hS);
+        vec3 seatBounce=mix(vec3(.26,.16,.11),vec3(.48,.23,.17),lowS)*clamp(.46-.52*n.y+.28*lowS,0.,1.)*(.35+.65*ao);
         vec3 light=skyAmb+seatBounce
-          +vec3(.96,.89,.81)*key*key*(1.-.46*shade)*(.35+.65*aperture)
-          +vec3(.26,.31,.38)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
+          +vec3(1.10,1.01,.90)*key*key*(1.-.46*shade)*(.35+.65*aperture)
+          +vec3(.28,.33,.40)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
         float open=smoothstep(.44,1.08,dot(light,vec3(.3,.5,.2))*microAO);
         vec3 deep=pow(max(paint,vec3(.002)),vec3(1.24))*mix(vec3(1.),paint/max(.001,top),.42)*vec3(1.04,.98,.98);
         vec3 c=mix(deep,paint,open)*light;
         c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.86)*vec3(.955,1.,1.055);
-        c+=paint*vec3(1.,.90,.76)*(.02+.22*rim+.14*thin*max(0.,dot(n,back)))*(.45+.55*ao);
+        c+=paint*vec3(1.,.90,.76)*(.02+.26*rim+.20*thin*max(0.,dot(n,back)))*(.45+.55*ao);
         vec3 h=normalize(l+v);
         float spark=max(0.,dot(n,h)),ridge=.65+.6*max(0.,cav);
         c+=vec3(1.,.97,.92)*(.072*pow(spark,20.)+.11*pow(spark,96.)*(1.+vivid)*ridge)*(1.-.55*shade)*aperture;

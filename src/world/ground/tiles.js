@@ -235,6 +235,9 @@ const flowerTiles409=(()=>{
       vec3 mean=flower*.42+ground*.30+azure*.14+mix(flower,milk,.5)*.08+gilt*.06;
       mean=mix(mean,uBerylFar519,smoothstep(4.,11.,wide));
       float far=smoothstep(1.,3.2,wide);
+      float graze=clamp(length(look)*.42,0.,.35);
+      float harmonize=smoothstep(.24,1.05,wide*(1.+graze))*.46;
+      ink=mix(ink,mix(mean,ground*1.06,.35),harmonize);
       ink=mix(ink,mean,far);
       gold*=1.-.7*far;o.pearl*=1.-far;
       o.cut=min(lines,cord);

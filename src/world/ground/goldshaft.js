@@ -1678,6 +1678,6 @@ function goldshaft404(T){
   };
   window.__bed=bed;
   window.__pillars={body,outer,depth:80,n:cells.length,place,tiers,palette,levels,succession};
-  return {uniforms,probe,light,clear,ratio};
+  return {uniforms,probe,light,clear,ratio,pendantDepth:-(TOP+levels[0])};
 }
 const shaftGlow404=goldshaft404(THREE);

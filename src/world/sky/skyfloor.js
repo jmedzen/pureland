@@ -60,7 +60,7 @@ const wellLight405=(()=>{
         // petalled pool before the aerial threads carry it away.
         float bowl=abs(radial-.849-.344*petal);
         float wave=exp(-5.6*spread)*(.5+.5*petal);
-        lift+=ink*rise*(.43*exp(-12.6*bowl)+.29*wave+.287*hollow);
+        lift+=ink*rise*(.61*exp(-12.6*bowl)+.41*wave+.39*hollow);
         received+=lift*well.w*(1.-smoothstep(3.97,5.23,r));
       }
       return received;

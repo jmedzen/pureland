@@ -232,8 +232,10 @@ function skyRadiance405(T,root,decks,low){
             if(wind>.5)w*=.731;
             else{
               float far405=smoothstep(2.2,16.4,dist);
-              w*=mix(.243,1.,far405);
-              al*=mix(.572,1.,far405);
+              // Keep the coloured threads visible against the sky at a
+              // distance without widening their contact with the glass.
+              w*=mix(.243,1.16,far405);
+              al*=mix(.68,1.39,far405);
             }
             p+=across*w*position.x;
             float seat405=1.-smoothstep(.016,.296,t);

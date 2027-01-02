@@ -152,7 +152,7 @@ function stone404(T,daylight){
       float seed=flare527(vec2(.392699*v*r,r-3.528-.21*current-.514*g.y),.103+.115*f.y,aa);
       float drift=.5+.5*cos(4.*az+time*1.749+1.87*h);
       light+=(white+.69*dye)*(pin*(.432+1.17*drift)+seed*(.61+.293*beat));
-      light+=dye*(.206+.132*beat)*soft527(arc-.31*edge,.821);
+      light+=dye*(.156+.117*beat)*soft527(arc-.31*edge,.741);
       return light*(1.-smoothstep(.076,.217,aa))*smoothstep(1.31,2.188,r)*(1.-smoothstep(5.519,6.278,r));
     }
     ${wellLight405.shader}
@@ -160,10 +160,27 @@ function stone404(T,daylight){
     // settings. Keep the lighting fixed to the lattice, including when
     // one of the columns is exchanged for a coarser model.
     vec3 shaftLight404(vec2 p,vec2 ray,vec3 V,float aa,float bevel){
-      vec2 cell=floor(p/14.+.5),dp=p-cell*14.-ray*.116;
+      vec2 plate=p-ray*.116;
+      vec2 cell=floor(plate/14.+.5),dp=plate-cell*14.;
       float r=length(dp);
-      if(r>6.28)return vec3(0.);
-      float a=atan(dp.x,dp.y+.00001)*1.27323954;
+      // Between four crowns the plate is beyond the reach of every fan.
+      // Follow the transmitted ray to the first row of pendant stones.
+      // The four returning colours meet halfway between the standards.
+      // Only one footprint is shaded per pixel, including on mobile.
+      bool crossing=r>6.28;
+      float returnLight=0.;
+      if(crossing){
+        if(V.y<=.26)return vec3(0.);
+        returnLight=smoothstep(6.28,7.18,r)*smoothstep(.26,.69,V.y);
+        const float depth=${shaftGlow404.pendantDepth.toFixed(3)},scale=.68;
+        vec2 below=plate-V.xz*(depth/V.y);
+        cell=floor(below/14.)+.5;
+        dp=(below-cell*14.)/scale;
+        r=length(dp);
+        aa*=(1.+depth/max(.3,cameraPosition.y))/scale;
+        if(r>6.28||aa>.217)return vec3(0.);
+      }
+      float a=atan(dp.x,dp.y+.00001)*1.27323954+(crossing?.5:0.);
       float face=floor(a+.5),corner=floor(a);
       float h=mod(dot(cell,vec2(3.,5.)),7.);
       float time=.63*uTime*uShaftFlux404.y+.898*h;
@@ -173,6 +190,14 @@ function stone404(T,daylight){
       float f=mod(face,8.),k=mod(corner,8.);
       vec3 stone=shaftGem404(h+f-(f==4.?4.:step(4.5,f)));
       vec3 rim=shaftGem404(h+k+3.-(k==4.?4.:step(4.5,k)));
+      vec3 opening=radiance527(r,a,h,aa,stone,rim);
+      if(crossing){
+        float pulse=.83+.17*cos(time);
+        vec3 gleam=mix(uBerylIris527,uBerylHalo527,.38);
+        vec3 core=(gleam+vec3(.91,.84,.71))*flare527(dp,.46,aa)+gleam*.181*soft527(r,.94);
+        core*=pulse*(1.-smoothstep(1.,2.6,r))*(1.-smoothstep(.076,.217,aa));
+        return uShaftFlux404.x*returnLight*(opening+core);
+      }
       vec3 centre=shaftGem404(h);
       float wave=.5+.5*cos(phase);
       float peak=.5+.5*cos(time);
@@ -215,8 +240,7 @@ function stone404(T,daylight){
       light+=lamp*(.617+.494*peak)*(.153*halo+.073*centreFold+.273*shaft);
       float scatter=(1.-smoothstep(.43,.96,V.y))*(.274+.726*height/1.75);
       light+=sqrt(centre)*(.78+.477*peak)*scatter/(1.+22.16*distance2);
-      vec3 opening=radiance527(r,a,h,aa,stone,rim);
-      light=(light*.83+opening*.942)*uShaftFlux404.x;
+      light=(light+opening*1.43)*uShaftFlux404.x;
       // A touch adds a travelling return from that particular cut. It
       // never gates the continuous light, even when the gesture is over.
       if(uShaftGlow404.w>=0.&&distance(cell*14.,uShaftGlow404.xy)<.05){
@@ -227,7 +251,7 @@ function stone404(T,daylight){
         float core=1./(1.+1.59*dot(dp-origin.xz,dp-origin.xz));
         vec3 emission=mix(mix(centre,mix(rim,stone,envelope),feather),shaftGem404(uShaftSource404.w),.214+.53*core);
         light+=breath*(.31+.69*uShaftGlow404.z)*(
-          (opening*.726+emission*.223)*soft527(r-1.25-2.75*t,.592)+
+          (opening*.96+emission*.25)*soft527(r-1.25-2.75*t,.592)+
           emission*(.096+.94*core+feather*envelope*(.872*fire+1.66*roll))+
           .427*spectral*(.319+emission)*feather*envelope);
       }
@@ -367,13 +391,15 @@ function stone404(T,daylight){
         rays*=mix(vec3(1.),.243+.764*pow(min(rays,vec3(1.36)),vec3(.49)),see*(1.-.61*mount));
         inner=mix(inner,rays*absorb*(.791+.37*sun)+jewel*(.018+.30*tile.glow*(1.-surface)),see*.974*.70);
         inner=mix(inner,rays*(.791+.184*sun)*mix(absorb,vec3(1.),.8),mount*(.867+.12*surface));
-        if(d<32.&&salon<.999){
-          float spread=see*(1.-smoothstep(15.,32.,d))*(1.-salon);
-          spread*=1.-max(.935*uShaftView527.z*inspect,.794*gaze*(1.-inspect));
+        if(d<38.&&salon<.999){
+          float spread=see*(1.-smoothstep(16.,38.,d))*(1.-salon);
+          // Keep the light visible while looking down. Only the close
+          // inspection lens needs a clear view of the side settings.
+          spread*=1.-.935*uShaftView527.z*inspect;
           vec3 fire=shaftLight404(p,refracted.xz,V,aa,facet);
           // Shield already brilliant reflections. This bounds the returned
           // energy locally, without changing exposure or plate transmission.
-          inner+=fire*spread*(1.-.956*mount)*(.792+.253*jewel)/(1.+.361*dot(inner,vec3(.24,.59,.17)));
+          inner+=fire*spread*(1.-.936*mount)*(.792+.253*jewel)/(1.+.361*dot(inner,vec3(.24,.59,.17)));
         }
       }
       // R421. Beryl holds light of its own. Where no pillar or jewel shines

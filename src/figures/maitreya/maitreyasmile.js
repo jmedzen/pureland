@@ -53,16 +53,18 @@ function maitreyaMaterial408(T,day,asset){
       varying vec2 stHall;
       varying vec3 pHall,nHall;
       varying vec4 rHall;
+      varying float hHall;
       void main(){
         mat4 world=modelMatrix*instanceMatrix;
         vec4 wp=world*vec4(position,1.);
-        pHall=wp.xyz;nHall=normalize(mat3(world)*normal);stHall=uv;rHall=relief408;
+        pHall=wp.xyz;nHall=normalize(mat3(world)*normal);stHall=uv;rHall=relief408;hHall=position.y;
         gl_Position=projectionMatrix*viewMatrix*wp;
       }`,
     fragmentShader:sunlight404+`
       varying vec2 stHall;
       varying vec3 pHall,nHall;
       varying vec4 rHall;
+      varying float hHall;
       uniform sampler2D hAlbedo;
       uniform vec2 hFactors;
       float specHall(vec3 n,vec3 v,vec3 l,float r){
@@ -81,10 +83,11 @@ function maitreyaMaterial408(T,day,asset){
         float nl=clamp((dot(n,l)+.18)/1.18,0.,1.);
         float rim=pow(max(0.,1.-max(0.,dot(n,v))),3.6);
         vec3 sky=mix(vec3(.34,.22,.16),vec3(.42,.56,.76),.5+.5*n.y)*(.42+.58*microAO);
-        vec3 lotusBounce=vec3(.32,.19,.13)*clamp(.42-.55*n.y,0.,1.)*(.35+.65*ao);
-        vec3 key=vec3(1.22,1.10,.98)*nl*(1.-.48*shade)*(.35+.65*aperture);
-        vec3 kick=vec3(.40,.50,.65)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
-        vec3 diffuse=sky*(.52+.26*uGI404)+lotusBounce+key+kick+.04*microAO;
+        float lowH=1.-smoothstep(.02,.46,hHall);
+        vec3 lotusBounce=mix(vec3(.30,.18,.12),vec3(.52,.25,.18),lowH)*clamp(.46-.52*n.y+.28*lowH,0.,1.)*(.35+.65*ao);
+        vec3 key=vec3(1.32,1.18,1.03)*nl*(1.-.48*shade)*(.35+.65*aperture);
+        vec3 kick=vec3(.42,.52,.68)*pow(max(0.,dot(n,back)),1.35)*(.45+.55*ao+.45*thin);
+        vec3 diffuse=sky*(.44+.24*uGI404)+lotusBounce+key+kick+.04*microAO;
         vec3 deepAlbedo=pow(max(albedo,vec3(.002)),vec3(1.24))*vec3(1.06,.96,.92);
         vec3 bodyAlbedo=mix(deepAlbedo,albedo,smoothstep(.22,.88,microAO*(.4+.6*nl)));
         vec3 f0=mix(vec3(.042),albedo,metal);
@@ -93,7 +96,7 @@ function maitreyaMaterial408(T,day,asset){
                   vec3(.72,.85,1.)*specHall(n,v,back,rough)*ao;
         vec3 env=mix(vec3(.53,.282,.147),vec3(.72,.922,1.18),reflect(-v,n).y*.5+.5)*(.45+.55*ao);
         vec3 c=bodyAlbedo*diffuse*(1.-metal)+f0*(spec*1.75+env*(.38+.58*metal));
-        c+=albedo*vec3(1.,.86,.68)*(.12*thin*max(0.,dot(n,back))+.06*rim)*(.45+.55*ao);
+        c+=albedo*vec3(1.,.86,.68)*(.19*thin*max(0.,dot(n,back))+.10*rim)*(.45+.55*ao);
         c+=rim*env*(.085+.075*metal)*ao+poolLight404(pHall,n,albedo);
         gl_FragColor=vec4(c,1.);
       }`

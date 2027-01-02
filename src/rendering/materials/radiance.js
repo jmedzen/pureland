@@ -518,6 +518,17 @@ const atelierFragment404=sunlight404+aurum411+`
       vec3 irradiance=vPath.rgb*vPath.rgb*1.2;
       bounce=mix(irradiance,bounce,nearField*.285);
     }
+    float hDx=abs(vW.x)-${lecture404.site[0].toFixed(3)},hDz=vW.z-(${lecture404.site[1].toFixed(3)});
+    float hallBox=max(abs(hDx),abs(hDz));
+    float inGreatHall=(1.-smoothstep(11.8,13.8,hallBox))*smoothstep(.5,1.05,vW.y)*(1.-smoothstep(18.,22.5,vW.y));
+    float portal=smoothstep(4.5,12.4,hallBox);
+    if(inGreatHall>.001){
+      openSky*=mix(1.,mix(.54,.92,portal)*mix(1.,.68,smoothstep(.1,.85,-N.y)),inGreatHall);
+      bounce=mix(bounce,mix(vec3(.19,.30,.33),vec3(.34,.25,.16),.45-.35*N.y),inGreatHall*.58);
+    }
+    float soffitV7=smoothstep(-.2,-.78,N.y)*smoothstep(2.2,4.5,vW.y);
+    openSky*=mix(1.,.78,soffitV7);
+    bounce+=vec3(.14,.11,.06)*soffitV7*uGI404;
     sky*=openSky*(1.-.19*shadow);
     bounce*=uGI404*1.29;
     vec3 direct=lightColor*nl0*visibility*(1.-.352*lacquer-.167*teal);
@@ -813,6 +824,19 @@ const atelierFragment404=sunlight404+aurum411+`
     // Soft contact on the structural footing, with a luminous outer rim.
     if(d<65.&&vW.y<.48&&vW.y>.0){
       c*=.728+.272*smoothstep(.0,.279,vW.y);
+    }
+    if(inGreatHall>.001&&abs(vW.y-${lecture404.platform.toFixed(3)})<.14&&N.y>.9){
+      float throneX=vW.x<0.?-(${(lecture404.site[0]+2.954).toFixed(3)}):${(lecture404.site[0]+2.604).toFixed(3)};
+      float rThrone=length(vec2(vW.x-throneX,hDz));
+      float throneAO=mix(.54,1.,smoothstep(3.12,3.75,rThrone))*mix(.80,1.,smoothstep(3.45,4.85,rThrone));
+      float petalSkirt=smoothstep(2.7,3.45,rThrone)*(1.-smoothstep(3.6,5.35,rThrone));
+      vec2 gCol=abs(vec2(hDx,hDz))/${lecture404.unit.toFixed(3)};
+      vec2 sCol=vec2(max(gCol.x,gCol.y),min(gCol.x,gCol.y));
+      float dCol=min(length(sCol-vec2(2.,2.)),length(sCol-vec2(2.,.67)))*${lecture404.unit.toFixed(3)};
+      float colAO=mix(.62,1.,smoothstep(1.48,2.15,dCol));
+      float colGilt=smoothstep(1.35,1.65,dCol)*(1.-smoothstep(1.65,2.35,dCol));
+      c*=mix(1.,throneAO*colAO*mix(.88,1.04,portal),inGreatHall);
+      c+=inGreatHall*(vec3(.34,.16,.13)*petalSkirt+vec3(.22,.15,.07)*colGilt)*(.55+.45*base);
     }
     c+=poolLight404(vW,N,base);
     gl_FragColor=vec4(max(vec3(.001),c),1.);

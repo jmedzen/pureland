@@ -8,7 +8,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../..
 // Read the actual framebuffer with the clock held still. Isolate the
 // footprint received by the glass from emission in the cuts and from E.
 // Substitute local uniforms only. Time in the rest of the world stays put.
-function illumination(pulse){
+function illumination(mode){
   const g=__RT.renderer.getContext(),w=g.drawingBufferWidth,h=g.drawingBufferHeight;
   const floor=__ground.material.uniforms;
   const parts=[...new Set([__ground,__bed,...__pillars.tiers.flat()].map(m=>m.material.uniforms))];
@@ -36,12 +36,13 @@ function illumination(pulse){
   try{
     for(const u of parts)u.uTime=time;
     const full=frame(),still=delta(full,frame());
-    if(pulse){
+    if(mode==='pulse'){
       for(const u of parts)u.uShaftGlow404=silent;
       return {still,pulse:delta(full,frame())};
     }
     floor.uShaftFlux404=off;
     const noPlate=frame();
+    if(mode==='plate')return {still,floor:delta(full,noPlate)};
     for(const u of parts)u.uShaftFlux404=off;
     const dark=frame();
     for(const u of parts)u.uShaftFlux404=flux;
@@ -145,7 +146,7 @@ async function inspect(browser,phone,reduced){
       if(arch)assert(a.colours>=1,'Missing arch jewel');
       else if(detail)assert(a.colours>=3,'Macro lost the flanking stones');
       else assert.equal(a.colours,7);
-      const image=await page.evaluate(illumination,false);
+      const image=await page.evaluate(illumination,'all');
       assert.deepEqual(image.flux,[1,reduced?0:1]);
       const noise=image.still.lit;
       assert(image.gems.lit>noise+.003,key+' unlit cuts');
@@ -177,7 +178,7 @@ async function inspect(browser,phone,reduced){
       assert.deepEqual(b.stone.slice(0,3),a.cut);
       if(side)assert.equal((b.stone[3]%7+7)%7,4,'Warm red central jewel');
       assert(b.age>=.45&&b.age<=.55);
-      const response=await page.evaluate(illumination,true);
+      const response=await page.evaluate(illumination,'pulse');
       assert(response.pulse.lit>response.still.lit+.005,key+' missing extra pulse');
       assert(response.pulse.white<.05,key+' pulse washed out the frame');
       const c=await read(73);
@@ -219,6 +220,21 @@ async function inspect(browser,phone,reduced){
     const samples=await page.evaluate(depthCoverage);
     for(const p of samples)assert(p.n>100&&p.gold>.2,'Lost gold in the lower windows '+JSON.stringify(p));
     console.log('Lower shafts',samples.length,'regions, minimum gold fraction',Math.min(...samples.map(p=>p.gold)).toFixed(2));
+    // This is the gap between four crowns. A valid palette alone does
+    // not prove that any rays reach the glass at standing height.
+    const coverage=[];
+    for(let i=0;i<7;i++){
+      const motif=await page.evaluate(i=>{
+        const b=__pureLand.berylCycle519;
+        b.setEnabled(false,i);advanceGold(2);return b.state().motif;
+      },i);
+      const {floor,still}=await page.evaluate(illumination,'plate');
+      assert(floor.lit>still.lit+.14&&floor.change>still.change+5,motif+' missing between pillars');
+      assert(floor.white<.02,motif+' washed out the settings');
+      coverage.push(floor.lit-still.lit);
+    }
+    await page.evaluate(()=>__pureLand.berylCycle519.setEnabled(true));
+    console.log('Seven glass motifs between pillars, minimum coverage',Math.min(...coverage).toFixed(2));
     await go('shaftJewel');
     const before=await page.evaluate(()=>__pureLand.view404());
     await page.keyboard.down('w');
@@ -274,6 +290,21 @@ async function inspect(browser,phone,reduced){
     }
     assert(colours.auto.enabled&&colours.cycle);
     if(reduced)assert.equal(colours.auto.index,0);
+    // Hold the same palette and location, then remove the special lens.
+    // Ordinary free flight must retain the light after leaving the tour.
+    await page.evaluate(()=>{__pureLand.berylCycle519.at(0);advanceGold(3);});
+    const framed=await page.evaluate(illumination,'plate');
+    const inspection=await page.evaluate(()=>{
+      const {roam,visits402}=__pureLand;
+      const stop=roam.stops.find(d=>d.key==='berylLight');
+      visits402.travel({...stop,key:'beryl'});advanceGold(15);
+      return __ground.material.uniforms.uShaftInspect527.value;
+    });
+    assert.equal(inspection,0);
+    const free=await page.evaluate(illumination,'plate');
+    assert(free.floor.lit>free.still.lit+.23,'Missing light in free flight');
+    assert(free.floor.change>framed.floor.change*.6,'Light collapsed outside the tour');
+    await page.evaluate(()=>__pureLand.berylCycle519.at(null));
     await go('spring');assert.notEqual((await read(2)).target,'shaft');
     assert.deepEqual(errors,[]);
   }finally{await page.close();}
